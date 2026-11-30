@@ -3,12 +3,10 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Cargando, ErrorCarga } from '@/components/Estados';
 import { Panel } from '@/components/ui/panel';
 import { useCategorias } from '@/features/categorias/hooks';
-import { useCuentas } from '@/features/cuentas/hooks';
 import { FormularioCompra } from '@/features/tarjetas/components/FormularioCompra';
 import { useTarjetas } from '@/features/tarjetas/hooks';
 import { CargaRapidaContext, type PedidoCarga } from '../carga-rapida-context';
 import { FormularioMovimiento } from './FormularioMovimiento';
-import { FormularioTransferencia } from './FormularioTransferencia';
 
 function tituloDe(pedido: PedidoCarga): string {
   switch (pedido.modo) {
@@ -16,15 +14,13 @@ function tituloDe(pedido: PedidoCarga): string {
       return 'Cargar';
     case 'editar':
       return pedido.movimiento.tipo === 'GASTO' ? 'Editar gasto' : 'Editar ingreso';
-    case 'transferencia':
-      return pedido.transferencia ? 'Editar movimiento entre cuentas' : 'Pasar plata entre cuentas';
     case 'compra':
       return pedido.existente ? 'Editar compra con tarjeta' : 'Compra con tarjeta';
   }
 }
 
 /**
- * Panel único de carga (gasto, ingreso, transferencia) + botón flotante "+" siempre a
+ * Panel único de carga (gasto, ingreso, compra con tarjeta) + botón flotante "+" siempre a
  * mano en la zona privada. Cualquier pantalla puede abrirlo con useCargaRapida().
  */
 export function CargaRapidaProvider({ children }: { children: ReactNode }) {
@@ -82,16 +78,14 @@ function ContenidoCarga({
   onListo: () => void;
   onCambiar: (pedido: PedidoCarga) => void;
 }) {
-  const cuentas = useCuentas();
   const categorias = useCategorias();
   const tarjetas = useTarjetas();
 
-  if (cuentas.isPending || categorias.isPending || tarjetas.isPending) return <Cargando />;
-  if (cuentas.isError || categorias.isError || tarjetas.isError) {
+  if (categorias.isPending || tarjetas.isPending) return <Cargando />;
+  if (categorias.isError || tarjetas.isError) {
     return (
       <ErrorCarga
         onReintentar={() => {
-          void cuentas.refetch();
           void categorias.refetch();
           void tarjetas.refetch();
         }}
@@ -110,23 +104,11 @@ function ContenidoCarga({
     );
   }
 
-  if (pedido.modo === 'transferencia') {
-    return (
-      <FormularioTransferencia
-        transferencia={pedido.transferencia}
-        cuentas={cuentas.data}
-        onListo={onListo}
-      />
-    );
-  }
-
   return (
     <FormularioMovimiento
       inicial={pedido.modo === 'editar' ? pedido.movimiento : { tipo: pedido.tipo }}
-      cuentas={cuentas.data}
       categorias={categorias.data}
       onListo={onListo}
-      onTransferir={() => onCambiar({ modo: 'transferencia' })}
       onConTarjeta={() => onCambiar({ modo: 'compra' })}
     />
   );

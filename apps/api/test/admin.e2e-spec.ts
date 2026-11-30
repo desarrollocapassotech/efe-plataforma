@@ -132,7 +132,7 @@ describe('Admin de la plataforma (e2e)', () => {
     expect(res.body).toMatchObject({
       id: ana.id,
       contadores: {
-        cuentas: 1,
+        cuentas: 2, // Mi plata + la del test
         movimientos: 2,
         objetivos: 1,
         tarjetas: 0,

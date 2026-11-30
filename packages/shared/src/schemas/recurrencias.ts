@@ -42,10 +42,10 @@ function reglasDeFrecuencia(d: ConFrecuencia, ctx: z.RefinementCtx) {
   }
 }
 
-/** POST /recurrencias. La moneda es la de la cuenta. */
+/** POST /recurrencias. La moneda es la de la cuenta; sin cuentaId, la principal en pesos. */
 export const CrearRecurrenciaSchema = z
   .strictObject({
-    cuentaId: IdSchema,
+    cuentaId: IdSchema.optional(),
     categoriaId: IdSchema.nullable().optional(),
     tipo: TipoMovimientoSchema,
     monto: MontoSchema,

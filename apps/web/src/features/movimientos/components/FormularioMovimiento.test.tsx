@@ -1,5 +1,5 @@
 import { hoy } from '@efe/shared/fechas';
-import type { Categoria, Cuenta } from '@efe/shared/schemas';
+import type { Categoria } from '@efe/shared/schemas';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,19 +9,6 @@ import { FormularioMovimiento } from './FormularioMovimiento';
 
 const api = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api', () => ({ api }));
-
-const cuenta = (id: string, nombre: string, moneda: 'ARS' | 'USD' = 'ARS'): Cuenta => ({
-  id,
-  nombre,
-  tipo: 'EFECTIVO',
-  moneda,
-  color: null,
-  saldoInicial: '0.00',
-  saldoActual: '0.00',
-  archivada: false,
-  orden: 0,
-  creadoEn: '2026-11-01T00:00:00.000Z',
-});
 
 const categoria = (id: string, nombre: string, tipo: 'GASTO' | 'INGRESO'): Categoria => ({
   id,
@@ -34,7 +21,6 @@ const categoria = (id: string, nombre: string, tipo: 'GASTO' | 'INGRESO'): Categ
   archivada: false,
 });
 
-const CUENTAS = [cuenta('c1', 'Efectivo'), cuenta('c2', 'Banco')];
 const CATEGORIAS = [categoria('g1', 'Alimentación', 'GASTO'), categoria('i1', 'Sueldo', 'INGRESO')];
 
 function renderizar(onListo = vi.fn()) {
@@ -44,7 +30,6 @@ function renderizar(onListo = vi.fn()) {
       <MemoryRouter>
         <FormularioMovimiento
           inicial={{ tipo: 'GASTO' }}
-          cuentas={CUENTAS}
           categorias={CATEGORIAS}
           onListo={onListo}
         />
@@ -61,7 +46,7 @@ describe('FormularioMovimiento (carga rápida)', () => {
     localStorage.clear();
   });
 
-  it('carga un gasto con defaults: hoy y la primera cuenta, y la recuerda', async () => {
+  it('carga un gasto con defaults (hoy) y sin cuenta: va a la cuenta única', async () => {
     const { user, onListo } = renderizar();
     await user.type(screen.getByRole('textbox', { name: 'Monto' }), '1500');
     await user.click(screen.getByRole('radio', { name: 'Alimentación' }));
@@ -74,20 +59,20 @@ describe('FormularioMovimiento (carga rápida)', () => {
         body: {
           tipo: 'GASTO',
           monto: '1500',
-          cuentaId: 'c1',
           categoriaId: 'g1',
           fecha: hoy(),
           descripcion: null,
         },
       }),
     );
-    expect(localStorage.getItem('efe:ultimaCuenta')).toBe('c1');
   });
 
-  it('usa la última cuenta recordada', async () => {
-    localStorage.setItem('efe:ultimaCuenta', 'c2');
+  it('no pregunta cuenta ni moneda: todo en pesos (decisión de producto)', () => {
     renderizar();
-    expect(screen.getByRole('radio', { name: /Banco/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByText(/¿Con qué pagaste\?/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pasar plata entre tus cuentas/)).not.toBeInTheDocument();
+    // El monto es en pesos.
+    expect(screen.getByText('$')).toBeInTheDocument();
   });
 
   it('sin monto no guarda y avisa', async () => {

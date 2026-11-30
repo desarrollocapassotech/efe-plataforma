@@ -80,12 +80,20 @@ export function coincideConFiltros(m: Movimiento, f: FiltrosMovimientos): boolea
 
 export interface NuevoMovimiento {
   datos: CrearMovimiento;
-  /** Para mostrarlo en la lista antes de que responda la API. */
-  cuenta: CuentaResumida;
+  /** Para mostrarlo en la lista antes de que responda la API (sin cuenta: la principal). */
+  cuenta?: CuentaResumida;
   categoria: CategoriaResumida | null;
 }
 
 type CacheMovimientos = InfiniteData<Pagina<Movimiento>, string | null>;
+
+/** "Una sola cuenta": lo que se carga sin cuentaId va a la principal en pesos (la crea la API). */
+const CUENTA_PROVISORIA: CuentaResumida = {
+  id: '',
+  nombre: 'Mi plata',
+  tipo: 'EFECTIVO',
+  moneda: 'ARS',
+};
 
 /**
  * Alta con actualización optimista: el movimiento aparece en las listas apenas se toca
@@ -96,7 +104,7 @@ export function useCrearMovimiento() {
   const invalidar = useInvalidarFinanzas();
   return useMutation({
     mutationFn: ({ datos }: NuevoMovimiento) => crearMovimiento(datos),
-    onMutate: async ({ datos, cuenta, categoria }) => {
+    onMutate: async ({ datos, cuenta = CUENTA_PROVISORIA, categoria }) => {
       await queryClient.cancelQueries({ queryKey: claveMovimientos });
       const anteriores = queryClient.getQueriesData<CacheMovimientos>({
         queryKey: claveMovimientos,

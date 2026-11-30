@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { DIAS_PARA_PURGAR } from '@efe/shared/schemas';
 import { Prisma, type Usuario } from '@prisma/client';
 import { categoriasDefaultPara } from '../../modules/categorias/plantilla';
+import { CUENTA_PRINCIPAL } from '../../modules/cuentas/cuentas.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AppException } from '../errors/app.exception';
 import type { IdentidadToken } from './verificador-token';
@@ -71,10 +72,14 @@ export class SesionService {
       );
     }
     try {
-      // Usuario nuevo: se crea junto con sus categorías default, todo o nada.
+      // Usuario nuevo: se crea con sus categorías default y su cuenta, todo o nada.
       return await this.prisma.$transaction(async (tx) => {
         const usuario = await tx.usuario.create({ data: { firebaseUid, email } });
         await tx.categoria.createMany({ data: categoriasDefaultPara(usuario.id) });
+        // "Una sola cuenta": todo usuario arranca con su cuenta principal en pesos.
+        await tx.cuenta.create({
+          data: { ...CUENTA_PRINCIPAL.ARS, moneda: 'ARS', usuarioId: usuario.id, orden: 0 },
+        });
         return usuario;
       });
     } catch (error) {

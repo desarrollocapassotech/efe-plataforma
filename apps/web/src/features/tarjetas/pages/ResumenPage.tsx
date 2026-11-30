@@ -11,7 +11,6 @@ import { Pagina, PantallaError } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
-import { useCuentas } from '@/features/cuentas/hooks';
 import { useCargaRapida } from '@/features/movimientos/carga-rapida-context';
 import { fechaCorta, nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
 import { CierrePanel } from '../components/CierrePanel';
@@ -26,7 +25,6 @@ export function ResumenPage() {
   const periodoUrl = searchParams.get('periodo') ?? undefined;
   const tarjetas = useTarjetas();
   const resumen = useResumenTarjeta(id, periodoUrl);
-  const cuentas = useCuentas();
   const { abrir } = useCargaRapida();
   const borrarPago = useBorrarPago();
 
@@ -200,7 +198,7 @@ export function ResumenPage() {
                 {r.pagos.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 px-4 py-3">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium">Desde {p.cuenta.nombre}</span>
+                      <span className="block font-medium">Pago</span>
                       <span className="block text-sm text-muted-foreground">
                         {fechaCorta(p.fecha)}
                       </span>
@@ -234,7 +232,6 @@ export function ResumenPage() {
             onCerrar={() => setPagar(null)}
             resumen={r}
             saldo={pagar}
-            cuentas={cuentas.data ?? []}
           />
         </div>
       )}
@@ -243,7 +240,7 @@ export function ResumenPage() {
         abierta={pagoABorrar !== null}
         onAbiertaChange={(a) => !a && setPagoABorrar(null)}
         titulo="¿Eliminar este pago?"
-        mensaje="La plata vuelve al saldo de la cuenta y el resumen queda otra vez pendiente."
+        mensaje="El resumen queda otra vez pendiente."
         textoConfirmar="Eliminar"
         destructiva
         cargando={borrarPago.isPending}

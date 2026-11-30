@@ -492,3 +492,15 @@ No había navegador contra la API real. Lo visual se revisó en Chromium a 360 p
 7. **Admin (6.1)**: agregar `VITE_API_URL=http://localhost:3000/api/v1` al `.env` del admin, levantar API y admin, entrar con tu usuario (tiene que ser ADMIN en la base: seed) y revisar Usuarios plataforma (cambiar el plan de un usuario de prueba y verlo en Auditoría), Métricas e Indicadores (corregir un valor).
 8. **Privacidad (7.1)**: registrarse con el checkbox de términos (y ver que no lo vuelva a pedir al entrar), Más → Tu perfil → Descargar mis datos (abrir el JSON) y Eliminar mi cuenta (escribir ELIMINAR) → volver a entrar → Recuperar mi cuenta. Revisar en Auditoría del admin que quedó todo registrado.
 9. **Indicadores**: con la API local corriendo, `POST /internal/jobs/indicadores` y después `indicadores-historico` (con `X-Jobs-Secret`). Todos los proveedores tienen que responder `ok: true`. Revisar `GET /api/v1/indicadores` (brechas e IPC acumulado razonables).
+
+### Cambio de producto: todo en pesos y una sola cuenta (30/11/2026)
+
+Pedido de Elías después de probar el onboarding: "lo de la moneda quitalo, todo se va a manejar en pesos (salvo cosas muy específicas); lo de las cuentas directamente quitarlo, que todo se maneje en una sola cuenta".
+
+- **Modelo y API**: el modelo `Cuenta` se conserva (saldos, pagos de resumen, migración de `gastos`, reversible). Cada usuario nuevo nace con **"Mi plata"** (ARS) en la misma transacción que sus categorías. `cuentaId` pasó a ser **opcional** en `POST /movimientos`, `POST /recurrencias` y `POST /tarjetas/pagos`: sin él se usa la **cuenta principal de la moneda** (`CuentasService.obtenerOCrearPrincipal`: la primera activa de esa moneda o una nueva — "Mi plata" en pesos, "Mis dólares" si alguna vez se paga un resumen en dólares). Con `cuentaId` explícito funciona como antes (datos viejos, migración). ARCHITECTURE §5.1 actualizado.
+- **Web**:
+  - Onboarding de **2 pasos**: nombre → listo (sin moneda ni "¿Dónde tenés tu plata?").
+  - Sin Más → Cuentas (se borraron `CuentasPage` y `CuentaPanel`), sin selector de cuenta en la carga rápida, en recurrentes ni en el pago de resumen, sin filtro de cuenta en Movimientos.
+  - **Sin transferencias** en la web (con una cuenta no hay entre qué pasar plata): se sacaron del "+", de la lista y de los filtros; se borró `FormularioTransferencia`. La API las conserva.
+  - Sin "moneda principal" en Tu perfil. Inicio usa pesos por defecto (si hay datos en dólares, sigue el selector Pesos/Dólares). Objetivos arrancan en pesos (se puede elegir dólares para ahorrar en dólares, caso puntual).
+- Tests: e2e nuevo `cuenta-unica` (6: usuario nuevo con "Mi plata", movimiento y recurrencia sin cuenta, pago en dólares crea "Mis dólares" una sola vez, "Mi plata" archivada → se crea otra, cuenta explícita y aislamiento). Ajustados 6 e2e que contaban cuentas (ahora +1 por "Mi plata") y el unit del guard. Test del formulario: sin cuenta en el body y sin selector. **Suite e2e completa contra la rama `test` de Neon: 16 suites, 112 tests en verde** (verifica también lo hecho en la sesión remota, que había corrido contra un Postgres local).

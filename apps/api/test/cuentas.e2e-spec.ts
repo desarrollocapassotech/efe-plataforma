@@ -56,7 +56,7 @@ describe('Cuentas (e2e)', () => {
       saldoInicial: '0.00',
       saldoActual: '0.00',
       archivada: false,
-      orden: 0,
+      orden: 1, // la 0 es "Mi plata", creada al registrarse
     });
     const r2 = await post(a, {
       nombre: 'Banco',
@@ -69,7 +69,7 @@ describe('Cuentas (e2e)', () => {
       color: '#2E4A8B',
       saldoInicial: '1500.50',
       saldoActual: '1500.50',
-      orden: 1,
+      orden: 2,
     });
   });
 
@@ -92,7 +92,7 @@ describe('Cuentas (e2e)', () => {
     await post(b, { nombre: 'Cuenta de B' }).expect(201);
 
     const listaB = await listar(b);
-    expect(listaB.map((c) => c.nombre)).toEqual(['Cuenta de B']);
+    expect(listaB.map((c) => c.nombre)).toEqual(['Mi plata', 'Cuenta de B']);
     expect((await listar(a)).some((c) => c.nombre === 'Cuenta de B')).toBe(false);
 
     const patch = await request(t.server)

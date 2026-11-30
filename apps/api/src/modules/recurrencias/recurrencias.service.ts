@@ -87,8 +87,8 @@ export class RecurrenciasService {
 
   /** Crea la recurrencia y genera en el momento lo que corresponda hasta hoy. */
   async crear(usuarioId: string, datos: CrearRecurrencia): Promise<Recurrencia> {
-    const cuenta = await this.cuentas.obtenerPropia(usuarioId, datos.cuentaId);
-    exigirCuentaActiva(cuenta);
+    // Sin cuentaId: la cuenta principal en pesos (la web no muestra cuentas).
+    const cuenta = await this.cuentas.resolver(usuarioId, datos.cuentaId);
     if (datos.categoriaId) {
       exigirCategoriaValida(
         await this.categorias.obtenerPropia(usuarioId, datos.categoriaId),

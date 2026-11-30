@@ -3,7 +3,7 @@ import type { CrearPagoResumen, ListarPagosQuery, PagoResumen } from '@efe/share
 import { noEncontrado, noProcesable } from '../../common/errors/errores';
 import { fechaADb } from '../../common/fechas';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CuentasService, exigirCuentaActiva } from '../cuentas/cuentas.service';
+import { CuentasService } from '../cuentas/cuentas.service';
 import { aPago, INCLUIR_PAGO } from './mapeos';
 import { TarjetasService } from './tarjetas.service';
 
@@ -35,8 +35,8 @@ export class PagosService {
   async crear(usuarioId: string, datos: CrearPagoResumen): Promise<PagoResumen> {
     // Una tarjeta archivada todavía puede tener un último resumen por pagar: se permite.
     const tarjeta = await this.tarjetas.obtenerPropia(usuarioId, datos.tarjetaId);
-    const cuenta = await this.cuentas.obtenerPropia(usuarioId, datos.cuentaId);
-    exigirCuentaActiva(cuenta);
+    // Sin cuentaId: la cuenta principal de la moneda del pago (se crea si no existe).
+    const cuenta = await this.cuentas.resolver(usuarioId, datos.cuentaId, datos.moneda);
     if (cuenta.moneda !== datos.moneda) {
       throw noProcesable(
         'CUENTA_MONEDA_DISTINTA',

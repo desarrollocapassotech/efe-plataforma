@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label';
 import { Panel } from '@/components/ui/panel';
 import { useEvolucion } from '@/features/dashboard/hooks';
 import { ErrorFormulario } from '@/features/movimientos/components/Selectores';
-import { useMe } from '@/features/perfil/hooks';
 import { cn } from '@/lib/utils';
 import { useActualizarObjetivo, useBorrarObjetivo, useCrearObjetivo } from '../hooks';
 import { fondoSugerido, gastoPromedio, PLANTILLAS, type ClavePlantilla } from '../plantillas';
@@ -82,14 +81,14 @@ function Formulario({
   onListo: () => void;
 }) {
   const navigate = useNavigate();
-  const { data: me } = useMe();
   const base = PLANTILLAS.find((p) => p.clave === plantilla);
   const [nombre, setNombre] = useState(
     objetivo?.nombre ?? (base && base.clave !== 'otro' ? base.nombre : ''),
   );
   const [icono, setIcono] = useState(objetivo?.icono ?? base?.icono ?? '🎯');
   const [monto, setMonto] = useState(objetivo?.montoObjetivo ?? '');
-  const [moneda, setMoneda] = useState<Moneda>(objetivo?.moneda ?? me?.monedaPrincipal ?? 'ARS');
+  // En pesos salvo que el objetivo sea ahorrar en dólares (caso puntual).
+  const [moneda, setMoneda] = useState<Moneda>(objetivo?.moneda ?? 'ARS');
   const [fecha, setFecha] = useState(objetivo?.fechaObjetivo ?? '');
   const [planeado, setPlaneado] = useState(objetivo?.aporteMensualPlaneado ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -330,7 +329,7 @@ function Formulario({
             abierta={confirmar}
             onAbiertaChange={setConfirmar}
             titulo={`¿Eliminar "${objetivo.nombre}"?`}
-            mensaje="Se borra el objetivo con todos sus aportes. La plata de tus cuentas no cambia."
+            mensaje="Se borra el objetivo con todos sus aportes."
             textoConfirmar="Eliminar"
             destructiva
             cargando={borrar.isPending}

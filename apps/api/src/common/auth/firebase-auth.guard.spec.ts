@@ -36,6 +36,7 @@ function prismaFalso() {
   const tx = {
     usuario: { create: jest.fn() },
     categoria: { createMany: jest.fn() },
+    cuenta: { create: jest.fn() },
   };
   const prisma = {
     usuario: {
@@ -116,6 +117,10 @@ describe('FirebaseAuthGuard', () => {
     const { data } = tx.categoria.createMany.mock.calls[0][0] as { data: unknown[] };
     expect(data).toHaveLength(18);
     expect(data[0]).toMatchObject({ usuarioId: 'u1', esDefault: true });
+    // Y su cuenta única en pesos.
+    expect(tx.cuenta.create).toHaveBeenCalledWith({
+      data: { nombre: 'Mi plata', tipo: 'EFECTIVO', moneda: 'ARS', usuarioId: 'u1', orden: 0 },
+    });
     expect(req.user).toEqual({
       id: 'u1',
       firebaseUid: 'uid1',

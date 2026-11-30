@@ -7,7 +7,6 @@ import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { useCategorias } from '@/features/categorias/hooks';
-import { useCuentas } from '@/features/cuentas/hooks';
 import { diaYMes, nombreDia } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { RecurrenciaPanel } from '../components/RecurrenciaPanel';
@@ -22,7 +21,6 @@ export function textoFrecuencia(r: Pick<Recurrencia, 'frecuencia' | 'diaDelMes' 
 
 export function RecurrentesPage() {
   const recurrencias = useRecurrencias();
-  const cuentas = useCuentas();
   const categorias = useCategorias();
   const [panel, setPanel] = useState<{ abierto: boolean; recurrencia: Recurrencia | null }>({
     abierto: false,
@@ -122,7 +120,6 @@ export function RecurrentesPage() {
       <RecurrenciaPanel
         abierto={panel.abierto}
         recurrencia={panel.recurrencia}
-        cuentas={cuentas.data ?? []}
         categorias={categorias.data ?? []}
         onCerrar={() => setPanel((p) => ({ ...p, abierto: false }))}
       />

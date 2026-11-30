@@ -1,4 +1,3 @@
-import type { Moneda } from '@efe/shared/dinero';
 import { hoy } from '@efe/shared/fechas';
 import { Download, Loader2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -10,8 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Panel } from '@/components/ui/panel';
 import { useAuth } from '@/features/auth/auth-context';
-import { NOMBRE_MONEDA } from '@/features/cuentas/tipos';
-import { Segmentado } from '@/features/movimientos/components/Selectores';
 import { fechaCorta } from '@/lib/fechas-ui';
 import { eliminarCuenta, exportarDatos } from '../api';
 import { useActualizarMe, useMe } from '../hooks';
@@ -26,7 +23,7 @@ export function PerfilPage() {
   if (!me) return null;
   const nombreActual = nombre ?? me.nombre ?? '';
 
-  const guardar = async (datos: { nombre?: string | null; monedaPrincipal?: Moneda }) => {
+  const guardar = async (datos: { nombre?: string | null }) => {
     try {
       await actualizar.mutateAsync(datos);
       toast.success('Listo, guardado');
@@ -75,28 +72,13 @@ export function PerfilPage() {
             </Button>
           </div>
         </div>
-        <div className="space-y-2">
-          <span className="text-sm font-medium">Moneda principal</span>
-          <Segmentado
-            etiqueta="Moneda principal"
-            opciones={(['ARS', 'USD'] as const).map((m) => ({
-              valor: m,
-              nombre: NOMBRE_MONEDA[m],
-            }))}
-            valor={me.monedaPrincipal}
-            onChange={(m) => void guardar({ monedaPrincipal: m })}
-          />
-          <p className="text-xs text-muted-foreground">
-            Es la que se propone al crear cuentas y objetivos.
-          </p>
-        </div>
         <p className="text-sm text-muted-foreground">Email: {me.email}</p>
       </section>
 
       <section className="space-y-3 rounded-xl border bg-card px-5 py-4">
         <h2 className="font-semibold">Tus datos</h2>
         <p className="text-sm text-muted-foreground">
-          Descargá todo lo que cargaste (cuentas, movimientos, tarjetas, objetivos) en un archivo.
+          Descargá todo lo que cargaste (movimientos, tarjetas, objetivos) en un archivo.
         </p>
         <Button
           variant="outline"

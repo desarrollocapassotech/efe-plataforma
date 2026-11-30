@@ -43,10 +43,9 @@ export function InicioPage() {
   // Derivada (sin efectos): la elegida si tiene datos este mes, si no la principal o la primera.
   const moneda: Moneda | undefined =
     (monedaElegida && disponibles.includes(monedaElegida) ? monedaElegida : undefined) ??
-    (me && disponibles.includes(me.monedaPrincipal) ? me.monedaPrincipal : disponibles[0]);
+    (disponibles.includes('ARS') ? 'ARS' : disponibles[0]);
   const delMes = monedas.find((m) => m.moneda === moneda);
-  const serie =
-    evolucion.data?.monedas.find((m) => m.moneda === (moneda ?? me?.monedaPrincipal))?.meses ?? [];
+  const serie = evolucion.data?.monedas.find((m) => m.moneda === (moneda ?? 'ARS'))?.meses ?? [];
 
   return (
     <Pagina titulo={me?.nombre ? `Hola, ${me.nombre}` : 'Hola'}>
@@ -92,7 +91,7 @@ export function InicioPage() {
         <Evolucion meses={serie} moneda={moneda} periodoElegido={periodo} onElegir={setPeriodo} />
       )}
 
-      <TarjetasInicio moneda={moneda ?? me?.monedaPrincipal ?? 'ARS'} />
+      <TarjetasInicio moneda={moneda ?? 'ARS'} />
 
       <ObjetivosInicio />
 

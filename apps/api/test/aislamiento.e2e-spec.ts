@@ -207,7 +207,7 @@ describe('Aislamiento entre usuarios en todos los endpoints con id (e2e)', () =>
     const categorias = await como(b, 'get', '/categorias').expect(200);
     expect(JSON.stringify(categorias.body)).not.toContain('Gatos');
 
-    expect(await t.prisma.cuenta.count({ where: { usuarioId: a.id } })).toBe(2);
+    expect(await t.prisma.cuenta.count({ where: { usuarioId: a.id } })).toBe(3); // + Mi plata
     expect(await t.prisma.movimiento.count({ where: { usuarioId: a.id } })).toBeGreaterThanOrEqual(
       1,
     );

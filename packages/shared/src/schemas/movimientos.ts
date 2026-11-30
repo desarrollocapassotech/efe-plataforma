@@ -6,9 +6,12 @@ import { paginaSchema } from './paginacion';
 
 const descripcion = z.string().trim().max(200).nullable();
 
-/** POST /movimientos. La moneda no se manda: es la de la cuenta. */
+/**
+ * POST /movimientos. La moneda no se manda: es la de la cuenta. Sin cuentaId va a la cuenta
+ * principal en pesos (la web no muestra cuentas: "una sola cuenta").
+ */
 export const CrearMovimientoSchema = z.strictObject({
-  cuentaId: IdSchema,
+  cuentaId: IdSchema.optional(),
   categoriaId: IdSchema.nullable().optional(),
   tipo: TipoMovimientoSchema,
   monto: MontoSchema,

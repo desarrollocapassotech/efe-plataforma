@@ -1,7 +1,7 @@
 import { formatearMoneda } from '@efe/shared/dinero';
 import { rangoDePeriodo } from '@efe/shared/fechas';
-import type { Movimiento, Transferencia } from '@efe/shared/schemas';
-import { ArrowLeftRight, ListFilter, Loader2, Plus, Receipt, Repeat, X } from 'lucide-react';
+import type { Movimiento } from '@efe/shared/schemas';
+import { ListFilter, Loader2, Plus, Receipt, Repeat, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
@@ -11,56 +11,34 @@ import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { useCategorias } from '@/features/categorias/hooks';
-import { useCuentas } from '@/features/cuentas/hooks';
 import { nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { agruparPorDia, type ItemLista } from '../agrupar';
 import { useCargaRapida } from '../carga-rapida-context';
 import { FiltrosPanel } from '../components/FiltrosPanel';
 import { aParametros, cantidadFiltros, leerFiltros, type FiltrosLista } from '../filtros';
-import { useMovimientos, useTransferencias } from '../hooks';
+import { useMovimientos } from '../hooks';
 
 export function MovimientosPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filtros = leerFiltros(searchParams);
   const [verFiltros, setVerFiltros] = useState(false);
   const { abrir } = useCargaRapida();
-  const cuentas = useCuentas();
   const categorias = useCategorias();
 
   const cambiar = (nuevos: FiltrosLista) => setSearchParams(aParametros(nuevos), { replace: true });
   const { desde, hasta } = rangoDePeriodo(filtros.mes);
 
-  const verMovimientos = filtros.tipo !== 'TRANSFERENCIA';
-  // Las transferencias no tienen categoría ni se buscan por texto.
-  const verTransferencias =
-    (!filtros.tipo || filtros.tipo === 'TRANSFERENCIA') && !filtros.categoriaId && !filtros.q;
-
+  // Una sola cuenta (decisión de producto del 30/11/2026): la web no muestra transferencias.
   const movimientos = useMovimientos(
-    {
-      desde,
-      hasta,
-      tipo: filtros.tipo === 'TRANSFERENCIA' ? undefined : filtros.tipo,
-      cuentaId: filtros.cuentaId,
-      categoriaId: filtros.categoriaId,
-      q: filtros.q,
-    },
-    verMovimientos,
-  );
-  const transferencias = useTransferencias(
-    { desde, hasta, cuentaId: filtros.cuentaId },
-    verTransferencias,
+    { desde, hasta, tipo: filtros.tipo, categoriaId: filtros.categoriaId, q: filtros.q },
+    true,
   );
 
-  const cargandoMov = verMovimientos && movimientos.isPending;
-  const cargandoTrf = verTransferencias && transferencias.isPending;
-  const error =
-    (verMovimientos && movimientos.error) || (verTransferencias && transferencias.error);
-
-  const listaMov = verMovimientos ? (movimientos.data?.pages.flatMap((p) => p.items) ?? []) : [];
-  const listaTrf = verTransferencias ? (transferencias.data ?? []) : [];
-  const hayMas = verMovimientos && movimientos.hasNextPage;
-  const dias = agruparPorDia(listaMov, listaTrf, hayMas ? listaMov.at(-1)?.fecha : undefined);
+  const error = movimientos.error;
+  const listaMov = movimientos.data?.pages.flatMap((p) => p.items) ?? [];
+  const hayMas = movimientos.hasNextPage;
+  const dias = agruparPorDia(listaMov, [], hayMas ? listaMov.at(-1)?.fecha : undefined);
 
   // Scroll infinito: cuando el final de la lista entra en pantalla, se pide la página siguiente.
   const finalRef = useRef<HTMLDivElement>(null);
@@ -79,7 +57,7 @@ export function MovimientosPage() {
   }, [hayMas, isFetchingNextPage, fetchNextPage]);
 
   const nFiltros = cantidadFiltros(filtros);
-  const chips = chipsDeFiltros(filtros, cuentas.data ?? [], categorias.data ?? []);
+  const chips = chipsDeFiltros(filtros, categorias.data ?? []);
 
   return (
     <Pagina
@@ -114,16 +92,10 @@ export function MovimientosPage() {
         </div>
       )}
 
-      {cargandoMov || cargandoTrf ? (
+      {movimientos.isPending ? (
         <Cargando />
       ) : error ? (
-        <ErrorCarga
-          mensaje={error.message}
-          onReintentar={() => {
-            void movimientos.refetch();
-            void transferencias.refetch();
-          }}
-        />
+        <ErrorCarga mensaje={error.message} onReintentar={() => void movimientos.refetch()} />
       ) : dias.length === 0 ? (
         <Vacio
           icono={Receipt}
@@ -166,18 +138,13 @@ export function MovimientosPage() {
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                 {dia.items.map((item) => (
                   <li
-                    key={
-                      item.clase === 'movimiento'
-                        ? item.movimiento.id
-                        : `t-${item.transferencia.id}`
-                    }
+                    key={item.clase === 'movimiento' ? item.movimiento.id : item.transferencia.id}
                   >
                     <FilaItem
                       item={item}
                       onClick={() =>
-                        item.clase === 'movimiento'
-                          ? abrir({ modo: 'editar', movimiento: item.movimiento })
-                          : abrir({ modo: 'transferencia', transferencia: item.transferencia })
+                        item.clase === 'movimiento' &&
+                        abrir({ modo: 'editar', movimiento: item.movimiento })
                       }
                     />
                   </li>
@@ -205,7 +172,6 @@ export function MovimientosPage() {
         abierto={verFiltros}
         onCerrar={() => setVerFiltros(false)}
         filtros={filtros}
-        cuentas={(cuentas.data ?? []).filter((c) => !c.archivada || c.id === filtros.cuentaId)}
         categorias={(categorias.data ?? []).filter(
           (c) => !c.archivada || c.id === filtros.categoriaId,
         )}
@@ -217,16 +183,11 @@ export function MovimientosPage() {
 
 function chipsDeFiltros(
   f: FiltrosLista,
-  cuentas: { id: string; nombre: string }[],
   categorias: { id: string; nombre: string; icono: string }[],
 ) {
   const chips: { clave: string; texto: string; quitar: Partial<FiltrosLista> }[] = [];
-  const tipos = { GASTO: 'Gastos', INGRESO: 'Ingresos', TRANSFERENCIA: 'Entre cuentas' };
+  const tipos = { GASTO: 'Gastos', INGRESO: 'Ingresos' };
   if (f.tipo) chips.push({ clave: 'tipo', texto: tipos[f.tipo], quitar: { tipo: undefined } });
-  if (f.cuentaId) {
-    const nombre = cuentas.find((c) => c.id === f.cuentaId)?.nombre ?? 'Cuenta';
-    chips.push({ clave: 'cuenta', texto: nombre, quitar: { cuentaId: undefined } });
-  }
   if (f.categoriaId) {
     const c = categorias.find((x) => x.id === f.categoriaId);
     chips.push({
@@ -246,20 +207,14 @@ function FilaItem({ item, onClick }: { item: ItemLista; onClick: () => void }) {
       onClick={onClick}
       className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-accent"
     >
-      {item.clase === 'movimiento' ? (
-        <ContenidoMovimiento m={item.movimiento} />
-      ) : (
-        <ContenidoTransferencia t={item.transferencia} />
-      )}
+      {item.clase === 'movimiento' && <ContenidoMovimiento m={item.movimiento} />}
     </button>
   );
 }
 
 function ContenidoMovimiento({ m }: { m: Movimiento }) {
   const titulo = m.descripcion || m.categoria?.nombre || 'Sin categoría';
-  const detalle = [m.descripcion ? m.categoria?.nombre : null, m.cuenta.nombre]
-    .filter(Boolean)
-    .join(' · ');
+  const detalle = m.descripcion ? (m.categoria?.nombre ?? '') : '';
   const provisorio = m.id.startsWith('provisorio-');
   return (
     <>
@@ -285,39 +240,6 @@ function ContenidoMovimiento({ m }: { m: Movimiento }) {
         moneda={m.moneda}
         className={cn('font-semibold', m.tipo === 'INGRESO' && 'text-success')}
       />
-    </>
-  );
-}
-
-function ContenidoTransferencia({ t }: { t: Transferencia }) {
-  return (
-    <>
-      <span
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
-        aria-hidden
-      >
-        <ArrowLeftRight className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{t.descripcion || 'Entre tus cuentas'}</span>
-        <span className="block truncate text-sm text-muted-foreground">
-          {t.cuentaOrigen.nombre} → {t.cuentaDestino.nombre}
-        </span>
-      </span>
-      <span className="text-right">
-        <CurrencyAmount
-          valor={t.montoOrigen}
-          moneda={t.cuentaOrigen.moneda}
-          className="block font-medium text-muted-foreground"
-        />
-        {t.cotizacion && (
-          <CurrencyAmount
-            valor={t.montoDestino}
-            moneda={t.cuentaDestino.moneda}
-            className="block text-xs text-muted-foreground"
-          />
-        )}
-      </span>
     </>
   );
 }

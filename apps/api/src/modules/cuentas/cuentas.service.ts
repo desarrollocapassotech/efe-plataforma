@@ -6,7 +6,7 @@ import type {
   Cuenta,
   ListarCuentasQuery,
 } from '@efe/shared/schemas';
-import { Prisma, type Cuenta as CuentaDb } from '@prisma/client';
+import { Prisma, type Cuenta as CuentaDb, type Moneda } from '@prisma/client';
 import { conflicto, noEncontrado, noProcesable } from '../../common/errors/errores';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -26,6 +26,12 @@ function aCuenta(c: CuentaDb, saldoActual: string): Cuenta {
     creadoEn: c.creadoEn.toISOString(),
   };
 }
+
+/** La cuenta que tiene todo usuario (y la que se usa si no se elige otra). */
+export const CUENTA_PRINCIPAL: Record<Moneda, { nombre: string; tipo: 'EFECTIVO' }> = {
+  ARS: { nombre: 'Mi plata', tipo: 'EFECTIVO' },
+  USD: { nombre: 'Mis dólares', tipo: 'EFECTIVO' },
+};
 
 /** Las cuentas archivadas no reciben operaciones nuevas. */
 export function exigirCuentaActiva(cuenta: CuentaDb): void {
@@ -88,6 +94,39 @@ export class CuentasService {
   async obtenerPropia(usuarioId: string, id: string): Promise<CuentaDb> {
     const cuenta = await this.prisma.cuenta.findFirst({ where: { id, usuarioId } });
     if (!cuenta) throw noEncontrado('No encontramos la cuenta');
+    return cuenta;
+  }
+
+  /**
+   * "Una sola cuenta" (decisión de producto, ARCHITECTURE §5.1): la web no muestra cuentas.
+   * Cada usuario usa su cuenta principal de la moneda: la primera activa de esa moneda o,
+   * si no tiene, se crea ("Mi plata" en pesos, "Mis dólares" para casos puntuales como
+   * pagar un resumen de tarjeta en dólares).
+   */
+  async obtenerOCrearPrincipal(usuarioId: string, moneda: Moneda = 'ARS'): Promise<CuentaDb> {
+    const existente = await this.prisma.cuenta.findFirst({
+      where: { usuarioId, moneda, archivada: false },
+      orderBy: [{ orden: 'asc' }, { creadoEn: 'asc' }],
+    });
+    if (existente) return existente;
+    const { _max } = await this.prisma.cuenta.aggregate({
+      where: { usuarioId },
+      _max: { orden: true },
+    });
+    return this.prisma.cuenta.create({
+      data: { ...CUENTA_PRINCIPAL[moneda], moneda, usuarioId, orden: (_max.orden ?? -1) + 1 },
+    });
+  }
+
+  /** La cuenta pedida (propia y activa) o, si no se manda, la principal de la moneda. */
+  async resolver(
+    usuarioId: string,
+    cuentaId: string | undefined,
+    moneda: Moneda = 'ARS',
+  ): Promise<CuentaDb> {
+    if (!cuentaId) return this.obtenerOCrearPrincipal(usuarioId, moneda);
+    const cuenta = await this.obtenerPropia(usuarioId, cuentaId);
+    exigirCuentaActiva(cuenta);
     return cuenta;
   }
 

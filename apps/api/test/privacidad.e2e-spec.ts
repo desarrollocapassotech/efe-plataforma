@@ -101,7 +101,8 @@ describe('Privacidad: términos, exportación, baja, recuperación y purga (e2e)
     };
     expect(e.usuario).toMatchObject({ id: a.id, email: a.email });
     expect(e.usuario).not.toHaveProperty('firebaseUid');
-    expect(e.cuentas).toHaveLength(1);
+    // "Mi plata" (cuenta principal, se crea al registrarse) + la creada en el test.
+    expect(e.cuentas).toHaveLength(2);
     expect(e.categorias.length).toBeGreaterThan(10);
     expect(e.movimientos).toEqual([expect.objectContaining({ monto: '150.50' })]);
     expect(e.tarjetas).toHaveLength(1);
@@ -160,7 +161,7 @@ describe('Privacidad: términos, exportación, baja, recuperación y purga (e2e)
     const res = await api(a).post('/me/restaurar').expect(200);
     expect(res.body).toMatchObject({ id: a.id });
     const cuentas = await api(a).get('/cuentas').expect(200);
-    expect(cuentas.body).toHaveLength(1);
+    expect(cuentas.body).toHaveLength(2); // Mi plata + Banco
     expect(
       await t.prisma.auditoria.count({ where: { usuarioId: a.id, accion: 'cuenta.restaurar' } }),
     ).toBe(1);

@@ -247,10 +247,13 @@ export type Compromisos = z.infer<typeof CompromisosSchema>;
 
 // --- Pagos de resumen ---------------------------------------------------------------
 
-/** POST /tarjetas/pagos. La cuenta tiene que ser de la misma moneda que el pago. */
+/**
+ * POST /tarjetas/pagos. La cuenta tiene que ser de la misma moneda que el pago. Sin cuentaId,
+ * la cuenta principal de esa moneda (se crea si no existe).
+ */
 export const CrearPagoResumenSchema = z.strictObject({
   tarjetaId: IdSchema,
-  cuentaId: IdSchema,
+  cuentaId: IdSchema.optional(),
   periodo: PeriodoSchema,
   monto: MontoSchema,
   moneda: MonedaSchema,

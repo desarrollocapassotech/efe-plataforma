@@ -1,12 +1,4 @@
-import {
-  ChevronRight,
-  LineChart,
-  LogOut,
-  Repeat,
-  Tags,
-  Wallet,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronRight, LineChart, LogOut, Repeat, Tags, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
@@ -16,12 +8,6 @@ import { useMe } from '../hooks';
 const NOMBRE_PLAN = { FREE: 'Gratis', PREMIUM: 'Premium', ASESORAMIENTO: 'Asesoramiento' } as const;
 
 const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIcon }[] = [
-  {
-    ruta: '/mas/cuentas',
-    titulo: 'Cuentas',
-    detalle: 'Efectivo, banco, billeteras',
-    icono: Wallet,
-  },
   {
     ruta: '/mas/categorias',
     titulo: 'Categorías',

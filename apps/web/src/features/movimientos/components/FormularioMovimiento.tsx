@@ -1,9 +1,8 @@
 import { esCero } from '@efe/shared/dinero';
 import { hoy as hoyAR } from '@efe/shared/fechas';
-import type { Categoria, Cuenta, Movimiento, TipoMovimiento } from '@efe/shared/schemas';
-import { ArrowLeftRight, CreditCard, Link2Off, Loader2, Repeat, Trash2 } from 'lucide-react';
+import type { Categoria, Movimiento, TipoMovimiento } from '@efe/shared/schemas';
+import { CreditCard, Link2Off, Loader2, Repeat, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PieFijo } from '@/components/ui/panel';
 import { useCrearRecurrencia } from '@/features/recurrencias/hooks';
-import { guardarPreferencia, leerPreferencia } from '@/lib/preferencias';
 import { cn } from '@/lib/utils';
 import { useActualizarMovimiento, useBorrarMovimiento, useCrearMovimiento } from '../hooks';
 import {
@@ -20,48 +18,33 @@ import {
   GrillaCategorias,
   OPCIONES_TIPO,
   Segmentado,
-  SelectorCuenta,
   SelectorFecha,
 } from './Selectores';
-
-export const PREFERENCIA_ULTIMA_CUENTA = 'ultimaCuenta';
-
-/** Cuenta por defecto: la última usada (si sigue activa) o la primera. */
-export function cuentaPorDefecto(cuentas: Cuenta[]): string | null {
-  const ultima = leerPreferencia(PREFERENCIA_ULTIMA_CUENTA);
-  return cuentas.find((c) => c.id === ultima)?.id ?? cuentas[0]?.id ?? null;
-}
 
 interface FormularioMovimientoProps {
   /** Alta (con el tipo inicial) o edición de un movimiento existente. */
   inicial: { tipo: TipoMovimiento } | Movimiento;
-  cuentas: Cuenta[];
   categorias: Categoria[];
   onListo: () => void;
-  onTransferir?: () => void;
   onConTarjeta?: () => void;
 }
 
 /**
  * Carga de un gasto o ingreso pensada para hacerse en dos toques: el monto ya está
- * enfocado, la cuenta y la fecha vienen elegidas (última usada, hoy) y la categoría es un
- * toque en la grilla. Lo opcional (nota, repetir) va al final.
+ * enfocado, la fecha viene elegida (hoy) y la categoría es un toque en la grilla. Lo
+ * opcional (nota, repetir) va al final. Sin cuentas ni moneda: todo va a la cuenta única en
+ * pesos (decisión de producto del 30/11/2026); la API la resuelve si no se manda cuentaId.
  */
 export function FormularioMovimiento({
   inicial,
-  cuentas,
   categorias,
   onListo,
-  onTransferir,
   onConTarjeta,
 }: FormularioMovimientoProps) {
   const existente = 'id' in inicial ? inicial : null;
   const [tipo, setTipo] = useState<TipoMovimiento>(inicial.tipo);
   const [monto, setMonto] = useState(existente?.monto ?? '');
   const [categoriaId, setCategoriaId] = useState<string | null>(existente?.categoria?.id ?? null);
-  const [cuentaId, setCuentaId] = useState<string | null>(
-    existente?.cuenta.id ?? cuentaPorDefecto(cuentas.filter((c) => !c.archivada)),
-  );
   const [fecha, setFecha] = useState(existente?.fecha ?? hoyAR());
   const [descripcion, setDescripcion] = useState(existente?.descripcion ?? '');
   const [repetir, setRepetir] = useState(false);
@@ -74,12 +57,10 @@ export function FormularioMovimiento({
   const borrar = useBorrarMovimiento();
   const guardando = crearRecurrencia.isPending || actualizar.isPending;
 
-  // Activas + (al editar) la cuenta/categoría actual aunque esté archivada.
-  const cuentasVisibles = cuentas.filter((c) => !c.archivada || c.id === existente?.cuenta.id);
+  // Activas + (al editar) la categoría actual aunque esté archivada.
   const categoriasVisibles = categorias.filter(
     (c) => c.tipo === tipo && (!c.archivada || c.id === existente?.categoria?.id),
   );
-  const cuenta = cuentas.find((c) => c.id === cuentaId) ?? null;
   const categoria = categorias.find((c) => c.id === categoriaId) ?? null;
   const nombreTipo = tipo === 'GASTO' ? 'gasto' : 'ingreso';
 
@@ -91,14 +72,13 @@ export function FormularioMovimiento({
   const guardar = async () => {
     setError(null);
     if (!monto || esCero(monto)) return setError('Poné cuánto fue.');
-    if (!cuenta) return setError('Elegí de qué cuenta.');
     const nota = descripcion.trim();
 
     if (existente) {
       try {
         await actualizar.mutateAsync({
           id: existente.id,
-          datos: { monto, cuentaId: cuenta.id, categoriaId, fecha, descripcion: nota || null },
+          datos: { monto, categoriaId, fecha, descripcion: nota || null },
         });
         toast.success('Cambios guardados');
         onListo();
@@ -108,14 +88,11 @@ export function FormularioMovimiento({
       return;
     }
 
-    guardarPreferencia(PREFERENCIA_ULTIMA_CUENTA, cuenta.id);
-
     if (repetir) {
       // Se crea la recurrencia: la API genera en el momento el movimiento de este mes.
       const dia = Number(fecha.slice(8, 10));
       try {
         await crearRecurrencia.mutateAsync({
-          cuentaId: cuenta.id,
           categoriaId,
           tipo,
           monto,
@@ -135,8 +112,7 @@ export function FormularioMovimiento({
 
     // Alta optimista: se cierra al toque y aparece en la lista; si falla, avisa.
     crear.mutate({
-      datos: { tipo, monto, cuentaId: cuenta.id, categoriaId, fecha, descripcion: nota || null },
-      cuenta: { id: cuenta.id, nombre: cuenta.nombre, tipo: cuenta.tipo, moneda: cuenta.moneda },
+      datos: { tipo, monto, categoriaId, fecha, descripcion: nota || null },
       categoria: categoria
         ? {
             id: categoria.id,
@@ -161,21 +137,6 @@ export function FormularioMovimiento({
       toast.error((e as Error).message);
     }
   };
-
-  if (cuentasVisibles.length === 0) {
-    return (
-      <div className="space-y-4 py-4 text-center">
-        <p className="text-sm text-muted-foreground">
-          Para cargar un {nombreTipo} primero necesitás una cuenta (efectivo, banco…).
-        </p>
-        <Button asChild className="w-full">
-          <Link to="/mas/cuentas" onClick={onListo}>
-            Crear una cuenta
-          </Link>
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -202,7 +163,7 @@ export function FormularioMovimiento({
           id="movimiento-monto"
           value={monto}
           onChange={setMonto}
-          moneda={cuenta?.moneda ?? 'ARS'}
+          moneda={existente?.moneda ?? 'ARS'}
           tamano="grande"
           autoFocus={!existente}
           invalido={error === 'Poné cuánto fue.'}
@@ -223,15 +184,6 @@ export function FormularioMovimiento({
           </p>
         )}
       </section>
-
-      {cuentasVisibles.length > 1 && (
-        <section className="space-y-2">
-          <h3 className="text-sm font-medium">
-            {tipo === 'GASTO' ? '¿Con qué pagaste?' : '¿Dónde entró?'}
-          </h3>
-          <SelectorCuenta cuentas={cuentasVisibles} valor={cuentaId} onChange={setCuentaId} />
-        </section>
-      )}
 
       <section className="space-y-2">
         <h3 className="text-sm font-medium">¿Cuándo?</h3>
@@ -277,7 +229,7 @@ export function FormularioMovimiento({
 
       <ErrorFormulario mensaje={error} />
 
-      {!existente && (onConTarjeta || onTransferir) && tipo === 'GASTO' && (
+      {!existente && onConTarjeta && tipo === 'GASTO' && (
         <div className="flex flex-col gap-1">
           {onConTarjeta && (
             <Button
@@ -287,16 +239,6 @@ export function FormularioMovimiento({
               onClick={onConTarjeta}
             >
               <CreditCard /> Fue con tarjeta de crédito
-            </Button>
-          )}
-          {onTransferir && cuentas.filter((c) => !c.archivada).length > 1 && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full text-muted-foreground"
-              onClick={onTransferir}
-            >
-              <ArrowLeftRight /> Pasar plata entre tus cuentas
             </Button>
           )}
         </div>
@@ -318,7 +260,7 @@ export function FormularioMovimiento({
             abierta={confirmarBorrar}
             onAbiertaChange={setConfirmarBorrar}
             titulo={`¿Eliminar este ${nombreTipo}?`}
-            mensaje="Se borra para siempre y el saldo de la cuenta se recalcula."
+            mensaje="Se borra para siempre."
             textoConfirmar="Eliminar"
             destructiva
             cargando={borrar.isPending}

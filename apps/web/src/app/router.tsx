@@ -5,7 +5,6 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RecuperarPage } from '@/features/auth/pages/RecuperarPage';
 import { RegistroPage } from '@/features/auth/pages/RegistroPage';
 import { CategoriasPage } from '@/features/categorias/pages/CategoriasPage';
-import { CuentasPage } from '@/features/cuentas/pages/CuentasPage';
 import { InicioPage } from '@/features/dashboard/pages/InicioPage';
 import { IndicadoresPage } from '@/features/indicadores/pages/IndicadoresPage';
 import { OnboardingPage } from '@/features/onboarding/pages/OnboardingPage';
@@ -60,7 +59,6 @@ export const router = createBrowserRouter([
           { path: '/objetivos', element: <ObjetivosPage /> },
           { path: '/objetivos/:id', element: <ObjetivoPage /> },
           { path: '/mas', element: <MasPage /> },
-          { path: '/mas/cuentas', element: <CuentasPage /> },
           { path: '/mas/categorias', element: <CategoriasPage /> },
           { path: '/mas/recurrentes', element: <RecurrentesPage /> },
           { path: '/mas/perfil', element: <PerfilPage /> },

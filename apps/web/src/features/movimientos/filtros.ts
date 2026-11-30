@@ -1,17 +1,19 @@
 import { esPeriodoValido, hoy, periodoDe, type Periodo } from '@efe/shared/fechas';
 
-export type TipoFiltro = 'GASTO' | 'INGRESO' | 'TRANSFERENCIA';
+export type TipoFiltro = 'GASTO' | 'INGRESO';
 
-/** Filtros de la lista de movimientos. Viven en la URL: se pueden compartir y volver atrás. */
+/**
+ * Filtros de la lista de movimientos. Viven en la URL: se pueden compartir y volver atrás.
+ * Sin filtro de cuenta: la web maneja una sola cuenta (decisión de producto del 30/11/2026).
+ */
 export interface FiltrosLista {
   mes: Periodo;
   tipo?: TipoFiltro;
-  cuentaId?: string;
   categoriaId?: string;
   q?: string;
 }
 
-const TIPOS: TipoFiltro[] = ['GASTO', 'INGRESO', 'TRANSFERENCIA'];
+const TIPOS: TipoFiltro[] = ['GASTO', 'INGRESO'];
 
 export function leerFiltros(sp: URLSearchParams, hoyFecha: string = hoy()): FiltrosLista {
   const mes = sp.get('mes');
@@ -19,7 +21,6 @@ export function leerFiltros(sp: URLSearchParams, hoyFecha: string = hoy()): Filt
   return {
     mes: mes && esPeriodoValido(mes) ? mes : periodoDe(hoyFecha),
     tipo: tipo && TIPOS.includes(tipo) ? tipo : undefined,
-    cuentaId: sp.get('cuenta') || undefined,
     categoriaId: sp.get('categoria') || undefined,
     q: sp.get('q')?.trim() || undefined,
   };
@@ -28,7 +29,6 @@ export function leerFiltros(sp: URLSearchParams, hoyFecha: string = hoy()): Filt
 export function aParametros(f: FiltrosLista): URLSearchParams {
   const sp = new URLSearchParams({ mes: f.mes });
   if (f.tipo) sp.set('tipo', f.tipo);
-  if (f.cuentaId) sp.set('cuenta', f.cuentaId);
   if (f.categoriaId) sp.set('categoria', f.categoriaId);
   if (f.q) sp.set('q', f.q);
   return sp;
@@ -40,4 +40,4 @@ export function linkMovimientos(f: FiltrosLista): string {
 }
 
 export const cantidadFiltros = (f: FiltrosLista) =>
-  [f.tipo, f.cuentaId, f.categoriaId, f.q].filter(Boolean).length;
+  [f.tipo, f.categoriaId, f.q].filter(Boolean).length;

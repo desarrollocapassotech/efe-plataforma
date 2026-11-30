@@ -1,6 +1,6 @@
 import { esCero } from '@efe/shared/dinero';
 import { hoy as hoyAR } from '@efe/shared/fechas';
-import type { Categoria, Cuenta, Recurrencia, TipoMovimiento } from '@efe/shared/schemas';
+import type { Categoria, Recurrencia, TipoMovimiento } from '@efe/shared/schemas';
 import { Loader2, Pause, Play, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -10,13 +10,11 @@ import { Confirmacion } from '@/components/ui/confirmacion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Panel } from '@/components/ui/panel';
-import { cuentaPorDefecto } from '@/features/movimientos/components/FormularioMovimiento';
 import {
   ErrorFormulario,
   GrillaCategorias,
   OPCIONES_TIPO,
   Segmentado,
-  SelectorCuenta,
 } from '@/features/movimientos/components/Selectores';
 import { useActualizarRecurrencia, useBorrarRecurrencia, useCrearRecurrencia } from '../hooks';
 
@@ -39,7 +37,6 @@ interface RecurrenciaPanelProps {
   abierto: boolean;
   onCerrar: () => void;
   recurrencia: Recurrencia | null;
-  cuentas: Cuenta[];
   categorias: Categoria[];
 }
 
@@ -70,7 +67,6 @@ export function RecurrenciaPanel({
 
 function Formulario({
   recurrencia,
-  cuentas,
   categorias,
   onListo,
 }: Omit<RecurrenciaPanelProps, 'abierto' | 'onCerrar'> & { onListo: () => void }) {
@@ -79,9 +75,6 @@ function Formulario({
   const [monto, setMonto] = useState(recurrencia?.monto ?? '');
   const [descripcion, setDescripcion] = useState(recurrencia?.descripcion ?? '');
   const [categoriaId, setCategoriaId] = useState<string | null>(recurrencia?.categoria?.id ?? null);
-  const [cuentaId, setCuentaId] = useState<string | null>(
-    recurrencia?.cuenta.id ?? cuentaPorDefecto(cuentas.filter((c) => !c.archivada)),
-  );
   const [anual, setAnual] = useState(recurrencia?.frecuencia === 'ANUAL');
   const [dia, setDia] = useState(String(recurrencia?.diaDelMes ?? Number(hoy.slice(8, 10))));
   const [mes, setMes] = useState(recurrencia?.mesDelAnio ?? Number(hoy.slice(5, 7)));
@@ -93,18 +86,15 @@ function Formulario({
   const borrar = useBorrarRecurrencia();
   const guardando = crear.isPending || actualizar.isPending;
 
-  const cuentasVisibles = cuentas.filter((c) => !c.archivada || c.id === recurrencia?.cuenta.id);
   const categoriasVisibles = categorias.filter(
     (c) => c.tipo === tipo && (!c.archivada || c.id === recurrencia?.categoria?.id),
   );
-  const cuenta = cuentas.find((c) => c.id === cuentaId);
 
   const guardar = async () => {
     setError(null);
     const diaNum = Number(dia);
     if (!monto || esCero(monto)) return setError('Poné el monto.');
     if (!descripcion.trim()) return setError('Poné un nombre, ej. "Alquiler".');
-    if (!cuenta) return setError('Elegí la cuenta.');
     if (!Number.isInteger(diaNum) || diaNum < 1 || diaNum > 31) {
       return setError('El día tiene que ser entre 1 y 31.');
     }
@@ -112,7 +102,6 @@ function Formulario({
       monto,
       descripcion: descripcion.trim(),
       categoriaId,
-      cuentaId: cuenta.id,
       frecuencia: anual ? ('ANUAL' as const) : ('MENSUAL' as const),
       diaDelMes: diaNum,
       mesDelAnio: anual ? mes : null,
@@ -190,7 +179,7 @@ function Formulario({
           id="recurrencia-monto"
           value={monto}
           onChange={setMonto}
-          moneda={cuenta?.moneda ?? 'ARS'}
+          moneda={recurrencia?.moneda ?? 'ARS'}
         />
       </div>
 
@@ -245,13 +234,6 @@ function Formulario({
             valor={categoriaId}
             onChange={setCategoriaId}
           />
-        </section>
-      )}
-
-      {cuentasVisibles.length > 1 && (
-        <section className="space-y-2">
-          <h3 className="text-sm font-medium">Cuenta</h3>
-          <SelectorCuenta cuentas={cuentasVisibles} valor={cuentaId} onChange={setCuentaId} />
         </section>
       )}
 
