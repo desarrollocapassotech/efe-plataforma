@@ -59,6 +59,16 @@
         "default": "./dist/features/index.cjs"
       }
     },
+    "./indicadores": {
+      "import": {
+        "types": "./dist/indicadores/index.d.ts",
+        "default": "./dist/indicadores/index.js"
+      },
+      "require": {
+        "types": "./dist/indicadores/index.d.cts",
+        "default": "./dist/indicadores/index.cjs"
+      }
+    },
     "./recurrencias": {
       "import": {
         "types": "./dist/recurrencias/index.d.ts",

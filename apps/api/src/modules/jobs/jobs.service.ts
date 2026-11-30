@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { AppException } from '../../common/errors/app.exception';
+import { IndicadoresService } from '../indicadores/indicadores.service';
 import { RecurrenciasService } from '../recurrencias/recurrencias.service';
 
 export interface ResultadoJob {
@@ -10,7 +11,7 @@ export interface ResultadoJob {
 
 /**
  * Jobs disparados por cron externo (GitHub Actions, ARCHITECTURE §8).
- * `indicadores` (5.1) y `purgar-cuentas` (7.1) se agregan en sus pasos.
+ * `purgar-cuentas` (7.1) se agrega en su paso.
  */
 @Injectable()
 export class JobsService {
@@ -18,9 +19,15 @@ export class JobsService {
 
   private readonly jobs: Record<string, () => Promise<Record<string, unknown>>> = {
     recurrencias: async () => ({ ...(await this.recurrencias.materializarTodas()) }),
+    indicadores: async () => ({ ...(await this.indicadores.ingestar()) }),
+    // Una sola vez al poner en marcha un entorno: 90 días de dólares y 24 meses de IPC.
+    'indicadores-historico': async () => ({ ...(await this.indicadores.cargarHistorico()) }),
   };
 
-  constructor(private readonly recurrencias: RecurrenciasService) {}
+  constructor(
+    private readonly recurrencias: RecurrenciasService,
+    private readonly indicadores: IndicadoresService,
+  ) {}
 
   async ejecutar(job: string): Promise<ResultadoJob> {
     const correr = this.jobs[job];
