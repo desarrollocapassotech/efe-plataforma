@@ -15,7 +15,8 @@ function tituloDe(pedido: PedidoCarga): string {
     case 'editar':
       return pedido.movimiento.tipo === 'GASTO' ? 'Editar gasto' : 'Editar ingreso';
     case 'compra':
-      return pedido.existente ? 'Editar compra con tarjeta' : 'Compra con tarjeta';
+      // Alta: mismo título que un gasto, se siente como un solo formulario.
+      return pedido.existente ? 'Editar compra con tarjeta' : 'Cargar';
   }
 }
 
@@ -97,9 +98,11 @@ function ContenidoCarga({
     return (
       <FormularioCompra
         existente={pedido.existente}
+        borrador={pedido.borrador}
         tarjetas={tarjetas.data}
         categorias={categorias.data}
         onListo={onListo}
+        onSinTarjeta={(borrador) => onCambiar({ modo: 'nuevo', tipo: 'GASTO', borrador })}
       />
     );
   }
@@ -107,9 +110,10 @@ function ContenidoCarga({
   return (
     <FormularioMovimiento
       inicial={pedido.modo === 'editar' ? pedido.movimiento : { tipo: pedido.tipo }}
+      borrador={pedido.modo === 'nuevo' ? pedido.borrador : undefined}
       categorias={categorias.data}
       onListo={onListo}
-      onConTarjeta={() => onCambiar({ modo: 'compra' })}
+      onConTarjeta={(borrador) => onCambiar({ modo: 'compra', borrador })}
     />
   );
 }

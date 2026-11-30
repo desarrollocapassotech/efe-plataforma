@@ -20,6 +20,7 @@ import {
 import { diaYMes, nombrePeriodo } from '@/lib/fechas-ui';
 import { guardarPreferencia, leerPreferencia } from '@/lib/preferencias';
 import { cn } from '@/lib/utils';
+import type { BorradorCarga } from '@/features/movimientos/carga-rapida-context';
 import { useActualizarCompra, useBorrarCompra, useCrearCompra } from '../hooks';
 import { totalDesdeCuota, vistaPrevia } from '../vista-previa';
 import { IconoTarjeta } from './IconoTarjeta';
@@ -35,9 +36,13 @@ export interface CompraExistente {
 
 interface FormularioCompraProps {
   existente?: CompraExistente;
+  /** Lo ya cargado en el formulario de gasto (monto, categoría, fecha, nota). */
+  borrador?: BorradorCarga;
   tarjetas: Tarjeta[];
   categorias: Categoria[];
   onListo: () => void;
+  /** Vuelve a "Efectivo o débito" llevando lo ya cargado. */
+  onSinTarjeta?: (borrador: BorradorCarga) => void;
 }
 
 /**
@@ -46,9 +51,11 @@ interface FormularioCompraProps {
  */
 export function FormularioCompra({
   existente,
+  borrador,
   tarjetas,
   categorias,
   onListo,
+  onSinTarjeta,
 }: FormularioCompraProps) {
   const activas = tarjetas.filter((t) => !t.archivada || t.id === existente?.tarjetaId);
   const ultima = leerPreferencia(PREFERENCIA_ULTIMA_TARJETA);
@@ -58,15 +65,21 @@ export function FormularioCompra({
     existente?.tarjetaId ?? activas.find((t) => t.id === ultima)?.id ?? activas[0]?.id ?? null,
   );
   const [modoMonto, setModoMonto] = useState<'TOTAL' | 'CUOTA'>('TOTAL');
-  const [monto, setMonto] = useState(c?.montoTotal ?? '');
+  const [monto, setMonto] = useState(c?.montoTotal ?? borrador?.monto ?? '');
   const [moneda, setMoneda] = useState<Moneda>(c?.moneda ?? 'ARS');
   const [cuotas, setCuotas] = useState(c?.cantidadCuotas ?? 1);
   const [otraCantidad, setOtraCantidad] = useState(
     c && !CUOTAS_RAPIDAS.includes(c.cantidadCuotas) ? String(c.cantidadCuotas) : '',
   );
-  const [categoriaId, setCategoriaId] = useState<string | null>(c?.categoria?.id ?? null);
-  const [fecha, setFecha] = useState(c?.fechaCompra ?? hoyAR());
-  const [descripcion, setDescripcion] = useState(c?.descripcion ?? '');
+  const [categoriaId, setCategoriaId] = useState<string | null>(
+    c?.categoria?.id ?? borrador?.categoriaId ?? null,
+  );
+  const [fecha, setFecha] = useState(c?.fechaCompra ?? borrador?.fecha ?? hoyAR());
+  const [descripcion, setDescripcion] = useState(c?.descripcion ?? borrador?.descripcion ?? '');
+  const volverSinTarjeta =
+    onSinTarjeta && !existente
+      ? () => onSinTarjeta({ monto, categoriaId, fecha, descripcion })
+      : undefined;
   const [error, setError] = useState<string | null>(null);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
 
@@ -137,6 +150,11 @@ export function FormularioCompra({
             Agregar tarjeta
           </Link>
         </Button>
+        {volverSinTarjeta && (
+          <Button variant="ghost" className="w-full" onClick={volverSinTarjeta}>
+            Fue en efectivo o débito
+          </Button>
+        )}
       </div>
     );
   }
@@ -157,6 +175,21 @@ export function FormularioCompra({
         void guardar();
       }}
     >
+      {volverSinTarjeta && (
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">¿Cómo pagaste?</h3>
+          <Segmentado
+            etiqueta="¿Cómo pagaste?"
+            opciones={[
+              { valor: 'CONTADO', nombre: 'Efectivo o débito' },
+              { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
+            ]}
+            valor="TARJETA"
+            onChange={(v) => v === 'CONTADO' && volverSinTarjeta()}
+          />
+        </section>
+      )}
+
       {activas.length > 1 && (
         <div
           role="radiogroup"
@@ -194,7 +227,7 @@ export function FormularioCompra({
           onChange={setMonto}
           moneda={moneda}
           tamano="grande"
-          autoFocus={!existente}
+          autoFocus={!existente && !borrador?.monto}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-2" role="radiogroup" aria-label="Moneda">

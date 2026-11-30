@@ -1,7 +1,7 @@
 import { esCero } from '@efe/shared/dinero';
 import { hoy as hoyAR } from '@efe/shared/fechas';
 import type { Categoria, Movimiento, TipoMovimiento } from '@efe/shared/schemas';
-import { CreditCard, Link2Off, Loader2, Repeat, Trash2 } from 'lucide-react';
+import { Link2Off, Loader2, Repeat, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { PieFijo } from '@/components/ui/panel';
 import { useCrearRecurrencia } from '@/features/recurrencias/hooks';
 import { cn } from '@/lib/utils';
+import type { BorradorCarga } from '../carga-rapida-context';
 import { useActualizarMovimiento, useBorrarMovimiento, useCrearMovimiento } from '../hooks';
 import {
   ErrorFormulario,
@@ -24,9 +25,12 @@ import {
 interface FormularioMovimientoProps {
   /** Alta (con el tipo inicial) o edición de un movimiento existente. */
   inicial: { tipo: TipoMovimiento } | Movimiento;
+  /** Lo ya cargado si se vuelve desde "Tarjeta de crédito". */
+  borrador?: BorradorCarga;
   categorias: Categoria[];
   onListo: () => void;
-  onConTarjeta?: () => void;
+  /** Pasa a compra con tarjeta llevando lo ya cargado. */
+  onConTarjeta?: (borrador: BorradorCarga) => void;
 }
 
 /**
@@ -37,16 +41,21 @@ interface FormularioMovimientoProps {
  */
 export function FormularioMovimiento({
   inicial,
+  borrador,
   categorias,
   onListo,
   onConTarjeta,
 }: FormularioMovimientoProps) {
   const existente = 'id' in inicial ? inicial : null;
   const [tipo, setTipo] = useState<TipoMovimiento>(inicial.tipo);
-  const [monto, setMonto] = useState(existente?.monto ?? '');
-  const [categoriaId, setCategoriaId] = useState<string | null>(existente?.categoria?.id ?? null);
-  const [fecha, setFecha] = useState(existente?.fecha ?? hoyAR());
-  const [descripcion, setDescripcion] = useState(existente?.descripcion ?? '');
+  const [monto, setMonto] = useState(existente?.monto ?? borrador?.monto ?? '');
+  const [categoriaId, setCategoriaId] = useState<string | null>(
+    existente?.categoria?.id ?? borrador?.categoriaId ?? null,
+  );
+  const [fecha, setFecha] = useState(existente?.fecha ?? borrador?.fecha ?? hoyAR());
+  const [descripcion, setDescripcion] = useState(
+    existente?.descripcion ?? borrador?.descripcion ?? '',
+  );
   const [repetir, setRepetir] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
@@ -170,6 +179,24 @@ export function FormularioMovimiento({
         />
       </div>
 
+      {!existente && onConTarjeta && tipo === 'GASTO' && (
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">¿Cómo pagaste?</h3>
+          {/* Elegir tarjeta pasa al formulario de compra con lo ya cargado. */}
+          <Segmentado
+            etiqueta="¿Cómo pagaste?"
+            opciones={[
+              { valor: 'CONTADO', nombre: 'Efectivo o débito' },
+              { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
+            ]}
+            valor="CONTADO"
+            onChange={(v) =>
+              v === 'TARJETA' && onConTarjeta({ monto, categoriaId, fecha, descripcion })
+            }
+          />
+        </section>
+      )}
+
       <section className="space-y-2">
         <h3 className="text-sm font-medium">{tipo === 'GASTO' ? '¿En qué?' : '¿De qué?'}</h3>
         {categoriasVisibles.length > 0 ? (
@@ -228,21 +255,6 @@ export function FormularioMovimiento({
       )}
 
       <ErrorFormulario mensaje={error} />
-
-      {!existente && onConTarjeta && tipo === 'GASTO' && (
-        <div className="flex flex-col gap-1">
-          {onConTarjeta && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full text-muted-foreground"
-              onClick={onConTarjeta}
-            >
-              <CreditCard /> Fue con tarjeta de crédito
-            </Button>
-          )}
-        </div>
-      )}
 
       {existente && (
         <>

@@ -504,3 +504,9 @@ Pedido de Elías después de probar el onboarding: "lo de la moneda quitalo, tod
   - **Sin transferencias** en la web (con una cuenta no hay entre qué pasar plata): se sacaron del "+", de la lista y de los filtros; se borró `FormularioTransferencia`. La API las conserva.
   - Sin "moneda principal" en Tu perfil. Inicio usa pesos por defecto (si hay datos en dólares, sigue el selector Pesos/Dólares). Objetivos arrancan en pesos (se puede elegir dólares para ahorrar en dólares, caso puntual).
 - Tests: e2e nuevo `cuenta-unica` (6: usuario nuevo con "Mi plata", movimiento y recurrencia sin cuenta, pago en dólares crea "Mis dólares" una sola vez, "Mi plata" archivada → se crea otra, cuenta explícita y aislamiento). Ajustados 6 e2e que contaban cuentas (ahora +1 por "Mi plata") y el unit del guard. Test del formulario: sin cuenta en el body y sin selector. **Suite e2e completa contra la rama `test` de Neon: 16 suites, 112 tests en verde** (verifica también lo hecho en la sesión remota, que había corrido contra un Postgres local).
+
+### Carga rápida: pasar a tarjeta sin cargar todo de nuevo (30/11/2026)
+
+- Problema reportado por Elías: "Fue con tarjeta de crédito" estaba al final del formulario de gasto y abría otro formulario vacío.
+- Ahora, en un gasto nuevo, **debajo del monto** aparece "¿Cómo pagaste? · Efectivo o débito / Tarjeta de crédito". Elegir tarjeta cambia al formulario de compra **llevando lo ya cargado** (monto, categoría, fecha y nota: `BorradorCarga` en `carga-rapida-context.ts`); la compra muestra el mismo selector con "Tarjeta de crédito" marcada y permite volver con lo que haya. Si no hay tarjetas cargadas, además de "Agregar tarjeta" ofrece "Fue en efectivo o débito". El panel sigue titulándose "Cargar".
+- Test nuevo `CambioATarjeta.test.tsx` (ida y vuelta conservando los datos).
