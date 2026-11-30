@@ -1,58 +1,40 @@
 import { z } from 'zod';
 import { CODIGOS_INDICADOR } from '../indicadores';
-import { FechaSchema, PeriodoSchema } from './base';
+import { FechaSchema } from './base';
 
 export const CodigoIndicadorSchema = z.enum(CODIGOS_INDICADOR);
 
-/** Un valor con su trazabilidad (ARCHITECTURE §1.6): fecha del dato y fuente siempre visibles. */
-export const DatoIndicadorSchema = z.object({
-  valor: z.string(),
-  /** Fecha a la que corresponde el dato (no la de obtención). */
+/** Último valor de un indicador, con el anterior para mostrar la variación. */
+export const ValorIndicadorSchema = z.object({
+  codigo: CodigoIndicadorSchema,
+  /** Fecha a la que corresponde el dato (el IPC: primer día del mes). */
   fecha: FechaSchema,
+  valor: z.string(),
   fuente: z.string(),
   urlFuente: z.string().nullable(),
+  /** Cuándo lo trajimos de la fuente. */
+  obtenidoEn: z.iso.datetime(),
+  anterior: z.object({ fecha: FechaSchema, valor: z.string() }).nullable(),
+  /** Variación % contra el anterior (dólares: día anterior; IPC: mes anterior). */
+  variacion: z.string().nullable(),
 });
-export type DatoIndicador = z.infer<typeof DatoIndicadorSchema>;
+export type ValorIndicador = z.infer<typeof ValorIndicadorSchema>;
 
-export const CASAS_DOLAR = ['oficial', 'mep', 'ccl'] as const;
-export type CasaDolar = (typeof CASAS_DOLAR)[number];
-
-export const DolarPanelSchema = z.object({
-  casa: z.enum(CASAS_DOLAR),
-  nombre: z.string(),
-  compra: DatoIndicadorSchema.nullable(),
-  venta: DatoIndicadorSchema.nullable(),
-  /** Variación % de la venta contra el valor anterior guardado (día hábil previo). */
-  variacionVenta: z.string().nullable(),
-  /** Brecha % contra el oficial (venta). null para el oficial. */
-  brecha: z.string().nullable(),
-});
-export type DolarPanel = z.infer<typeof DolarPanelSchema>;
+const CalculadoSchema = z.object({ valor: z.string(), fecha: FechaSchema });
 
 /** GET /indicadores (público). */
-export const PanelIndicadoresSchema = z.object({
-  dolares: z.array(DolarPanelSchema),
-  inflacion: z.object({
-    /** Último IPC mensual publicado, en %. */
-    mensual: DatoIndicadorSchema.extend({
-      periodo: PeriodoSchema,
-      /** Diferencia en puntos porcentuales contra el mes anterior. */
-      diferenciaPuntos: z.string().nullable(),
-    }).nullable(),
-    /** Acumulado del año calendario del último dato (enero a ese mes), en %. */
-    acumuladoAnio: z
-      .object({
-        valor: z.string(),
-        anio: z.number().int(),
-        hasta: PeriodoSchema,
-        meses: z.number().int(),
-      })
-      .nullable(),
-  }),
+export const IndicadoresSchema = z.object({
+  valores: z.array(ValorIndicadorSchema),
+  /** MEP venta / oficial venta − 1, en %. */
+  brechaMep: CalculadoSchema.nullable(),
+  /** CCL venta / oficial venta − 1, en %. */
+  brechaCcl: CalculadoSchema.nullable(),
+  /** IPC acumulado del año del último dato (enero a ese mes), en %. */
+  ipcAcumuladoAnio: CalculadoSchema.extend({ meses: z.number().int() }).nullable(),
 });
-export type PanelIndicadores = z.infer<typeof PanelIndicadoresSchema>;
+export type Indicadores = z.infer<typeof IndicadoresSchema>;
 
-/** GET /indicadores/:codigo/historico */
+/** GET /indicadores/:codigo/historico. Sin rango: los últimos 90 días (IPC: 24 meses). */
 export const HistoricoQuerySchema = z
   .object({ desde: FechaSchema.optional(), hasta: FechaSchema.optional() })
   .refine((d) => !d.desde || !d.hasta || d.desde <= d.hasta, {
@@ -61,28 +43,19 @@ export const HistoricoQuerySchema = z
   });
 export type HistoricoQuery = z.infer<typeof HistoricoQuerySchema>;
 
-export const HistoricoIndicadorSchema = z.object({
-  codigo: CodigoIndicadorSchema,
-  desde: FechaSchema,
-  hasta: FechaSchema,
-  puntos: z.array(z.object({ fecha: FechaSchema, valor: z.string(), fuente: z.string() })),
-});
-export type HistoricoIndicador = z.infer<typeof HistoricoIndicadorSchema>;
-
-// --- Admin -------------------------------------------------------------------------------
-
-export const FUENTE_CARGA_MANUAL = 'Carga manual EFE';
-
-/** PUT /admin/indicadores: corrige (o carga) el valor de un día. Queda auditado. */
-export const CorregirIndicadorSchema = z.strictObject({
-  codigo: CodigoIndicadorSchema,
+export const PuntoIndicadorSchema = z.object({
   fecha: FechaSchema,
-  /** Positivo, hasta 6 decimales (IPC puede ser negativo en deflación). */
-  valor: z.string().regex(/^-?\d{1,12}(\.\d{1,6})?$/, {
-    message: 'Valor inválido (número con hasta 6 decimales, ej. 1663.5)',
-  }),
+  valor: z.string(),
+  fuente: z.string(),
 });
-export type CorregirIndicador = z.infer<typeof CorregirIndicadorSchema>;
+
+export const HistoricoSchema = z.object({
+  codigo: CodigoIndicadorSchema,
+  puntos: z.array(PuntoIndicadorSchema),
+});
+export type Historico = z.infer<typeof HistoricoSchema>;
+
+// --- Admin ---------------------------------------------------------------------------
 
 export const ListarIndicadoresAdminQuerySchema = z.object({
   codigo: CodigoIndicadorSchema.optional(),
@@ -90,6 +63,16 @@ export const ListarIndicadoresAdminQuerySchema = z.object({
   hasta: FechaSchema.optional(),
 });
 export type ListarIndicadoresAdminQuery = z.infer<typeof ListarIndicadoresAdminQuerySchema>;
+
+/** PUT /admin/indicadores: corrige (o carga) a mano el valor de un día. */
+export const CorregirIndicadorSchema = z.strictObject({
+  codigo: CodigoIndicadorSchema,
+  fecha: FechaSchema,
+  valor: z.string().regex(/^-?\d{1,12}(\.\d{1,6})?$/, {
+    message: 'Valor inválido (número con hasta 6 decimales)',
+  }),
+});
+export type CorregirIndicador = z.infer<typeof CorregirIndicadorSchema>;
 
 export const IndicadorAdminSchema = z.object({
   id: z.string(),

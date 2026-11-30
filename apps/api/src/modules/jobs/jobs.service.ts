@@ -2,6 +2,7 @@ import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { AppException } from '../../common/errors/app.exception';
 import { IndicadoresService } from '../indicadores/indicadores.service';
 import { RecurrenciasService } from '../recurrencias/recurrencias.service';
+import { UsuariosService } from '../usuarios/usuarios.service';
 
 export interface ResultadoJob {
   job: string;
@@ -11,7 +12,8 @@ export interface ResultadoJob {
 
 /**
  * Jobs disparados por cron externo (GitHub Actions, ARCHITECTURE §8).
- * `purgar-cuentas` (7.1) se agrega en su paso.
+ * `indicadores-historico` es la carga inicial (se corre una vez a mano).
+ * `purgar-cuentas` borra las cuentas dadas de baja hace más de 30 días.
  */
 @Injectable()
 export class JobsService {
@@ -20,13 +22,16 @@ export class JobsService {
   private readonly jobs: Record<string, () => Promise<Record<string, unknown>>> = {
     recurrencias: async () => ({ ...(await this.recurrencias.materializarTodas()) }),
     indicadores: async () => ({ ...(await this.indicadores.ingestar()) }),
-    // Una sola vez al poner en marcha un entorno: 90 días de dólares y 24 meses de IPC.
-    'indicadores-historico': async () => ({ ...(await this.indicadores.cargarHistorico()) }),
+    'purgar-cuentas': async () => ({ ...(await this.usuarios.purgar()) }),
+    'indicadores-historico': async () => ({
+      ...(await this.indicadores.ingestar(this.indicadores.proveedoresHistoricos())),
+    }),
   };
 
   constructor(
     private readonly recurrencias: RecurrenciasService,
     private readonly indicadores: IndicadoresService,
+    private readonly usuarios: UsuariosService,
   ) {}
 
   async ejecutar(job: string): Promise<ResultadoJob> {

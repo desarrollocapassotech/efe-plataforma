@@ -1,7 +1,8 @@
 import Decimal from 'decimal.js';
-import { dinero, esCero, type ValorDinero } from '../dinero';
+import { aString2Decimales, comparar, dinero, dividir, esCero, type ValorDinero } from '../dinero';
 
-/** Catálogo de indicadores (ARCHITECTURE §7). */
+// Indicadores económicos (ARCHITECTURE §7): códigos y cálculos derivados.
+
 export const CODIGOS_INDICADOR = [
   'DOLAR_OFICIAL_COMPRA',
   'DOLAR_OFICIAL_VENTA',
@@ -13,58 +14,44 @@ export const CODIGOS_INDICADOR = [
 ] as const;
 export type CodigoIndicador = (typeof CODIGOS_INDICADOR)[number];
 
-export const esCodigoIndicador = (valor: string): valor is CodigoIndicador =>
-  (CODIGOS_INDICADOR as readonly string[]).includes(valor);
+export const esCodigoIndicador = (v: string): v is CodigoIndicador =>
+  (CODIGOS_INDICADOR as readonly string[]).includes(v);
 
-/** Precisión con la que se guardan los indicadores: Decimal(18, 6). */
-const DECIMALES_INDICADOR = 6;
-const a6 = (d: Decimal) => {
-  const r = d.toDecimalPlaces(DECIMALES_INDICADOR, Decimal.ROUND_HALF_UP);
-  return r.isZero() ? '0' : r.toFixed();
-};
-const a2 = (d: Decimal) => {
-  const r = d.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-  return r.isZero() ? '0.00' : r.toFixed(2);
-};
+/** Fuente de las correcciones hechas a mano desde el admin. */
+export const FUENTE_MANUAL = 'Carga manual EFE';
 
 /**
- * Brecha de un dólar paralelo contra el oficial, en %: brecha('1663', '1625') → "2.34".
- * Se calcula sobre la venta (lo que paga quien compra dólares). null si el oficial es cero.
+ * Brecha de un dólar contra el oficial, en %: brecha('1500', '1000') → "50.00".
+ * Se calcula con los precios de venta. null si el oficial es cero.
  */
-export function brecha(paralelo: ValorDinero, oficial: ValorDinero): string | null {
+export function brecha(dolar: ValorDinero, oficial: ValorDinero): string | null {
   if (esCero(oficial)) return null;
-  return a2(dinero(paralelo).dividedBy(dinero(oficial)).minus(1).times(100));
+  return aString2Decimales(dividir(dolar, oficial).minus(1).times(100));
 }
 
 /**
- * Inflación mensual en % a partir de dos niveles consecutivos del índice (IPC base
- * dic-2016 del INDEC): (actual / anterior − 1) × 100, con 6 decimales.
- * inflacionDesdeIndices('12785.9321', '12514.1508') → "2.171792".
+ * Inflación acumulada a partir de las mensuales (en %): producto de (1 + m/100) − 1.
+ * ipcAcumulado(['2', '3']) → "5.06". Lista vacía → "0.00".
  */
-export function inflacionDesdeIndices(actual: ValorDinero, anterior: ValorDinero): string {
-  if (esCero(anterior)) throw new RangeError('El índice anterior no puede ser cero');
-  return a6(dinero(actual).dividedBy(dinero(anterior)).minus(1).times(100));
-}
-
-/**
- * Inflación acumulada en % componiendo las mensuales (en %):
- * (Π (1 + m/100) − 1) × 100, con 2 decimales. Lista vacía → "0.00".
- * inflacionAcumulada(['2', '3']) → "5.06".
- */
-export function inflacionAcumulada(mensuales: ValorDinero[]): string {
+export function ipcAcumulado(mensuales: ValorDinero[]): string {
   const factor = mensuales.reduce<Decimal>(
     (acc, m) => acc.times(dinero(m).dividedBy(100).plus(1)),
     dinero(1),
   );
-  return a2(factor.minus(1).times(100));
+  return aString2Decimales(factor.minus(1).times(100));
 }
 
-/** Diferencia en puntos porcentuales entre dos tasas (en %), con 2 decimales: 2.2 vs 1.9 → "0.30". */
-export function diferenciaEnPuntos(actual: ValorDinero, anterior: ValorDinero): string {
-  return a2(dinero(actual).minus(dinero(anterior)));
+/**
+ * Valor de un indicador como string decimal con hasta 6 decimales (lo que guarda la
+ * columna `Decimal(18, 6)`), a partir del número que manda una fuente externa.
+ */
+export function valorIndicador(valor: number | string): string {
+  if (typeof valor === 'number' && !Number.isFinite(valor)) {
+    throw new RangeError(`Valor de indicador inválido: ${valor}`);
+  }
+  const d = dinero(valor);
+  return d.toDecimalPlaces(6, Decimal.ROUND_HALF_UP).toFixed();
 }
 
-/** Normaliza un valor numérico externo a string con hasta 6 decimales (para Decimal(18, 6)). */
-export function valorIndicador(valor: ValorDinero): string {
-  return a6(dinero(valor));
-}
+/** true si el valor es positivo (un precio de 0 o negativo es un dato roto). */
+export const esPrecioValido = (valor: ValorDinero) => comparar(valor, 0) > 0;

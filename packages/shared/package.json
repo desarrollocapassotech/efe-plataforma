@@ -59,16 +59,6 @@
         "default": "./dist/features/index.cjs"
       }
     },
-    "./indicadores": {
-      "import": {
-        "types": "./dist/indicadores/index.d.ts",
-        "default": "./dist/indicadores/index.js"
-      },
-      "require": {
-        "types": "./dist/indicadores/index.d.cts",
-        "default": "./dist/indicadores/index.cjs"
-      }
-    },
     "./recurrencias": {
       "import": {
         "types": "./dist/recurrencias/index.d.ts",
@@ -107,6 +97,36 @@
       "require": {
         "types": "./dist/objetivos/index.d.cts",
         "default": "./dist/objetivos/index.cjs"
+      }
+    },
+    "./indicadores": {
+      "import": {
+        "types": "./dist/indicadores/index.d.ts",
+        "default": "./dist/indicadores/index.js"
+      },
+      "require": {
+        "types": "./dist/indicadores/index.d.cts",
+        "default": "./dist/indicadores/index.cjs"
+      }
+    },
+    "./privacidad": {
+      "import": {
+        "types": "./dist/privacidad/index.d.ts",
+        "default": "./dist/privacidad/index.js"
+      },
+      "require": {
+        "types": "./dist/privacidad/index.d.cts",
+        "default": "./dist/privacidad/index.cjs"
+      }
+    },
+    "./asesoramiento": {
+      "import": {
+        "types": "./dist/asesoramiento/index.d.ts",
+        "default": "./dist/asesoramiento/index.js"
+      },
+      "require": {
+        "types": "./dist/asesoramiento/index.d.cts",
+        "default": "./dist/asesoramiento/index.cjs"
       }
     }
   },

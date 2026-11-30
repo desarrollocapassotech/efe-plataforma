@@ -5,12 +5,14 @@ import { defineConfig } from 'tsup';
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
+    'asesoramiento/index': 'src/asesoramiento/index.ts',
     'categorias/index': 'src/categorias/index.ts',
     'dinero/index': 'src/dinero/index.ts',
     'fechas/index': 'src/fechas/index.ts',
     'features/index': 'src/features/index.ts',
     'indicadores/index': 'src/indicadores/index.ts',
     'objetivos/index': 'src/objetivos/index.ts',
+    'privacidad/index': 'src/privacidad/index.ts',
     'recurrencias/index': 'src/recurrencias/index.ts',
     'schemas/index': 'src/schemas/index.ts',
     'tarjetas/index': 'src/tarjetas/index.ts',

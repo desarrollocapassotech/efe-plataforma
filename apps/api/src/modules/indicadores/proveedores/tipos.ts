@@ -1,31 +1,29 @@
 import type { CodigoIndicador } from '@efe/shared/indicadores';
 
-/** Un dato listo para guardar: upsert por (codigo, fecha). */
-export interface ValorIndicador {
+/** Un dato tal como lo entrega una fuente, ya mapeado a nuestros códigos. */
+export interface ValorExterno {
   codigo: CodigoIndicador;
-  /** Fecha a la que corresponde el dato (YYYY-MM-DD). IPC: primer día del mes. */
+  /** YYYY-MM-DD: día del dato (IPC: primer día del mes). */
   fecha: string;
-  /** Decimal con hasta 6 decimales. */
+  /** String decimal con hasta 6 decimales. */
   valor: string;
   fuente: string;
   urlFuente: string | null;
 }
 
-/**
- * Una fuente externa de indicadores (ARCHITECTURE §7). Cada adaptador valida la respuesta
- * con zod: si el formato cambia, falla de forma explícita y se conserva el último valor.
- */
+/** Un adaptador por fuente (ARCHITECTURE §7). */
 export interface ProveedorIndicadores {
   readonly nombre: string;
-  obtener(): Promise<ValorIndicador[]>;
+  obtener(): Promise<ValorExterno[]>;
 }
 
-export class ErrorProveedor extends Error {
+/** La fuente no respondió, respondió con error o cambió el formato. */
+export class ErrorFuente extends Error {
   constructor(
-    readonly proveedor: string,
+    readonly fuente: string,
     mensaje: string,
   ) {
-    super(`${proveedor}: ${mensaje}`);
-    this.name = 'ErrorProveedor';
+    super(`${fuente}: ${mensaje}`);
+    this.name = 'ErrorFuente';
   }
 }

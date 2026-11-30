@@ -1,7 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { hoy, sumarDias } from '@efe/shared/fechas';
-import { brecha, inflacionAcumulada, inflacionDesdeIndices } from '@efe/shared/indicadores';
 import request from 'supertest';
 import {
   type AppDePrueba,
@@ -15,284 +13,212 @@ import {
 const SECRETO = 'secreto-de-jobs-para-los-e2e-de-efe-plataforma';
 const fixture = (nombre: string): unknown =>
   JSON.parse(readFileSync(resolve(__dirname, 'fixtures/indicadores', nombre), 'utf8'));
-const responder = (cuerpo: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(cuerpo), {
-      status,
-      headers: { 'Content-Type': 'application/json' },
-    }),
-  );
 
-/** Fuentes externas simuladas con respuestas reales guardadas. `caidas` responde 503. */
-function simularFuentes(caidas: string[] = []) {
-  return jest.spyOn(globalThis, 'fetch').mockImplementation((entrada) => {
-    const url = String(entrada);
-    if (caidas.some((c) => url.includes(c))) return responder({ error: 'caída' }, 503);
-    if (url.startsWith('https://dolarapi.com/v1/dolares'))
-      return responder(fixture('dolarapi-dolares.json'));
-    if (url.includes('apis.datos.gob.ar')) return responder(fixture('series-ipc-niveles.json'));
-    if (url.includes('finanzas/indices/inflacion'))
-      return responder(fixture('argentinadatos-inflacion.json'));
-    if (url.includes('cotizaciones/dolares/')) {
-      const casa = url.split('/').at(-1)!;
-      // Histórico relativo a hoy: uno fuera de los 90 días y dos adentro.
-      return responder(
-        [-100, -10, -1].map((d) => ({
-          casa,
-          compra: 1000 + d,
-          venta: 1100 + d,
-          fecha: sumarDias(hoy(), d),
-        })),
-      );
-    }
-    throw new Error(`fetch inesperado en el test: ${url}`);
-  });
+interface IndicadoresRes {
+  valores: {
+    codigo: string;
+    fecha: string;
+    valor: string;
+    fuente: string;
+    anterior: { fecha: string; valor: string } | null;
+    variacion: string | null;
+  }[];
+  brechaMep: { valor: string; fecha: string } | null;
+  brechaCcl: { valor: string; fecha: string } | null;
+  ipcAcumuladoAnio: { valor: string; fecha: string; meses: number } | null;
+}
+interface IngestaRes {
+  proveedores: { nombre: string; ok: boolean; error?: string }[];
+  creados: number;
+  actualizados: number;
+  manualesConservados: number;
 }
 
-/** IPC mensual esperado a partir de los niveles del fixture (mismo cálculo de @efe/shared). */
-function ipcEsperado() {
-  const { data } = fixture('series-ipc-niveles.json') as { data: [string, number][] };
-  return data.slice(1).map(([f, v], i) => ({
-    periodo: f.slice(0, 7),
-    valor: inflacionDesdeIndices(String(v), String(data[i]![1])),
-  }));
-}
-
+/**
+ * Los fixtures usan fechas de 2099 para que estos datos sean siempre "los últimos" en la
+ * base de tests compartida, y se borran al final.
+ */
 describe('Indicadores (e2e)', () => {
   let t: AppDePrueba;
-  let usuario: UsuarioDePrueba;
   let admin: UsuarioDePrueba;
+  let usuario: UsuarioDePrueba;
+  let fetchMock: jest.SpyInstance;
+  /** Respuesta simulada por host; `null` = la fuente está caída. */
+  let respuestas: Record<string, unknown>;
 
-  const job = (nombre = 'indicadores') =>
-    request(t.server)
-      .post(`/api/v1/internal/jobs/${nombre}`)
-      .set('X-Jobs-Secret', SECRETO)
-      .expect(200);
-  const panel = async () => (await request(t.server).get('/api/v1/indicadores').expect(200)).body;
+  const correrJob = (job = 'indicadores') =>
+    request(t.server).post(`/api/v1/internal/jobs/${job}`).set('X-Jobs-Secret', SECRETO);
+  const resumen = async () =>
+    (await request(t.server).get('/api/v1/indicadores').expect(200)).body as IndicadoresRes;
+  const valor = (r: IndicadoresRes, codigo: string) => r.valores.find((v) => v.codigo === codigo);
+  const limpiar = () =>
+    t.prisma.indicador.deleteMany({ where: { fecha: { gte: fecha('2099-01-01') } } });
 
   beforeAll(async () => {
     process.env.JOBS_SECRET = SECRETO;
     t = await crearAppDePrueba();
-    // La tabla es global (no por usuario): en la base de tests arranca vacía.
-    await t.prisma.indicador.deleteMany({});
-    usuario = await crearUsuario(t.server, 'ind-usuario');
-    admin = await crearUsuario(t.server, 'ind-admin');
+    admin = await crearUsuario(t.server, 'indicadores-admin');
+    usuario = await crearUsuario(t.server, 'indicadores-usuario');
     await t.prisma.usuario.update({ where: { id: admin.id }, data: { rol: 'ADMIN' } });
+    await limpiar();
+    // Las fuentes externas se simulan: el e2e no sale a internet.
+    const fetchReal = global.fetch;
+    fetchMock = jest.spyOn(global, 'fetch').mockImplementation(async (entrada, init) => {
+      const url = String(entrada instanceof Request ? entrada.url : entrada);
+      const host = new URL(url).host;
+      if (!(host in respuestas)) return fetchReal(entrada, init);
+      const cuerpo = respuestas[host];
+      if (cuerpo === null) return new Response('caída', { status: 503 });
+      return new Response(JSON.stringify(cuerpo), { status: 200 });
+    });
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  beforeEach(() => {
+    respuestas = {
+      'dolarapi.com': fixture('dolarapi.json'),
+      'apis.datos.gob.ar': fixture('series-ipc.json'),
+      'api.argentinadatos.com': fixture('argentinadatos-inflacion.json'),
+    };
+  });
 
   afterAll(async () => {
-    await t.prisma.indicador.deleteMany({});
+    fetchMock.mockRestore();
+    await limpiar();
     await t.prisma.auditoria.deleteMany({ where: { actorId: admin.id } });
-    await borrarUsuarios(t.prisma, [usuario, admin]);
+    await borrarUsuarios(t.prisma, [admin, usuario]);
     await t.app.close();
   });
 
-  it('el panel es público y sin datos devuelve todo en null', async () => {
-    const p = await panel();
-    expect(p.dolares.map((d: { casa: string }) => d.casa)).toEqual(['oficial', 'mep', 'ccl']);
-    expect(p.dolares.every((d: { venta: unknown }) => d.venta === null)).toBe(true);
-    expect(p.inflacion).toEqual({ mensual: null, acumuladoAnio: null });
-  });
+  it('el job ingesta dólares e IPC; GET /indicadores es público y calcula brechas e IPC acumulado', async () => {
+    await request(t.server).post('/api/v1/internal/jobs/indicadores').expect(401);
 
-  it('el job guarda dólares (DolarApi) e IPC (Series de Tiempo) y el panel calcula brecha e inflación', async () => {
-    simularFuentes();
-    const res = await job();
-    expect(res.body).toMatchObject({ job: 'indicadores', guardados: 18, manualesRespetados: 0 });
-    expect(res.body.proveedores.every((p: { ok: boolean }) => p.ok)).toBe(true);
+    const job = (await correrJob().expect(200)).body as IngestaRes;
+    expect(job.proveedores.every((p) => p.ok)).toBe(true);
+    expect(job.creados).toBe(9); // 6 dólares + 3 meses de IPC
 
-    // Un día anterior para la variación diaria.
-    await t.prisma.indicador.create({
-      data: {
-        codigo: 'DOLAR_MEP_VENTA',
-        fecha: fecha('2026-11-26'),
-        valor: '1650',
-        fuente: 'DolarApi (dolarhoy.com)',
-      },
+    // Sin Authorization: es público.
+    const r = await resumen();
+    expect(valor(r, 'DOLAR_OFICIAL_VENTA')).toMatchObject({
+      fecha: '2099-03-10',
+      valor: '1050',
+      fuente: 'DolarApi (dolarhoy.com)',
+      anterior: null,
+      variacion: null,
     });
-    await job(); // invalida el cache
-
-    const p = await panel();
-    const [oficial, mep, ccl] = p.dolares;
-    expect(oficial).toMatchObject({
-      casa: 'oficial',
-      nombre: 'Oficial',
-      venta: {
-        valor: '1625',
-        fecha: '2026-11-27',
-        fuente: 'DolarApi (dolarhoy.com)',
-        urlFuente: 'https://dolarapi.com',
-      },
-      compra: { valor: '1575' },
-      brecha: null,
-    });
-    expect(mep).toMatchObject({
-      venta: { valor: '1663' },
-      brecha: brecha('1663', '1625'),
-      variacionVenta: '0.79', // (1663 − 1650) / 1650
-    });
-    expect(ccl.brecha).toBe('7.97');
-
-    const ipc = ipcEsperado();
-    const octubre = ipc.at(-1)!;
-    const septiembre = ipc.at(-2)!;
-    expect(p.inflacion.mensual).toMatchObject({
-      valor: octubre.valor,
-      periodo: '2026-10',
-      fecha: '2026-10-01',
+    expect(valor(r, 'IPC_MENSUAL')).toMatchObject({
+      fecha: '2099-03-01',
+      valor: '3.7',
       fuente: 'INDEC vía datos.gob.ar',
+      anterior: { fecha: '2099-02-01', valor: '2.4' },
+      variacion: '54.17',
     });
-    expect(p.inflacion.mensual.diferenciaPuntos).toBe(
-      (Number(octubre.valor) - Number(septiembre.valor)).toFixed(2),
+    expect(r.brechaMep).toEqual({ valor: '12.43', fecha: '2099-03-10' });
+    expect(r.brechaCcl).toEqual({ valor: '15.00', fecha: '2099-03-10' });
+    expect(r.ipcAcumuladoAnio).toEqual({ valor: '8.52', fecha: '2099-03-01', meses: 3 });
+  });
+
+  it('correr el job dos veces no duplica', async () => {
+    const job = (await correrJob().expect(200)).body as IngestaRes;
+    expect(job).toMatchObject({ creados: 0, actualizados: 0 });
+    expect(await t.prisma.indicador.count({ where: { fecha: { gte: fecha('2099-01-01') } } })).toBe(
+      9,
     );
-    const delAnio = ipc.filter((m) => m.periodo.startsWith('2026'));
-    expect(p.inflacion.acumuladoAnio).toEqual({
-      valor: inflacionAcumulada(delAnio.map((m) => m.valor)),
-      anio: 2026,
-      hasta: '2026-10',
-      meses: 10,
-    });
   });
 
-  it('cache de 5 minutos: un cambio directo en la base no se ve hasta invalidar', async () => {
-    await t.prisma.indicador.update({
-      where: { codigo_fecha: { codigo: 'DOLAR_OFICIAL_VENTA', fecha: fecha('2026-11-27') } },
-      data: { valor: '9999' },
-    });
-    expect((await panel()).dolares[0].venta.valor).toBe('1625');
-    simularFuentes();
-    await job(); // vuelve a 1625 desde la fuente e invalida
-    expect((await panel()).dolares[0].venta.valor).toBe('1625');
-  });
-
-  it('histórico por código, en orden; código desconocido → 404; rango inválido → 400', async () => {
-    const res = await request(t.server)
-      .get('/api/v1/indicadores/DOLAR_MEP_VENTA/historico?desde=2026-11-01&hasta=2026-11-30')
-      .expect(200);
-    expect(res.body).toMatchObject({
-      codigo: 'DOLAR_MEP_VENTA',
-      desde: '2026-11-01',
-      hasta: '2026-11-30',
-    });
-    expect(
-      res.body.puntos.map((x: { fecha: string; valor: string }) => [x.fecha, x.valor]),
-    ).toEqual([
-      ['2026-11-26', '1650'],
-      ['2026-11-27', '1663'],
+  it('fuente caída: el job sigue con las otras, conserva el último valor y el IPC usa el respaldo', async () => {
+    respuestas['dolarapi.com'] = null;
+    respuestas['apis.datos.gob.ar'] = null;
+    const job = (await correrJob().expect(200)).body as IngestaRes;
+    expect(job.proveedores).toEqual([
+      expect.objectContaining({
+        nombre: 'DolarApi',
+        ok: false,
+        error: 'DolarApi: respondió HTTP 503',
+      }),
+      expect.objectContaining({ ok: true }),
     ]);
-    const ipc = await request(t.server)
-      .get('/api/v1/indicadores/IPC_MENSUAL/historico?desde=2026-01-01&hasta=2026-12-31')
+    // Los valores del IPC pasan a la fuente de respaldo (mismos números).
+    expect(job.actualizados).toBe(3);
+    const r = await resumen();
+    expect(valor(r, 'DOLAR_OFICIAL_VENTA')?.valor).toBe('1050');
+    expect(valor(r, 'IPC_MENSUAL')?.fuente).toBe('ArgentinaDatos');
+  });
+
+  it('histórico por código; código inexistente → 404', async () => {
+    const h = await request(t.server)
+      .get('/api/v1/indicadores/IPC_MENSUAL/historico?desde=2099-01-01&hasta=2099-12-31')
       .expect(200);
-    expect(ipc.body.puntos).toHaveLength(10);
+    expect(h.body).toEqual({
+      codigo: 'IPC_MENSUAL',
+      puntos: [
+        { fecha: '2099-01-01', valor: '2.2', fuente: 'ArgentinaDatos' },
+        { fecha: '2099-02-01', valor: '2.4', fuente: 'ArgentinaDatos' },
+        { fecha: '2099-03-01', valor: '3.7', fuente: 'ArgentinaDatos' },
+      ],
+    });
+    await request(t.server).get('/api/v1/indicadores/DOLAR_BLUE/historico').expect(404);
+  });
 
-    expect(
-      (await request(t.server).get('/api/v1/indicadores/DOLAR_BLUE_VENTA/historico').expect(404))
-        .body.error.code,
-    ).toBe('INDICADOR_DESCONOCIDO');
+  it('admin: corrige un valor (auditado) y la ingesta no lo pisa; un usuario común no puede', async () => {
+    const correccion = { codigo: 'DOLAR_MEP_VENTA', fecha: '2099-03-10', valor: '1190' };
     await request(t.server)
-      .get('/api/v1/indicadores/IPC_MENSUAL/historico?desde=2026-12-01&hasta=2026-01-01')
-      .expect(400);
-  });
-
-  it('si DolarApi está caída el job no falla y se conservan los últimos valores', async () => {
-    simularFuentes(['dolarapi.com']);
-    const res = await job();
-    const dolarapi = res.body.proveedores.find((p: { nombre: string }) => p.nombre === 'DolarApi');
-    expect(dolarapi).toMatchObject({
-      ok: false,
-      valores: 0,
-      error: expect.stringMatching(/HTTP 503/),
-    });
-    expect((await panel()).dolares[1].venta.valor).toBe('1663');
-  });
-
-  it('si Series de Tiempo falla, el IPC sale de ArgentinaDatos', async () => {
-    simularFuentes(['apis.datos.gob.ar']);
-    const res = await job();
-    expect(res.body.proveedores.every((p: { ok: boolean }) => p.ok)).toBe(true);
-    const octubre = await t.prisma.indicador.findUniqueOrThrow({
-      where: { codigo_fecha: { codigo: 'IPC_MENSUAL', fecha: fecha('2026-10-01') } },
-    });
-    expect(octubre).toMatchObject({ fuente: 'ArgentinaDatos (INDEC)' });
-    expect(octubre.valor.toString()).toBe('2.2');
-  });
-
-  it('admin: corrige un valor, queda auditado, se ve en el panel y la ingesta no lo pisa', async () => {
-    const cuerpo = { codigo: 'DOLAR_MEP_VENTA', fecha: '2026-11-27', valor: '1700.5' };
-    // Sin login → 401; usuario común → 403.
-    await request(t.server).put('/api/v1/admin/indicadores').send(cuerpo).expect(401);
-    expect(
-      (
-        await request(t.server)
-          .put('/api/v1/admin/indicadores')
-          .set('Authorization', usuario.auth)
-          .send(cuerpo)
-          .expect(403)
-      ).body.error.code,
-    ).toBe('PROHIBIDO');
+      .put('/api/v1/admin/indicadores')
+      .set('Authorization', usuario.auth)
+      .send(correccion)
+      .expect(403);
+    await request(t.server).put('/api/v1/admin/indicadores').send(correccion).expect(401);
 
     const res = await request(t.server)
       .put('/api/v1/admin/indicadores')
       .set('Authorization', admin.auth)
-      .send(cuerpo)
+      .send(correccion)
       .expect(200);
-    expect(res.body).toMatchObject({
-      codigo: 'DOLAR_MEP_VENTA',
-      fecha: '2026-11-27',
-      valor: '1700.5',
-      fuente: 'Carga manual EFE',
-    });
+    expect(res.body).toMatchObject({ ...correccion, fuente: 'Carga manual EFE' });
 
-    const audit = await t.prisma.auditoria.findFirstOrThrow({
+    const auditoria = await t.prisma.auditoria.findFirstOrThrow({
       where: { actorId: admin.id, accion: 'admin.corregir_indicador' },
     });
-    expect(audit.datos).toMatchObject({
+    expect(auditoria.datos).toMatchObject({
       codigo: 'DOLAR_MEP_VENTA',
-      valorAnterior: '1663',
-      valorNuevo: '1700.5',
+      anterior: { valor: '1180.5', fuente: 'DolarApi (dolarhoy.com)' },
+      nuevo: '1190',
     });
 
-    expect((await panel()).dolares[1].venta).toMatchObject({
-      valor: '1700.5',
-      fuente: 'Carga manual EFE',
-    });
+    // El cache se invalida con la corrección.
+    expect(valor(await resumen(), 'DOLAR_MEP_VENTA')?.valor).toBe('1190');
 
-    simularFuentes();
-    const ingesta = await job();
-    expect(ingesta.body.manualesRespetados).toBe(1);
-    expect((await panel()).dolares[1].venta.valor).toBe('1700.5');
+    const job = (await correrJob().expect(200)).body as IngestaRes;
+    expect(job.manualesConservados).toBe(1);
+    expect(valor(await resumen(), 'DOLAR_MEP_VENTA')?.valor).toBe('1190');
 
     const lista = await request(t.server)
-      .get('/api/v1/admin/indicadores?codigo=DOLAR_MEP_VENTA')
+      .get('/api/v1/admin/indicadores?codigo=DOLAR_MEP_VENTA&desde=2099-01-01')
       .set('Authorization', admin.auth)
       .expect(200);
-    expect(lista.body[0]).toMatchObject({ fecha: '2026-11-27', fuente: 'Carga manual EFE' });
-
-    for (const malo of [
-      { ...cuerpo, valor: 'mil' },
-      { ...cuerpo, codigo: 'DOLAR_BLUE_VENTA' },
-      { ...cuerpo, fecha: '2026-02-30' },
-    ]) {
-      await request(t.server)
-        .put('/api/v1/admin/indicadores')
-        .set('Authorization', admin.auth)
-        .send(malo)
-        .expect(400);
-    }
+    expect(lista.body).toEqual([
+      expect.objectContaining({ valor: '1190', fuente: 'Carga manual EFE' }),
+    ]);
+    await request(t.server)
+      .get('/api/v1/admin/indicadores')
+      .set('Authorization', usuario.auth)
+      .expect(403);
   });
 
-  it('job de carga histórica: solo los últimos 90 días de dólares y el IPC', async () => {
-    simularFuentes();
-    const res = await job('indicadores-historico');
-    expect(res.body.proveedores.every((p: { ok: boolean }) => p.ok)).toBe(true);
-    const oficial = await t.prisma.indicador.findMany({
-      where: { codigo: 'DOLAR_OFICIAL_VENTA', fuente: 'ArgentinaDatos' },
-      orderBy: { fecha: 'asc' },
+  it('variación contra el día anterior', async () => {
+    respuestas['dolarapi.com'] = (
+      fixture('dolarapi.json') as { fechaActualizacion: string; venta: number | null }[]
+    ).map((c) => ({
+      ...c,
+      fechaActualizacion: '2099-03-11T18:00:00.000Z',
+      venta: c.venta === null ? null : c.venta * 1.02,
+    }));
+    await correrJob().expect(200);
+    const oficial = valor(await resumen(), 'DOLAR_OFICIAL_VENTA');
+    expect(oficial).toMatchObject({
+      fecha: '2099-03-11',
+      valor: '1071',
+      anterior: { fecha: '2099-03-10', valor: '1050' },
+      variacion: '2.00',
     });
-    expect(oficial.map((o) => o.fecha.toISOString().slice(0, 10))).toEqual([
-      sumarDias(hoy(), -10),
-      sumarDias(hoy(), -1),
-    ]);
   });
 });

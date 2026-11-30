@@ -43,23 +43,23 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 
 ## Fase 5 — Indicadores económicos (Módulo 4)
 
-- [ ] 5.1 Fuentes e ingesta
-- [ ] 5.2 Web: panel de indicadores
+- [x] 5.1 Fuentes e ingesta
+- [x] 5.2 Web: panel de indicadores
 
 ## Fase 6 — Admin: módulos de la plataforma
 
-- [ ] 6.1 Usuarios, métricas, auditoría e indicadores en el admin
+- [x] 6.1 Usuarios, métricas, auditoría e indicadores en el admin
 
 ## Fase 7 — Seguridad, privacidad y cumplimiento
 
-- [ ] 7.1 Auditoría, límites y datos del usuario
+- [x] 7.1 Auditoría, límites y datos del usuario
 
 ## Fase 8 — Deploy a producción
 
-- [ ] 8.1 CI
-- [ ] 8.2 API en Render
-- [ ] 8.3 Web y admin en Firebase Hosting
-- [ ] 8.4 Smoke test de producción
+- [x] 8.1 CI
+- [ ] 8.2 API en Render (archivos listos; falta lo manual)
+- [ ] 8.3 Web y admin en Firebase Hosting (archivos listos; falta lo manual)
+- [ ] 8.4 Smoke test de producción (script listo; falta correrlo)
 
 ## Fase 9 — Migrar datos de `gastos`
 
@@ -72,7 +72,7 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 
 ## Fase 11 — Migrar el admin de Firestore a la API
 
-- [ ] 11.1 Modelos y API de asesoramiento
+- [x] 11.1 Modelos y API de asesoramiento
 - [ ] 11.2 Script de migración Firestore → Postgres
 - [ ] 11.3 Admin contra la API
 
@@ -347,11 +347,97 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 - Tests nuevos (web): promedio de gastos y fondo sugerido (2). Total web: 48.
 - Revisado en Chromium a 360 px con la API simulada. Falta probar contra la API real y en el celular.
 
-### 5.1 Fuentes e ingesta (solo investigación)
+### 5.1 Fuentes e ingesta
 
-- Propuesta de fuentes en `docs/fuentes-indicadores.md`: DolarApi para el oficial, el MEP y el CCL; Series de Tiempo de datos.gob.ar (INDEC) para el IPC, con ArgentinaDatos de respaldo y para el histórico inicial. Incluye endpoints, formato, límites (DolarApi pide como máximo una consulta cada 3 horas por serie), términos (cita obligatoria; el uso comercial no está explícito) y 4 preguntas para confirmar.
-- **No se implementó la ingesta**: el plan pide que Elías confirme las fuentes primero. El paso queda sin marcar.
-- La red de la sesión bloqueaba los hosts de las tres fuentes. Lo verificado sale de sus repos de GitHub; el resto (rutas exactas, formato del JSON, ID de la serie del IPC) está marcado "a verificar" y tiene los `curl` para correr en local.
+- **Investigación**: `docs/fuentes-indicadores.md`. Elías confirmó la propuesta tal cual: DolarApi para el oficial, el MEP y el CCL; Series de Tiempo de datos.gob.ar (INDEC) para el IPC, con ArgentinaDatos de respaldo; cada 3 horas.
+- **Shared**: `@efe/shared/indicadores` (subpath nuevo) con `CODIGOS_INDICADOR`, `brecha()`, `ipcAcumulado()` (compuesto, no sumado), `valorIndicador()` (hasta 6 decimales) y `FUENTE_MANUAL`. Schemas en `schemas/indicadores.ts`. 4 tests.
+- **API** (`modules/indicadores`):
+  - Adaptadores: `ProveedorDolarApi`, `ProveedorSeriesTiempo`, `ProveedorInflacionArgentinaDatos` (respaldo del IPC) y `ProveedorHistoricoDolaresArgentinaDatos`, más `ProveedorConRespaldo`. `ClienteHttp`: `fetch` nativo con timeout de 10 s y validación zod (`ErrorFuente` si la fuente no responde, responde con error o cambia el formato). Sin dependencias nuevas.
+  - `ingestar()`: `Promise.allSettled`, guarda por `(codigo, fecha)` sin duplicar, conserva las correcciones manuales y reporta las fallas al logger. **Sentry no está instalado todavía** (Fase 8): cuando se configure, `reportarFalla` es el único lugar a cambiar.
+  - Jobs `indicadores` e **`indicadores-historico`**: la carga inicial del plan (punto 7) quedó como job y no como script suelto, para reusar la app, la validación y el secreto de jobs. Se corre una vez con `curl -X POST -H "X-Jobs-Secret: …" <api>/api/v1/internal/jobs/indicadores-historico`.
+  - `GET /indicadores` (público): último valor de cada código con fecha, fuente, `obtenidoEn`, valor anterior y variación %; brecha MEP y CCL; IPC acumulado del año. `GET /indicadores/:codigo/historico?desde&hasta` (público; por defecto 90 días, y 24 meses para el IPC). Cache en memoria de 5 minutos, invalidado al ingestar o corregir. Los dos últimos valores por código salen con una sola consulta (`ROW_NUMBER()` en SQL).
+  - `GET /admin/indicadores?codigo&desde&hasta` y `PUT /admin/indicadores` (`@Roles('ADMIN')`): corrección manual con fuente "Carga manual EFE", registrada en `auditoria` (valor anterior y nuevo, IP). La ingesta no pisa esos valores.
+- **Tests**: unit de los proveedores con fixtures guardados en `test/fixtures/indicadores` (8 tests: mapeo, fechas en Argentina, fracción → %, nulls, cambio de formato, HTTP de error, sin conexión, timeout y respaldo). e2e `indicadores.e2e-spec.ts` (6 tests) con las fuentes simuladas: ingesta, cálculos, idempotencia, fuente caída (conserva el último valor; el IPC pasa al respaldo), histórico, corrección manual auditada que la ingesta no pisa, permisos (401/403) y variación diaria. Suite completa: 83 verdes.
+- **Sin verificar contra las fuentes reales**: la red de la sesión bloquea los tres hosts. Los fixtures siguen el formato documentado. **Primera prueba en local**: correr `pnpm --filter @efe/api dev`, después el job `indicadores` y revisar que todos los proveedores den `ok: true`. Si alguno dice "cambió el formato", el mensaje indica el campo; hay que ajustar el schema zod del adaptador y el fixture. Lo que más conviene confirmar es el ID de la serie del IPC (`148.3_INIVELNAL_DICI_M_26`).
+- Pendientes: el cron del job va en `jobs.yml` (paso 8.3, con el horario de ARCHITECTURE §8). El índice duplicado de `indicadores` (nota del 1.4) sigue ahí. Confirmar con el autor de DolarApi el uso comercial.
+
+### 5.2 Web: panel de indicadores
+
+- **`/indicadores`, pública y privada a la vez**: sin sesión se ve con un encabezado propio (logo + "Ingresar") y una invitación "Crear mi cuenta". Con sesión se ve dentro de la app (`AppLayout` acepta `children` para esto), con flecha a Más. Ruta de primer nivel en el router, fuera de `RequiereSesion` y `SoloPublico`.
+- Una tarjeta por indicador, en este orden: MEP (el que más se mira), oficial y CCL. Cada una con venta grande, compra, variación contra el día anterior (flecha, **sin rojo/verde**: que el dólar suba no es bueno ni malo para todos), brecha contra el oficial para MEP y CCL, una línea corta de qué es cada dólar, un mini gráfico de 30 días y **fecha del dato + fuente** (con link a la fuente). Inflación: último mes, mes anterior, acumulada del año, mini gráfico de 12 meses, fuente INDEC. Al pie, la aclaración de que es información de referencia y no una recomendación de inversión.
+- Mini gráficos con un SVG propio (`Sparkline`, sin Recharts: es solo la forma de la serie y no hace falta cargar la librería). El punto final va en HTML para que no se deforme.
+- **Inicio**: widget "Dólar e inflación" con MEP, oficial, brecha y la última inflación, con la fecha y la fuente.
+- **Más**: acceso "Dólar e inflación".
+- `formatearPorcentaje` ("3,7 %") con tests. Test de la página sin sesión (datos, fecha y fuente, invitación). Total web: 50.
+- Revisado en Chromium a 360 px con la API simulada. Falta verlo con los datos reales (después del primer job de indicadores) y en el celular.
+
+### 6.1 Usuarios, métricas, auditoría e indicadores en el admin
+
+- **API** (`modules/admin`, todo con `@Roles('ADMIN')`; schemas en `@efe/shared/schemas/admin.ts`):
+  - `GET /admin/usuarios`: búsqueda por email o nombre, plan, rol, activos en los últimos N días, registro desde/hasta, `incluirEliminados`; orden por registro, último acceso, email, nombre o plan (desempate por email); cada usuario con la **cantidad** de movimientos (`groupBy`).
+  - `GET /admin/usuarios/:id`: **solo contadores** (cuentas, movimientos, recurrentes, tarjetas, compras, objetivos), nunca montos.
+  - `PATCH /admin/usuarios/:id/plan` `{ plan, motivo? }`: auditado (`admin.cambiar_plan`, con plan anterior, nuevo, motivo e IP).
+  - `GET /admin/metricas`: usuarios, activos 7/30 días, con al menos un movimiento, % con onboarding completo, registros y movimientos cargados por día (30 días, en días de Argentina, con `GROUP BY` en SQL y ceros donde no hubo nada) y uso por módulo (con tarjetas, objetivos y recurrentes). **Decisión**: las métricas cuentan solo usuarios con rol `USUARIO` y sin baja (los admins y las cuentas eliminadas distorsionan los números).
+  - `GET /admin/auditoria`: filtro por acción, usuario (afectado o actor), fechas; paginado. Trae el email del usuario y del actor (la tabla no tiene relaciones, así sobrevive a usuarios borrados: aparecen como "(eliminado)").
+  - **Distinto a ARCHITECTURE §6**: el admin pagina **por página** (`pagina`, `limite`, `total`) y no por cursor, porque sus tablas ordenan por cualquier columna y muestran el total. La web sigue con cursor.
+- e2e `admin.e2e-spec.ts` (5 tests): 401/403 para no admins en todos los endpoints, búsqueda, filtros, orden y paginación, detalle solo con contadores, cambio de plan auditado (y el usuario ve el plan nuevo en `/me`), métricas. Suite completa: 88 verdes.
+- **Admin** (`apps/admin`), cuatro secciones nuevas en el menú, después de Facturas: **Usuarios plataforma** (`/platform-users`), **Métricas** (`/metrics`), **Indicadores** (`/indicators`) y **Auditoría** (`/audit`). Siguen el patrón de listados de `apps/admin/CLAUDE.md`: `PageHeader`, filtros en una tarjeta con Buscar (borrador vs aplicados), badges removibles, tabla con `SortableHead` (en Usuarios y Auditoría el orden lo resuelve la API), badges de ancho fijo, acciones con íconos (ojo → `Sheet` lateral, después las específicas), tarjetas en móvil con select de orden, y estados de carga/error/vacío dentro de la tarjeta.
+  - Usuarios plataforma: tabla con registro, email, nombre, plan, último acceso y movimientos; marcas "Admin" y "Baja" en la línea del email. Panel con los contadores y la aclaración de privacidad. "Cambiar plan" (ícono de suscripción, el mismo de Planes) abre un `AlertDialog` con plan y motivo. El email se muestra porque es el identificador del usuario de la app (la regla de no mostrar contacto es para los clientes de asesoramiento).
+  - Métricas: cifras en una grilla con bordes finos (`gap-px bg-border`) y dos gráficos de barras de una serie (30 días) con tooltip y "Ver los números". Usa Recharts (ya era dependencia del admin) y el token validado `--chart-ingresos`.
+  - Indicadores: valores guardados con filtros por indicador y fechas, origen "Automático"/"Manual", panel con la fuente y la URL, "Corregir valor" y "Cargar valor" (`PUT /admin/indicadores`, con la aclaración de que queda auditado y la ingesta no lo pisa).
+  - Auditoría: fecha, acción (badge), hecho por, usuario afectado y entidad; panel con IP y los datos en JSON.
+  - Cliente HTTP nuevo `src/lib/api-efe.ts` (como `faktia.ts`: ID token de Firebase, reintento con token refrescado si responde 401, mensaje claro si el usuario no es ADMIN en la API). Config: **`VITE_API_URL`** (agregada a `apps/admin/.env.example`; hay que sumarla al `.env` local del admin). `@efe/shared` pasa a ser dependencia del admin (`workspace:*`) para reusar tipos y códigos sin duplicarlos.
+- Revisado en Chromium con la API simulada (desktop y móvil): listado y panel de usuarios, métricas, indicadores en móvil. Falta probarlo contra la API real con el usuario admin del seed.
+
+### 7.1 Auditoría, límites y datos del usuario
+
+- **Auditoría**: `AuditoriaService` global (`common/auditoria`) con códigos estables (`cuenta.eliminar`, `cuenta.restaurar`, `cuenta.purgar`, `usuario.exportar`, `usuario.aceptar_terminos`, `admin.cambiar_plan`, `admin.corregir_indicador`) e IP. Se escribe dentro de la transacción de la acción. Admin e indicadores pasaron a usarlo. **Distinto al plan**: llamadas explícitas al servicio en vez de un decorador `@Auditar` (cada acción necesita datos distintos: plan anterior, valor anterior; un interceptor no los tiene).
+- **Límites**: `@Throttle` 3 por hora en `GET /me/exportar` y `DELETE /me`; 60/min en los controllers admin (`common/auth/limites.ts`). Ojo: el throttler cuenta **por IP y por ruta**.
+- **`GET /me/exportar`**: JSON con usuario (sin `firebaseUid`), cuentas, categorías, movimientos, transferencias, recurrencias, tarjetas (con cierres), compras (con cuotas), pagos, objetivos (con aportes), perfiles y suscripciones, con `Content-Disposition` de descarga. Se arma en memoria (alcanza para los volúmenes de una persona; anotado pasar a streaming si crece).
+- **`DELETE /me`** `{ confirmacion: "ELIMINAR" }`: marca `eliminadoEn`, audita y revoca los refresh tokens de Firebase (`CuentasFirebase`, con implementación de prueba en los e2e). Si Firebase falla, la baja queda igual (las sesiones vencen en 1 h) y se loguea. Con la cuenta dada de baja, todo responde 403 `CUENTA_ELIMINADA` con `details.purgaEn`, salvo **`POST /me/restaurar`** (decorador `@PermitirCuentaEliminada`).
+- **Job `purgar-cuentas`**: a los 30 días (`DIAS_PARA_PURGAR`) borra el usuario en Firebase y después en Postgres (cascada) y deja la fila de auditoría. Si Firebase falla, se reintenta al día siguiente.
+- **Términos**: migración **`20261128120000_terminos_usuario`** (`terminosVersion`, `terminosAceptadosEn` en `usuarios`), generada con `prisma migrate diff` contra una base sombra local. `TERMINOS_VERSION = '2026-11-borrador'` en shared; `POST /me/terminos` (solo acepta la versión vigente). Web: checkbox obligatorio en el registro (también antes de "Continuar con Google"), y al entrar, si `me.terminosVersion` no es la vigente, pantalla "Antes de seguir" (si se tildó en el registro, se registra sola). Así también se vuelve a pedir cuando cambie la versión. `/terminos` y `/privacidad` públicas, renderizan `apps/web/src/legal/*.md` con un renderer de Markdown mínimo propio (`components/Markdown.tsx`, sin dependencia). **Los textos son placeholders marcados como BORRADOR: los tiene que entregar EFE.**
+- **Web**: Más → **Tu perfil** (`/mas/perfil`): nombre, moneda principal, "Descargar mis datos" (JSON), fecha de aceptación de términos y **Eliminar mi cuenta** (doble confirmación: botón → panel con qué pasa → escribir ELIMINAR). Pantalla "Tu cuenta está programada para eliminarse" con la fecha de purga y **Recuperar mi cuenta**.
+- **Sentry** en API (`@sentry/node`), web y admin (`@sentry/react`), versión 11.20: solo con `SENTRY_DSN` / `VITE_SENTRY_DSN`. Limpieza de PII en `beforeSend`/`beforeBreadcrumb` con `ocultarDatosSensibles`/`limpiarProfundo` (`@efe/shared/privacidad`, con tests): emails y montos fuera; usuario solo por id; sin IP, cookies, headers ni bodies. La API reporta los 500 desde el filtro global y las fallas de fuentes de indicadores. En el navegador se carga con import dinámico (chunk aparte). Dependencias nuevas: `@sentry/node` (API: el SDK oficial para Node; `@sentry/nestjs` agrega módulos que no hacen falta porque ya hay un filtro global) y `@sentry/react` (web y admin).
+- **Tests**: e2e `privacidad.e2e-spec.ts` (6: términos, exportación completa y solo propia, límite de 3 por hora, baja con confirmación y revocación, recuperación, purga a los 30 días con auditoría que sobrevive) y **`aislamiento.e2e-spec.ts`** (3: el genérico que recorre los 25 endpoints con id usando recursos de otro usuario y espera 404, crear con recursos ajenos, listados). Suite: 97 e2e verdes. Web: registro con términos (3) y Markdown (1).
+- **Revisión de endpoints que no filtran por `usuarioId`** (punto 9): solo los que corresponde por diseño: `GET /health` y `GET /indicadores*` (públicos, datos de mercado), `POST /internal/jobs/:job` (secreto de jobs; procesan todos los usuarios) y `/admin/*` (rol ADMIN; los usuarios solo con contadores). Todos los demás filtran por el usuario del token (lo verifica el test genérico).
+- Pendiente: textos legales definitivos (EFE); el DSN de Sentry (paso 0.5/8.2); `jobs.yml` con `purgar-cuentas` diario (8.3). El bundle inicial de la web pasa los 500 kB sin comprimir (148 kB gzip) con todas las secciones: conviene cargar las rutas con `lazy()` en la Fase 8.
+
+### 8.1 CI
+
+- `.github/workflows/ci.yml` en PR y push a `main`, con dos jobs: **archivos prohibidos** (`scripts/verificar-archivos-prohibidos.sh`: falla si hay versionado un `.env` que no sea `.env.example`, un `*.keystore`/`*.jks` o una service account de Firebase) y **CI**: `pnpm install --frozen-lockfile` (con cache de pnpm, Node de `.nvmrc`), `format:check`, `turbo lint typecheck test build`, **migraciones al día** (`prisma migrate diff --from-migrations --to-schema-datamodel --exit-code` contra una base sombra del servicio) y **e2e de la API** contra un servicio `postgres:18` (el `.env.test` se arma en el runner con la URL del servicio: no hay secretos).
+- Primer run en GitHub (commit `36f1c6f`): **verde** en los dos jobs, incluidos los e2e y el chequeo de migraciones.
+
+### 8.2 API en Render (parte del repo)
+
+- `render.yaml` (Blueprint): web service `efe-api`, plan Starter, **región Virginia** (la más cercana a Neon São Paulo entre las de Render: Oregon, Ohio, Virginia, Frankfurt, Singapur; conviene confirmarlo en el dashboard al crear), build con Turbo, `prisma migrate deploy` como pre-deploy, health check, auto-deploy desde `main`, variables con `sync: false` para los secretos.
+- `docs/DEPLOY.md`: qué cargar a mano en Render (variables de Neon **producción**, Firebase, CORS, `JOBS_SECRET`, Sentry), primer deploy, seed de admins y carga inicial de indicadores. **No se tocó Render ni Neon.**
+
+### 8.3 Web y admin en Firebase Hosting (parte del repo)
+
+- `firebase.json` en la raíz, multi-sitio: targets `web` → `apps/web/dist` y `admin` → `apps/admin/dist`, rewrite SPA, cache de un año para `/assets/**` (con hash) y `no-cache` para `index.html`, `sw.js`, `registerSW.js` y el manifest. Headers: `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y una **CSP en modo `Report-Only`** (permite Firebase Auth/Firestore/Storage, `*.onrender.com` para la API y Faktia, Sentry, Google Fonts). **Decisión**: Report-Only al principio para no romper nada en producción; cuando la consola no muestre avisos, pasarla a `Content-Security-Policy` (checklist en `docs/SMOKE.md`). Cuando haya dominio propio de la API, sumarlo a `connect-src`.
+- `.firebaserc`: proyecto `efecapitaladmin`, targets `web` → `efe-web`, `admin` → `efe-admin`. El `firebase.json`/`.firebaserc` viejos de `apps/admin` quedan sin uso (el deploy actual sale del repo viejo); borrarlos cuando se migre el deploy.
+- `deploy-web.yml` y `deploy-admin.yml`: en push a `main` con cambios en la app, `packages/**`, el lockfile o `firebase.json` (y a mano), build con las `VITE_*` de GitHub Secrets y `FirebaseExtended/action-hosting-deploy@v0` al canal `live`. `jobs.yml`: `recurrencias` 03:00 ART, `purgar-cuentas` 04:00 ART, `indicadores` 10/13/16/19 h ART en días hábiles (UTC en el cron), más ejecución manual eligiendo el job (incluye `indicadores-historico`); `curl -f` con reintentos.
+- **Seguro**: los tres workflows tienen `if: vars.DEPLOY_HABILITADO == 'true'`. Hasta que Elías cree esa variable en el repo, un push a `main` **no despliega nada ni llama a la API** (el admin de producción sigue saliendo del repo viejo). Secrets a cargar: `FIREBASE_SERVICE_ACCOUNT_HOSTING`, `VITE_API_URL`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_WEB_APP_ID`, `VITE_FAKTIA_API_URL`, `VITE_FAKTIA_APP_URL`, `VITE_SENTRY_DSN_WEB`, `VITE_SENTRY_DSN_ADMIN`, `API_URL`, `API_JOBS_SECRET`.
+- `apps/admin/.env.example` suma `VITE_SENTRY_DSN`.
+
+### 8.4 Smoke test (parte del repo)
+
+- `docs/SMOKE.md` (checklist manual de web, admin, CSP y jobs) y `scripts/smoke.ts` (Node 22, sin dependencias): health con base, login por REST de Firebase, `/me`, crear cuenta, gasto, tarjeta y compra en 3 cuotas (verifica las 3 cuotas), resumen de la tarjeta, resumen del mes, indicadores, y después borra todo lo creado. Sale con 1 si algo falla. Probado en seco (sin credenciales reporta las fallas). **No se corrió contra producción**: no hay producción desplegada ni credenciales en esta sesión (y no corresponde que estén).
+
+### Fases 9 y 10: bloqueadas (no se hicieron)
+
+- **9.1 Migración de `gastos`**: necesita leer el código de `../../gastos` (no está en esta sesión remota) y una service account del proyecto Firebase `mis-gastos-mes`. Se hace en local con `--add-dir ../../gastos`.
+- **10.1 Perfil de inversor**: el plan dice frenar si no existe `docs/perfil-inversor-v1.md` con el cuestionario de Flor (preguntas, opciones, puntajes por eje y perfiles). No existe. La 10.2 además necesita la decisión #8 (proveedor de IA).
+
+### 11.1 Modelos y API de asesoramiento
+
+- **Schema**: los modelos de ARCHITECTURE §5.3 tal cual (`ClienteAsesoramiento`, `Broker`, `ClienteBroker`, `PlanAsesoramiento`, `ServicioAsesoramiento`, `SuscripcionAsesoramiento`, `MontoSuscripcion`, enum `PerfilRiesgo`), más la **relación** `ClienteAsesoramiento.usuario → Usuario` (§5.3 tenía el `usuarioId` sin relación; con `onDelete: SetNull`, si se purga el usuario el cliente queda). Migración **`20261128150000_asesoramiento`** (7 tablas), generada con `prisma migrate diff` y verificada sin diferencias pendientes; **sin aplicar en develop**.
+- **`@efe/shared/asesoramiento`** (subpath nuevo, 11 tests): las reglas de `apps/admin/src/lib/{suscripciones,clientes,brokers}.ts` (mes vencido, monto vigente por historial, `conNuevoMonto`, facturable, activa, atrasado, baja hoy, asignar plan, baja lógica, normalización de brokers con alias y acentos) **con montos como string decimal** (el admin hoy usa `number`) y el mes en curso como parámetro (el admin usaba `new Date()` local). Se agregó `errorSuscripcion` para validar una suscripción completa. El admin sigue con su propia copia hasta el 11.3 (lee Firestore con números); ahí pasa a usar esta.
+- **API** `modules/asesoramiento` (`@Roles('ADMIN')`, 60/min), bajo `/admin/asesoramiento`: clientes (listar con filtros por texto, estado, broker, plan y perfil; ver; crear; editar con brokers; deshabilitar con baja de la suscripción al mes vencido; habilitar sin reactivarla; `PUT :id/suscripcion` completa; `PUT :id/usuario` para vincular con un usuario de la plataforma, que le pone plan ASESORAMIENTO y queda en auditoría como `admin.vincular_cliente`), brokers (nombre único sin mayúsculas, renombrar sin batch, no se borra con clientes), planes (CRUD, asignar a varios clientes con reporte de omitidos, nuevo precio aplicado solo a los tildados) y servicios. Cada cliente trae su suscripción con `montoActual`, `activa` y `atrasado` calculados en shared.
+- **Decisiones**: los clientes y brokers **nuevos** (creados desde la API) tienen `faktiaReferencia` = UUID / `broker:<uuid>` (los migrados del 11.2 conservan el id de Firestore, que es lo que Faktia ya conoce). Listados sin paginación (decenas de clientes). Borrar un plan deja a sus clientes con monto propio (`planId` → null).
+- e2e `asesoramiento.e2e-spec.ts` (9 tests): solo ADMIN, brokers, clientes con filtros, broker con clientes, asignar plan y precio a los tildados (el otro queda atrasado), suscripción inválida, deshabilitar/habilitar, vincular usuario (plan ASESORAMIENTO, auditoría, usuario ya vinculado) y servicios. Suite completa: 106 e2e verdes.
+- **Pendiente**: 11.2 (script Firestore → Postgres: necesita la service account de `efecapitaladmin` y probar contra datos reales; **crítico conservar `faktiaReferencia`**) y 11.3 (admin contra la API, con prueba de facturación contra Faktia de homologación). No se hicieron en esta sesión.
 
 ---
 
@@ -364,7 +450,12 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 - 3.2 API de tarjetas, compras, resúmenes, compromisos y pagos.
 - 3.3 Web: tarjetas.
 - 4.1 Objetivos (shared + API + web).
-- 5.1: solo la investigación de fuentes (`docs/fuentes-indicadores.md`), sin implementar.
+- 5.1 Fuentes e ingesta de indicadores (después de que Elías confirmara las fuentes).
+- 5.2 Web: panel de indicadores (`/indicadores`, pública y privada) y widget en el inicio.
+- 6.1 Admin: usuarios de la plataforma, métricas, indicadores y auditoría (API + 4 secciones del admin).
+- 7.1 Seguridad y privacidad: auditoría, límites, exportar/eliminar/recuperar cuenta, purga, términos y Sentry.
+- 11.1 Modelos y API de asesoramiento (Fases 9 y 10 bloqueadas por falta de acceso y de definiciones).
+- 8.1 CI en GitHub Actions. 8.2, 8.3 y 8.4: todo lo que vive en el repo (`render.yaml`, `firebase.json`, `.firebaserc`, workflows de deploy y jobs desactivados por `DEPLOY_HABILITADO`, `docs/DEPLOY.md`, `docs/SMOKE.md`, `scripts/smoke.ts`); faltan los pasos manuales.
 
 Todo está en `main`, un commit (o dos en el 3.1) por paso.
 
@@ -387,7 +478,8 @@ Todo está en `main`, un commit (o dos en el 3.1) por paso.
 - Unit: shared 144, web 48, API sin cambios.
 
 ### Migraciones
-- **Ninguna nueva.** Los modelos de tarjetas, cuotas, pagos y objetivos ya estaban en el schema.
+- **`20261128150000_asesoramiento` (11.1), sin aplicar en `develop`**: las 7 tablas del asesoramiento. Mismo procedimiento que la de abajo.
+- **`20261128120000_terminos_usuario` (7.1), sin aplicar en `develop`**: agrega `terminosVersion` y `terminosAceptadosEn` a `usuarios`. Aplicarla con `pnpm --filter @efe/api exec prisma migrate deploy` (con el `.env` de develop) o `prisma migrate dev`. En `test` la aplican solos los e2e. Las demás tablas usadas en esta sesión ya estaban en el schema.
 
 ### Qué probar a mano (navegador y celular)
 No había navegador contra la API real. Lo visual se revisó en Chromium a 360 px con una API simulada.
@@ -397,4 +489,6 @@ No había navegador contra la API real. Lo visual se revisó en Chromium a 360 p
 4. **Inicio**: tarjeta del mes con el medidor, categorías (tocar una lleva a Movimientos filtrado), comparación, gráfico de 12 meses (tooltip y tocar un mes), Pesos/Dólares si hay datos en las dos monedas.
 5. **Tarjetas**: alta con día de cierre y de vencimiento. Compra en cuotas desde "+" → "Fue con tarjeta de crédito": revisar la vista previa del resumen y el modo "Puse cada cuota". Detalle del resumen: navegar períodos, corregir fechas (las cuotas se mueven) y volver a las de siempre, registrar un pago (el saldo de la cuenta baja; el gasto del mes no cambia), eliminar el pago. Abrir Comprometido.
 6. **Objetivos**: plantilla "Fondo de emergencia" (sugerencia de 3 y 6 meses si hay meses de gastos cargados), aportar y retirar, marcar cumplido al 100 %, archivar. Bloque de objetivos en el Inicio.
-7. **Fuentes de indicadores**: correr los `curl` de `docs/fuentes-indicadores.md` §6 y responder las 4 preguntas de §5 antes del paso 5.1.
+7. **Admin (6.1)**: agregar `VITE_API_URL=http://localhost:3000/api/v1` al `.env` del admin, levantar API y admin, entrar con tu usuario (tiene que ser ADMIN en la base: seed) y revisar Usuarios plataforma (cambiar el plan de un usuario de prueba y verlo en Auditoría), Métricas e Indicadores (corregir un valor).
+8. **Privacidad (7.1)**: registrarse con el checkbox de términos (y ver que no lo vuelva a pedir al entrar), Más → Tu perfil → Descargar mis datos (abrir el JSON) y Eliminar mi cuenta (escribir ELIMINAR) → volver a entrar → Recuperar mi cuenta. Revisar en Auditoría del admin que quedó todo registrado.
+9. **Indicadores**: con la API local corriendo, `POST /internal/jobs/indicadores` y después `indicadores-historico` (con `X-Jobs-Secret`). Todos los proveedores tienen que responder `ok: true`. Revisar `GET /api/v1/indicadores` (brechas e IPC acumulado razonables).

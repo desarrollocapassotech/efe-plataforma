@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { ZodValidationPipe } from 'nestjs-zod';
+import { AuditoriaModule } from './common/auditoria/auditoria.module';
 import { AuthModule } from './common/auth/auth.module';
 import { FirebaseAuthGuard } from './common/auth/firebase-auth.guard';
 import { FeatureGuard, RolesGuard } from './common/auth/permisos.guard';
@@ -10,6 +11,8 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { DecimalInterceptor } from './common/money/decimal.interceptor';
 import { ConfigModule } from './config/config.module';
 import { ConfigService } from './config/config.service';
+import { AdminModule } from './modules/admin/admin.module';
+import { AsesoramientoModule } from './modules/asesoramiento/asesoramiento.module';
 import { CategoriasModule } from './modules/categorias/categorias.module';
 import { CuentasModule } from './modules/cuentas/cuentas.module';
 import { HealthModule } from './modules/health/health.module';
@@ -52,6 +55,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     AuthModule,
+    AuditoriaModule,
     HealthModule,
     UsuariosModule,
     CuentasModule,
@@ -63,6 +67,8 @@ import { PrismaModule } from './prisma/prisma.module';
     TarjetasModule,
     ObjetivosModule,
     IndicadoresModule,
+    AdminModule,
+    AsesoramientoModule,
     JobsModule,
   ],
   providers: [

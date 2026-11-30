@@ -317,6 +317,8 @@ model Usuario {
   creadoEn             DateTime  @default(now())
   actualizadoEn        DateTime  @updatedAt
   eliminadoEn          DateTime?
+  terminosVersion      String?   // versión de términos y privacidad aceptada
+  terminosAceptadosEn  DateTime?
 
   cuentas         Cuenta[]
   categorias      Categoria[]
@@ -655,7 +657,7 @@ model Auditoria {
 }
 ```
 
-### 5.3 Schema Prisma — Asesoramiento (Fase 11, NO migrar antes)
+### 5.3 Schema Prisma — Asesoramiento (Fase 11, migrado en el paso 11.1)
 
 Refleja lo que hoy está en Firestore en el admin (`clients`, `brokers`, `planes`, `servicios`).
 
@@ -668,8 +670,8 @@ enum PerfilRiesgo {
 
 model ClienteAsesoramiento {
   id                    String        @id @default(cuid())
-  faktiaReferencia      String        @unique // id del doc de Firestore: Faktia asocia por referenciaExterna
-  usuarioId             String?       @unique // si además es usuario de la plataforma
+  faktiaReferencia      String        @unique // id del doc de Firestore (migrados) o UUID (nuevos): Faktia asocia por referenciaExterna
+  usuarioId             String?       @unique // si además es usuario de la plataforma (relación con Usuario, onDelete SetNull)
   nombre                String
   apellido              String
   email                 String?
@@ -785,8 +787,10 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/health` | Público. Estado + versión |
 | GET | `/me` | Usuario, plan, features, onboarding |
 | PATCH | `/me` | Nombre, moneda principal, onboarding completado |
-| GET | `/me/exportar` | JSON con todos los datos del usuario |
-| DELETE | `/me` | Baja de cuenta (soft delete + borrado definitivo a los 30 días) |
+| GET | `/me/exportar` | JSON con todos los datos del usuario (3 por hora, auditado) |
+| POST | `/me/terminos` | Acepta la versión vigente de términos y privacidad (`TERMINOS_VERSION`) |
+| DELETE | `/me` | Baja de cuenta con `{ confirmacion: "ELIMINAR" }` (soft delete, revoca sesiones de Firebase; borrado definitivo a los 30 días; 3 por hora) |
+| POST | `/me/restaurar` | Recupera la cuenta dentro de los 30 días (único endpoint, con `GET`/`PATCH` bloqueados, que acepta cuentas dadas de baja) |
 | GET/POST | `/cuentas` | Listar (con saldo actual) / crear |
 | PATCH/DELETE | `/cuentas/:id` | Editar / borrar (409 si tiene movimientos → archivar) |
 | GET/POST | `/categorias` | `?tipo=GASTO\|INGRESO` |
@@ -817,11 +821,14 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/resumen/evolucion` | `?meses=12` → ingresos y gastos por mes y moneda |
 | GET | `/indicadores` | Público. Último valor de cada indicador + fecha + fuente + brecha calculada |
 | GET | `/indicadores/:codigo/historico` | Público. `?desde&hasta` |
-| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `recurrencias`, `purgar-cuentas` |
-| GET | `/admin/usuarios` | ADMIN. Filtros, paginado |
+| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas` |
+| GET | `/admin/usuarios` | ADMIN. Filtros (`q`, plan, rol, `activoDias`, registro desde/hasta), orden por columna, paginado por página |
+| GET | `/admin/usuarios/:id` | ADMIN. Solo contadores (sin datos financieros) |
 | PATCH | `/admin/usuarios/:id/plan` | ADMIN. Cambio manual de plan (auditado) |
 | GET | `/admin/metricas` | ADMIN. Registros por día, activos 7/30 días, movimientos cargados, retención simple |
 | GET | `/admin/auditoria` | ADMIN |
+| * | `/admin/asesoramiento/clientes` | ADMIN. Listar (filtros), ver, crear, editar, `POST :id/deshabilitar` / `:id/habilitar` (baja lógica, nunca DELETE), `PUT :id/suscripcion`, `PUT :id/usuario` (vincula con un usuario de la plataforma y le pone plan ASESORAMIENTO, auditado) |
+| * | `/admin/asesoramiento/{brokers,planes,servicios}` | ADMIN. CRUD; broker con clientes → 409; `POST planes/:id/asignar` y `POST planes/:id/precio` (a los clientes tildados) |
 | GET/PUT | `/admin/indicadores` | ADMIN. Ver y corregir manualmente un valor |
 
 Paginación por cursor: `{ items, nextCursor }`. Swagger en `/api/docs` (solo fuera de producción o con auth básica).
@@ -830,19 +837,27 @@ Paginación por cursor: `{ items, nextCursor }`. Swagger en `/api/docs` (solo fu
 
 ## 7. Datos externos
 
-| Indicador (`codigo`) | Fuente a validar | Frecuencia |
-|---|---|---|
-| `DOLAR_OFICIAL_COMPRA`, `DOLAR_OFICIAL_VENTA` | DolarApi / BCRA | Cada hora en horario de mercado |
-| `DOLAR_MEP_COMPRA`, `DOLAR_MEP_VENTA` | DolarApi | Cada hora en horario de mercado |
-| `DOLAR_CCL_COMPRA`, `DOLAR_CCL_VENTA` | DolarApi | Cada hora en horario de mercado |
-| `IPC_MENSUAL` | ArgentinaDatos / API de series de datos.gob.ar (INDEC) | Diario (publica 1 vez por mes) |
-| Brecha | Calculada: MEP venta / oficial venta − 1 | Al consultar |
-| IPC acumulado del año | Calculado: producto de (1 + IPC mensual) − 1 | Al consultar |
+Fuentes confirmadas por Elías (nov 2026). Investigación y condiciones en `docs/fuentes-indicadores.md`.
 
-Implementación:
-- Interfaz `ProveedorIndicadores { obtener(): Promise<ValorIndicador[]> }`, un adaptador por fuente.
-- El job hace upsert por `(codigo, fecha)`. Si una fuente falla, se loguea en Sentry y se mantiene el último valor; el front muestra la fecha del dato.
-- Antes de usar una fuente en producción: revisar términos de uso comercial, límites y estabilidad. Documentar el resultado en esta sección.
+| Indicador (`codigo`) | Fuente | Respaldo | Frecuencia |
+|---|---|---|---|
+| `DOLAR_OFICIAL_COMPRA/VENTA`, `DOLAR_MEP_COMPRA/VENTA`, `DOLAR_CCL_COMPRA/VENTA` | DolarApi `GET https://dolarapi.com/v1/dolares` (casas `oficial`, `bolsa`, `contadoconliqui`), una sola llamada | — (si falla se conserva el último valor) | Cada 3 h en días hábiles |
+| `IPC_MENSUAL` | API de Series de Tiempo de datos.gob.ar (INDEC): `148.3_INIVELNAL_DICI_M_26:percent_change` | ArgentinaDatos `GET /v1/finanzas/indices/inflacion` | Con el mismo job (un request por corrida) |
+| Histórico inicial | ArgentinaDatos `/v1/cotizaciones/dolares/{casa}` (90 días) + Series de Tiempo (25 meses) | — | Una vez: job `indicadores-historico` |
+| Brecha MEP / CCL | Calculada con `brecha()` de `@efe/shared/indicadores`: venta / oficial venta − 1 | — | Al consultar |
+| IPC acumulado del año | Calculado con `ipcAcumulado()`: producto de (1 + IPC mensual) − 1, de enero al último mes | — | Al consultar |
+
+Convenciones:
+- **Valores** en `Decimal(18, 6)`. El IPC se guarda **en %** (2,7 y no 0,027). La serie de datos.gob.ar viene en fracción y se multiplica por 100.
+- **Fecha del dato:** para los dólares, el día en Argentina de `fechaActualizacion`. Para el IPC, el primer día del mes. Un valor por `(codigo, fecha)`: si una fuente lo trae dos veces en el día, queda el último.
+- **Fuente guardada:** "DolarApi (dolarhoy.com)", "INDEC vía datos.gob.ar", "ArgentinaDatos" o "Carga manual EFE", con `urlFuente`. La web la muestra con la fecha del dato. DolarApi exige citarla.
+- **Correcciones manuales** (`PUT /admin/indicadores`): quedan con fuente "Carga manual EFE", se registran en `auditoria` y **la ingesta no las pisa**.
+- **Condiciones de DolarApi:** como máximo una consulta cada 3 horas por serie, uso con cita obligatoria y sin autorización comercial explícita. Antes del lanzamiento público conviene confirmarlo con el autor.
+
+Implementación (`apps/api/src/modules/indicadores`):
+- Interfaz `ProveedorIndicadores { obtener(): Promise<ValorExterno[]> }`, un adaptador por fuente. `ClienteHttp` aplica un timeout de 10 s y valida la respuesta con zod: si el formato cambia, falla de forma explícita (`ErrorFuente`). `ProveedorConRespaldo` usa la fuente de respaldo solo si la principal falla, así no se mezclan dos fuentes en una misma corrida.
+- `ingestar()` corre los proveedores con `Promise.allSettled`, guarda por `(codigo, fecha)`, loguea el resultado y reporta las fallas al logger (Sentry cuando se configure en la Fase 8). Si una fuente falla, se mantiene el último valor.
+- `GET /indicadores` y `GET /indicadores/:codigo/historico` son públicos, con cache en memoria de 5 minutos que se invalida en cada ingesta o corrección.
 
 Etapas 3/4 (ON, precios, acciones): a investigar costos y licencias (BYMA, APIs de brokers, proveedores internacionales, TradingView). Es la decisión que más afecta el costo del producto.
 
@@ -854,7 +869,8 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 
 | Job | Frecuencia |
 |---|---|
-| `indicadores` | Cada hora, lunes a viernes 10–18 h (ART), más 1 vez diaria |
+| `indicadores` | Cada 3 h, lunes a viernes de 10 a 19 h ART (10, 13, 16 y 19 h), respetando el límite de DolarApi |
+| `indicadores-historico` | Una sola vez, a mano, al poner la base en marcha |
 | `recurrencias` | Diario 03:00 ART (idempotente) |
 | `purgar-cuentas` | Diario 04:00 ART |
 
@@ -866,10 +882,12 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 - `helmet`, CORS con lista de orígenes, `@nestjs/throttler` (límite global + más estricto en endpoints sensibles).
 - Validación estricta de input (zod, sin campos extra).
 - Aislamiento por usuario en todos los servicios + tests e2e que verifican que un usuario no puede leer/modificar datos de otro.
-- Auditoría de: baja de cuenta, exportación, cambios de plan, acciones de admin.
+- Auditoría (`AuditoriaService`, tabla `auditoria` sin FK para sobrevivir a la purga): baja, recuperación y purga de cuenta, exportación, aceptación de términos, cambios de plan y correcciones de indicadores, con IP.
+- Límites: global 100/min por IP; `GET /me/exportar` y `DELETE /me` 3 por hora; endpoints admin 60/min. El throttler cuenta por IP y por ruta.
+- Errores a Sentry (API, web y admin) solo si hay DSN, sin datos personales: usuario solo por id, sin IP, cookies, headers ni bodies, y mensajes/breadcrumbs limpiados de emails y montos (`@efe/shared/privacidad`). En el navegador Sentry se carga aparte (import dinámico).
 - Secretos solo en variables de entorno (Render / GitHub Secrets). Nada de `.env` versionado. Service account de Firebase solo en la API.
 - Backups: Neon con restauración a un punto en el tiempo (plan pago desde el lanzamiento público).
-- Exportación y borrado de datos por el usuario (Ley 25.326). Política de privacidad y términos: los redacta EFE con asesoramiento legal; la app los muestra y registra la aceptación (fecha + versión).
+- Exportación y borrado de datos por el usuario (Ley 25.326). Política de privacidad y términos: los redacta EFE con asesoramiento legal (hoy hay placeholders en `apps/web/src/legal/*.md`); la app los muestra en `/terminos` y `/privacidad`, exige aceptarlos (checkbox en el registro y pantalla al entrar si cambió `TERMINOS_VERSION`) y registra versión + fecha en `Usuario`.
 - Disclaimers de contenido financiero (carteras modelo, test de perfil, IA): textos definidos por Flor según su habilitación ante la CNV.
 - No se guardan números completos de tarjeta: solo los últimos 4 dígitos, opcionales.
 
@@ -918,9 +936,10 @@ VITE_SENTRY_DSN
 
 ### CI/CD (GitHub Actions)
 
-- `ci.yml` (PR y push a `main`): install, `turbo lint typecheck test build`, verificación de que no hay migraciones pendientes de generar (`prisma migrate diff`).
-- `deploy-web.yml` / `deploy-admin.yml` (push a `main` con cambios en la app o en `packages/`): build + `firebase deploy --only hosting:<sitio>`.
-- API: Render con auto-deploy desde `main`. Build: `pnpm install --frozen-lockfile && pnpm turbo build --filter=api`. Pre-deploy: `pnpm --filter api prisma migrate deploy`. Health check: `/api/v1/health`.
+- `ci.yml` (PR y push a `main`): archivos prohibidos (`.env`, keystores, service accounts), formato, `turbo lint typecheck test build`, migraciones al día (`prisma migrate diff --exit-code` contra una base sombra) y e2e contra un Postgres 18 del runner.
+- Los workflows de deploy y `jobs.yml` solo corren si la variable del repo `DEPLOY_HABILITADO` es `true` (seguro mientras el deploy sale del repo viejo). Pasos manuales en `docs/DEPLOY.md`.
+- `deploy-web.yml` / `deploy-admin.yml` (push a `main` con cambios en la app o en `packages/`): build con las `VITE_*` de GitHub Secrets + `FirebaseExtended/action-hosting-deploy` al target `web`/`admin` de `firebase.json` (raíz, multi-sitio, headers de seguridad; CSP primero en modo Report-Only).
+- API: Render (`render.yaml`, región Virginia) con auto-deploy desde `main`. Build: `corepack enable && pnpm install --frozen-lockfile && pnpm turbo build --filter=@efe/api`. Pre-deploy: `pnpm --filter @efe/api exec prisma migrate deploy`. Health check: `/api/v1/health`.
 - `jobs.yml`: los crons de la sección 8.
 
 ### Dominios (a definir)

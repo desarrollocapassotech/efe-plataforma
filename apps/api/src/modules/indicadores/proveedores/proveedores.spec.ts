@@ -1,157 +1,135 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DolarApiProveedor } from './dolarapi';
-import { ArgentinaDatosIpcProveedor, SeriesTiempoIpcProveedor } from './ipc';
-import { ProveedorConRespaldo } from './respaldo';
-import { ErrorProveedor } from './tipos';
+import { ProveedorInflacionArgentinaDatos } from './argentina-datos';
+import { ClienteHttp } from './cliente-http';
+import { ProveedorConRespaldo } from './con-respaldo';
+import { FUENTE_DOLARAPI, ProveedorDolarApi } from './dolarapi';
+import { ProveedorSeriesTiempo } from './series-tiempo';
+import { ErrorFuente } from './tipos';
 
-/** Respuestas reales guardadas el 27/11/2026 (recortadas). */
+/** Respuestas reales de cada fuente, guardadas (con fechas en 2099 para los e2e). */
 const fixture = (nombre: string): unknown =>
   JSON.parse(
     readFileSync(resolve(__dirname, '../../../../test/fixtures/indicadores', nombre), 'utf8'),
   );
 
-const responder = (cuerpo: unknown, status = 200) =>
-  Promise.resolve(
-    new Response(JSON.stringify(cuerpo), {
-      status,
-      headers: { 'Content-Type': 'application/json' },
-    }),
-  );
+const respuesta = (cuerpo: unknown, status = 200) =>
+  new Response(JSON.stringify(cuerpo), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
-afterEach(() => jest.restoreAllMocks());
+describe('proveedores de indicadores', () => {
+  const http = new ClienteHttp();
+  let fetchMock: jest.SpyInstance;
 
-describe('DolarApiProveedor', () => {
-  it('mapea oficial, MEP (bolsa) y CCL con la fecha en Argentina y la fuente citada', async () => {
-    const fetchMock = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => responder(fixture('dolarapi-dolares.json')));
-    const valores = await new DolarApiProveedor().obtener();
+  beforeEach(() => {
+    fetchMock = jest.spyOn(global, 'fetch');
+  });
+  afterEach(() => fetchMock.mockRestore());
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]![0]).toBe('https://dolarapi.com/v1/dolares');
-    const por = Object.fromEntries(valores.map((v) => [v.codigo, v]));
-    expect(por.DOLAR_OFICIAL_VENTA).toEqual({
-      codigo: 'DOLAR_OFICIAL_VENTA',
-      fecha: '2026-11-27',
-      valor: '1625',
-      fuente: 'DolarApi (dolarhoy.com)',
-      urlFuente: 'https://dolarapi.com',
+  describe('DolarApi', () => {
+    it('mapea oficial, MEP y CCL; ignora otras casas y nulls; fecha en Argentina', async () => {
+      fetchMock.mockResolvedValue(respuesta(fixture('dolarapi.json')));
+      const valores = await new ProveedorDolarApi(http).obtener();
+      expect(valores.map((v) => [v.codigo, v.fecha, v.valor])).toEqual([
+        ['DOLAR_OFICIAL_COMPRA', '2099-03-10', '1000'],
+        ['DOLAR_OFICIAL_VENTA', '2099-03-10', '1050'],
+        ['DOLAR_MEP_COMPRA', '2099-03-10', '1150.5'],
+        ['DOLAR_MEP_VENTA', '2099-03-10', '1180.5'],
+        // 02:30 UTC del 11 = 23:30 del 10 en Argentina.
+        ['DOLAR_CCL_COMPRA', '2099-03-10', '1170'],
+        ['DOLAR_CCL_VENTA', '2099-03-10', '1207.5'],
+      ]);
+      expect(valores[0]).toMatchObject({
+        fuente: FUENTE_DOLARAPI,
+        urlFuente: 'https://dolarapi.com/v1/dolares/oficial',
+      });
     });
-    expect(por.DOLAR_MEP_COMPRA!.valor).toBe('1660.5');
-    expect(por.DOLAR_MEP_VENTA!.valor).toBe('1663');
-    expect(por.DOLAR_CCL_VENTA!.valor).toBe('1754.5');
-    // Blue, cripto, tarjeta y mayorista no se guardan.
-    expect(valores).toHaveLength(6);
-  });
 
-  it('la fecha es el día en Argentina, no en UTC', async () => {
-    jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
-      responder(
-        ['oficial', 'bolsa', 'contadoconliqui'].map((casa) => ({
-          casa,
-          compra: 1,
-          venta: 2,
-          // 01:30 UTC del 28 = 22:30 del 27 en Argentina.
-          fechaActualizacion: '2026-11-28T01:30:00.000Z',
-        })),
-      ),
-    );
-    const valores = await new DolarApiProveedor().obtener();
-    expect(new Set(valores.map((v) => v.fecha))).toEqual(new Set(['2026-11-27']));
-  });
-
-  it('si cambia el formato falla de forma explícita', async () => {
-    jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => responder([{ casa: 'oficial', precio: 1625 }]));
-    await expect(new DolarApiProveedor().obtener()).rejects.toThrow(/cambió el formato/);
-  });
-
-  it('si falta una casa falla', async () => {
-    const sinCcl = (fixture('dolarapi-dolares.json') as { casa: string }[]).filter(
-      (c) => c.casa !== 'contadoconliqui',
-    );
-    jest.spyOn(globalThis, 'fetch').mockImplementation(() => responder(sinCcl));
-    await expect(new DolarApiProveedor().obtener()).rejects.toThrow(/contadoconliqui/);
-  });
-
-  it('fuente caída o con error HTTP → ErrorProveedor', async () => {
-    jest.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new TypeError('fetch failed'));
-    await expect(new DolarApiProveedor().obtener()).rejects.toBeInstanceOf(ErrorProveedor);
-    jest.spyOn(globalThis, 'fetch').mockImplementation(() => responder({}, 503));
-    await expect(new DolarApiProveedor().obtener()).rejects.toThrow(/HTTP 503/);
-  });
-});
-
-describe('IPC', () => {
-  it('Series de Tiempo: calcula la variación mensual desde el índice, fecha = primer día del mes', async () => {
-    jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => responder(fixture('series-ipc-niveles.json')));
-    const valores = await new SeriesTiempoIpcProveedor(12).obtener();
-    expect(valores).toHaveLength(12);
-    expect(valores.at(-1)).toEqual({
-      codigo: 'IPC_MENSUAL',
-      fecha: '2026-10-01',
-      valor: '2.171792',
-      fuente: 'INDEC vía datos.gob.ar',
-      urlFuente: 'https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26',
-    });
-    // Mismo resultado que publica el INDEC redondeado a 1 decimal (ArgentinaDatos: 2.2).
-    expect(Number(valores.at(-1)!.valor).toFixed(1)).toBe('2.2');
-  });
-
-  it('Series de Tiempo: no inventa la variación si falta un mes', async () => {
-    jest.spyOn(globalThis, 'fetch').mockImplementation(() =>
-      responder({
-        data: [
-          ['2026-07-01', 100],
-          ['2026-09-01', 110],
-          ['2026-10-01', 111.1],
-        ],
-      }),
-    );
-    const valores = await new SeriesTiempoIpcProveedor().obtener();
-    expect(valores.map((v) => v.fecha)).toEqual(['2026-10-01']);
-  });
-
-  it('ArgentinaDatos: valor en % y fecha llevada al primer día del mes', async () => {
-    jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => responder(fixture('argentinadatos-inflacion.json')));
-    const valores = await new ArgentinaDatosIpcProveedor(3).obtener();
-    expect(valores.map((v) => [v.fecha, v.valor])).toEqual([
-      ['2026-08-01', '1.7'],
-      ['2026-09-01', '1.9'],
-      ['2026-10-01', '2.2'],
-    ]);
-  });
-
-  it('si Series de Tiempo falla se usa ArgentinaDatos', async () => {
-    jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation((url) =>
-        String(url).includes('datos.gob.ar')
-          ? responder({}, 500)
-          : responder(fixture('argentinadatos-inflacion.json')),
+    it('si cambia el formato falla de forma explícita', async () => {
+      fetchMock.mockResolvedValue(respuesta([{ casa: 'oficial', precio: 1000 }]));
+      await expect(new ProveedorDolarApi(http).obtener()).rejects.toThrow(
+        /DolarApi: cambió el formato/,
       );
-    const proveedor = new ProveedorConRespaldo(
-      new SeriesTiempoIpcProveedor(),
-      new ArgentinaDatosIpcProveedor(1),
-    );
-    const valores = await proveedor.obtener();
-    expect(valores).toEqual([
-      expect.objectContaining({ fecha: '2026-10-01', fuente: 'ArgentinaDatos (INDEC)' }),
-    ]);
+    });
+
+    it('si no viene el oficial, falla', async () => {
+      fetchMock.mockResolvedValue(
+        respuesta([
+          { casa: 'blue', compra: 1, venta: 2, fechaActualizacion: '2099-03-10T18:00:00.000Z' },
+        ]),
+      );
+      await expect(new ProveedorDolarApi(http).obtener()).rejects.toThrow(/dólar oficial/);
+    });
   });
 
-  it('si fallan las dos fuentes, el error llega al job', async () => {
-    jest.spyOn(globalThis, 'fetch').mockImplementation(() => responder({}, 500));
-    const proveedor = new ProveedorConRespaldo(
-      new SeriesTiempoIpcProveedor(),
-      new ArgentinaDatosIpcProveedor(),
-    );
-    await expect(proveedor.obtener()).rejects.toBeInstanceOf(ErrorProveedor);
+  describe('Series de Tiempo (IPC)', () => {
+    it('pasa la variación de fracción a % y la fecha al primer día del mes; saltea nulls', async () => {
+      fetchMock.mockResolvedValue(respuesta(fixture('series-ipc.json')));
+      const valores = await new ProveedorSeriesTiempo(http).obtener();
+      expect(valores.map((v) => [v.fecha, v.valor])).toEqual([
+        ['2099-01-01', '2.2'],
+        ['2099-02-01', '2.4'],
+        ['2099-03-01', '3.7'],
+      ]);
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+        'ids=148.3_INIVELNAL_DICI_M_26:percent_change',
+      );
+    });
+  });
+
+  describe('ArgentinaDatos (IPC de respaldo)', () => {
+    it('ya viene en %; normaliza la fecha y filtra por meses', async () => {
+      fetchMock.mockResolvedValue(respuesta(fixture('argentinadatos-inflacion.json')));
+      const valores = await new ProveedorInflacionArgentinaDatos(
+        http,
+        () => '2099-04-15',
+        13,
+      ).obtener();
+      expect(valores.map((v) => [v.fecha, v.valor])).toEqual([
+        ['2099-01-01', '2.2'],
+        ['2099-02-01', '2.4'],
+        ['2099-03-01', '3.7'],
+      ]);
+    });
+  });
+
+  describe('fuente caída', () => {
+    it('HTTP de error, sin conexión y JSON inválido dan ErrorFuente', async () => {
+      const p = new ProveedorDolarApi(http);
+      fetchMock.mockResolvedValueOnce(respuesta({ error: 'x' }, 503));
+      await expect(p.obtener()).rejects.toThrow('DolarApi: respondió HTTP 503');
+      fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+      await expect(p.obtener()).rejects.toThrow(/no se pudo conectar/);
+      fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 200 }));
+      await expect(p.obtener()).rejects.toBeInstanceOf(ErrorFuente);
+    });
+
+    it('timeout: si la fuente no responde, corta', async () => {
+      const timeout = new Error('timeout');
+      timeout.name = 'TimeoutError';
+      fetchMock.mockRejectedValueOnce(timeout);
+      await expect(new ProveedorDolarApi(http).obtener()).rejects.toThrow(/no respondió/);
+    });
+
+    it('con respaldo: si la principal falla usa la otra; si fallan las dos, falla con ambos motivos', async () => {
+      const alFallar = jest.fn();
+      const ipc = new ProveedorConRespaldo(
+        new ProveedorSeriesTiempo(http),
+        new ProveedorInflacionArgentinaDatos(http, () => '2099-04-15'),
+        alFallar,
+      );
+      fetchMock
+        .mockResolvedValueOnce(respuesta({}, 500))
+        .mockResolvedValueOnce(respuesta(fixture('argentinadatos-inflacion.json')));
+      const valores = await ipc.obtener();
+      expect(valores).toHaveLength(3);
+      expect(valores[0]!.fuente).toBe('ArgentinaDatos');
+      expect(alFallar).toHaveBeenCalledTimes(1);
+
+      fetchMock.mockResolvedValueOnce(respuesta({}, 500)).mockResolvedValueOnce(respuesta({}, 502));
+      await expect(ipc.obtener()).rejects.toThrow(/HTTP 500 .*\| .*HTTP 502/);
+    });
   });
 });
