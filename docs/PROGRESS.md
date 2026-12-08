@@ -572,3 +572,10 @@ Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (n
 - `pnpm deploy:web` para desplegar la web a mano (script `scripts/deploy-web.mjs`).
 - **Jobs programados activos**: `jobs.yml` pasó a depender de su propia variable `JOBS_HABILITADO` (= `true`) y del secret `API_URL`; corren recurrencias, purga de cuentas e indicadores. Carga inicial hecha (`indicadores-historico`): 570 filas (dólar oficial/MEP/CCL desde 09/09/2026, IPC desde 11/2024).
 - Pendiente: admins (Elías y Flor) cuando entren por primera vez a la web (se les pone `rol = ADMIN`); deploy automático de web/admin (secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub; el sitio `efe-admin` no existe, revisar antes de `DEPLOY_HABILITADO=true`).
+
+### 9.1 Migración de `gastos` (08/12/2026, script listo)
+
+- Decisiones de Elías: todo a **una sola cuenta** (las transferencias entre cuentas de la app vieja se descartan de a pares) y las **cuotas como compras** de una tarjeta "Tarjeta migrada" (las que no se pueden agrupar con certeza, como egresos sueltos).
+- Lógica pura con tests en `apps/api/src/migracion-gastos/plan.ts` (agrupado de cuotas, pares de transferencias, categorías por nombre con equivalencias Casa→Vivienda y Comida→Alimentación, colores con nombre a hex, totales por mes antes/después).
+- Runner `apps/api/scripts/migracion-gastos.ts` (`pnpm --filter @efe/api migrar:gastos --email …`): lee Firestore con la service account de `mis-gastos-mes` (`GASTOS_SERVICE_ACCOUNT`), dry-run por defecto con el reporte; `--ejecutar` escribe en una transacción y deja una fila en `auditoria` (`migracion.gastos`) para no migrar dos veces. Las cuotas conservan el mes de la app vieja como período (los totales por mes coinciden) y los resúmenes ya vencidos se registran como pagados.
+- Ubicación: en `apps/api` (y no en `scripts/` de la raíz) porque usa Prisma y firebase-admin de la API.

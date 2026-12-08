@@ -65,8 +65,8 @@ efe-plataforma/
 ├── packages/
 │   ├── shared/                # tipos, schemas zod, cálculos, features por plan
 │   └── config/                # tsconfig base, eslint, prettier, preset de Tailwind con tokens EFE
-├── scripts/
-│   └── migracion-gastos/      # script único Firestore (mis-gastos-mes) → Postgres
+├── scripts/                   # deploy de la web, smoke test, archivos prohibidos
+│   (la migración única de `gastos` está en apps/api: scripts/migracion-gastos.ts + src/migracion-gastos)
 ├── .github/workflows/
 ├── turbo.json
 ├── pnpm-workspace.yaml

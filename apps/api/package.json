@@ -14,7 +14,8 @@
     "test:e2e": "jest --config test/jest-e2e.json --runInBand",
     "prisma": "prisma",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev"
+    "prisma:migrate": "prisma migrate dev",
+    "migrar:gastos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/migracion-gastos.ts"
   },
   "dependencies": {
     "@efe/shared": "workspace:*",
