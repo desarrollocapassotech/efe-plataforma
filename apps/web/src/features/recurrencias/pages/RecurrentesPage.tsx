@@ -36,11 +36,7 @@ export function RecurrentesPage() {
   ].filter((g) => g.items.length > 0);
 
   return (
-    <Pagina titulo="Recurrentes" volverA="/mas">
-      <p className="text-sm text-muted-foreground">
-        Lo que se repite (sueldo, alquiler, servicios) se carga solo el día que corresponde.
-      </p>
-
+    <Pagina titulo="Gastos e ingresos fijos" volverA="/mas">
       {recurrencias.isPending ? (
         <Cargando />
       ) : recurrencias.isError ? (
@@ -52,7 +48,7 @@ export function RecurrentesPage() {
         <Vacio
           icono={Repeat}
           titulo="No tenés nada que se repita"
-          texto="Por ejemplo, el sueldo o el alquiler: lo cargás una vez y después se carga solo."
+          texto="Ej. el sueldo o el alquiler: se cargan solos cada mes."
           accion={
             <Button onClick={() => abrir(null)}>
               <Plus /> Agregar
@@ -112,7 +108,7 @@ export function RecurrentesPage() {
             </section>
           ))}
           <Button className="w-full" size="lg" onClick={() => abrir(null)}>
-            <Plus /> Agregar recurrente
+            <Plus /> Agregar
           </Button>
         </>
       )}

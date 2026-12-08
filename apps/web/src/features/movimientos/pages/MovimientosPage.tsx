@@ -104,11 +104,6 @@ export function MovimientosPage() {
               ? 'No hay nada con estos filtros'
               : `No cargaste nada en ${nombrePeriodo(filtros.mes).toLowerCase()}`
           }
-          texto={
-            nFiltros > 0
-              ? 'Probá con otros filtros o con otro mes.'
-              : 'Tocá + para cargar un gasto o un ingreso.'
-          }
           accion={
             nFiltros > 0 ? (
               <Button variant="outline" onClick={() => cambiar({ mes: filtros.mes })}>
@@ -116,7 +111,7 @@ export function MovimientosPage() {
               </Button>
             ) : (
               <Button onClick={() => abrir({ modo: 'nuevo', tipo: 'GASTO' })}>
-                <Plus /> Cargar gasto
+                <Plus /> Cargar
               </Button>
             )
           }

@@ -92,7 +92,7 @@ export function ObjetivoPage() {
               <EstadoObjetivo objetivo={o} />
             </div>
             {comparar(o.avance.faltante, 0) === 0 ? (
-              <p>¡Llegaste a la meta! Podés marcarlo como cumplido desde el lápiz de arriba.</p>
+              <p>¡Llegaste a la meta! 🎉</p>
             ) : (
               <ul className="space-y-2 text-muted-foreground">
                 <li>
@@ -115,11 +115,12 @@ export function ObjetivoPage() {
                     .
                   </li>
                 )}
-                <li>
-                  {o.avance.fechaEstimada
-                    ? `A este ritmo (${formatearMoneda(o.avance.ritmoMensual, o.moneda, { decimales: 0 })} por mes) llegás en ${nombrePeriodo(o.avance.fechaEstimada.slice(0, 7)).toLowerCase()}.`
-                    : 'Todavía no hay aportes en los últimos 3 meses para estimar cuándo llegás.'}
-                </li>
+                {o.avance.fechaEstimada && (
+                  <li>
+                    A este ritmo llegás en{' '}
+                    {nombrePeriodo(o.avance.fechaEstimada.slice(0, 7)).toLowerCase()}.
+                  </li>
+                )}
               </ul>
             )}
           </section>
@@ -133,11 +134,7 @@ export function ObjetivoPage() {
           <section className="space-y-2">
             <h2 className="px-1 text-sm font-semibold text-muted-foreground">Aportes</h2>
             {o.aportes.length === 0 ? (
-              <Vacio
-                icono={PiggyBank}
-                titulo="Todavía no aportaste"
-                texto="Cada vez que separes plata para esto, anotala acá."
-              />
+              <Vacio icono={PiggyBank} titulo="Todavía no aportaste" />
             ) : (
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                 {o.aportes.map((a) => (

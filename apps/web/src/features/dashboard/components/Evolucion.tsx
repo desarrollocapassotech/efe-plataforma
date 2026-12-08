@@ -6,7 +6,7 @@ import { nombrePeriodo } from '@/lib/fechas-ui';
 
 const GraficoEvolucion = lazy(() => import('./GraficoEvolucion'));
 
-/** Últimos meses: gráfico + leyenda + la misma información como tabla (accesible). */
+/** Últimos meses: gráfico + leyenda; la misma información como tabla solo para lectores de pantalla. */
 export function Evolucion({
   meses,
   moneda,
@@ -43,29 +43,25 @@ export function Evolucion({
         </Suspense>
       </div>
 
-      <details className="group text-sm">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
-          Ver los números
-        </summary>
-        <table className="mt-2 w-full text-right tabular-nums">
-          <thead className="text-xs text-muted-foreground">
-            <tr>
-              <th className="py-1 text-left font-medium">Mes</th>
-              <th className="py-1 font-medium">Entró</th>
-              <th className="py-1 font-medium">Gastaste</th>
+      <table className="sr-only">
+        <caption>Entró y gastaste por mes</caption>
+        <thead className="text-xs text-muted-foreground">
+          <tr>
+            <th className="py-1 text-left font-medium">Mes</th>
+            <th className="py-1 font-medium">Entró</th>
+            <th className="py-1 font-medium">Gastaste</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {[...meses].reverse().map((m) => (
+            <tr key={m.periodo}>
+              <td className="py-1.5 text-left">{nombrePeriodo(m.periodo)}</td>
+              <td className="py-1.5">{formatearMoneda(m.ingresos, moneda, { decimales: 0 })}</td>
+              <td className="py-1.5">{formatearMoneda(m.gastos, moneda, { decimales: 0 })}</td>
             </tr>
-          </thead>
-          <tbody className="divide-y">
-            {[...meses].reverse().map((m) => (
-              <tr key={m.periodo}>
-                <td className="py-1.5 text-left">{nombrePeriodo(m.periodo)}</td>
-                <td className="py-1.5">{formatearMoneda(m.ingresos, moneda, { decimales: 0 })}</td>
-                <td className="py-1.5">{formatearMoneda(m.gastos, moneda, { decimales: 0 })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }

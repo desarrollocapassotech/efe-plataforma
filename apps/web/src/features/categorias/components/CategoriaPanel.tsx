@@ -188,7 +188,7 @@ function FormularioCategoria({
             abierta={confirmar === 'eliminar'}
             onAbiertaChange={(a) => !a && setConfirmar(null)}
             titulo={`¿Eliminar "${categoria.nombre}"?`}
-            mensaje="Se borra para siempre. Si ya la usaste en algún movimiento, te vamos a ofrecer archivarla."
+            mensaje="Se borra para siempre."
             textoConfirmar="Eliminar"
             destructiva
             cargando={borrar.isPending}
@@ -198,7 +198,7 @@ function FormularioCategoria({
             abierta={confirmar === 'archivar'}
             onAbiertaChange={(a) => !a && setConfirmar(null)}
             titulo={`¿Archivar "${categoria.nombre}"?`}
-            mensaje="Deja de aparecer al cargar movimientos, pero lo que ya cargaste la conserva. La podés restaurar cuando quieras."
+            mensaje="Deja de aparecer, pero no se pierde nada."
             textoConfirmar="Archivar"
             cargando={actualizar.isPending}
             onConfirmar={() => void archivar(true)}

@@ -13,7 +13,6 @@ import { Segmentado } from '@/features/movimientos/components/Selectores';
 import { useMe } from '@/features/perfil/hooks';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
-import { Comparacion } from '../components/Comparacion';
 import { Evolucion } from '../components/Evolucion';
 import { GastosPorCategoria } from '../components/GastosPorCategoria';
 import { ObjetivosInicio } from '../components/ObjetivosInicio';
@@ -25,7 +24,8 @@ const MESES_EVOLUCION = 12;
 
 /**
  * Inicio: pocas tarjetas y claras. Primero cuánto te queda (la respuesta que se busca al
- * abrir la app), después en qué se fue, la comparación con el mes anterior y la evolución.
+ * abrir la app, con la comparación contra el mes anterior adentro), después en qué se fue,
+ * tarjetas, objetivos y dólar. La evolución va al final y solo si hay más de un mes con datos.
  * Sin conversión entre monedas (decisión #2 de ARCHITECTURE §11): se elige cuál ver.
  */
 export function InicioPage() {
@@ -67,8 +67,7 @@ export function InicioPage() {
       ) : !delMes ? (
         <Vacio
           icono={Receipt}
-          titulo={`No hay nada cargado en ${nombrePeriodo(periodo).toLowerCase()}`}
-          texto="Cargá lo que gastás y lo que te entra, y acá vas a ver cuánto te queda."
+          titulo={`Nada cargado en ${nombrePeriodo(periodo).toLowerCase()}`}
           accion={
             <Button onClick={() => abrir({ modo: 'nuevo', tipo: 'GASTO' })}>
               <Plus /> Cargar
@@ -79,16 +78,11 @@ export function InicioPage() {
         <div
           className={cn('space-y-4 transition-opacity', resumen.isPlaceholderData && 'opacity-60')}
         >
-          <ResumenDelMes resumen={delMes} />
+          <ResumenDelMes resumen={delMes} periodo={periodo} />
           {delMes.porCategoria.length > 0 && (
             <GastosPorCategoria resumen={delMes} periodo={periodo} />
           )}
-          <Comparacion resumen={delMes} periodo={periodo} />
         </div>
-      )}
-
-      {serie.some((m) => m.ingresos !== '0.00' || m.gastos !== '0.00') && moneda && (
-        <Evolucion meses={serie} moneda={moneda} periodoElegido={periodo} onElegir={setPeriodo} />
       )}
 
       <TarjetasInicio moneda={moneda ?? 'ARS'} />
@@ -96,6 +90,11 @@ export function InicioPage() {
       <ObjetivosInicio />
 
       <WidgetIndicadores />
+
+      {/* Con un solo mes cargado el gráfico no dice nada: aparece desde el segundo. */}
+      {serie.filter((m) => m.ingresos !== '0.00' || m.gastos !== '0.00').length > 1 && moneda && (
+        <Evolucion meses={serie} moneda={moneda} periodoElegido={periodo} onElegir={setPeriodo} />
+      )}
     </Pagina>
   );
 }

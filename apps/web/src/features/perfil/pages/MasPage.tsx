@@ -16,14 +16,14 @@ const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIc
   },
   {
     ruta: '/mas/recurrentes',
-    titulo: 'Recurrentes',
-    detalle: 'Lo que se carga solo cada mes',
+    titulo: 'Gastos e ingresos fijos',
+    detalle: 'Se cargan solos cada mes',
     icono: Repeat,
   },
   {
     ruta: '/indicadores',
     titulo: 'Dólar e inflación',
-    detalle: 'Cotizaciones del día e inflación del INDEC',
+    detalle: 'Cotizaciones del día',
     icono: LineChart,
   },
 ];

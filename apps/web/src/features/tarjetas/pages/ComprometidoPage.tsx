@@ -37,11 +37,7 @@ export function ComprometidoPage() {
     p.totales.find((t) => t.moneda === moneda)?.total;
 
   return (
-    <Pagina titulo="Comprometido" volverA="/tarjetas">
-      <p className="text-sm text-muted-foreground">
-        Lo que ya tenés que pagar en los próximos meses por las cuotas de tus tarjetas.
-      </p>
-
+    <Pagina titulo="Próximas cuotas" volverA="/tarjetas">
       {compromisos.isPending ? (
         <Cargando />
       ) : compromisos.isError ? (
@@ -50,11 +46,7 @@ export function ComprometidoPage() {
           onReintentar={() => void compromisos.refetch()}
         />
       ) : !moneda ? (
-        <Vacio
-          icono={CreditCard}
-          titulo="No tenés cuotas por pagar"
-          texto="Cuando cargues compras en cuotas, acá vas a ver cuánto te toca cada mes."
-        />
+        <Vacio icono={CreditCard} titulo="No tenés cuotas por pagar" />
       ) : (
         <>
           {disponibles.length > 1 && (
@@ -103,7 +95,8 @@ export function ComprometidoPage() {
             </div>
           </section>
 
-          {detalle && (
+          {/* Con una sola tarjeta el detalle repetiría el total del mes: solo con varias. */}
+          {detalle && tarjetas.size > 1 && (
             <section className="space-y-2">
               <h2 className="px-1 text-sm font-semibold text-muted-foreground">
                 {nombrePeriodo(detalle.periodo)}: {formatearMoneda(totalDe(detalle) ?? '0', moneda)}

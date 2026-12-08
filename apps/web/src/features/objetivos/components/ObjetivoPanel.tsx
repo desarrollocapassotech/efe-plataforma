@@ -237,11 +237,10 @@ function Formulario({
           <p className="flex gap-2">
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
             <span>
-              Un fondo de emergencia te cubre si se corta un ingreso o aparece un gasto imprevisto.
-              Lo recomendable es tener <strong>de 3 a 6 meses de tus gastos</strong>.
+              Lo ideal: <strong>de 3 a 6 meses de tus gastos</strong>.
             </span>
           </p>
-          {promedio ? (
+          {promedio && (
             <>
               <p className="text-muted-foreground">
                 Gastás en promedio {formatearMoneda(promedio, moneda, { decimales: 0 })} por mes.
@@ -260,10 +259,6 @@ function Formulario({
                 ))}
               </div>
             </>
-          ) : (
-            <p className="text-muted-foreground">
-              Cuando tengas algunos meses de gastos cargados, te sugerimos un monto.
-            </p>
           )}
         </div>
       )}
@@ -281,18 +276,19 @@ function Formulario({
         </p>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="objetivo-planeado">¿Cuánto pensás ahorrar por mes? (opcional)</Label>
-        <MoneyInput
-          id="objetivo-planeado"
-          value={planeado}
-          onChange={setPlaneado}
-          moneda={moneda}
-        />
-        <p className="text-xs text-muted-foreground">
-          Si no lo ponés, calculamos con lo que vengas aportando.
-        </p>
-      </div>
+      {/* Sin fecha, el ahorro mensual pensado sirve para estimar cuándo llegás. Con fecha
+          sobra: el aporte sugerido sale de la fecha. */}
+      {!fecha && (
+        <div className="space-y-2">
+          <Label htmlFor="objetivo-planeado">¿Cuánto pensás ahorrar por mes? (opcional)</Label>
+          <MoneyInput
+            id="objetivo-planeado"
+            value={planeado}
+            onChange={setPlaneado}
+            moneda={moneda}
+          />
+        </div>
+      )}
 
       <ErrorFormulario mensaje={error} />
 

@@ -168,28 +168,30 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
             onChange={(e) => setDiaVencimiento(soloDia(e.target.value))}
           />
         </div>
-        <p className="col-span-2 text-xs text-muted-foreground">
-          Están en el resumen del banco. Lo que comprás hasta el cierre se paga en el vencimiento
-          siguiente. Si un mes cambian, lo corregís desde el resumen.
-        </p>
+        <p className="col-span-2 text-xs text-muted-foreground">Los ves en el resumen del banco.</p>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="tarjeta-ultimos4">Últimos 4 números (opcional)</Label>
-        <Input
-          id="tarjeta-ultimos4"
-          inputMode="numeric"
-          className="w-28"
-          placeholder="1234"
-          value={ultimos4}
-          onChange={(e) => setUltimos4(e.target.value.replace(/\D/g, '').slice(0, 4))}
-        />
-      </div>
-
-      <div className="space-y-2">
-        <span className="text-sm font-medium">Color</span>
-        <ColorPicker value={color} onChange={setColor} />
-      </div>
+      {/* Lo opcional, plegado: para agregar una tarjeta alcanza con nombre, marca y días. */}
+      <details className="group space-y-4" open={Boolean(tarjeta)}>
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
+          Más opciones
+        </summary>
+        <div className="space-y-2 pt-4">
+          <Label htmlFor="tarjeta-ultimos4">Últimos 4 números</Label>
+          <Input
+            id="tarjeta-ultimos4"
+            inputMode="numeric"
+            className="w-28"
+            placeholder="1234"
+            value={ultimos4}
+            onChange={(e) => setUltimos4(e.target.value.replace(/\D/g, '').slice(0, 4))}
+          />
+        </div>
+        <div className="space-y-2 pt-4">
+          <span className="text-sm font-medium">Color</span>
+          <ColorPicker value={color} onChange={setColor} />
+        </div>
+      </details>
 
       <ErrorFormulario mensaje={error} />
 
@@ -221,7 +223,7 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
             abierta={confirmar === 'eliminar'}
             onAbiertaChange={(a) => !a && setConfirmar(null)}
             titulo={`¿Eliminar "${tarjeta.nombre}"?`}
-            mensaje="Se borra para siempre. Si tiene compras cargadas, te vamos a ofrecer archivarla."
+            mensaje="Se borra para siempre."
             textoConfirmar="Eliminar"
             destructiva
             cargando={borrar.isPending}
@@ -231,7 +233,7 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
             abierta={confirmar === 'archivar'}
             onAbiertaChange={(a) => !a && setConfirmar(null)}
             titulo={`¿Archivar "${tarjeta.nombre}"?`}
-            mensaje="Deja de aparecer para cargar compras, pero conserva todo lo que tenía. La podés restaurar cuando quieras."
+            mensaje="Deja de aparecer, pero no se pierde nada."
             textoConfirmar="Archivar"
             cargando={actualizar.isPending}
             onConfirmar={() => void archivar(true)}

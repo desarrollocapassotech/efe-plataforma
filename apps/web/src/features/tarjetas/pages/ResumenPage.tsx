@@ -1,18 +1,18 @@
 import { esCero, formatearMoneda } from '@efe/shared/dinero';
 import type { PagoResumen, SaldoResumen } from '@efe/shared/schemas';
-import { CalendarDays, Pencil, Receipt, Trash2, Wallet } from 'lucide-react';
+import { CalendarDays, Pencil, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Cargando, ErrorCarga } from '@/components/Estados';
 import { MesNavigator } from '@/components/MesNavigator';
 import { Pagina, PantallaError } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { useCargaRapida } from '@/features/movimientos/carga-rapida-context';
-import { fechaCorta, nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
+import { fechaCorta, nombreDia } from '@/lib/fechas-ui';
 import { CierrePanel } from '../components/CierrePanel';
 import { PagoPanel } from '../components/PagoPanel';
 import { TarjetaPanel } from '../components/TarjetaPanel';
@@ -92,7 +92,7 @@ export function ResumenPage() {
               </div>
               <div className="text-right">
                 <p className="opacity-80">Cierra</p>
-                <p className="font-semibold">{fechaCorta(r.fechaCierre)}</p>
+                <p className="font-semibold">{nombreDia(r.fechaCierre)}</p>
               </div>
             </div>
 
@@ -117,17 +117,6 @@ export function ResumenPage() {
                 </div>
               ))
             )}
-
-            <button
-              type="button"
-              onClick={() => setCorregirFechas(true)}
-              className="flex items-center gap-1.5 text-xs font-medium underline-offset-4 opacity-90 hover:underline"
-            >
-              <CalendarDays className="h-3.5 w-3.5" />
-              {r.fechasManuales
-                ? 'Fechas corregidas a mano · cambiar'
-                : '¿El banco cambió las fechas? Corregilas'}
-            </button>
           </section>
 
           {r.saldos
@@ -139,17 +128,12 @@ export function ResumenPage() {
               </Button>
             ))}
 
-          <section className="space-y-2">
-            <h2 className="px-1 text-sm font-semibold text-muted-foreground">
-              Compras de este resumen
-            </h2>
-            {r.cuotas.length === 0 ? (
-              <Vacio
-                icono={Receipt}
-                titulo={`Nada en el resumen de ${nombrePeriodo(r.periodo).toLowerCase()}`}
-                texto="Las compras con esta tarjeta aparecen acá, en el resumen en que se pagan."
-              />
-            ) : (
+          {/* Sin cuotas no hay lista: el bloque de arriba ya dice "No hay cuotas". */}
+          {r.cuotas.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="px-1 text-sm font-semibold text-muted-foreground">
+                Compras de este resumen
+              </h2>
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                 {r.cuotas.map((c) => (
                   <li key={`${c.compraId}-${c.numero}`}>
@@ -188,8 +172,8 @@ export function ResumenPage() {
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
+            </section>
+          )}
 
           {r.pagos.length > 0 && (
             <section className="space-y-2">
@@ -221,6 +205,15 @@ export function ResumenPage() {
               </ul>
             </section>
           )}
+
+          <button
+            type="button"
+            onClick={() => setCorregirFechas(true)}
+            className="mx-auto flex items-center gap-1.5 py-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            <CalendarDays className="h-4 w-4" />
+            {r.fechasManuales ? 'Fechas corregidas · cambiar' : 'Corregir fechas del resumen'}
+          </button>
 
           <CierrePanel
             abierto={corregirFechas}

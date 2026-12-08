@@ -141,10 +141,7 @@ export function FormularioCompra({
   if (activas.length === 0) {
     return (
       <div className="space-y-4 py-4 text-center">
-        <p className="text-sm text-muted-foreground">
-          Para cargar una compra con tarjeta primero agregá tu tarjeta (con su día de cierre y de
-          vencimiento).
-        </p>
+        <p className="text-sm text-muted-foreground">Primero agregá tu tarjeta.</p>
         <Button asChild className="w-full">
           <Link to="/tarjetas" onClick={onListo}>
             Agregar tarjeta

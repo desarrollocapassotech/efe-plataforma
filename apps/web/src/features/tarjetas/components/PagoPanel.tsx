@@ -92,9 +92,6 @@ function Formulario({
         <h3 className="text-sm font-medium">¿Cuándo?</h3>
         <SelectorFecha valor={fecha} onChange={setFecha} />
       </section>
-      <p className="text-xs text-muted-foreground">
-        El pago no se cuenta como gasto: los gastos ya son las compras.
-      </p>
       <ErrorFormulario mensaje={error} />
       <Button type="submit" size="lg" className="w-full" disabled={crear.isPending}>
         {crear.isPending && <Loader2 className="animate-spin" />}

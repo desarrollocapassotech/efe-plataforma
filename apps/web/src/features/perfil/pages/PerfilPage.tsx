@@ -77,9 +77,6 @@ export function PerfilPage() {
 
       <section className="space-y-3 rounded-xl border bg-card px-5 py-4">
         <h2 className="font-semibold">Tus datos</h2>
-        <p className="text-sm text-muted-foreground">
-          Descargá todo lo que cargaste (movimientos, tarjetas, objetivos) en un archivo.
-        </p>
         <Button
           variant="outline"
           className="w-full"
@@ -142,11 +139,9 @@ function EliminarCuenta({ onCancelar }: { onCancelar: () => void }) {
   return (
     <div className="space-y-4 text-sm">
       <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-        <li>Se cierra tu sesión en todos tus dispositivos.</li>
         <li>Durante 30 días la podés recuperar entrando de nuevo.</li>
         <li>Después se borran para siempre todos tus datos.</li>
       </ul>
-      <p>Si querés, antes descargá tus datos desde esta misma pantalla.</p>
       <div className="space-y-2">
         <Label htmlFor="confirmar-eliminar">
           Para confirmar, escribí <strong>ELIMINAR</strong>

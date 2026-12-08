@@ -33,7 +33,7 @@ export function TarjetasPage() {
         activas.length > 0 && (
           <Button variant="outline" size="sm" asChild>
             <Link to="/tarjetas/comprometido">
-              <BarChart3 /> Comprometido
+              <BarChart3 /> Próximas cuotas
             </Link>
           </Button>
         )
@@ -47,7 +47,7 @@ export function TarjetasPage() {
         <Vacio
           icono={CreditCard}
           titulo="Agregá tu tarjeta de crédito"
-          texto="Cargás cada compra (en cuotas o en un pago) y te decimos cuánto vas a pagar en cada resumen."
+          texto="Y te decimos cuánto pagás en cada resumen."
           accion={
             <Button onClick={() => abrir(null)}>
               <Plus /> Agregar tarjeta
@@ -170,9 +170,8 @@ function TarjetaCard({ tarjeta: t }: { tarjeta: Tarjeta }) {
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          {ciclo.cerro
-            ? `Ya cerró: lo que compres ahora va al resumen siguiente. Vence ${dias(ciclo.dias)}.`
-            : `Cierra ${dias(ciclo.dias)}`}
+          {/* El vencimiento ya está arriba ("A pagar el…"): acá solo el cierre. */}
+          {ciclo.cerro ? 'Ya cerró' : `Cierra ${dias(ciclo.dias)}`}
         </p>
       </div>
     </Link>

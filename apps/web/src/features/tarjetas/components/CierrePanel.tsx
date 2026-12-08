@@ -75,8 +75,7 @@ function Formulario({ resumen, onListo }: { resumen: ResumenTarjeta; onListo: ()
       }}
     >
       <p className="text-sm text-muted-foreground">
-        A veces el banco mueve el cierre o el vencimiento (feriados, fin de semana). Poné las fechas
-        del resumen y acomodamos en qué resumen cae cada compra.
+        Poné las fechas que dice el resumen del banco.
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">

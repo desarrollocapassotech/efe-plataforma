@@ -50,8 +50,7 @@ export function RecurrenciaPanel({
     <Panel
       abierto={abierto}
       onAbiertoChange={(a) => !a && onCerrar()}
-      titulo={recurrencia ? 'Editar recurrente' : 'Nuevo recurrente'}
-      descripcion={recurrencia ? undefined : 'Se carga solo, todos los meses o una vez por año.'}
+      titulo={recurrencia ? 'Editar' : 'Nuevo gasto o ingreso fijo'}
     >
       {abierto && (
         <Formulario
@@ -133,7 +132,7 @@ function Formulario({
     if (!recurrencia) return;
     try {
       await borrar.mutateAsync(recurrencia.id);
-      toast.success('Recurrente eliminado');
+      toast.success('Eliminado');
       setConfirmarBorrar(false);
       onListo();
     } catch (e) {
@@ -221,9 +220,11 @@ function Formulario({
             </>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          Si el mes no tiene ese día, se carga el último.
-        </p>
+        {Number(dia) > 28 && (
+          <p className="text-xs text-muted-foreground">
+            Si el mes no tiene ese día, se carga el último.
+          </p>
+        )}
       </section>
 
       {categoriasVisibles.length > 0 && (
@@ -238,9 +239,7 @@ function Formulario({
       )}
 
       {recurrencia && (
-        <p className="text-xs text-muted-foreground">
-          Los cambios rigen para lo que se cargue de ahora en adelante.
-        </p>
+        <p className="text-xs text-muted-foreground">El cambio aplica desde ahora.</p>
       )}
 
       <ErrorFormulario mensaje={error} />

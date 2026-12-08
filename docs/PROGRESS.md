@@ -510,3 +510,13 @@ Pedido de Elías después de probar el onboarding: "lo de la moneda quitalo, tod
 - Problema reportado por Elías: "Fue con tarjeta de crédito" estaba al final del formulario de gasto y abría otro formulario vacío.
 - Ahora, en un gasto nuevo, **debajo del monto** aparece "¿Cómo pagaste? · Efectivo o débito / Tarjeta de crédito". Elegir tarjeta cambia al formulario de compra **llevando lo ya cargado** (monto, categoría, fecha y nota: `BorradorCarga` en `carga-rapida-context.ts`); la compra muestra el mismo selector con "Tarjeta de crédito" marcada y permite volver con lo que haya. Si no hay tarjetas cargadas, además de "Agregar tarjeta" ofrece "Fue en efectivo o débito". El panel sigue titulándose "Cargar".
 - Test nuevo `CambioATarjeta.test.tsx` (ida y vuelta conservando los datos).
+
+### QA de UX de la web: menos texto, menos repeticiones (08/12/2026)
+
+Pedido de Elías: revisar toda la web pensando en gente que no suele usar sistemas (texto justo, pocos botones, nada repetido).
+
+- **Inicio**: la comparación con el mes anterior pasó adentro de la tarjeta principal ("↑ 20 % más que en octubre" debajo de Entró/Gastaste) y se borró la tarjeta `Comparacion` (repetía las mismas cifras y mostraba "Sin datos del mes anterior"). El gráfico de evolución va al final y solo aparece con 2 meses o más con datos; su tabla quedó solo para lectores de pantalla. Tarjetas: "Nada por pagar ✓" y la fila de cuotas solo si hay cuotas. Invitaciones a tarjeta y objetivo en una línea.
+- **Tarjetas**: "Comprometido" → **"Próximas cuotas"** (sin párrafo de explicación; el detalle por tarjeta solo con varias tarjetas). En la lista, la fecha de vencimiento ya no se repite. En el resumen, "Corregir fechas" bajó al final (era una acción rara en el bloque principal) y sin cuotas no se muestra una lista vacía. Nueva tarjeta: últimos 4 y color en "Más opciones".
+- **Objetivos**: "¿Cómo venís?" sin la línea "todavía no hay aportes…"; el ahorro mensual pensado solo se pide si no hay fecha (con fecha sobra). Textos de ayuda más cortos.
+- **Más**: "Recurrentes" → **"Gastos e ingresos fijos"**.
+- Textos de ayuda, vacíos y confirmaciones recortados en carga rápida, pago de resumen, aportes, categorías, perfil y fijos.

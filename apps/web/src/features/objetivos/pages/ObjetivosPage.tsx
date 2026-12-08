@@ -28,7 +28,7 @@ export function ObjetivosPage() {
         <Vacio
           icono={Target}
           titulo="¿Para qué querés ahorrar?"
-          texto="Un viaje, el auto, un fondo para emergencias… Ponele un monto y te ayudamos a llegar."
+          texto="Un viaje, el auto, una emergencia…"
           accion={
             <Button onClick={() => setNuevo(true)}>
               <Plus /> Crear objetivo

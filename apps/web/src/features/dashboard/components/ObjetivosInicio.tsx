@@ -16,11 +16,8 @@ export function ObjetivosInicio() {
         className="flex items-center gap-3 rounded-xl border border-dashed px-4 py-3 transition hover:bg-accent"
       >
         <Target className="h-5 w-5 text-muted-foreground" />
-        <span className="flex-1">
-          <span className="block text-sm font-medium">¿Para qué querés ahorrar?</span>
-          <span className="block text-xs text-muted-foreground">
-            Creá un objetivo y te decimos cuánto separar por mes.
-          </span>
+        <span className="flex-1 text-sm font-medium">
+          ¿Querés ahorrar para algo? Creá un objetivo
         </span>
         <ChevronRight className="h-4 w-4 text-muted-foreground" />
       </Link>

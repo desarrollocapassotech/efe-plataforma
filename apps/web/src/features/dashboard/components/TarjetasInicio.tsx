@@ -19,12 +19,7 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
         className="flex items-center gap-3 rounded-xl border border-dashed px-4 py-3 transition hover:bg-accent"
       >
         <CreditCard className="h-5 w-5 text-muted-foreground" />
-        <span className="flex-1">
-          <span className="block text-sm font-medium">¿Usás tarjeta de crédito?</span>
-          <span className="block text-xs text-muted-foreground">
-            Agregala y te decimos cuánto vas a pagar en cada resumen.
-          </span>
-        </span>
+        <span className="flex-1 text-sm font-medium">¿Usás tarjeta de crédito? Agregala</span>
         <ChevronRight className="h-4 w-4 text-muted-foreground" />
       </Link>
     );
@@ -71,17 +66,19 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
           </span>
         </Link>
       ) : (
-        <p className="text-sm text-muted-foreground">No tenés resúmenes por pagar.</p>
+        <p className="text-sm text-muted-foreground">Nada por pagar ✓</p>
       )}
-      <Link
-        to="/tarjetas/comprometido"
-        className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm transition hover:bg-accent"
-      >
-        <span className="text-muted-foreground">Comprometido en los próximos 3 meses</span>
-        <span className="font-semibold">
-          {formatearMoneda(comprometido, moneda, { decimales: 0 })}
-        </span>
-      </Link>
+      {!esCero(comprometido) && (
+        <Link
+          to="/tarjetas/comprometido"
+          className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm transition hover:bg-accent"
+        >
+          <span className="text-muted-foreground">Cuotas de los próximos 3 meses</span>
+          <span className="font-semibold">
+            {formatearMoneda(comprometido, moneda, { decimales: 0 })}
+          </span>
+        </Link>
+      )}
     </section>
   );
 }

@@ -207,7 +207,7 @@ export function FormularioMovimiento({
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            No tenés categorías de {nombreTipo}s. Podés crearlas en Más → Categorías.
+            Sin categorías. Crealas en Más → Categorías.
           </p>
         )}
       </section>
@@ -231,12 +231,7 @@ export function FormularioMovimiento({
       {!existente && (
         <label className="flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3">
           <Repeat className="h-5 w-5 shrink-0 text-muted-foreground" />
-          <span className="flex-1 text-sm">
-            <span className="block font-medium">Se repite todos los meses</span>
-            <span className="block text-muted-foreground">
-              Lo cargamos solos cada mes, el mismo día.
-            </span>
-          </span>
+          <span className="flex-1 text-sm font-medium">Se repite todos los meses</span>
           <input
             type="checkbox"
             checked={repetir}
@@ -249,8 +244,7 @@ export function FormularioMovimiento({
       {existente?.recurrenciaId && (
         <p className="flex gap-2 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
           <Link2Off className="mt-0.5 h-4 w-4 shrink-0" />
-          Este {nombreTipo} se cargó solo porque se repite todos los meses. Si lo cambiás, los meses
-          que vienen se siguen cargando igual.
+          Se carga solo cada mes. Este cambio no afecta a los meses que vienen.
         </p>
       )}
 

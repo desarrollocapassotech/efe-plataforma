@@ -105,9 +105,6 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
           maxLength={200}
         />
       </div>
-      <p className="text-xs text-muted-foreground">
-        Es para seguir tu avance: no mueve plata de tus cuentas.
-      </p>
       <ErrorFormulario mensaje={error} />
       <Button type="submit" size="lg" className="w-full" disabled={crear.isPending}>
         {crear.isPending && <Loader2 className="animate-spin" />}
