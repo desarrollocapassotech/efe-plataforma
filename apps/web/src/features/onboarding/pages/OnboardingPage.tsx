@@ -103,10 +103,10 @@ export function OnboardingPage() {
               </h1>
               <ul className="space-y-4 text-lg">
                 <li className="flex gap-3">
-                  <span aria-hidden>➕</span> Anotá cada gasto o ingreso en segundos.
+                  <span aria-hidden>➕</span> Anotá cada ingreso o egreso en segundos.
                 </li>
                 <li className="flex gap-3">
-                  <span aria-hidden>📊</span> Mirá en Inicio cuánto gastaste en el mes y en qué.
+                  <span aria-hidden>📊</span> Mirá en Inicio tus ingresos y egresos del mes.
                 </li>
                 <li className="flex gap-3">
                   <span aria-hidden>💳</span> Seguí tus tarjetas y cuotas sin sorpresas.

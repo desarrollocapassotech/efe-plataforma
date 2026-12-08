@@ -24,7 +24,7 @@ export function GastosPorCategoria({
 
   return (
     <section
-      aria-label="Gastos por categoría"
+      aria-label="Egresos por categoría"
       className="space-y-3 rounded-xl border bg-card px-5 py-4"
     >
       <h2 className="font-semibold">¿En qué se fue la plata?</h2>

@@ -237,13 +237,13 @@ function Formulario({
           <p className="flex gap-2">
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
             <span>
-              Lo ideal: <strong>de 3 a 6 meses de tus gastos</strong>.
+              Lo ideal: <strong>de 3 a 6 meses de tus egresos</strong>.
             </span>
           </p>
           {promedio && (
             <>
               <p className="text-muted-foreground">
-                Gastás en promedio {formatearMoneda(promedio, moneda, { decimales: 0 })} por mes.
+                Tus egresos promedian {formatearMoneda(promedio, moneda, { decimales: 0 })} por mes.
               </p>
               <div className="flex flex-wrap gap-2">
                 {([3, 6] as const).map((n) => (

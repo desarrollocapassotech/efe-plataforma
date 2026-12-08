@@ -1,15 +1,15 @@
-import { aString2Decimales, esCero, formatearMoneda, sumar, type Moneda } from '@efe/shared/dinero';
+import { esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
 import { ChevronRight, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { IconoTarjeta } from '@/features/tarjetas/components/IconoTarjeta';
 import { useCompromisos, useTarjetas } from '@/features/tarjetas/hooks';
-import { nombreDia } from '@/lib/fechas-ui';
+import { nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
 
-/** Próximo resumen a pagar y lo comprometido en cuotas en los próximos 3 meses. */
+/** Próximo resumen a pagar y las cuotas del mes que viene, si hay. */
 export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
   const tarjetas = useTarjetas();
   const activas = tarjetas.data?.filter((t) => !t.archivada) ?? [];
-  const compromisos = useCompromisos(3, activas.length > 0);
+  const compromisos = useCompromisos(2, activas.length > 0);
 
   if (tarjetas.isPending) return null;
   if (activas.length === 0) {
@@ -31,14 +31,9 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
     .sort((a, b) =>
       a.t.proximoResumen.fechaVencimiento < b.t.proximoResumen.fechaVencimiento ? -1 : 1,
     )[0];
-  const comprometido = aString2Decimales(
-    sumar(
-      0,
-      ...(compromisos.data?.periodos ?? []).flatMap((p) =>
-        p.totales.filter((x) => x.moneda === moneda).map((x) => x.total),
-      ),
-    ),
-  );
+  // Períodos desde el mes actual: el segundo es el mes que viene.
+  const siguiente = compromisos.data?.periodos[1];
+  const cuotasSiguiente = siguiente?.totales.find((x) => x.moneda === moneda)?.total;
 
   return (
     <section aria-label="Tarjetas" className="space-y-3 rounded-xl border bg-card px-5 py-4">
@@ -66,16 +61,18 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
           </span>
         </Link>
       ) : (
-        <p className="text-sm text-muted-foreground">Nada por pagar ✓</p>
+        <p className="text-sm text-muted-foreground">Nada por pagar este mes ✓</p>
       )}
-      {!esCero(comprometido) && (
+      {siguiente && cuotasSiguiente && !esCero(cuotasSiguiente) && (
         <Link
           to="/tarjetas/comprometido"
           className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm transition hover:bg-accent"
         >
-          <span className="text-muted-foreground">Cuotas de los próximos 3 meses</span>
+          <span className="text-muted-foreground">
+            Cuotas de {nombrePeriodo(siguiente.periodo).toLowerCase()}
+          </span>
           <span className="font-semibold">
-            {formatearMoneda(comprometido, moneda, { decimales: 0 })}
+            {formatearMoneda(cuotasSiguiente, moneda, { decimales: 0 })}
           </span>
         </Link>
       )}

@@ -50,7 +50,7 @@ export function RecurrenciaPanel({
     <Panel
       abierto={abierto}
       onAbiertoChange={(a) => !a && onCerrar()}
-      titulo={recurrencia ? 'Editar' : 'Nuevo gasto o ingreso fijo'}
+      titulo={recurrencia ? 'Editar' : 'Nuevo ingreso o egreso fijo'}
     >
       {abierto && (
         <Formulario

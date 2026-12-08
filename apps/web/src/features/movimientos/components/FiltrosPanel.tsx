@@ -87,7 +87,7 @@ function Formulario({
       <section className="space-y-2">
         <h3 className="text-sm font-medium">
           Categoría{' '}
-          {borrador.tipo ? '' : <span className="text-muted-foreground">(de gastos)</span>}
+          {borrador.tipo ? '' : <span className="text-muted-foreground">(de egresos)</span>}
         </h3>
         <GrillaCategorias
           categorias={categorias.filter((c) => c.tipo === tipoCategorias)}

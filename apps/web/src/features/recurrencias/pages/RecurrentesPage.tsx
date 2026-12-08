@@ -36,7 +36,7 @@ export function RecurrentesPage() {
   ].filter((g) => g.items.length > 0);
 
   return (
-    <Pagina titulo="Gastos e ingresos fijos" volverA="/mas">
+    <Pagina titulo="Ingresos y egresos fijos" volverA="/mas">
       {recurrencias.isPending ? (
         <Cargando />
       ) : recurrencias.isError ? (

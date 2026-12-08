@@ -63,7 +63,7 @@ export function CargaRapidaProvider({ children }: { children: ReactNode }) {
           type="button"
           onClick={() => valor.abrir(pedidoBoton)}
           aria-label={
-            pedidoBoton.modo === 'compra' ? 'Cargar compra con tarjeta' : 'Cargar gasto o ingreso'
+            pedidoBoton.modo === 'compra' ? 'Cargar compra con tarjeta' : 'Cargar ingreso o egreso'
           }
           className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition hover:bg-primary-hover active:scale-95 lg:bottom-8 lg:right-8 lg:h-16 lg:w-16"
         >

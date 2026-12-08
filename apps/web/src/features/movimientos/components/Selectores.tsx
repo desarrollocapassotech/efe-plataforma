@@ -45,7 +45,7 @@ export function Segmentado<T extends string>({
 }
 
 export const OPCIONES_TIPO: { valor: TipoMovimiento; nombre: string }[] = [
-  { valor: 'GASTO', nombre: 'Gasto' },
+  { valor: 'GASTO', nombre: 'Egreso' },
   { valor: 'INGRESO', nombre: 'Ingreso' },
 ];
 

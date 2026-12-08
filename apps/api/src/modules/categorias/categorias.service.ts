@@ -29,7 +29,7 @@ const duplicada = () => conflicto('CATEGORIA_DUPLICADA', 'Ya tenés una categor�
 /** La categoría tiene que ser del mismo tipo que el movimiento (o recurrencia) y no estar archivada. */
 export function exigirCategoriaValida(categoria: CategoriaDb, tipo: TipoMovimiento): void {
   if (categoria.tipo !== tipo) {
-    const de = categoria.tipo === 'GASTO' ? 'gastos' : 'ingresos';
+    const de = categoria.tipo === 'GASTO' ? 'egresos' : 'ingresos';
     throw noProcesable(
       'CATEGORIA_TIPO_INVALIDO',
       `"${categoria.nombre}" es una categoría de ${de}`,

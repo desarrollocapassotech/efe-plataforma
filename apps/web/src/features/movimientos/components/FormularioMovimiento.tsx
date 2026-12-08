@@ -34,7 +34,7 @@ interface FormularioMovimientoProps {
 }
 
 /**
- * Carga de un gasto o ingreso pensada para hacerse en dos toques: el monto ya está
+ * Carga de un egreso o ingreso pensada para hacerse en dos toques: el monto ya está
  * enfocado, la fecha viene elegida (hoy) y la categoría es un toque en la grilla. Lo
  * opcional (nota, repetir) va al final. Sin cuentas ni moneda: todo va a la cuenta única en
  * pesos (decisión de producto del 30/11/2026); la API la resuelve si no se manda cuentaId.
@@ -106,7 +106,7 @@ export function FormularioMovimiento({
           tipo,
           monto,
           descripcion:
-            nota || categoria?.nombre || (tipo === 'GASTO' ? 'Gasto fijo' : 'Ingreso fijo'),
+            nota || categoria?.nombre || (tipo === 'GASTO' ? 'Egreso fijo' : 'Ingreso fijo'),
           frecuencia: 'MENSUAL',
           diaDelMes: dia,
           desde: fecha,
@@ -131,7 +131,7 @@ export function FormularioMovimiento({
           }
         : null,
     });
-    toast.success(tipo === 'GASTO' ? 'Gasto guardado' : 'Ingreso guardado');
+    toast.success(tipo === 'GASTO' ? 'Egreso guardado' : 'Ingreso guardado');
     onListo();
   };
 
@@ -139,7 +139,7 @@ export function FormularioMovimiento({
     if (!existente) return;
     try {
       await borrar.mutateAsync(existente.id);
-      toast.success(tipo === 'GASTO' ? 'Gasto eliminado' : 'Ingreso eliminado');
+      toast.success(tipo === 'GASTO' ? 'Egreso eliminado' : 'Ingreso eliminado');
       setConfirmarBorrar(false);
       onListo();
     } catch (e) {

@@ -13,19 +13,16 @@ import { Segmentado } from '@/features/movimientos/components/Selectores';
 import { useMe } from '@/features/perfil/hooks';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
-import { Evolucion } from '../components/Evolucion';
 import { GastosPorCategoria } from '../components/GastosPorCategoria';
 import { ObjetivosInicio } from '../components/ObjetivosInicio';
 import { ResumenDelMes } from '../components/ResumenDelMes';
 import { TarjetasInicio } from '../components/TarjetasInicio';
-import { useEvolucion, useResumenMensual } from '../hooks';
-
-const MESES_EVOLUCION = 12;
+import { useResumenMensual } from '../hooks';
 
 /**
  * Inicio: pocas tarjetas y claras. Primero cuánto te queda (la respuesta que se busca al
- * abrir la app, con la comparación contra el mes anterior adentro), después en qué se fue,
- * tarjetas, objetivos y dólar. La evolución va al final y solo si hay más de un mes con datos.
+ * abrir la app), después en qué se fue, tarjetas, objetivos y dólar. Sin gráficos de
+ * evolución ni comparaciones: solo lo del mes elegido.
  * Sin conversión entre monedas (decisión #2 de ARCHITECTURE §11): se elige cuál ver.
  */
 export function InicioPage() {
@@ -36,7 +33,6 @@ export function InicioPage() {
   const [monedaElegida, setMonedaElegida] = useState<Moneda | null>(null);
 
   const resumen = useResumenMensual(periodo);
-  const evolucion = useEvolucion(MESES_EVOLUCION, mesActual);
 
   const monedas = resumen.data?.monedas ?? [];
   const disponibles = monedas.map((m) => m.moneda);
@@ -45,7 +41,6 @@ export function InicioPage() {
     (monedaElegida && disponibles.includes(monedaElegida) ? monedaElegida : undefined) ??
     (disponibles.includes('ARS') ? 'ARS' : disponibles[0]);
   const delMes = monedas.find((m) => m.moneda === moneda);
-  const serie = evolucion.data?.monedas.find((m) => m.moneda === (moneda ?? 'ARS'))?.meses ?? [];
 
   return (
     <Pagina titulo={me?.nombre ? `Hola, ${me.nombre}` : 'Hola'}>
@@ -78,7 +73,7 @@ export function InicioPage() {
         <div
           className={cn('space-y-4 transition-opacity', resumen.isPlaceholderData && 'opacity-60')}
         >
-          <ResumenDelMes resumen={delMes} periodo={periodo} />
+          <ResumenDelMes resumen={delMes} />
           {delMes.porCategoria.length > 0 && (
             <GastosPorCategoria resumen={delMes} periodo={periodo} />
           )}
@@ -90,11 +85,6 @@ export function InicioPage() {
       <ObjetivosInicio />
 
       <WidgetIndicadores />
-
-      {/* Con un solo mes cargado el gráfico no dice nada: aparece desde el segundo. */}
-      {serie.filter((m) => m.ingresos !== '0.00' || m.gastos !== '0.00').length > 1 && moneda && (
-        <Evolucion meses={serie} moneda={moneda} periodoElegido={periodo} onElegir={setPeriodo} />
-      )}
     </Pagina>
   );
 }

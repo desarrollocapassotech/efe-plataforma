@@ -11,12 +11,12 @@ const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIc
   {
     ruta: '/mas/categorias',
     titulo: 'Categorías',
-    detalle: 'En qué gastás y de dónde entra',
+    detalle: 'De ingresos y de egresos',
     icono: Tags,
   },
   {
     ruta: '/mas/recurrentes',
-    titulo: 'Gastos e ingresos fijos',
+    titulo: 'Ingresos y egresos fijos',
     detalle: 'Se cargan solos cada mes',
     icono: Repeat,
   },

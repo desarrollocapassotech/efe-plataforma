@@ -128,7 +128,7 @@ src/
 │   ├── onboarding/
 │   ├── dashboard/
 │   ├── movimientos/       # lista, carga rápida (botón "+"), transferencias
-│   ├── recurrencias/      # Más → Gastos e ingresos fijos
+│   ├── recurrencias/      # Más → Ingresos y egresos fijos
 │   ├── cuentas/
 │   ├── categorias/
 │   ├── tarjetas/          # listado, resumen, compra (desde el "+"), próximas cuotas

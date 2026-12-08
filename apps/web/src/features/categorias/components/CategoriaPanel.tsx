@@ -31,7 +31,7 @@ export function CategoriaPanel({ abierto, onCerrar, categoria, tipo }: Categoria
         categoria
           ? 'Editar categoría'
           : tipo === 'GASTO'
-            ? 'Nueva categoría de gastos'
+            ? 'Nueva categoría de egresos'
             : 'Nueva categoría de ingresos'
       }
     >

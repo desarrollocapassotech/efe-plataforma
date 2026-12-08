@@ -76,7 +76,7 @@ export function IndicadoresPage() {
         <section className="space-y-3 rounded-xl bg-primary px-5 py-5 text-primary-foreground">
           <p className="font-semibold">Ordená tus finanzas con EFE Capital</p>
           <p className="text-sm opacity-90">
-            Cargá tus gastos, seguí tus tarjetas y ahorrá para tus objetivos. Es gratis.
+            Cargá tus ingresos y egresos, seguí tus tarjetas y ahorrá para tus objetivos. Es gratis.
           </p>
           <Button asChild variant="secondary" className="w-full">
             <Link to="/registro">Crear mi cuenta</Link>

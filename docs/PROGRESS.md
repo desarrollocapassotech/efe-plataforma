@@ -535,3 +535,12 @@ La web se va a usar sobre todo en el celular y después se va a convertir en app
 
 - Un objetivo con ahorro mensual planeado pero sin ningún aporte figuraba "En camino" y "A este ritmo llegás en agosto 2028" con US$ 0 juntados. Decisión de Elías: mientras no haya aportes, etiqueta neutra **"Sin empezar"** y la fecha como plan: "Si ahorrás US$ 200 por mes, llegás en agosto 2028". Desde el primer aporte, todo igual que antes.
 - `calcularAvance` (shared) devuelve `sinEmpezar` (acumulado y aportes recientes en 0); `enCamino` es false si `sinEmpezar`. Agregado al `AvanceSchema`. Tests: unit nuevo + ajustes; e2e de objetivos en verde. ARCHITECTURE §5.1 actualizado.
+
+### Inicio más limpio + "Ingresos" y "Egresos" (08/12/2026)
+
+Pedidos de Elías mirando Inicio en el celular:
+
+- **Tarjeta del mes**: solo la cifra de lo que queda, Ingresos y Egresos (y el medidor si hay ingresos). Se sacaron la etiqueta "Gastaste más de lo que entró" (en negativo la cifra lleva el signo menos), la comparación contra el mes anterior y el texto "Cargá lo que te entró…".
+- **Tarjetas en Inicio**: "Nada por pagar este mes ✓" y, si hay, **"Cuotas de enero"** (las del mes que viene) en lugar del total de los próximos 3 meses.
+- **Sin gráfico de evolución** en Inicio (se borraron `Evolucion` y `GraficoEvolucion`). El endpoint `/resumen/evolucion` sigue: lo usa el fondo de emergencia.
+- **Terminología**: en toda la web se dice **Ingreso / Egreso** (antes "Entró / Gastaste" y "Gasto"): selector de tipo, toasts, "Ingresos y egresos fijos", categorías de egresos, onboarding, fondo de emergencia. También el mensaje de error `CATEGORIA_TIPO_INVALIDO` de la API. Los nombres internos (`GASTO`, `gastos`) no cambian.
