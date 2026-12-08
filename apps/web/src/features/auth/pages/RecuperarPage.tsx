@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Mail, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '../auth-context';
 import { AlertaError, AlertaExito } from '../components/AlertaError';
 import { AuthLayout } from '../components/AuthLayout';
+import { BotonPrincipal } from '../components/BotonPrincipal';
 import { Campo } from '../components/Campo';
 import { mensajeErrorFirebase } from '../errores-firebase';
 import { type RecuperarForm, RecuperarSchema } from '../schemas';
@@ -45,25 +45,29 @@ export function RecuperarPage() {
       }
     >
       {enviadoA ? (
-        <AlertaExito>
-          Si hay una cuenta con <strong>{enviadoA}</strong>, te llega un email con el link en unos
-          minutos. Revisá también la carpeta de spam.
-        </AlertaExito>
+        <div className="space-y-4 text-center">
+          <span className="auth-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/15">
+            <MailCheck className="auth-flotar h-8 w-8 text-success" aria-hidden />
+          </span>
+          <AlertaExito>
+            Si hay una cuenta con <strong>{enviadoA}</strong>, te llega un email con el link en unos
+            minutos. Revisá también la carpeta de spam.
+          </AlertaExito>
+        </div>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <form onSubmit={onSubmit} className="auth-escalonado space-y-3 minimo:space-y-2" noValidate>
           {error && <AlertaError>{error}</AlertaError>}
           <Campo
             etiqueta="Email"
+            icono={Mail}
+            placeholder="tu@email.com"
             type="email"
             autoComplete="email"
             inputMode="email"
             error={errors.email?.message}
             {...register('email')}
           />
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="animate-spin" />}
-            Mandar link
-          </Button>
+          <BotonPrincipal cargando={isSubmitting}>Mandar link</BotonPrincipal>
         </form>
       )}
     </AuthLayout>

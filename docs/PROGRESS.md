@@ -553,3 +553,12 @@ Pedido de Elías: la plata comprometida (cuotas) y los ingresos/egresos fijos qu
 - **Web**: Movimientos muestra arriba el bloque **"Por venir"** (amarillo suave, del más cercano al más lejano; toca y va a la tarjeta o a los fijos). Las cuotas ya vencidas aparecen en el día de su vencimiento. Inicio: bajo Ingresos y Egresos, "$ X por venir" (o "Todo por venir") en amarillo.
 - **Tarjetas en Inicio** según el mes elegido ("A pagar en enero" / "Nada por pagar en enero ✓", en verde), "con tarjeta" solo si no es todo el egreso.
 - **Fijos**: verificado (y con e2e nuevo) que editar uno no cambia lo ya cargado; el formulario lo dice.
+
+### Login y registro renovados (08/12/2026)
+
+Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (ni horizontal ni vertical) en celular ni en desktop.
+
+- **Marco nuevo** (`AuthLayout` + `Hero`): fondo azul con manchas de luz que se mueven y grilla tenue; logo y frase que va cambiando ("sabé cuánto te queda", "seguí tus cuotas", "llegá a tus metas"); mini tarjeta de ejemplo con la cifra que sube, la barra que se llena y chips flotando (en desktop y en celulares altos). En el celular el formulario va en una hoja blanca que sube desde abajo; en desktop, tarjeta a la derecha.
+- **Formulario**: campos con ícono y brillo dorado al enfocar, entrada escalonada, botón con brillo y flecha, error que tiembla en cada intento, medidor de fuerza de la contraseña (`fuerza-clave.ts`, con tests) y tilde verde cuando las contraseñas coinciden. Recuperar: ícono animado al mandar el link.
+- **Sin scroll**: alto exacto de la pantalla y variantes por alto (`bajo` ≤ 760 px, `minimo` ≤ 620 px, `alto` ≥ 860 px en `tailwind.config.ts`): en pantallas bajas las etiquetas pasan al placeholder (siguen para lectores de pantalla) y todo se compacta. Verificado con errores visibles en 1127×674, 1366×620, 390×844, 375×667, 360×740 y 320×568.
+- Títulos "Ingresar" / "Crear cuenta" sin descripción. Sin dependencias nuevas (CSS + tailwindcss-animate); con `prefers-reduced-motion` no hay animaciones.

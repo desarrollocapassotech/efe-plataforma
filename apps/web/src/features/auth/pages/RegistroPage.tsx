@@ -1,17 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { TERMINOS_VERSION } from '@efe/shared/schemas';
-import { Button } from '@/components/ui/button';
 import { guardarPreferencia, PREFERENCIA_TERMINOS } from '@/lib/preferencias';
 import { useAuth } from '../auth-context';
 import { AlertaError } from '../components/AlertaError';
 import { AuthLayout } from '../components/AuthLayout';
 import { BotonGoogle, Separador } from '../components/BotonGoogle';
+import { BotonPrincipal } from '../components/BotonPrincipal';
 import { Campo } from '../components/Campo';
+import { MedidorClave } from '../components/MedidorClave';
 import { mensajeErrorFirebase } from '../errores-firebase';
+import { cn } from '@/lib/utils';
 import { type RegistroForm, RegistroSchema } from '../schemas';
 
 /**
@@ -22,15 +24,25 @@ export function RegistroPage() {
   const { registrar, loginGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [conGoogle, setConGoogle] = useState(false);
+  // Cambia en cada error: el aviso vuelve a temblar aunque el texto sea el mismo.
+  const [intento, setIntento] = useState(0);
+  const avisar = (mensaje: string | null) => {
+    setError(mensaje);
+    setIntento((n) => n + 1);
+  };
   const {
     register,
     handleSubmit,
     getValues,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegistroForm>({
     resolver: zodResolver(RegistroSchema),
     defaultValues: { acepto: false },
   });
+  const clave = useWatch({ control, name: 'password' }) ?? '';
+  const confirmacion = useWatch({ control, name: 'confirmacion' }) ?? '';
+  const coinciden = confirmacion.length > 0 && clave === confirmacion;
   const recordarAceptacion = () => guardarPreferencia(PREFERENCIA_TERMINOS, TERMINOS_VERSION);
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
@@ -39,14 +51,14 @@ export function RegistroPage() {
     try {
       await registrar(email, password);
     } catch (e) {
-      setError(mensajeErrorFirebase(e));
+      avisar(mensajeErrorFirebase(e));
     }
   });
 
   const onGoogle = async () => {
     setError(null);
     if (!getValues('acepto')) {
-      setError('Para crear la cuenta tenés que aceptar los términos y la política de privacidad.');
+      avisar('Para crear la cuenta tenés que aceptar los términos y la política de privacidad.');
       return;
     }
     recordarAceptacion();
@@ -54,7 +66,7 @@ export function RegistroPage() {
     try {
       await loginGoogle();
     } catch (e) {
-      setError(mensajeErrorFirebase(e));
+      avisar(mensajeErrorFirebase(e));
     } finally {
       setConGoogle(false);
     }
@@ -62,8 +74,7 @@ export function RegistroPage() {
 
   return (
     <AuthLayout
-      titulo="Creá tu cuenta"
-      descripcion="Es gratis. Empezá a ordenar tus finanzas hoy."
+      titulo="Crear cuenta"
       pie={
         <>
           ¿Ya tenés cuenta?{' '}
@@ -73,12 +84,16 @@ export function RegistroPage() {
         </>
       }
     >
-      <BotonGoogle onClick={onGoogle} cargando={conGoogle} disabled={isSubmitting} />
-      <Separador />
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        {error && <AlertaError>{error}</AlertaError>}
+      <div className="auth-escalonado">
+        <BotonGoogle onClick={onGoogle} cargando={conGoogle} disabled={isSubmitting} />
+        <Separador />
+      </div>
+      <form onSubmit={onSubmit} className="auth-escalonado space-y-3 minimo:space-y-2" noValidate>
+        {error && <AlertaError key={intento}>{error}</AlertaError>}
         <Campo
           etiqueta="Email"
+          icono={Mail}
+          placeholder="tu@email.com"
           type="email"
           autoComplete="email"
           inputMode="email"
@@ -87,20 +102,31 @@ export function RegistroPage() {
         />
         <Campo
           etiqueta="Contraseña"
+          icono={Lock}
           type="password"
           autoComplete="new-password"
+          extra={<MedidorClave clave={clave} />}
           error={errors.password?.message}
           {...register('password')}
         />
         <Campo
           etiqueta="Repetí la contraseña"
+          icono={ShieldCheck}
+          ok={coinciden}
           type="password"
           autoComplete="new-password"
           error={errors.confirmacion?.message}
           {...register('confirmacion')}
         />
         <div className="space-y-1">
-          <label className="flex cursor-pointer items-start gap-3 text-sm">
+          {/* Sin aceptar: la casilla se pone roja y tiembla (en pantallas mínimas el texto
+              del error queda solo para lectores de pantalla y esto alcanza). */}
+          <label
+            className={cn(
+              'flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-muted/60 px-3 py-2.5 text-sm transition hover:bg-muted minimo:py-1.5',
+              errors.acepto && 'auth-temblar border-destructive bg-destructive/5',
+            )}
+          >
             <input
               type="checkbox"
               className="mt-0.5 h-5 w-5 accent-primary"
@@ -119,15 +145,14 @@ export function RegistroPage() {
             </span>
           </label>
           {errors.acepto && (
-            <p className="text-sm text-destructive" role="alert">
+            <p className="text-sm text-destructive minimo:sr-only" role="alert">
               {errors.acepto.message}
             </p>
           )}
         </div>
-        <Button type="submit" className="w-full" disabled={isSubmitting || conGoogle}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
+        <BotonPrincipal cargando={isSubmitting} disabled={conGoogle}>
           Crear cuenta
-        </Button>
+        </BotonPrincipal>
       </form>
     </AuthLayout>
   );

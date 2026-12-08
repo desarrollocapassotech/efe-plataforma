@@ -13,7 +13,7 @@ export function BotonGoogle({ onClick, cargando, disabled }: BotonGoogleProps) {
     <Button
       type="button"
       variant="outline"
-      className="w-full"
+      className="h-11 w-full rounded-xl minimo:h-10 bg-card transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98]"
       onClick={onClick}
       disabled={disabled || cargando}
     >
@@ -46,9 +46,9 @@ export function BotonGoogle({ onClick, cargando, disabled }: BotonGoogleProps) {
 
 export function Separador() {
   return (
-    <div className="relative my-5 text-center text-xs uppercase tracking-wider text-muted-foreground">
+    <div className="relative my-3.5 text-center minimo:my-2 text-xs uppercase tracking-wider text-muted-foreground">
       <span className="absolute inset-x-0 top-1/2 h-px bg-border" aria-hidden />
-      <span className="relative bg-card px-3">o</span>
+      <span className="relative bg-background px-3">o</span>
     </div>
   );
 }

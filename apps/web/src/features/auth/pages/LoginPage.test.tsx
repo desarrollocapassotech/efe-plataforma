@@ -30,7 +30,7 @@ function renderizar(parcial: Partial<AuthContextValue> = {}) {
 describe('LoginPage', () => {
   it('muestra el formulario, Google y los links de registro y recuperación', () => {
     renderizar();
-    expect(screen.getByRole('heading', { name: 'Ingresá' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ingresar' })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Continuar con Google/ })).toBeInTheDocument();

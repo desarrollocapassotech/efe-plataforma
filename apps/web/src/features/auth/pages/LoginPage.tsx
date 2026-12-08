@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '../auth-context';
 import { AlertaError } from '../components/AlertaError';
 import { AuthLayout } from '../components/AuthLayout';
 import { BotonGoogle, Separador } from '../components/BotonGoogle';
+import { BotonPrincipal } from '../components/BotonPrincipal';
 import { Campo } from '../components/Campo';
 import { mensajeErrorFirebase } from '../errores-firebase';
 import { type LoginForm, LoginSchema } from '../schemas';
@@ -18,6 +18,12 @@ export function LoginPage() {
     errorRedirect ? mensajeErrorFirebase(errorRedirect) : null,
   );
   const [conGoogle, setConGoogle] = useState(false);
+  // Cambia en cada error: el aviso vuelve a temblar aunque el texto sea el mismo.
+  const [intento, setIntento] = useState(0);
+  const fallar = (e: unknown) => {
+    setError(mensajeErrorFirebase(e));
+    setIntento((n) => n + 1);
+  };
   const {
     register,
     handleSubmit,
@@ -30,7 +36,7 @@ export function LoginPage() {
     try {
       await loginEmail(email, password);
     } catch (e) {
-      setError(mensajeErrorFirebase(e));
+      fallar(e);
     }
   });
 
@@ -40,7 +46,7 @@ export function LoginPage() {
     try {
       await loginGoogle();
     } catch (e) {
-      setError(mensajeErrorFirebase(e));
+      fallar(e);
     } finally {
       setConGoogle(false);
     }
@@ -48,8 +54,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      titulo="Ingresá"
-      descripcion="Tus finanzas personales, ordenadas."
+      titulo="Ingresar"
       pie={
         <>
           ¿No tenés cuenta?{' '}
@@ -59,12 +64,16 @@ export function LoginPage() {
         </>
       }
     >
-      <BotonGoogle onClick={onGoogle} cargando={conGoogle} disabled={isSubmitting} />
-      <Separador />
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        {error && <AlertaError>{error}</AlertaError>}
+      <div className="auth-escalonado">
+        <BotonGoogle onClick={onGoogle} cargando={conGoogle} disabled={isSubmitting} />
+        <Separador />
+      </div>
+      <form onSubmit={onSubmit} className="auth-escalonado space-y-3 minimo:space-y-2" noValidate>
+        {error && <AlertaError key={intento}>{error}</AlertaError>}
         <Campo
           etiqueta="Email"
+          icono={Mail}
+          placeholder="tu@email.com"
           type="email"
           autoComplete="email"
           inputMode="email"
@@ -73,20 +82,20 @@ export function LoginPage() {
         />
         <Campo
           etiqueta="Contraseña"
+          icono={Lock}
           type="password"
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}
         />
-        <div className="text-right">
+        <div className="-mt-1 text-right">
           <Link to="/recuperar" className="text-sm text-primary hover:underline">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
-        <Button type="submit" className="w-full" disabled={isSubmitting || conGoogle}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
+        <BotonPrincipal cargando={isSubmitting} disabled={conGoogle}>
           Ingresar
-        </Button>
+        </BotonPrincipal>
       </form>
     </AuthLayout>
   );
