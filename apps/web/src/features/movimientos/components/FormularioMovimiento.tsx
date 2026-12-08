@@ -80,7 +80,7 @@ export function FormularioMovimiento({
 
   const guardar = async () => {
     setError(null);
-    if (!monto || esCero(monto)) return setError('Poné cuánto fue.');
+    if (!monto || esCero(monto)) return setError('Falta ingresar monto');
     const nota = descripcion.trim();
 
     if (existente) {
@@ -175,7 +175,7 @@ export function FormularioMovimiento({
           moneda={existente?.moneda ?? 'ARS'}
           tamano="grande"
           autoFocus={!existente}
-          invalido={error === 'Poné cuánto fue.'}
+          invalido={error === 'Falta ingresar monto'}
         />
       </div>
 
@@ -186,7 +186,7 @@ export function FormularioMovimiento({
           <Segmentado
             etiqueta="¿Cómo pagaste?"
             opciones={[
-              { valor: 'CONTADO', nombre: 'Efectivo o débito' },
+              { valor: 'CONTADO', nombre: 'Contado' },
               { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
             ]}
             valor="CONTADO"
@@ -199,17 +199,12 @@ export function FormularioMovimiento({
 
       <section className="space-y-2">
         <h3 className="text-sm font-medium">{tipo === 'GASTO' ? '¿En qué?' : '¿De qué?'}</h3>
-        {categoriasVisibles.length > 0 ? (
-          <GrillaCategorias
-            categorias={categoriasVisibles}
-            valor={categoriaId}
-            onChange={setCategoriaId}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Sin categorías. Crealas en Más → Categorías.
-          </p>
-        )}
+        <GrillaCategorias
+          categorias={categoriasVisibles}
+          valor={categoriaId}
+          onChange={setCategoriaId}
+          tipoAlta={tipo}
+        />
       </section>
 
       <section className="space-y-2">
@@ -277,7 +272,7 @@ export function FormularioMovimiento({
       <PieFijo>
         <Button type="submit" size="lg" className="w-full" disabled={guardando}>
           {guardando && <Loader2 className="animate-spin" />}
-          {existente ? 'Guardar cambios' : `Guardar ${nombreTipo}`}
+          {existente ? 'Guardar cambios' : tipo === 'GASTO' ? 'Cargar gasto' : 'Cargar ingreso'}
         </Button>
       </PieFijo>
     </form>

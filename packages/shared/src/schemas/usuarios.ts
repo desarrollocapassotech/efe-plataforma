@@ -45,7 +45,7 @@ export type Me = z.infer<typeof MeSchema>;
  * Versión vigente de los términos y la política de privacidad. Si cambia, la web vuelve a
  * pedir la aceptación. Los textos son placeholders hasta que EFE entregue los definitivos.
  */
-export const TERMINOS_VERSION = '2026-11-borrador';
+export const TERMINOS_VERSION = '2026-12-08';
 
 /** POST /me/terminos: acepta la versión vigente. */
 export const AceptarTerminosSchema = z.strictObject({

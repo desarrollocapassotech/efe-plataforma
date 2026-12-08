@@ -91,6 +91,10 @@ function Formulario({
   const [moneda, setMoneda] = useState<Moneda>(objetivo?.moneda ?? 'ARS');
   const [fecha, setFecha] = useState(objetivo?.fechaObjetivo ?? '');
   const [planeado, setPlaneado] = useState(objetivo?.aporteMensualPlaneado ?? '');
+  // Aporte mensual: monto fijo o porcentaje de los ingresos (uno u otro, opcional).
+  const [modoAporte, setModoAporte] = useState<'MONTO' | 'PORCENTAJE'>(
+    objetivo?.porcentajeIngresos ? 'PORCENTAJE' : 'MONTO',
+  );
   // "10.00" → "10" para editar.
   const [porcentaje, setPorcentaje] = useState(
     objetivo?.porcentajeIngresos ? String(Number(objetivo.porcentajeIngresos)) : '',
@@ -113,10 +117,10 @@ function Formulario({
 
   const guardar = async () => {
     setError(null);
-    if (!nombre.trim()) return setError('Poné un nombre.');
+    if (!nombre.trim()) return setError('Falta ingresar nombre');
     if (conMonto && fecha && fecha <= hoy())
       return setError('La fecha tiene que ser más adelante.');
-    const pct = porcentaje.trim().replace(',', '.');
+    const pct = modoAporte === 'PORCENTAJE' ? porcentaje.trim().replace(',', '.') : '';
     if (pct && !PorcentajeIngresosSchema.safeParse(pct).success) {
       return setError('El porcentaje tiene que ser mayor a 0 y hasta 100 (ej. 10 o 2,5).');
     }
@@ -128,7 +132,7 @@ function Formulario({
       moneda,
       fechaObjetivo: conMonto && fecha ? fecha : null,
       aporteMensualPlaneado:
-        conMonto && !fecha && !pct && planeado && !esCero(planeado) ? planeado : null,
+        modoAporte === 'MONTO' && planeado && !esCero(planeado) ? planeado : null,
       porcentajeIngresos: pct || null,
     };
     try {
@@ -218,7 +222,7 @@ function Formulario({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="objetivo-monto">¿Cuánto querés juntar? (opcional)</Label>
+        <Label htmlFor="objetivo-monto">¿Cuánto querés ahorrar? (opcional)</Label>
         <MoneyInput
           id="objetivo-monto"
           value={monto}
@@ -252,7 +256,11 @@ function Formulario({
           <p className="flex gap-2">
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
             <span>
-              Lo ideal: <strong>de 3 a 6 meses de tus egresos</strong>.
+              El fondo de emergencias es un ahorro reservado para imprevistos, como perder el
+              trabajo, una urgencia médica o una reparación inesperada, que te evita endeudarte
+              cuando surgen. Te recomiendo ahorrar entre{' '}
+              <strong>3 y 6 meses de tus gastos básicos</strong>, y hasta 12 si tus ingresos son
+              variables o inestables.
             </span>
           </p>
           {promedio && (
@@ -278,28 +286,7 @@ function Formulario({
         </div>
       )}
 
-      <div className="space-y-2">
-        <Label htmlFor="objetivo-porcentaje">
-          ¿Qué porcentaje de tus ingresos le asignás? (opcional)
-        </Label>
-        <div className="relative">
-          <Input
-            id="objetivo-porcentaje"
-            inputMode="decimal"
-            value={porcentaje}
-            onChange={(e) => setPorcentaje(e.target.value.replace(/[^\d.,]/g, ''))}
-            placeholder="Ej. 10"
-            className="pr-9"
-            maxLength={6}
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground">
-            %
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground">Al aportar te sugerimos ese monto.</p>
-      </div>
-
-      {/* La fecha solo tiene sentido con un monto a juntar. */}
+      {/* La fecha solo tiene sentido con un monto a ahorrar. */}
       {conMonto && (
         <div className="space-y-2">
           <Label htmlFor="objetivo-fecha">¿Para cuándo? (opcional)</Label>
@@ -309,25 +296,62 @@ function Formulario({
             value={fecha}
             onChange={(e) => setFecha(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">
-            Con fecha te decimos cuánto ahorrar por mes.
-          </p>
         </div>
       )}
 
-      {/* Sin fecha, el ahorro mensual pensado sirve para estimar cuándo llegás. Con fecha
-          sobra: el aporte sugerido sale de la fecha. */}
-      {conMonto && !fecha && !porcentaje && (
-        <div className="space-y-2">
-          <Label htmlFor="objetivo-planeado">¿Cuánto pensás ahorrar por mes? (opcional)</Label>
+      <div className="space-y-2">
+        <span className="text-sm font-medium" id="objetivo-aporte">
+          ¿Cuánto querés aportar por mes? (opcional)
+        </span>
+        <div className="flex gap-2" role="radiogroup" aria-labelledby="objetivo-aporte">
+          {(
+            [
+              ['MONTO', 'Monto fijo'],
+              ['PORCENTAJE', '% de mis ingresos'],
+            ] as const
+          ).map(([valor, texto]) => (
+            <button
+              key={valor}
+              type="button"
+              role="radio"
+              aria-checked={modoAporte === valor}
+              onClick={() => setModoAporte(valor)}
+              className={cn(
+                'h-9 flex-1 rounded-full border px-3 text-sm font-medium transition',
+                modoAporte === valor
+                  ? 'border-primary bg-primary/5'
+                  : 'text-muted-foreground hover:bg-accent',
+              )}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
+        {modoAporte === 'MONTO' ? (
           <MoneyInput
             id="objetivo-planeado"
             value={planeado}
             onChange={setPlaneado}
             moneda={moneda}
           />
-        </div>
-      )}
+        ) : (
+          <div className="relative">
+            <Input
+              id="objetivo-porcentaje"
+              aria-label="Porcentaje de mis ingresos"
+              inputMode="decimal"
+              value={porcentaje}
+              onChange={(e) => setPorcentaje(e.target.value.replace(/[^\d.,]/g, ''))}
+              placeholder="Ej. 10"
+              className="pr-9"
+              maxLength={6}
+            />
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground">
+              %
+            </span>
+          </div>
+        )}
+      </div>
 
       <ErrorFormulario mensaje={error} />
 

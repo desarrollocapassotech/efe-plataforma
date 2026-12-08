@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/Logo';
 import { cn } from '@/lib/utils';
+import { NovedadesDesktop, NovedadesMovil } from './Novedades';
 
 const FRASES = ['sabé cuánto te queda.', 'seguí tus cuotas.', 'llegá a tus metas.'];
 
@@ -24,7 +25,9 @@ export function Hero() {
           <br />
           <FraseRotativa />
         </p>
+        <NovedadesMovil />
       </div>
+      <NovedadesDesktop />
       <MiniTablero />
     </section>
   );
@@ -77,11 +80,9 @@ function MiniTablero() {
   }, []);
 
   return (
-    // En el celular solo si la pantalla es alta: si no, empujaría el formulario y habría scroll.
-    <div
-      className="relative mx-auto mt-6 hidden w-full max-w-xs lg:mx-0 lg:mt-12 lg:block lg:max-w-sm alto:block"
-      aria-hidden
-    >
+    // Solo en celulares altos (si no, empujaría el formulario y habría scroll). En desktop
+    // su lugar lo ocupa "Ya disponible / Próximamente".
+    <div className="relative mx-auto mt-6 hidden w-full max-w-xs alto:block lg:hidden" aria-hidden>
       <div className="auth-flotar rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 p-4 shadow-2xl backdrop-blur-md lg:p-6">
         <p className="text-xs opacity-75">Te queda este mes</p>
         <p className="font-display text-3xl font-bold tabular-nums lg:text-4xl">

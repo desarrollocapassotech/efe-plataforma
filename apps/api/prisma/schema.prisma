@@ -104,6 +104,7 @@ model Usuario {
   suscripciones        Suscripcion[]
   /// Si además es cliente de asesoramiento de EFE (Fase 11).
   clienteAsesoramiento ClienteAsesoramiento?
+  comentarios          Comentario[]
 
   @@index([email])
   @@map("usuarios")
@@ -537,4 +538,22 @@ model MontoSuscripcion {
 
   @@unique([suscripcionId, desde])
   @@map("montos_suscripcion")
+}
+
+/// Dudas y sugerencias que dejan los usuarios desde la web ("Dejar un comentario").
+/// Las leen los admins en el back-office.
+model Comentario {
+  id        String    @id @default(cuid())
+  usuarioId String
+  texto     String
+  /// Pantalla desde la que se mandó (ej. "/tarjetas"), para dar contexto.
+  pantalla  String?
+  leidoEn   DateTime?
+  creadoEn  DateTime  @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([creadoEn(sort: Desc)])
+  @@index([usuarioId])
+  @@map("comentarios")
 }

@@ -1,53 +1,101 @@
 import { formatearMoneda } from '@efe/shared/dinero';
 import { ChevronRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { fechaCorta, nombrePeriodo } from '@/lib/fechas-ui';
-import { formatearPorcentaje } from '../formato';
+import { formatearPorcentaje, formatearPuntos } from '../formato';
 import { useIndicadores } from '../hooks';
+import type { ClaveAyuda } from '../ayudas';
+import { InfoAyuda } from './InfoAyuda';
 
-/** Bloque compacto del inicio: MEP, oficial, brecha y última inflación. */
+interface Dato {
+  clave: ClaveAyuda;
+  nombre: string;
+  valor: string;
+  detalle?: ReactNode;
+}
+
+/**
+ * "Datos económicos" en Inicio: dólar oficial, MEP y CCL (con la brecha), canje CCL/MEP,
+ * riesgo país e inflación acumulada del año. Cada dato tiene su ícono de información.
+ */
 export function WidgetIndicadores() {
   const { data } = useIndicadores();
   if (!data || data.valores.length === 0) return null;
   const de = (codigo: string) => data.valores.find((v) => v.codigo === codigo);
-  const mep = de('DOLAR_MEP_VENTA');
+  const pesos = (valor: string) => formatearMoneda(valor, 'ARS', { decimales: 0 });
   const oficial = de('DOLAR_OFICIAL_VENTA');
-  const ipc = de('IPC_MENSUAL');
-  const filas = [
-    mep && { nombre: 'Dólar MEP', valor: formatearMoneda(mep.valor, 'ARS', { decimales: 0 }) },
-    oficial && {
-      nombre: 'Dólar oficial',
-      valor: formatearMoneda(oficial.valor, 'ARS', { decimales: 0 }),
+  const mep = de('DOLAR_MEP_VENTA');
+  const ccl = de('DOLAR_CCL_VENTA');
+  const riesgo = de('RIESGO_PAIS');
+  const acumulado = data.ipcAcumuladoAnio;
+  const brechaTexto = (b: { valor: string } | null) =>
+    b ? `Brecha con dólar oficial: ${formatearPorcentaje(b.valor, 0)}` : undefined;
+
+  const datos = [
+    oficial && { clave: 'OFICIAL', nombre: 'Dólar oficial', valor: pesos(oficial.valor) },
+    mep && {
+      clave: 'MEP',
+      nombre: 'Dólar MEP',
+      valor: pesos(mep.valor),
+      detalle: brechaTexto(data.brechaMep),
     },
-    data.brechaMep && { nombre: 'Brecha MEP', valor: formatearPorcentaje(data.brechaMep.valor, 0) },
-    ipc && {
-      nombre: `Inflación de ${nombrePeriodo(ipc.fecha.slice(0, 7)).toLowerCase()}`,
-      valor: formatearPorcentaje(ipc.valor),
+    ccl && {
+      clave: 'CCL',
+      nombre: 'Dólar CCL',
+      valor: pesos(ccl.valor),
+      detalle: brechaTexto(data.brechaCcl),
     },
-  ].filter(Boolean) as { nombre: string; valor: string }[];
+    data.canjeCclMep && {
+      clave: 'CANJE',
+      nombre: 'Canje CCL / MEP',
+      valor: formatearPorcentaje(data.canjeCclMep.valor, 1),
+    },
+    riesgo && {
+      clave: 'RIESGO_PAIS',
+      nombre: 'Riesgo país',
+      valor: formatearPuntos(riesgo.valor),
+    },
+    acumulado && {
+      clave: 'INFLACION',
+      nombre: `Inflación ${acumulado.fecha.slice(0, 4)}`,
+      valor: formatearPorcentaje(acumulado.valor),
+      detalle: `Acumulada en ${acumulado.meses} ${acumulado.meses === 1 ? 'mes' : 'meses'}`,
+    },
+  ].filter(Boolean) as Dato[];
 
   return (
-    <Link
-      to="/indicadores"
-      className="block space-y-2 rounded-xl border bg-card px-5 py-4 transition hover:bg-accent"
+    <section
+      aria-label="Datos económicos"
+      className="space-y-3 rounded-xl border bg-card p-4 sm:p-5"
     >
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Dólar e inflación</h2>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold">Datos económicos</h2>
+        <Link
+          to="/indicadores"
+          className="-mr-2 inline-flex items-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground"
+        >
+          Ver más
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </Link>
       </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-        {filas.map((f) => (
-          <div key={f.nombre}>
-            <dt className="text-xs text-muted-foreground">{f.nombre}</dt>
-            <dd className="font-semibold">{f.valor}</dd>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {datos.map((d) => (
+          <div key={d.clave} className="flex min-w-0 flex-col rounded-lg bg-muted/60 px-3 py-2.5">
+            <dt className="flex items-center justify-between gap-1 text-xs text-muted-foreground">
+              <span className="truncate">{d.nombre}</span>
+              <InfoAyuda clave={d.clave} />
+            </dt>
+            <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums sm:text-xl">
+              {d.valor}
+            </dd>
+            {d.detalle && (
+              <dd className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
+                {d.detalle}
+              </dd>
+            )}
           </div>
         ))}
       </dl>
-      {(mep ?? oficial) && (
-        <p className="text-xs text-muted-foreground">
-          Dólar al {fechaCorta((mep ?? oficial)!.fecha)} · {(mep ?? oficial)!.fuente}
-        </p>
-      )}
-    </Link>
+    </section>
   );
 }

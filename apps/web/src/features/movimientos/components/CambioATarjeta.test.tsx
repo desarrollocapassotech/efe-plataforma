@@ -75,7 +75,7 @@ describe('pasar a "Tarjeta de crédito" no obliga a cargar todo de nuevo', () =>
     });
   });
 
-  it('la compra arranca con lo cargado y puede volver a "Efectivo o débito" sin perderlo', async () => {
+  it('la compra arranca con lo cargado y puede volver a "Contado" sin perderlo', async () => {
     const onSinTarjeta = vi.fn();
     const user = userEvent.setup();
     const borrador = {
@@ -103,7 +103,7 @@ describe('pasar a "Tarjeta de crédito" no obliga a cargar todo de nuevo', () =>
       'true',
     );
 
-    await user.click(screen.getByRole('radio', { name: 'Efectivo o débito' }));
+    await user.click(screen.getByRole('radio', { name: 'Contado' }));
     expect(onSinTarjeta).toHaveBeenCalledWith(borrador);
   });
 });

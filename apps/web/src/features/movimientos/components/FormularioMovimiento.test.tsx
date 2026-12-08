@@ -50,7 +50,7 @@ describe('FormularioMovimiento (carga rápida)', () => {
     const { user, onListo } = renderizar();
     await user.type(screen.getByRole('textbox', { name: 'Monto' }), '1500');
     await user.click(screen.getByRole('radio', { name: 'Alimentación' }));
-    await user.click(screen.getByRole('button', { name: 'Guardar egreso' }));
+    await user.click(screen.getByRole('button', { name: 'Cargar gasto' }));
 
     expect(onListo).toHaveBeenCalled();
     await waitFor(() =>
@@ -77,8 +77,8 @@ describe('FormularioMovimiento (carga rápida)', () => {
 
   it('sin monto no guarda y avisa', async () => {
     const { user, onListo } = renderizar();
-    await user.click(screen.getByRole('button', { name: 'Guardar egreso' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Poné cuánto fue.');
+    await user.click(screen.getByRole('button', { name: 'Cargar gasto' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Falta ingresar monto');
     expect(onListo).not.toHaveBeenCalled();
     expect(api).not.toHaveBeenCalled();
   });
@@ -96,7 +96,7 @@ describe('FormularioMovimiento (carga rápida)', () => {
     await user.type(screen.getByRole('textbox', { name: 'Monto' }), '900000');
     await user.click(screen.getByRole('radio', { name: 'Sueldo' }));
     await user.click(screen.getByRole('checkbox'));
-    await user.click(screen.getByRole('button', { name: 'Guardar ingreso' }));
+    await user.click(screen.getByRole('button', { name: 'Cargar ingreso' }));
 
     await waitFor(() => expect(onListo).toHaveBeenCalled());
     expect(api).toHaveBeenCalledWith('/recurrencias', {

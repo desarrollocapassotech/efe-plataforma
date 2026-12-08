@@ -11,6 +11,7 @@ export const CODIGOS_INDICADOR = [
   'DOLAR_CCL_COMPRA',
   'DOLAR_CCL_VENTA',
   'IPC_MENSUAL',
+  'RIESGO_PAIS',
 ] as const;
 export type CodigoIndicador = (typeof CODIGOS_INDICADOR)[number];
 

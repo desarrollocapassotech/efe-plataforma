@@ -20,9 +20,17 @@ interface CategoriaPanelProps {
   /** Sin categoría: alta del tipo indicado. */
   categoria?: Categoria | null;
   tipo: TipoMovimiento;
+  /** Al crear una nueva (ej. para dejarla elegida en la carga). */
+  onCreada?: (categoria: Categoria) => void;
 }
 
-export function CategoriaPanel({ abierto, onCerrar, categoria, tipo }: CategoriaPanelProps) {
+export function CategoriaPanel({
+  abierto,
+  onCerrar,
+  categoria,
+  tipo,
+  onCreada,
+}: CategoriaPanelProps) {
   return (
     <Panel
       abierto={abierto}
@@ -41,6 +49,7 @@ export function CategoriaPanel({ abierto, onCerrar, categoria, tipo }: Categoria
           categoria={categoria ?? null}
           tipo={tipo}
           onListo={onCerrar}
+          onCreada={onCreada}
         />
       )}
     </Panel>
@@ -51,10 +60,12 @@ function FormularioCategoria({
   categoria,
   tipo,
   onListo,
+  onCreada,
 }: {
   categoria: Categoria | null;
   tipo: TipoMovimiento;
   onListo: () => void;
+  onCreada?: (categoria: Categoria) => void;
 }) {
   const [nombre, setNombre] = useState(categoria?.nombre ?? '');
   const [icono, setIcono] = useState(categoria?.icono ?? '📦');
@@ -80,7 +91,8 @@ function FormularioCategoria({
           datos: { nombre: nombre.trim(), icono, color },
         });
       } else {
-        await crear.mutateAsync({ tipo, nombre: nombre.trim(), icono, color });
+        const nueva = await crear.mutateAsync({ tipo, nombre: nombre.trim(), icono, color });
+        onCreada?.(nueva);
       }
       toast.success(categoria ? 'Categoría actualizada' : 'Categoría creada');
       onListo();

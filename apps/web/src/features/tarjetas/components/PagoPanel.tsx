@@ -54,7 +54,7 @@ function Formulario({
 
   const guardar = async () => {
     setError(null);
-    if (!monto || esCero(monto)) return setError('Poné cuánto pagaste.');
+    if (!monto || esCero(monto)) return setError('Falta ingresar monto');
     try {
       await crear.mutateAsync({
         tarjetaId: resumen.tarjeta.id,

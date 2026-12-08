@@ -25,6 +25,7 @@ const api = vi.hoisted(() =>
           brechaMep: { valor: '12.43', fecha: '2026-11-26' },
           brechaCcl: null,
           ipcAcumuladoAnio: null,
+          canjeCclMep: null,
         },
   ),
 );
@@ -53,7 +54,7 @@ describe('IndicadoresPage sin sesión', () => {
       </AuthContext.Provider>,
     );
     expect(await screen.findByText(/1\.180,50/)).toBeInTheDocument();
-    expect(screen.getByText(/Brecha 12/)).toBeInTheDocument();
+    expect(screen.getByText(/Brecha c\/ oficial 12/)).toBeInTheDocument();
     expect(screen.getByText(/Dato del 26\/11\/2026/)).toHaveTextContent('DolarApi (dolarhoy.com)');
     expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute(
       'href',

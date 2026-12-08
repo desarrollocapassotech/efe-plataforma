@@ -777,6 +777,10 @@ model MontoSuscripcion {
 - **Etapa 4 — Acciones:** `Empresa`, `Cotizacion`, `RatioHistorico`, `PrecioObjetivo` (de terceros, separado de valuaciones propias).
 - **Etapa 5 — IA:** `Conversacion`, `MensajeIA`, embeddings de contenido con pgvector.
 
+### Comentarios de usuarios
+
+`Comentario` (`comentarios`): `usuarioId`, `texto` (hasta 2000), `pantalla` (ruta desde la que se mandó), `leidoEn`, `creadoEn`. Lo crea cualquier usuario con sesión (`POST /comentarios`, sin feature: no depende del plan; límite de 5 por minuto). Los admins los listan y marcan como leídos (`GET /admin/comentarios`, `PATCH /admin/comentarios/:id`) en la pantalla Comentarios del admin.
+
 ---
 
 ## 6. API — Lanzamiento 1
@@ -845,9 +849,11 @@ Fuentes confirmadas por Elías (nov 2026). Investigación y condiciones en `docs
 |---|---|---|---|
 | `DOLAR_OFICIAL_COMPRA/VENTA`, `DOLAR_MEP_COMPRA/VENTA`, `DOLAR_CCL_COMPRA/VENTA` | DolarApi `GET https://dolarapi.com/v1/dolares` (casas `oficial`, `bolsa`, `contadoconliqui`), una sola llamada | — (si falla se conserva el último valor) | Cada 3 h en días hábiles |
 | `IPC_MENSUAL` | API de Series de Tiempo de datos.gob.ar (INDEC): `148.3_INIVELNAL_DICI_M_26:percent_change` | ArgentinaDatos `GET /v1/finanzas/indices/inflacion` | Con el mismo job (un request por corrida) |
-| Histórico inicial | ArgentinaDatos `/v1/cotizaciones/dolares/{casa}` (90 días) + Series de Tiempo (25 meses) | — | Una vez: job `indicadores-historico` |
+| `RIESGO_PAIS` (puntos básicos) | ArgentinaDatos `GET /v1/finanzas/indices/riesgo-pais/ultimo` | — (se conserva el último valor) | Con el mismo job |
+| Histórico inicial | ArgentinaDatos `/v1/cotizaciones/dolares/{casa}` y `/v1/finanzas/indices/riesgo-pais` (90 días) + Series de Tiempo (25 meses) | — | Una vez: job `indicadores-historico` |
 | Brecha MEP / CCL | Calculada con `brecha()` de `@efe/shared/indicadores`: venta / oficial venta − 1 | — | Al consultar |
 | IPC acumulado del año | Calculado con `ipcAcumulado()`: producto de (1 + IPC mensual) − 1, de enero al último mes | — | Al consultar |
+| Canje CCL / MEP (`canjeCclMep`) | Calculado con `brecha()`: CCL venta / MEP venta − 1 | — | Al consultar |
 
 Convenciones:
 - **Valores** en `Decimal(18, 6)`. El IPC se guarda **en %** (2,7 y no 0,027). La serie de datos.gob.ar viene en fracción y se multiplica por 100.

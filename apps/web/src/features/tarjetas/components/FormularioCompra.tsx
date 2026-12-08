@@ -42,7 +42,7 @@ interface FormularioCompraProps {
   tarjetas: Tarjeta[];
   categorias: Categoria[];
   onListo: () => void;
-  /** Vuelve a "Efectivo o débito" llevando lo ya cargado. */
+  /** Vuelve a "Contado" llevando lo ya cargado. */
   onSinTarjeta?: (borrador: BorradorCarga) => void;
 }
 
@@ -103,7 +103,7 @@ export function FormularioCompra({
   const guardar = async () => {
     setError(null);
     if (!tarjeta) return setError('Elegí la tarjeta.');
-    if (!monto || esCero(monto)) return setError('Poné cuánto fue.');
+    if (!monto || esCero(monto)) return setError('Falta ingresar monto');
     if (!Number.isInteger(cuotas) || cuotas < 1 || cuotas > 72) {
       return setError('Las cuotas van de 1 a 72.');
     }
@@ -150,7 +150,7 @@ export function FormularioCompra({
         </Button>
         {volverSinTarjeta && (
           <Button variant="ghost" className="w-full" onClick={volverSinTarjeta}>
-            Fue en efectivo o débito
+            Fue de contado
           </Button>
         )}
       </div>
@@ -242,7 +242,7 @@ export function FormularioCompra({
           <Segmentado
             etiqueta="¿Cómo pagaste?"
             opciones={[
-              { valor: 'CONTADO', nombre: 'Efectivo o débito' },
+              { valor: 'CONTADO', nombre: 'Contado' },
               { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
             ]}
             valor="TARJETA"
@@ -325,6 +325,7 @@ export function FormularioCompra({
           categorias={categoriasGasto}
           valor={categoriaId}
           onChange={setCategoriaId}
+          tipoAlta="GASTO"
         />
       </section>
 

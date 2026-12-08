@@ -2,6 +2,7 @@ export * from './admin';
 export * from './asesoramiento';
 export * from './base';
 export * from './categorias';
+export * from './comentarios';
 export * from './cuentas';
 export * from './indicadores';
 export * from './movimientos';

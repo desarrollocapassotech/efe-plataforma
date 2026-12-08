@@ -16,7 +16,7 @@ export function ObjetivosPage() {
   const otros = lista.filter((o) => o.estado !== 'ACTIVO');
 
   return (
-    <Pagina titulo="Objetivos">
+    <Pagina titulo="Objetivos" volverA="/">
       {objetivos.isPending ? (
         <Cargando />
       ) : objetivos.isError ? (

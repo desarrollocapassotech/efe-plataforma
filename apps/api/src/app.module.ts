@@ -14,6 +14,7 @@ import { ConfigService } from './config/config.service';
 import { AdminModule } from './modules/admin/admin.module';
 import { AsesoramientoModule } from './modules/asesoramiento/asesoramiento.module';
 import { CategoriasModule } from './modules/categorias/categorias.module';
+import { ComentariosModule } from './modules/comentarios/comentarios.module';
 import { CuentasModule } from './modules/cuentas/cuentas.module';
 import { HealthModule } from './modules/health/health.module';
 import { IndicadoresModule } from './modules/indicadores/indicadores.module';
@@ -69,6 +70,7 @@ import { PrismaModule } from './prisma/prisma.module';
     IndicadoresModule,
     AdminModule,
     AsesoramientoModule,
+    ComentariosModule,
     JobsModule,
   ],
   providers: [

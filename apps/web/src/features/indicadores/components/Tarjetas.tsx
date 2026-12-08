@@ -3,8 +3,9 @@ import type { CodigoIndicador } from '@efe/shared/indicadores';
 import type { Indicadores, ValorIndicador } from '@efe/shared/schemas';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { fechaCorta, nombrePeriodo } from '@/lib/fechas-ui';
-import { formatearPorcentaje } from '../formato';
+import { formatearPorcentaje, formatearPuntos } from '../formato';
 import { useHistorico } from '../hooks';
+import { InfoAyuda } from './InfoAyuda';
 import { Sparkline } from './Sparkline';
 
 /** Fecha del dato + fuente: el producto exige que siempre estén a la vista. */
@@ -45,11 +46,22 @@ export function Variacion({ variacion, contra }: { variacion: string | null; con
 }
 
 const NOMBRES = { OFICIAL: 'Dólar oficial', MEP: 'Dólar MEP', CCL: 'Dólar CCL' } as const;
-const AYUDA = {
-  OFICIAL: 'El del banco (Banco Nación)',
-  MEP: 'Comprando bonos en pesos y vendiéndolos en dólares',
-  CCL: 'El que usan las empresas para sacar dólares afuera',
-} as const;
+
+/** Título de una tarjeta con su ícono de información. */
+function Titulo({
+  texto,
+  ayuda,
+}: {
+  texto: string;
+  ayuda: Parameters<typeof InfoAyuda>[0]['clave'];
+}) {
+  return (
+    <h2 className="flex items-center gap-1.5 font-semibold">
+      {texto}
+      <InfoAyuda clave={ayuda} />
+    </h2>
+  );
+}
 
 export function TarjetaDolar({
   tipo,
@@ -66,13 +78,10 @@ export function TarjetaDolar({
   return (
     <section aria-label={NOMBRES[tipo]} className="space-y-3 rounded-xl border bg-card px-5 py-4">
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="font-semibold">{NOMBRES[tipo]}</h2>
-          <p className="text-xs text-muted-foreground">{AYUDA[tipo]}</p>
-        </div>
+        <Titulo texto={NOMBRES[tipo]} ayuda={tipo} />
         {brecha && (
           <span className="shrink-0 rounded-full bg-gold/10 px-2 py-0.5 text-xs font-medium">
-            Brecha {formatearPorcentaje(brecha.valor, 0)}
+            Brecha c/ oficial {formatearPorcentaje(brecha.valor, 0)}
           </span>
         )}
       </div>
@@ -109,10 +118,7 @@ export function TarjetaInflacion({ datos }: { datos: Indicadores }) {
   const acumulado = datos.ipcAcumuladoAnio;
   return (
     <section aria-label="Inflación" className="space-y-3 rounded-xl border bg-card px-5 py-4">
-      <div>
-        <h2 className="font-semibold">Inflación</h2>
-        <p className="text-xs text-muted-foreground">Cuánto subieron los precios (IPC del INDEC)</p>
-      </div>
+      <Titulo texto="Inflación" ayuda="INFLACION" />
       {ipc ? (
         <>
           <div className="flex items-end justify-between gap-3">
@@ -142,6 +148,42 @@ export function TarjetaInflacion({ datos }: { datos: Indicadores }) {
       ) : (
         <p className="text-sm text-muted-foreground">Todavía no tenemos este dato.</p>
       )}
+    </section>
+  );
+}
+
+/** Riesgo país: último valor en puntos básicos, variación y serie de 30 días. */
+export function TarjetaRiesgoPais({ datos }: { datos: Indicadores }) {
+  const riesgo = datos.valores.find((v) => v.codigo === 'RIESGO_PAIS');
+  const historico = useHistorico('RIESGO_PAIS');
+  return (
+    <section aria-label="Riesgo país" className="space-y-3 rounded-xl border bg-card px-5 py-4">
+      <Titulo texto="Riesgo país" ayuda="RIESGO_PAIS" />
+      {riesgo ? (
+        <>
+          <div>
+            <p className="font-display text-3xl font-semibold">{formatearPuntos(riesgo.valor)}</p>
+            <Variacion variacion={riesgo.variacion} contra="vs. día anterior" />
+          </div>
+          <Sparkline valores={historico.data?.puntos.map((p) => p.valor) ?? []} />
+          <Procedencia valor={riesgo} />
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">Todavía no tenemos este dato.</p>
+      )}
+    </section>
+  );
+}
+
+/** Canje CCL / MEP: cuánto más caro (o barato) es el CCL que el MEP. */
+export function TarjetaCanje({ datos }: { datos: Indicadores }) {
+  const canje = datos.canjeCclMep;
+  if (!canje) return null;
+  return (
+    <section aria-label="Canje CCL / MEP" className="space-y-2 rounded-xl border bg-card px-5 py-4">
+      <Titulo texto="Canje CCL / MEP" ayuda="CANJE" />
+      <p className="font-display text-3xl font-semibold">{formatearPorcentaje(canje.valor, 1)}</p>
+      <p className="text-xs text-muted-foreground">Dato del {fechaCorta(canje.fecha)}</p>
     </section>
   );
 }

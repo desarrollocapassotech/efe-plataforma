@@ -26,6 +26,7 @@ import { PlatformUsers } from './pages/PlatformUsers';
 import { Metrics } from './pages/Metrics';
 import { Indicators } from './pages/Indicators';
 import { Audit } from './pages/Audit';
+import { Comments } from './pages/Comments';
 import { useAuthStore } from '@/stores/authStore';
 import { useDataStore } from '@/stores/dataStore';
 import { useNotificationSetup } from '@/hooks/useNotificationSetup';
@@ -90,6 +91,7 @@ const App = () => {
               <Route path="metrics" element={<Metrics />} />
               <Route path="indicators" element={<Indicators />} />
               <Route path="audit" element={<Audit />} />
+              <Route path="comments" element={<Comments />} />
               <Route path="invoices/new" element={<InvoiceForm />} />
               <Route path="invoices/monthly" element={<Billing />} />
               <Route path="billing" element={<Navigate to="/invoices/monthly" replace />} />

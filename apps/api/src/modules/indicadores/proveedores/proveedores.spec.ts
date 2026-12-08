@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ProveedorInflacionArgentinaDatos } from './argentina-datos';
+import {
+  ProveedorInflacionArgentinaDatos,
+  ProveedorRiesgoPaisArgentinaDatos,
+} from './argentina-datos';
 import { ClienteHttp } from './cliente-http';
 import { ProveedorConRespaldo } from './con-respaldo';
 import { FUENTE_DOLARAPI, ProveedorDolarApi } from './dolarapi';
@@ -91,6 +94,33 @@ describe('proveedores de indicadores', () => {
         ['2099-01-01', '2.2'],
         ['2099-02-01', '2.4'],
         ['2099-03-01', '3.7'],
+      ]);
+    });
+  });
+
+  describe('ArgentinaDatos (riesgo país)', () => {
+    it('sin días trae el último valor', async () => {
+      fetchMock.mockResolvedValue(respuesta(fixture('argentinadatos-riesgo-pais-ultimo.json')));
+      const valores = await new ProveedorRiesgoPaisArgentinaDatos(
+        http,
+        () => '2099-03-10',
+      ).obtener();
+      expect(valores.map((v) => [v.codigo, v.fecha, v.valor])).toEqual([
+        ['RIESGO_PAIS', '2099-03-10', '850'],
+      ]);
+      expect(String(fetchMock.mock.calls[0]![0])).toMatch(/riesgo-pais\/ultimo$/);
+    });
+
+    it('con días trae la serie, filtra por fecha y descarta ceros', async () => {
+      fetchMock.mockResolvedValue(respuesta(fixture('argentinadatos-riesgo-pais.json')));
+      const valores = await new ProveedorRiesgoPaisArgentinaDatos(
+        http,
+        () => '2099-03-10',
+        1,
+      ).obtener();
+      expect(valores.map((v) => [v.fecha, v.valor])).toEqual([
+        ['2099-03-09', '900'],
+        ['2099-03-10', '850'],
       ]);
     });
   });

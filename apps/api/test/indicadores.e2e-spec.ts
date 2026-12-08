@@ -26,6 +26,7 @@ interface IndicadoresRes {
   brechaMep: { valor: string; fecha: string } | null;
   brechaCcl: { valor: string; fecha: string } | null;
   ipcAcumuladoAnio: { valor: string; fecha: string; meses: number } | null;
+  canjeCclMep: { valor: string; fecha: string } | null;
 }
 interface IngestaRes {
   proveedores: { nombre: string; ok: boolean; error?: string }[];
@@ -65,9 +66,11 @@ describe('Indicadores (e2e)', () => {
     const fetchReal = global.fetch;
     fetchMock = jest.spyOn(global, 'fetch').mockImplementation(async (entrada, init) => {
       const url = String(entrada instanceof Request ? entrada.url : entrada);
-      const host = new URL(url).host;
-      if (!(host in respuestas)) return fetchReal(entrada, init);
-      const cuerpo = respuestas[host];
+      const { host, pathname } = new URL(url);
+      // Primero por host + ruta (ej. riesgo país en ArgentinaDatos), después por host.
+      const clave = `${host}${pathname}` in respuestas ? `${host}${pathname}` : host;
+      if (!(clave in respuestas)) return fetchReal(entrada, init);
+      const cuerpo = respuestas[clave];
       if (cuerpo === null) return new Response('caída', { status: 503 });
       return new Response(JSON.stringify(cuerpo), { status: 200 });
     });
@@ -78,6 +81,9 @@ describe('Indicadores (e2e)', () => {
       'dolarapi.com': fixture('dolarapi.json'),
       'apis.datos.gob.ar': fixture('series-ipc.json'),
       'api.argentinadatos.com': fixture('argentinadatos-inflacion.json'),
+      'api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo': fixture(
+        'argentinadatos-riesgo-pais-ultimo.json',
+      ),
     };
   });
 
@@ -94,7 +100,7 @@ describe('Indicadores (e2e)', () => {
 
     const job = (await correrJob().expect(200)).body as IngestaRes;
     expect(job.proveedores.every((p) => p.ok)).toBe(true);
-    expect(job.creados).toBe(9); // 6 dólares + 3 meses de IPC
+    expect(job.creados).toBe(10); // 6 dólares + 3 meses de IPC + riesgo país
 
     // Sin Authorization: es público.
     const r = await resumen();
@@ -115,13 +121,16 @@ describe('Indicadores (e2e)', () => {
     expect(r.brechaMep).toEqual({ valor: '12.43', fecha: '2099-03-10' });
     expect(r.brechaCcl).toEqual({ valor: '15.00', fecha: '2099-03-10' });
     expect(r.ipcAcumuladoAnio).toEqual({ valor: '8.52', fecha: '2099-03-01', meses: 3 });
+    expect(valor(r, 'RIESGO_PAIS')).toMatchObject({ fecha: '2099-03-10', valor: '850' });
+    // Canje: CCL / MEP − 1.
+    expect(r.canjeCclMep).not.toBeNull();
   });
 
   it('correr el job dos veces no duplica', async () => {
     const job = (await correrJob().expect(200)).body as IngestaRes;
     expect(job).toMatchObject({ creados: 0, actualizados: 0 });
     expect(await t.prisma.indicador.count({ where: { fecha: { gte: fecha('2099-01-01') } } })).toBe(
-      9,
+      10,
     );
   });
 
@@ -135,6 +144,7 @@ describe('Indicadores (e2e)', () => {
         ok: false,
         error: 'DolarApi: respondió HTTP 503',
       }),
+      expect.objectContaining({ nombre: 'ArgentinaDatos (riesgo país)', ok: true }),
       expect.objectContaining({ ok: true }),
     ]);
     // Los valores del IPC pasan a la fuente de respaldo (mismos números).

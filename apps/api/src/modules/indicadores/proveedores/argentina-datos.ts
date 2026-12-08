@@ -41,6 +41,49 @@ export class ProveedorInflacionArgentinaDatos implements ProveedorIndicadores {
   }
 }
 
+export const URL_RIESGO_PAIS_AD = `${BASE}/finanzas/indices/riesgo-pais`;
+const RespuestaRiesgoPaisUltimo = z.object({ fecha: z.string(), valor: z.number() });
+const RespuestaRiesgoPais = z.array(RespuestaRiesgoPaisUltimo);
+
+/**
+ * Riesgo país (EMBI de JP Morgan, en puntos básicos) de ArgentinaDatos. Sin `dias`, solo el
+ * último valor (job); con `dias`, la serie de esos días (carga inicial).
+ */
+export class ProveedorRiesgoPaisArgentinaDatos implements ProveedorIndicadores {
+  readonly nombre = 'ArgentinaDatos (riesgo país)';
+
+  constructor(
+    private readonly http: ClienteHttp,
+    private readonly hoy: () => string,
+    private readonly dias?: number,
+  ) {}
+
+  async obtener(): Promise<ValorExterno[]> {
+    const filas = this.dias
+      ? (await this.http.obtenerJson(this.nombre, URL_RIESGO_PAIS_AD, RespuestaRiesgoPais)).filter(
+          (f) => f.fecha.slice(0, 10) >= sumarDias(this.hoy(), -this.dias!),
+        )
+      : [
+          await this.http.obtenerJson(
+            this.nombre,
+            `${URL_RIESGO_PAIS_AD}/ultimo`,
+            RespuestaRiesgoPaisUltimo,
+          ),
+        ];
+    const valores = filas
+      .filter((f) => f.valor > 0)
+      .map((f) => ({
+        codigo: 'RIESGO_PAIS' as const,
+        fecha: f.fecha.slice(0, 10),
+        valor: valorIndicador(f.valor),
+        fuente: FUENTE_ARGENTINA_DATOS,
+        urlFuente: URL_RIESGO_PAIS_AD,
+      }));
+    if (valores.length === 0) throw new ErrorFuente(this.nombre, 'el riesgo país vino vacío');
+    return valores;
+  }
+}
+
 const CASAS = { oficial: 'OFICIAL', bolsa: 'MEP', contadoconliqui: 'CCL' } as const;
 
 /** Histórico de dólares (para la carga inicial): los últimos `dias` días de cada casa. */

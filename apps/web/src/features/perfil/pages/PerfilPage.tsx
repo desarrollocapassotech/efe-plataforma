@@ -1,5 +1,5 @@
 import { hoy } from '@efe/shared/fechas';
-import { Download, Loader2, Trash2 } from 'lucide-react';
+import { Download, Loader2, Trash2, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Panel } from '@/components/ui/panel';
 import { useAuth } from '@/features/auth/auth-context';
 import { fechaCorta } from '@/lib/fechas-ui';
+import { activarSonidos, sonar, sonidosActivos } from '@/lib/sonidos';
 import { eliminarCuenta, exportarDatos } from '../api';
 import { useActualizarMe, useMe } from '../hooks';
 
@@ -74,6 +75,8 @@ export function PerfilPage() {
         </div>
         <p className="text-sm text-muted-foreground">Email: {me.email}</p>
       </section>
+
+      <PreferenciaSonidos />
 
       <section className="space-y-3 rounded-xl border bg-card px-5 py-4">
         <h2 className="font-semibold">Tus datos</h2>
@@ -168,5 +171,31 @@ function EliminarCuenta({ onCancelar }: { onCancelar: () => void }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Sonidos sutiles de la app: se pueden apagar (queda guardado en este navegador). */
+function PreferenciaSonidos() {
+  const [activos, setActivos] = useState(sonidosActivos);
+  return (
+    <label className="flex cursor-pointer items-center gap-3 rounded-xl border bg-card px-5 py-4">
+      <Volume2 className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+      <span className="flex-1">
+        <span className="block font-medium">Sonidos</span>
+        <span className="block text-sm text-muted-foreground">
+          Efectos suaves al tocar y guardar
+        </span>
+      </span>
+      <input
+        type="checkbox"
+        checked={activos}
+        onChange={(e) => {
+          activarSonidos(e.target.checked);
+          setActivos(e.target.checked);
+          if (e.target.checked) sonar('exito');
+        }}
+        className="h-5 w-5 accent-primary"
+      />
+    </label>
   );
 }

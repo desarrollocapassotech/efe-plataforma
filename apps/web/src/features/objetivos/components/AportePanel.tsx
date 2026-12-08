@@ -45,12 +45,15 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
   const [tipo, setTipo] = useState<'APORTE' | 'RETIRO'>('APORTE');
   const [fecha, setFecha] = useState(hoyAR());
   // Hasta que la persona escribe, el monto es el sugerido: el porcentaje de los ingresos del
-  // mes (si el objetivo tiene) o lo que hace falta por mes para llegar a la fecha.
+  // mes (si el objetivo tiene), lo que hace falta por mes para llegar a la fecha o el monto
+  // fijo por mes que eligió.
   const sugerido = useAporteSugerido(objetivo, fecha);
   const [escrito, setEscrito] = useState<string | null>(null);
   const monto =
     escrito ??
-    (tipo === 'APORTE' ? (sugerido?.monto ?? objetivo.avance.aporteMensualSugerido) : null) ??
+    (tipo === 'APORTE'
+      ? (sugerido?.monto ?? objetivo.avance.aporteMensualSugerido ?? objetivo.aporteMensualPlaneado)
+      : null) ??
     '';
   const setMonto = setEscrito;
   const [nota, setNota] = useState('');
@@ -59,7 +62,7 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
 
   const guardar = async () => {
     setError(null);
-    if (!monto || esCero(monto)) return setError('Poné cuánto.');
+    if (!monto || esCero(monto)) return setError('Falta ingresar monto');
     try {
       await crear.mutateAsync({
         id: objetivo.id,
@@ -83,8 +86,8 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
       <Segmentado
         etiqueta="Tipo"
         opciones={[
-          { valor: 'APORTE', nombre: 'Pongo plata' },
-          { valor: 'RETIRO', nombre: 'Saco plata' },
+          { valor: 'APORTE', nombre: 'Aportar' },
+          { valor: 'RETIRO', nombre: 'Retirar' },
         ]}
         valor={tipo}
         onChange={setTipo}

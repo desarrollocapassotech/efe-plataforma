@@ -1,8 +1,18 @@
-import { ChevronRight, LineChart, LogOut, Repeat, Tags, type LucideIcon } from 'lucide-react';
+import {
+  ChevronRight,
+  LineChart,
+  LogOut,
+  MessageSquareText,
+  Repeat,
+  Tags,
+  type LucideIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/auth-context';
+import { ComentarioPanel } from '@/features/comentarios/ComentarioPanel';
 import { useMe } from '../hooks';
 
 const NOMBRE_PLAN = { FREE: 'Gratis', PREMIUM: 'Premium', ASESORAMIENTO: 'Asesoramiento' } as const;
@@ -22,7 +32,7 @@ const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIc
   },
   {
     ruta: '/indicadores',
-    titulo: 'Dólar e inflación',
+    titulo: 'Datos económicos',
     detalle: 'Cotizaciones del día',
     icono: LineChart,
   },
@@ -32,9 +42,10 @@ const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIc
 export function MasPage() {
   const { logout } = useAuth();
   const { data: me } = useMe();
+  const [comentando, setComentando] = useState(false);
 
   return (
-    <Pagina titulo="Más">
+    <Pagina titulo="Más" volverA="/">
       <ul className="divide-y overflow-hidden rounded-lg border bg-card">
         {OPCIONES.map(({ ruta, titulo, detalle, icono: Icono }) => (
           <li key={ruta}>
@@ -72,9 +83,24 @@ export function MasPage() {
           </div>
         </div>
       </Link>
+      <button
+        type="button"
+        onClick={() => setComentando(true)}
+        className="flex w-full items-center gap-4 rounded-lg border bg-card px-4 py-4 text-left transition hover:bg-accent"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/10 text-foreground">
+          <MessageSquareText className="h-5 w-5" />
+        </span>
+        <span className="flex-1">
+          <span className="block font-medium">Dejar un comentario</span>
+          <span className="block text-sm text-muted-foreground">Dudas y sugerencias</span>
+        </span>
+        <ChevronRight className="h-5 w-5 text-muted-foreground" />
+      </button>
+      <ComentarioPanel abierto={comentando} onCerrar={() => setComentando(false)} />
       <Button variant="outline" className="w-full" onClick={() => void logout()}>
         <LogOut />
-        Cerrar sesión
+        Salir
       </Button>
     </Pagina>
   );

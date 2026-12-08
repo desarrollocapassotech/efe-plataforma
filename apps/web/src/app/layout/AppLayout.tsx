@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
+import { LogOut, MessageSquareText } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
+import { useAuth } from '@/features/auth/auth-context';
+import { ComentarioPanel } from '@/features/comentarios/ComentarioPanel';
 import { CargaRapidaProvider } from '@/features/movimientos/components/CargaRapida';
 import { cn } from '@/lib/utils';
 import { NAVEGACION } from './navegacion';
@@ -14,6 +17,8 @@ import { NAVEGACION } from './navegacion';
  */
 /** Con `children` se usa como marco de una página que no es hija del router privado. */
 export function AppLayout({ children }: { children?: ReactNode } = {}) {
+  const { logout } = useAuth();
+  const [comentando, setComentando] = useState(false);
   return (
     <CargaRapidaProvider>
       <div className="min-h-dvh lg:flex">
@@ -47,7 +52,28 @@ export function AppLayout({ children }: { children?: ReactNode } = {}) {
               </NavLink>
             ))}
           </nav>
+
+          {/* Abajo: comentarios y salir. */}
+          <div className="mt-auto flex flex-col gap-1 border-t border-sidebar-accent px-3 py-4">
+            <button
+              type="button"
+              onClick={() => setComentando(true)}
+              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+            >
+              <MessageSquareText className="h-4 w-4" />
+              Dejar un comentario
+            </button>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+            >
+              <LogOut className="h-4 w-4" />
+              Salir
+            </button>
+          </div>
         </aside>
+        <ComentarioPanel abierto={comentando} onCerrar={() => setComentando(false)} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Contenido: deja lugar a la barra inferior y al botón "+" (que no tape lo último). */}

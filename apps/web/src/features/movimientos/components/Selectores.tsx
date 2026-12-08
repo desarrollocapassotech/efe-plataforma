@@ -1,7 +1,8 @@
 import { hoy as hoyAR, sumarDias } from '@efe/shared/fechas';
 import type { Categoria, Cuenta, TipoMovimiento } from '@efe/shared/schemas';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { CategoriaPanel } from '@/features/categorias/components/CategoriaPanel';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { iconoDeCuenta } from '@/features/cuentas/tipos';
 import { fechaCorta } from '@/lib/fechas-ui';
@@ -57,11 +58,15 @@ export function GrillaCategorias({
   categorias,
   valor,
   onChange,
+  tipoAlta,
 }: {
   categorias: Categoria[];
   valor: string | null;
   onChange: (id: string | null) => void;
+  /** Con un tipo, suma un "+" para crear una categoría nueva (y la deja elegida). */
+  tipoAlta?: TipoMovimiento;
 }) {
+  const [creando, setCreando] = useState(false);
   return (
     <div role="radiogroup" aria-label="Categoría" className="grid grid-cols-4 gap-1 sm:grid-cols-5">
       {categorias.map((c) => {
@@ -92,6 +97,26 @@ export function GrillaCategorias({
           </button>
         );
       })}
+      {tipoAlta && (
+        <>
+          <button
+            type="button"
+            onClick={() => setCreando(true)}
+            className="flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] leading-tight text-muted-foreground transition hover:bg-accent"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-dashed border-muted-foreground/40">
+              <Plus className="h-4 w-4" aria-hidden />
+            </span>
+            <span>Nuevo</span>
+          </button>
+          <CategoriaPanel
+            abierto={creando}
+            onCerrar={() => setCreando(false)}
+            tipo={tipoAlta}
+            onCreada={(c) => onChange(c.id)}
+          />
+        </>
+      )}
     </div>
   );
 }

@@ -74,6 +74,7 @@ export function MovimientosPage() {
   return (
     <Pagina
       titulo="Movimientos"
+      volverA="/"
       accion={
         <Button variant="outline" size="sm" onClick={() => setVerFiltros(true)}>
           <ListFilter /> Filtrar

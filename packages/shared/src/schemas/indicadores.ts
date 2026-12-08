@@ -31,6 +31,8 @@ export const IndicadoresSchema = z.object({
   brechaCcl: CalculadoSchema.nullable(),
   /** IPC acumulado del año del último dato (enero a ese mes), en %. */
   ipcAcumuladoAnio: CalculadoSchema.extend({ meses: z.number().int() }).nullable(),
+  /** Canje: CCL venta / MEP venta − 1, en %. */
+  canjeCclMep: CalculadoSchema.nullable(),
 });
 export type Indicadores = z.infer<typeof IndicadoresSchema>;
 

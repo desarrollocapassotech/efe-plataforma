@@ -15,6 +15,7 @@ import {
   BarChart3,
   LineChart,
   ShieldCheck,
+  MessageSquareText,
 } from 'lucide-react';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { useDataStore } from '@/stores/dataStore';
@@ -36,6 +37,7 @@ const navigation = [
   { name: 'Métricas', href: '/metrics', icon: BarChart3 },
   { name: 'Indicadores', href: '/indicators', icon: LineChart },
   { name: 'Auditoría', href: '/audit', icon: ShieldCheck },
+  { name: 'Comentarios', href: '/comments', icon: MessageSquareText },
   { name: 'Mensajes', href: '/messages', icon: MessageCircle, preview: true },
   { name: 'Informes', href: '/reports', icon: FileText, preview: true },
 ];

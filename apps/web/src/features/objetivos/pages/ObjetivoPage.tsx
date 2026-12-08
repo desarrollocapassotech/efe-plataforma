@@ -85,7 +85,7 @@ export function ObjetivoPage() {
                 {o.icono ?? '🎯'}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm opacity-80">Llevás juntado</p>
+                <p className="text-sm opacity-80">Llevás ahorrado</p>
                 <p className="font-display text-3xl font-semibold">
                   {formatearMoneda(o.avance.acumulado, o.moneda, { decimales: 0 })}
                 </p>
@@ -163,6 +163,11 @@ export function ObjetivoPage() {
                       ? ` durante ${o.avance.mesesRestantes} ${o.avance.mesesRestantes === 1 ? 'mes' : 'meses'}`
                       : ''}
                     .
+                  </li>
+                )}
+                {o.avance.aporteMensualSugerido && o.fechaObjetivo && (
+                  <li className="text-xs">
+                    Si el aporte mensual es demasiado alto, podés cambiar la fecha del objetivo.
                   </li>
                 )}
                 {textoEstimacion(o) && <li>{textoEstimacion(o)}</li>}

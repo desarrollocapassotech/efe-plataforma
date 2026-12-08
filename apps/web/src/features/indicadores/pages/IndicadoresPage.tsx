@@ -6,7 +6,12 @@ import { PantallaCarga, Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { AppLayout } from '@/app/layout/AppLayout';
 import { useAuth } from '@/features/auth/auth-context';
-import { TarjetaDolar, TarjetaInflacion } from '../components/Tarjetas';
+import {
+  TarjetaCanje,
+  TarjetaDolar,
+  TarjetaInflacion,
+  TarjetaRiesgoPais,
+} from '../components/Tarjetas';
 import { useIndicadores } from '../hooks';
 
 function Contenido() {
@@ -26,13 +31,12 @@ function Contenido() {
   const d = indicadores.data;
   return (
     <div className="space-y-4">
-      <TarjetaDolar tipo="MEP" datos={d} />
       <TarjetaDolar tipo="OFICIAL" datos={d} />
+      <TarjetaDolar tipo="MEP" datos={d} />
       <TarjetaDolar tipo="CCL" datos={d} />
+      <TarjetaCanje datos={d} />
+      <TarjetaRiesgoPais datos={d} />
       <TarjetaInflacion datos={d} />
-      <p className="text-xs text-muted-foreground">
-        Información de fuentes públicas, solo de referencia: no es una recomendación de inversión.
-      </p>
     </div>
   );
 }
@@ -48,7 +52,7 @@ export function IndicadoresPage() {
   if (usuario) {
     return (
       <AppLayout>
-        <Pagina titulo="Dólar e inflación" volverA="/mas">
+        <Pagina titulo="Datos económicos" volverA="/mas">
           <Contenido />
         </Pagina>
       </AppLayout>
@@ -71,7 +75,7 @@ export function IndicadoresPage() {
         </div>
         <div className="brand-bar h-0.5" aria-hidden />
       </header>
-      <Pagina titulo="Dólar e inflación">
+      <Pagina titulo="Datos económicos">
         <Contenido />
         <section className="space-y-3 rounded-xl bg-primary px-5 py-5 text-primary-foreground">
           <p className="font-semibold">Ordená tus finanzas con EFE Capital</p>

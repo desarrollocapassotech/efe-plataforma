@@ -25,6 +25,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import {
   ProveedorHistoricoDolaresArgentinaDatos,
   ProveedorInflacionArgentinaDatos,
+  ProveedorRiesgoPaisArgentinaDatos,
 } from './proveedores/argentina-datos';
 import { ClienteHttp } from './proveedores/cliente-http';
 import { ProveedorConRespaldo } from './proveedores/con-respaldo';
@@ -56,10 +57,11 @@ export class IndicadoresService {
     private readonly auditoria: AuditoriaService,
   ) {}
 
-  /** Proveedores del job diario/horario: dólares de DolarApi e IPC (INDEC, con respaldo). */
+  /** Proveedores del job: dólares (DolarApi), IPC (INDEC, con respaldo) y riesgo país. */
   proveedoresDelJob(): ProveedorIndicadores[] {
     return [
       new ProveedorDolarApi(this.http),
+      new ProveedorRiesgoPaisArgentinaDatos(this.http, () => hoy()),
       new ProveedorConRespaldo(
         new ProveedorSeriesTiempo(this.http),
         new ProveedorInflacionArgentinaDatos(this.http, () => hoy()),
@@ -68,10 +70,11 @@ export class IndicadoresService {
     ];
   }
 
-  /** Carga inicial: 90 días de dólares (ArgentinaDatos) y 24 meses de IPC. */
+  /** Carga inicial: 90 días de dólares y riesgo país (ArgentinaDatos) y 24 meses de IPC. */
   proveedoresHistoricos(): ProveedorIndicadores[] {
     return [
       new ProveedorHistoricoDolaresArgentinaDatos(this.http, () => hoy(), 90),
+      new ProveedorRiesgoPaisArgentinaDatos(this.http, () => hoy(), 90),
       new ProveedorConRespaldo(
         new ProveedorSeriesTiempo(this.http, 25),
         new ProveedorInflacionArgentinaDatos(this.http, () => hoy(), 25),
@@ -223,11 +226,22 @@ export class IndicadoresService {
         };
       }
 
+      // Canje CCL/MEP: cuánto más caro (o barato) es el CCL que el MEP, en %.
+      const mep = de('DOLAR_MEP_VENTA');
+      const ccl = de('DOLAR_CCL_VENTA');
+      let canjeCclMep: Indicadores['canjeCclMep'] = null;
+      if (mep && ccl) {
+        const valor = brecha(ccl.valor, mep.valor);
+        const fecha = ccl.fecha < mep.fecha ? ccl.fecha : mep.fecha;
+        canjeCclMep = valor === null ? null : { valor, fecha };
+      }
+
       return {
         valores,
         brechaMep: calcularBrecha('DOLAR_MEP_VENTA'),
         brechaCcl: calcularBrecha('DOLAR_CCL_VENTA'),
         ipcAcumuladoAnio,
+        canjeCclMep,
       };
     });
   }

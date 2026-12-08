@@ -30,6 +30,7 @@ export function TarjetasPage() {
   return (
     <Pagina
       titulo="Tarjetas"
+      volverA="/"
       accion={
         activas.length > 0 && (
           <Button variant="outline" size="sm" asChild>
@@ -48,7 +49,7 @@ export function TarjetasPage() {
         <Vacio
           icono={CreditCard}
           titulo="Agregá tu tarjeta de crédito"
-          texto="Y te decimos cuánto pagás en cada resumen."
+          texto="Y controlá tus cuotas y vencimientos."
           accion={
             <Button onClick={() => abrir(null)}>
               <Plus /> Agregar tarjeta

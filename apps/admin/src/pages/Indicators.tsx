@@ -62,6 +62,7 @@ export const NOMBRE_INDICADOR: Record<CodigoIndicador, string> = {
   DOLAR_MEP_VENTA: 'Dólar MEP · venta',
   DOLAR_CCL_COMPRA: 'Dólar CCL · compra',
   DOLAR_CCL_VENTA: 'Dólar CCL · venta',
+  RIESGO_PAIS: 'Riesgo país (puntos)',
   IPC_MENSUAL: 'Inflación mensual (IPC)',
 };
 

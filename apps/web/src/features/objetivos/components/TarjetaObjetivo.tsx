@@ -100,7 +100,7 @@ export function TarjetaObjetivo({
           <span className="block text-sm text-muted-foreground">
             {conMeta
               ? `${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })} de ${formatearMoneda(o.montoObjetivo!, o.moneda, { decimales: 0 })}`
-              : `Juntaste ${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })}`}
+              : `Ahorraste ${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })}`}
           </span>
         </span>
         {conMeta ? (
