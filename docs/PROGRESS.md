@@ -569,4 +569,6 @@ Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (n
 - Primer deploy OK: migraciones aplicadas en Neon `efe-plataforma` / `production` (al final del build: Free no tiene pre-deploy), `/api/v1/health` → `db: "ok"`, CORS acepta `efe-web.web.app`, sin token → 401.
 - `API_JOBS_SECRET` cargado en GitHub.
 - **Web publicada** en `https://efe-web.web.app`: sitio `efe-web` creado en Firebase Hosting (`efecapitaladmin`), build local con `VITE_API_URL=https://efe-api-jgch.onrender.com/api/v1` y `firebase deploy --only hosting:web`. `efe-web.web.app` agregado a los dominios autorizados de Firebase Auth (login con Google).
-- Pendiente: deploy automático (secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub; el sitio `efe-admin` todavía no existe, revisar antes de `DEPLOY_HABILITADO=true`), seed de admins y carga inicial de indicadores.
+- `pnpm deploy:web` para desplegar la web a mano (script `scripts/deploy-web.mjs`).
+- **Jobs programados activos**: `jobs.yml` pasó a depender de su propia variable `JOBS_HABILITADO` (= `true`) y del secret `API_URL`; corren recurrencias, purga de cuentas e indicadores. Carga inicial hecha (`indicadores-historico`): 570 filas (dólar oficial/MEP/CCL desde 09/09/2026, IPC desde 11/2024).
+- Pendiente: admins (Elías y Flor) cuando entren por primera vez a la web (se les pone `rol = ADMIN`); deploy automático de web/admin (secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub; el sitio `efe-admin` no existe, revisar antes de `DEPLOY_HABILITADO=true`).
