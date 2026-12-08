@@ -63,7 +63,7 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 
 ## Fase 9 — Migrar datos de `gastos`
 
-- [ ] 9.1 Script de migración
+- [x] 9.1 Script de migración
 
 ## Fase 10 — Lanzamiento 1.5: test de perfil de inversor con IA
 
@@ -579,3 +579,4 @@ Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (n
 - Lógica pura con tests en `apps/api/src/migracion-gastos/plan.ts` (agrupado de cuotas, pares de transferencias, categorías por nombre con equivalencias Casa→Vivienda y Comida→Alimentación, colores con nombre a hex, totales por mes antes/después).
 - Runner `apps/api/scripts/migracion-gastos.ts` (`pnpm --filter @efe/api migrar:gastos --email …`): lee Firestore con la service account de `mis-gastos-mes` (`GASTOS_SERVICE_ACCOUNT`), dry-run por defecto con el reporte; `--ejecutar` escribe en una transacción y deja una fila en `auditoria` (`migracion.gastos`) para no migrar dos veces. Las cuotas conservan el mes de la app vieja como período (los totales por mes coinciden) y los resúmenes ya vencidos se registran como pagados.
 - Ubicación: en `apps/api` (y no en `scripts/` de la raíz) porque usa Prisma y firebase-admin de la API.
+- **Ejecutada (08/12/2026)** para `capassoelias@gmail.com`, primero en `develop` y después en producción: 912 movimientos (890 egresos, 22 ingresos), 38 compras en cuotas (148 cuotas) en "Tarjeta migrada", 14 resúmenes vencidos como pagados, 4 categorías nuevas, 0 transferencias. Los 26 meses (10/2025 a 11/2027) coinciden con la app vieja. Quedaron como egresos sueltos las cuotas de "revestimiento pvc pared" (grupo incompleto: faltaba la cuota 2). Correrla de nuevo no hace nada (marca en `auditoria`). Desde acá, `gastos` deja de usarse.
