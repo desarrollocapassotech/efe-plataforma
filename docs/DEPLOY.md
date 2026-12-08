@@ -22,6 +22,10 @@ A mano, en el dashboard de Render:
 
 ## Web y admin en Firebase Hosting
 
+**Web, hoy (manual):** `pnpm deploy:web` (necesita `firebase login`): build con la URL de la API de producción + deploy al sitio `efe-web` → `https://efe-web.web.app`. El workflow `deploy-web.yml` queda para cuando estén los secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub y `DEPLOY_HABILITADO=true`.
+
+**Jobs programados:** `jobs.yml` corre con la variable `JOBS_HABILITADO=true` y los secrets `API_URL` (`https://efe-api-jgch.onrender.com`) y `API_JOBS_SECRET`.
+
 Ver la sección del paso 8.3 en `docs/PROGRESS.md` (archivos `firebase.json`, `.firebaserc` y workflows).
 
 ## CI

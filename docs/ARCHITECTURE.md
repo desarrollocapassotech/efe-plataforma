@@ -939,7 +939,7 @@ VITE_SENTRY_DSN
 ### CI/CD (GitHub Actions)
 
 - `ci.yml` (PR y push a `main`): archivos prohibidos (`.env`, keystores, service accounts), formato, `turbo lint typecheck test build`, migraciones al día (`prisma migrate diff --exit-code` contra una base sombra) y e2e contra un Postgres 18 del runner.
-- Los workflows de deploy y `jobs.yml` solo corren si la variable del repo `DEPLOY_HABILITADO` es `true` (seguro mientras el deploy sale del repo viejo). Pasos manuales en `docs/DEPLOY.md`.
+- Los workflows de deploy solo corren si la variable del repo `DEPLOY_HABILITADO` es `true`, y `jobs.yml` si `JOBS_HABILITADO` es `true` (separadas: la API ya está en producción mientras web y admin se despliegan a mano con `pnpm deploy:web`). Pasos manuales en `docs/DEPLOY.md`.
 - `deploy-web.yml` / `deploy-admin.yml` (push a `main` con cambios en la app o en `packages/`): build con las `VITE_*` de GitHub Secrets + `FirebaseExtended/action-hosting-deploy` al target `web`/`admin` de `firebase.json` (raíz, multi-sitio, headers de seguridad; CSP primero en modo Report-Only).
 - API: Render (`render.yaml`, región Virginia) con auto-deploy desde `main`. Build: `corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo build --filter=@efe/api && pnpm --filter @efe/api exec prisma migrate deploy` (plan Free, sin pre-deploy; en Starter la migración vuelve a pre-deploy). Health check: `/api/v1/health`.
 - `jobs.yml`: los crons de la sección 8.

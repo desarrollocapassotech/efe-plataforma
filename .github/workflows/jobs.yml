@@ -1,5 +1,7 @@
 # Jobs programados de la API (ARCHITECTURE §8). Llama a POST /internal/jobs/:job con el
-# secreto. Horarios en UTC (Argentina = UTC−3). Solo corre si DEPLOY_HABILITADO = "true".
+# secreto. Horarios en UTC (Argentina = UTC−3). Solo corre si la variable del repo
+# JOBS_HABILITADO = "true" (aparte de DEPLOY_HABILITADO: la API ya está en producción y la
+# web/admin todavía se despliegan a mano). Necesita los secrets API_URL y API_JOBS_SECRET.
 name: Jobs programados
 
 on:
@@ -20,7 +22,7 @@ permissions:
 
 jobs:
   correr:
-    if: vars.DEPLOY_HABILITADO == 'true'
+    if: vars.JOBS_HABILITADO == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
