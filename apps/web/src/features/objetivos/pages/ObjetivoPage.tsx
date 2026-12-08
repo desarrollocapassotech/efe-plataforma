@@ -9,11 +9,11 @@ import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
-import { diaYMes, fechaCorta, nombrePeriodo } from '@/lib/fechas-ui';
+import { diaYMes, fechaCorta } from '@/lib/fechas-ui';
 import { porcentajeRedondo } from '@/lib/formato';
 import { AportePanel } from '../components/AportePanel';
 import { ObjetivoPanel } from '../components/ObjetivoPanel';
-import { BarraAvance, EstadoObjetivo } from '../components/TarjetaObjetivo';
+import { BarraAvance, EstadoObjetivo, textoEstimacion } from '../components/TarjetaObjetivo';
 import { useBorrarAporte, useObjetivo } from '../hooks';
 
 const fechaLarga = (f: string) =>
@@ -115,12 +115,7 @@ export function ObjetivoPage() {
                     .
                   </li>
                 )}
-                {o.avance.fechaEstimada && (
-                  <li>
-                    A este ritmo llegás en{' '}
-                    {nombrePeriodo(o.avance.fechaEstimada.slice(0, 7)).toLowerCase()}.
-                  </li>
-                )}
+                {textoEstimacion(o) && <li>{textoEstimacion(o)}</li>}
               </ul>
             )}
           </section>

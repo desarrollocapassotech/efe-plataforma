@@ -64,6 +64,7 @@ export const AvanceSchema = z.object({
   aporteMensualSugerido: z.string().nullable(),
   ritmoMensual: z.string(),
   fechaEstimada: FechaSchema.nullable(),
+  sinEmpezar: z.boolean(),
   enCamino: z.boolean(),
 });
 

@@ -39,7 +39,12 @@ export interface Avance {
   ritmoMensual: string;
   /** Cuándo se llega con ese ritmo; null si ya se llegó o si el ritmo no alcanza (≤ 0). */
   fechaEstimada: Fecha | null;
-  /** Llegó, o va a llegar a tiempo (con fecha) o está ahorrando (sin fecha). */
+  /**
+   * Todavía no aportó nada (acumulado y aportes recientes en 0). Con un ahorro planeado la
+   * fecha estimada existe, pero es un plan: no está "en camino" hasta el primer aporte.
+   */
+  sinEmpezar: boolean;
+  /** Llegó, o va a llegar a tiempo (con fecha) o está ahorrando (sin fecha). Nunca sin empezar. */
   enCamino: boolean;
 }
 
@@ -75,11 +80,14 @@ export function calcularAvance(e: EntradaAvance): Avance {
     fechaEstimada = fechaConDia(sumarPeriodos(periodoDe(e.hoy), meses), Number(e.hoy.slice(8, 10)));
   }
 
+  const sinEmpezar = !cumplido && esCero(acumulado) && esCero(e.aportadoUltimosMeses);
   const enCamino = cumplido
     ? true
-    : e.fechaObjetivo
-      ? fechaEstimada !== null && fechaEstimada <= e.fechaObjetivo
-      : comparar(ritmoMensual, 0) > 0;
+    : sinEmpezar
+      ? false
+      : e.fechaObjetivo
+        ? fechaEstimada !== null && fechaEstimada <= e.fechaObjetivo
+        : comparar(ritmoMensual, 0) > 0;
 
   return {
     acumulado,
@@ -89,6 +97,7 @@ export function calcularAvance(e: EntradaAvance): Avance {
     aporteMensualSugerido,
     ritmoMensual,
     fechaEstimada,
+    sinEmpezar,
     enCamino,
   };
 }

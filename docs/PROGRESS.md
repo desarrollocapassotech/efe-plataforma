@@ -530,3 +530,8 @@ La web se va a usar sobre todo en el celular y después se va a convertir en app
 - **Montos sin ",00"** cuando son redondos (`montoLegible` en `lib/formato.ts`, con test): "$ 15.000" en vez de "$ 15.000,00" en listas, resúmenes y cuotas.
 - Resumen de tarjeta: fechas cortas ("10 de diciembre") para que no ocupen dos renglones.
 - Compra con tarjeta: mismo orden que un gasto (primero el monto, después "¿Cómo pagaste?").
+
+### Objetivo sin aportes: "Sin empezar" (08/12/2026)
+
+- Un objetivo con ahorro mensual planeado pero sin ningún aporte figuraba "En camino" y "A este ritmo llegás en agosto 2028" con US$ 0 juntados. Decisión de Elías: mientras no haya aportes, etiqueta neutra **"Sin empezar"** y la fecha como plan: "Si ahorrás US$ 200 por mes, llegás en agosto 2028". Desde el primer aporte, todo igual que antes.
+- `calcularAvance` (shared) devuelve `sinEmpezar` (acumulado y aportes recientes en 0); `enCamino` es false si `sinEmpezar`. Agregado al `AvanceSchema`. Tests: unit nuevo + ajustes; e2e de objetivos en verde. ARCHITECTURE §5.1 actualizado.

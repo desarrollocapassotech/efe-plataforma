@@ -1,10 +1,23 @@
 import { formatearMoneda } from '@efe/shared/dinero';
 import type { Objetivo } from '@efe/shared/schemas';
-import { CheckCircle2, Clock, TrendingUp } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { porcentajeRedondo } from '@/lib/formato';
 import { cn } from '@/lib/utils';
+
+/**
+ * Cuándo se llega. Sin ningún aporte la fecha sale del ahorro planeado: se dice como plan
+ * ("Si ahorrás…"), no como ritmo, que sonaría a algo que ya se viene haciendo.
+ */
+export function textoEstimacion(o: Objetivo): string | null {
+  const a = o.avance;
+  if (!a.fechaEstimada) return null;
+  const mes = nombrePeriodo(a.fechaEstimada.slice(0, 7)).toLowerCase();
+  return a.sinEmpezar
+    ? `Si ahorrás ${formatearMoneda(a.ritmoMensual, o.moneda, { decimales: 0 })} por mes, llegás en ${mes}.`
+    : `A este ritmo llegás en ${mes}.`;
+}
 
 /** Estado de un objetivo en palabras + ícono (nunca solo color). */
 export function EstadoObjetivo({ objetivo: o }: { objetivo: Objetivo }) {
@@ -17,6 +30,13 @@ export function EstadoObjetivo({ objetivo: o }: { objetivo: Objetivo }) {
   }
   if (o.estado === 'ARCHIVADO') {
     return <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Archivado</span>;
+  }
+  if (o.avance.sinEmpezar) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+        <Circle className="h-3.5 w-3.5" /> Sin empezar
+      </span>
+    );
   }
   return o.avance.enCamino ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
@@ -89,9 +109,7 @@ export function TarjetaObjetivo({
                       ? ` hasta ${nombrePeriodo(o.fechaObjetivo.slice(0, 7)).toLowerCase()}`
                       : ''
                   }`
-                : a.fechaEstimada
-                  ? `A este ritmo llegás en ${nombrePeriodo(a.fechaEstimada.slice(0, 7)).toLowerCase()}`
-                  : ''}
+                : (textoEstimacion(o) ?? '')}
           </span>
           <EstadoObjetivo objetivo={o} />
         </div>

@@ -31,6 +31,7 @@ describe('calcularAvance', () => {
       aporteMensualSugerido: '150000.00',
       ritmoMensual: '150000.00',
       fechaEstimada: '2027-05-26',
+      sinEmpezar: false,
       enCamino: true,
     });
   });
@@ -49,7 +50,7 @@ describe('calcularAvance', () => {
   it('el aporte planeado manda sobre el promedio', () => {
     const a = calcularAvance({
       ...base,
-      acumulado: '0',
+      acumulado: '100000',
       aportadoUltimosMeses: '0',
       aporteMensualPlaneado: '400000',
     });
@@ -57,7 +58,23 @@ describe('calcularAvance', () => {
     expect(a.fechaEstimada).toBe('2027-02-26');
     expect(a.mesesRestantes).toBeNull();
     expect(a.aporteMensualSugerido).toBeNull();
+    expect(a.sinEmpezar).toBe(false);
     expect(a.enCamino).toBe(true);
+  });
+
+  it('con plan pero sin ningún aporte: sin empezar (no en camino), la fecha es del plan', () => {
+    const a = calcularAvance({
+      ...base,
+      acumulado: '0',
+      aportadoUltimosMeses: '0',
+      aporteMensualPlaneado: '400000',
+      fechaObjetivo: '2030-12-13',
+    });
+    expect(a).toMatchObject({
+      fechaEstimada: '2027-02-26',
+      sinEmpezar: true,
+      enCamino: false,
+    });
   });
 
   it('sin aportes ni plan: no hay fecha estimada ni está en camino', () => {
