@@ -24,6 +24,10 @@ A mano, en el dashboard de Render:
 
 **Web, hoy (manual):** `pnpm deploy:web` (necesita `firebase login`): build con la URL de la API de producción + deploy al sitio `efe-web` → `https://efe-web.web.app`. El workflow `deploy-web.yml` queda para cuando estén los secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub y `DEPLOY_HABILITADO=true`.
 
+**Admin, hoy (manual):** `pnpm deploy:admin`: build con las URLs de producción (API de EFE y Faktia) + deploy al sitio **`efecapitaladmin`** (`https://efecapitaladmin.web.app`, el mismo del admin viejo: el target `admin` de `.firebaserc` apunta ahí). Para que funcione del todo:
+- `CORS_ORIGINS` de la API en Render tiene que incluir `https://efecapitaladmin.web.app` y `https://efecapitaladmin.firebaseapp.com`.
+- Faktia (facturas): integración creada en Faktia y `FIREBASE_FEDERACION` en su backend con el projectId `efecapitaladmin`, el id de la integración y los emails que operan (ver `FAKTIA/faktia-backend/docs/PRODUCCION.md` §7). Sin eso, Faktia responde 401.
+
 **Jobs programados:** `jobs.yml` corre con la variable `JOBS_HABILITADO=true` y los secrets `API_URL` (`https://efe-api-jgch.onrender.com`) y `API_JOBS_SECRET`.
 
 Ver la sección del paso 8.3 en `docs/PROGRESS.md` (archivos `firebase.json`, `.firebaserc` y workflows).
