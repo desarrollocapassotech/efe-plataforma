@@ -43,7 +43,7 @@ const sinSesion = {
 } satisfies AuthContextValue;
 
 describe('IndicadoresPage sin sesión', () => {
-  it('muestra los datos con fecha y fuente, y la invitación a registrarse', async () => {
+  it('muestra los datos con la fecha (sin la fuente), y la invitación a registrarse', async () => {
     render(
       <AuthContext.Provider value={sinSesion}>
         <QueryClientProvider client={new QueryClient()}>
@@ -55,7 +55,7 @@ describe('IndicadoresPage sin sesión', () => {
     );
     expect(await screen.findByText(/1\.180,50/)).toBeInTheDocument();
     expect(screen.getByText(/Brecha c\/ oficial 12/)).toBeInTheDocument();
-    expect(screen.getByText(/Dato del 26\/11\/2026/)).toHaveTextContent('DolarApi (dolarhoy.com)');
+    expect(screen.getByText(/Dato del 26\/11\/2026/)).not.toHaveTextContent('DolarApi');
     expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute(
       'href',
       '/registro',

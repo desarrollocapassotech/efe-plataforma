@@ -5,26 +5,41 @@ import { fechaCorta, nombrePeriodo } from '@/lib/fechas-ui';
 import { formatearPorcentaje, formatearPuntos } from '../formato';
 import { InfoAyuda } from './InfoAyuda';
 
-/** Fecha del dato + fuente: el producto exige que siempre estén a la vista. */
-export function Procedencia({ valor, mensual }: { valor: ValorIndicador; mensual?: boolean }) {
+const ZONA = 'America/Argentina/Buenos_Aires';
+
+/** "16:05" (hora de Argentina) si el valor se trajo el mismo día del dato; si no, null. */
+function horaDelDato(fecha: string, obtenidoEn: string): string | null {
+  const d = new Date(obtenidoEn);
+  const dia = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(d); // YYYY-MM-DD
+  if (dia !== fecha) return null;
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: ZONA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d);
+}
+
+/** Fecha (y hora, si se sabe) del dato, sin la fuente. */
+export function Procedencia({
+  valor,
+  mensual,
+}: {
+  valor: Pick<ValorIndicador, 'fecha' | 'obtenidoEn'>;
+  mensual?: boolean;
+}) {
+  if (mensual) {
+    return (
+      <p className="text-[11px] leading-tight text-muted-foreground">
+        Dato de {nombrePeriodo(valor.fecha.slice(0, 7)).toLowerCase()}
+      </p>
+    );
+  }
+  const hora = horaDelDato(valor.fecha, valor.obtenidoEn);
   return (
     <p className="text-[11px] leading-tight text-muted-foreground">
-      {mensual
-        ? `Dato de ${nombrePeriodo(valor.fecha.slice(0, 7)).toLowerCase()}`
-        : `Dato del ${fechaCorta(valor.fecha)}`}{' '}
-      · Fuente:{' '}
-      {valor.urlFuente ? (
-        <a
-          href={valor.urlFuente}
-          target="_blank"
-          rel="noreferrer"
-          className="underline-offset-2 hover:underline"
-        >
-          {valor.fuente}
-        </a>
-      ) : (
-        valor.fuente
-      )}
+      Dato del {fechaCorta(valor.fecha)}
+      {hora && ` a las ${hora} h`}
     </p>
   );
 }
@@ -182,9 +197,14 @@ export function TarjetaCanje({ datos }: { datos: Indicadores }) {
       <p className="font-display text-2xl font-semibold tabular-nums">
         {formatearPorcentaje(canje.valor, 1)}
       </p>
-      <p className="text-[11px] leading-tight text-muted-foreground">
-        Dato del {fechaCorta(canje.fecha)}
-      </p>
+      <Procedencia
+        valor={{
+          fecha: canje.fecha,
+          obtenidoEn:
+            datos.valores.find((v) => v.codigo === 'DOLAR_CCL_VENTA')?.obtenidoEn ??
+            `${canje.fecha}T00:00:00.000Z`,
+        }}
+      />
     </section>
   );
 }
