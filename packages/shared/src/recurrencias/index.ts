@@ -1,4 +1,11 @@
-import { type Fecha, fechaConDia, type Periodo, periodoDe, sumarPeriodos } from '../fechas';
+import {
+  type Fecha,
+  fechaConDia,
+  type Periodo,
+  periodoDe,
+  rangoDePeriodo,
+  sumarPeriodos,
+} from '../fechas';
 
 export const FRECUENCIAS = ['MENSUAL', 'ANUAL'] as const;
 export type Frecuencia = (typeof FRECUENCIAS)[number];
@@ -101,4 +108,25 @@ export function proximaOcurrencia(
     if (fecha >= piso) return { periodo: p, fecha };
   }
   return null;
+}
+
+/**
+ * Ocurrencia del período `periodo` que todavía no se generó (período posterior a
+ * `despuesDePeriodo`), para mostrarla "por venir". Solo el mes actual o meses futuros: lo
+ * que no se generó en meses pasados (recurrencia pausada, movimiento borrado) no vuelve.
+ * null si ese mes no le toca, ya se generó o la regla terminó.
+ */
+export function ocurrenciaPendiente(
+  regla: ReglaRecurrencia,
+  periodo: Periodo,
+  hoy: Fecha,
+  despuesDePeriodo?: Periodo | null,
+): Ocurrencia | null {
+  if (periodo < periodoDe(hoy)) return null;
+  if (despuesDePeriodo && despuesDePeriodo >= periodo) return null;
+  const finDelMes = rangoDePeriodo(periodo).hasta;
+  return (
+    ocurrenciasRecurrencia(regla, finDelMes, despuesDePeriodo).find((o) => o.periodo === periodo) ??
+    null
+  );
 }

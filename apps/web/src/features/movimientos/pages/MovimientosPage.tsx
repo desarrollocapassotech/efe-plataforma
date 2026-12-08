@@ -1,8 +1,8 @@
 import { rangoDePeriodo } from '@efe/shared/fechas';
-import type { Movimiento } from '@efe/shared/schemas';
-import { ListFilter, Loader2, Plus, Receipt, Repeat, X } from 'lucide-react';
+import type { ItemPrevisto, Movimiento } from '@efe/shared/schemas';
+import { Clock, ListFilter, Loader2, Plus, Receipt, Repeat, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
 import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { MesNavigator } from '@/components/MesNavigator';
@@ -10,7 +10,8 @@ import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { useCategorias } from '@/features/categorias/hooks';
-import { nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
+import { usePrevistos } from '@/features/dashboard/hooks';
+import { diaYMes, nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { agruparPorDia, type ItemLista } from '../agrupar';
 import { useCargaRapida } from '../carga-rapida-context';
@@ -35,10 +36,21 @@ export function MovimientosPage() {
     true,
   );
 
+  // Cuotas de tarjeta y fijos del mes: lo que todavía no llegó va aparte ("Por venir");
+  // las cuotas ya vencidas se listan con los movimientos de su día.
+  const previstos = usePrevistos(filtros.mes);
+  const delMes = (previstos.data?.items ?? []).filter((p) => coincide(p, filtros));
+  const porVenir = delMes.filter((p) => p.porVenir);
+
   const error = movimientos.error;
   const listaMov = movimientos.data?.pages.flatMap((p) => p.items) ?? [];
   const hayMas = movimientos.hasNextPage;
-  const dias = agruparPorDia(listaMov, [], hayMas ? listaMov.at(-1)?.fecha : undefined);
+  const dias = agruparPorDia(
+    listaMov,
+    [],
+    hayMas ? listaMov.at(-1)?.fecha : undefined,
+    delMes.filter((p) => !p.porVenir),
+  );
 
   // Scroll infinito: cuando el final de la lista entra en pantalla, se pide la página siguiente.
   const finalRef = useRef<HTMLDivElement>(null);
@@ -96,7 +108,7 @@ export function MovimientosPage() {
         <Cargando />
       ) : error ? (
         <ErrorCarga mensaje={error.message} onReintentar={() => void movimientos.refetch()} />
-      ) : dias.length === 0 ? (
+      ) : dias.length === 0 && porVenir.length === 0 ? (
         <Vacio
           icono={Receipt}
           titulo={
@@ -118,6 +130,7 @@ export function MovimientosPage() {
         />
       ) : (
         <div className="space-y-5">
+          {porVenir.length > 0 && <PorVenir items={porVenir} periodo={filtros.mes} />}
           {dias.map((dia) => (
             <section key={dia.fecha} aria-label={nombreDia(dia.fecha)}>
               <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
@@ -133,7 +146,13 @@ export function MovimientosPage() {
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                 {dia.items.map((item) => (
                   <li
-                    key={item.clase === 'movimiento' ? item.movimiento.id : item.transferencia.id}
+                    key={
+                      item.clase === 'movimiento'
+                        ? item.movimiento.id
+                        : item.clase === 'previsto'
+                          ? item.previsto.clave
+                          : item.transferencia.id
+                    }
                   >
                     <FilaItem
                       item={item}
@@ -195,7 +214,105 @@ function chipsDeFiltros(
   return chips;
 }
 
+/** ¿El previsto entra con los filtros de la lista? (la API no los filtra). */
+function coincide(p: ItemPrevisto, f: FiltrosLista): boolean {
+  if (f.tipo && p.tipo !== f.tipo) return false;
+  if (f.categoriaId && p.categoria?.id !== f.categoriaId) return false;
+  if (f.q && !p.descripcion.toLowerCase().includes(f.q.toLowerCase())) return false;
+  return true;
+}
+
+/** Lo que todavía no llegó este mes, aparte y en amarillo suave, del más cercano al más lejano. */
+function PorVenir({ items, periodo }: { items: ItemPrevisto[]; periodo: string }) {
+  return (
+    <section aria-label="Por venir">
+      <h2 className="mb-2 flex items-center gap-1.5 px-1 text-sm font-semibold text-muted-foreground">
+        <Clock className="h-4 w-4" aria-hidden /> Por venir
+      </h2>
+      <ul className="divide-y divide-gold-light/60 overflow-hidden rounded-lg border border-gold-light/80 bg-gold-light/15">
+        {items.map((p) => (
+          <li key={p.clave}>
+            <FilaPrevisto p={p} periodo={periodo} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function FilaPrevisto({ p, periodo }: { p: ItemPrevisto; periodo: string }) {
+  const navigate = useNavigate();
+  const dia = diaYMes(Number(p.fecha.slice(8)), Number(p.fecha.slice(5, 7)));
+  const detalle = p.cuota
+    ? p.cuota.cantidadCuotas > 1
+      ? `Cuota ${p.cuota.numero} de ${p.cuota.cantidadCuotas}`
+      : p.cuota.tarjeta.nombre
+    : 'Fijo';
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        void navigate(
+          p.cuota ? `/tarjetas/${p.cuota.tarjeta.id}?periodo=${periodo}` : '/mas/recurrentes',
+        )
+      }
+      className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-gold-light/25"
+    >
+      <IconoPrevisto p={p} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{p.descripcion}</span>
+        <span className="block truncate text-sm text-muted-foreground">
+          {dia} · {detalle}
+        </span>
+      </span>
+      <CurrencyAmount
+        valor={p.tipo === 'GASTO' ? `-${p.monto}` : p.monto}
+        moneda={p.moneda}
+        className={cn('font-semibold', p.tipo === 'INGRESO' && 'text-success')}
+      />
+    </button>
+  );
+}
+
+function IconoPrevisto({ p }: { p: ItemPrevisto }) {
+  return p.categoria ? (
+    <IconoCategoria icono={p.categoria.icono} color={p.categoria.color} tamano="sm" />
+  ) : (
+    <span
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-lg"
+      aria-hidden
+    >
+      {p.cuota ? '💳' : p.tipo === 'GASTO' ? '🧾' : '💰'}
+    </span>
+  );
+}
+
 function FilaItem({ item, onClick }: { item: ItemLista; onClick: () => void }) {
+  const navigate = useNavigate();
+  if (item.clase === 'previsto') {
+    // Cuota ya vencida: va al resumen de su tarjeta.
+    const p = item.previsto;
+    return (
+      <button
+        type="button"
+        onClick={() =>
+          p.cuota && void navigate(`/tarjetas/${p.cuota.tarjeta.id}?periodo=${p.fecha.slice(0, 7)}`)
+        }
+        className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-accent"
+      >
+        <IconoPrevisto p={p} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{p.descripcion}</span>
+          <span className="block truncate text-sm text-muted-foreground">
+            {p.cuota && p.cuota.cantidadCuotas > 1
+              ? `Cuota ${p.cuota.numero} de ${p.cuota.cantidadCuotas}`
+              : (p.cuota?.tarjeta.nombre ?? 'Fijo')}
+          </span>
+        </span>
+        <CurrencyAmount valor={`-${p.monto}`} moneda={p.moneda} className="font-semibold" />
+      </button>
+    );
+  }
   return (
     <button
       type="button"

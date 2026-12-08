@@ -3,9 +3,12 @@ import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import {
   EvolucionQuerySchema,
   EvolucionSchema,
+  PrevistosQuerySchema,
+  PrevistosSchema,
   ResumenMensualQuerySchema,
   ResumenMensualSchema,
   type Evolucion,
+  type Previstos,
   type ResumenMensual,
 } from '@efe/shared/schemas';
 import { createZodDto } from 'nestjs-zod';
@@ -17,6 +20,8 @@ class ResumenMensualQueryDto extends createZodDto(ResumenMensualQuerySchema) {}
 class ResumenMensualDto extends createZodDto(ResumenMensualSchema) {}
 class EvolucionQueryDto extends createZodDto(EvolucionQuerySchema) {}
 class EvolucionDto extends createZodDto(EvolucionSchema) {}
+class PrevistosQueryDto extends createZodDto(PrevistosQuerySchema) {}
+class PrevistosDto extends createZodDto(PrevistosSchema) {}
 
 @ApiTags('resumen')
 @ApiBearerAuth()
@@ -43,5 +48,15 @@ export class ResumenController {
     @Query() query: EvolucionQueryDto,
   ): Promise<Evolucion> {
     return this.resumen.evolucion(usuario.id, query.meses, query.hasta);
+  }
+
+  /** Lo que suma al mes sin ser un movimiento cargado: cuotas de tarjeta y fijos por venir. */
+  @Get('previstos')
+  @ApiOkResponse({ type: PrevistosDto })
+  previstos(
+    @CurrentUser() usuario: UsuarioActual,
+    @Query() query: PrevistosQueryDto,
+  ): Promise<Previstos> {
+    return this.resumen.previstos(usuario.id, query.periodo);
   }
 }

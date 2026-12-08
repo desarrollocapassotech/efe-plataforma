@@ -544,3 +544,12 @@ Pedidos de Elías mirando Inicio en el celular:
 - **Tarjetas en Inicio**: "Nada por pagar este mes ✓" y, si hay, **"Cuotas de enero"** (las del mes que viene) en lugar del total de los próximos 3 meses.
 - **Sin gráfico de evolución** en Inicio (se borraron `Evolucion` y `GraficoEvolucion`). El endpoint `/resumen/evolucion` sigue: lo usa el fondo de emergencia.
 - **Terminología**: en toda la web se dice **Ingreso / Egreso** (antes "Entró / Gastaste" y "Gasto"): selector de tipo, toasts, "Ingresos y egresos fijos", categorías de egresos, onboarding, fondo de emergencia. También el mensaje de error `CATEGORIA_TIPO_INVALIDO` de la API. Los nombres internos (`GASTO`, `gastos`) no cambian.
+
+### Por venir: cuotas y fijos que todavía no pasaron (08/12/2026)
+
+Pedido de Elías: la plata comprometida (cuotas) y los ingresos/egresos fijos que todavía no llegaron tienen que verse, aparte y en amarillo suave.
+
+- **API**: `GET /resumen/previstos?periodo=` lista las cuotas del mes (fecha = vencimiento del resumen, `porVenir` si vence después de hoy) y los fijos que todavía no se cargaron (solo mes actual y futuros). `GET /resumen/mensual` suma los fijos por venir a ingresos/egresos/categorías y devuelve `ingresosPorVenir` y `gastosPorVenir`. Cálculo de la ocurrencia pendiente en `@efe/shared/recurrencias` (`ocurrenciaPendiente`, con tests). e2e nuevo (`previstos.e2e-spec.ts`) con aislamiento.
+- **Web**: Movimientos muestra arriba el bloque **"Por venir"** (amarillo suave, del más cercano al más lejano; toca y va a la tarjeta o a los fijos). Las cuotas ya vencidas aparecen en el día de su vencimiento. Inicio: bajo Ingresos y Egresos, "$ X por venir" (o "Todo por venir") en amarillo.
+- **Tarjetas en Inicio** según el mes elegido ("A pagar en enero" / "Nada por pagar en enero ✓", en verde), "con tarjeta" solo si no es todo el egreso.
+- **Fijos**: verificado (y con e2e nuevo) que editar uno no cambia lo ya cargado; el formulario lo dice.

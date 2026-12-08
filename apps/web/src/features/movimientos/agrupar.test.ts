@@ -1,4 +1,4 @@
-import type { Movimiento, Transferencia } from '@efe/shared/schemas';
+import type { ItemPrevisto, Movimiento, Transferencia } from '@efe/shared/schemas';
 import { describe, expect, it } from 'vitest';
 import { agruparPorDia } from './agrupar';
 
@@ -72,5 +72,29 @@ describe('agruparPorDia', () => {
       '2026-11-20',
     );
     expect(dias.map((d) => d.fecha)).toEqual(['2026-11-20']);
+  });
+
+  it('suma las cuotas ya vencidas al día de su vencimiento', () => {
+    const cuota: ItemPrevisto = {
+      clave: 'cuota-1',
+      origen: 'CUOTA',
+      fecha: '2026-11-05',
+      porVenir: false,
+      tipo: 'GASTO',
+      monto: '250.00',
+      moneda: 'ARS',
+      descripcion: 'Heladera',
+      categoria: null,
+      recurrenciaId: null,
+      cuota: null,
+    };
+    const dias = agruparPorDia([mov('a', '2026-11-05', 'INGRESO', '1000.00')], [], undefined, [
+      cuota,
+    ]);
+    expect(dias).toHaveLength(1);
+    expect(dias[0]!.items.map((i) => i.clase).sort()).toEqual(['movimiento', 'previsto']);
+    expect(dias[0]!.totales).toEqual([{ moneda: 'ARS', neto: '750.00' }]);
+    // Con scroll infinito, la cuota espera a que llegue la página de su fecha.
+    expect(agruparPorDia([], [], '2026-11-10', [cuota])).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
-import { comparar, esCero, formatearMoneda } from '@efe/shared/dinero';
+import { comparar, esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
 import type { ResumenMoneda } from '@efe/shared/schemas';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Clock } from 'lucide-react';
 import { porcentajeRedondo } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 
@@ -9,8 +9,25 @@ import { cn } from '@/lib/utils';
  * ingresos y egresos, y qué parte de los ingresos ya se fue. Sin textos de
  * ayuda ni comparaciones: solo las cifras.
  */
+/**
+ * Parte del total que todavía no llegó (fijos sin cargar, cuotas sin vencer), en amarillo
+ * suave. Si es todo, no se repite la cifra.
+ */
+function PorVenir({ monto, total, moneda }: { monto: string; total: string; moneda: Moneda }) {
+  if (esCero(monto)) return null;
+  return (
+    <dd className="flex items-center gap-1 text-xs text-gold-light">
+      <Clock className="h-3 w-3 shrink-0" aria-hidden />
+      {comparar(monto, total) === 0
+        ? 'Todo por venir'
+        : `${formatearMoneda(monto, moneda, { decimales: 0 })} por venir`}
+    </dd>
+  );
+}
+
 export function ResumenDelMes({ resumen }: { resumen: ResumenMoneda }) {
   const { moneda, ingresos, gastos, saldo, porcentajeGastado, gastosTarjeta } = resumen;
+  const { ingresosPorVenir, gastosPorVenir } = resumen;
   const negativo = saldo.startsWith('-') && !esCero(saldo);
   const pct = porcentajeGastado;
   // Severidad del medidor: hasta 80 % normal, 80–100 % atención, más de 100 % pasado.
@@ -43,6 +60,7 @@ export function ResumenDelMes({ resumen }: { resumen: ResumenMoneda }) {
           <dd className="text-lg font-semibold">
             {formatearMoneda(ingresos, moneda, { decimales: 0 })}
           </dd>
+          <PorVenir monto={ingresosPorVenir} total={ingresos} moneda={moneda} />
         </div>
         <div className="rounded-lg bg-primary-foreground/10 px-3 py-2.5">
           <dt className="text-xs opacity-80">Egresos</dt>
@@ -55,6 +73,7 @@ export function ResumenDelMes({ resumen }: { resumen: ResumenMoneda }) {
               {formatearMoneda(gastosTarjeta, moneda, { decimales: 0 })} con tarjeta
             </dd>
           )}
+          <PorVenir monto={gastosPorVenir} total={gastos} moneda={moneda} />
         </div>
       </dl>
 

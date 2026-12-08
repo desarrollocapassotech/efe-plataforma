@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ocurrenciasRecurrencia, proximaOcurrencia, type ReglaRecurrencia } from './index';
+import {
+  ocurrenciaPendiente,
+  ocurrenciasRecurrencia,
+  proximaOcurrencia,
+  type ReglaRecurrencia,
+} from './index';
 
 const mensual = (diaDelMes: number, desde: string, hasta?: string): ReglaRecurrencia => ({
   frecuencia: 'MENSUAL',
@@ -170,5 +175,44 @@ describe('proximaOcurrencia', () => {
       )?.fecha,
     ).toBe('2027-06-30');
     expect(proximaOcurrencia(mensual(5, '2026-01-01', '2026-11-30'), '2026-11-26')).toBeNull();
+  });
+});
+
+describe('ocurrenciaPendiente', () => {
+  const alquiler = mensual(8, '2026-01-01');
+  const hoy = '2026-12-05';
+
+  it('mes actual con el día todavía por llegar', () => {
+    expect(ocurrenciaPendiente(alquiler, '2026-12', hoy, '2026-11')).toEqual({
+      periodo: '2026-12',
+      fecha: '2026-12-08',
+    });
+  });
+
+  it('meses futuros', () => {
+    expect(ocurrenciaPendiente(alquiler, '2027-02', hoy, '2026-11')?.fecha).toBe('2027-02-08');
+  });
+
+  it('ya generado: nada', () => {
+    expect(ocurrenciaPendiente(alquiler, '2026-12', '2026-12-10', '2026-12')).toBeNull();
+  });
+
+  it('meses pasados no se muestran aunque no se hayan generado', () => {
+    expect(ocurrenciaPendiente(alquiler, '2026-10', hoy, '2026-09')).toBeNull();
+  });
+
+  it('respeta desde, hasta y la frecuencia anual', () => {
+    expect(ocurrenciaPendiente(mensual(8, '2027-03-01'), '2027-02', hoy, null)).toBeNull();
+    expect(
+      ocurrenciaPendiente(mensual(8, '2026-01-01', '2026-12-31'), '2027-01', hoy, '2026-11'),
+    ).toBeNull();
+    const anual: ReglaRecurrencia = {
+      frecuencia: 'ANUAL',
+      diaDelMes: 31,
+      mesDelAnio: 2,
+      desde: '2026-01-01',
+    };
+    expect(ocurrenciaPendiente(anual, '2027-02', hoy, null)?.fecha).toBe('2027-02-28');
+    expect(ocurrenciaPendiente(anual, '2027-03', hoy, null)).toBeNull();
   });
 });

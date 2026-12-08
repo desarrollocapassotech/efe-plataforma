@@ -222,7 +222,8 @@ export const FEATURES_POR_PLAN: Record<Plan, Feature[]> = {
 | Período de resumen | `YYYY-MM` del **mes de vencimiento** del resumen (el mes en que se paga). |
 | Cálculo del período | Se busca el primer cierre con fecha ≥ fecha de compra. Cada cierre calculado es `diaCierre` con clamp al último día del mes, y su vencimiento la próxima ocurrencia de `diaVencimiento` estrictamente posterior al cierre; el período es el mes de ese vencimiento. Un override (`CierreTarjeta`) **reemplaza al resumen de su mismo período** (clave `tarjetaId + periodo`), con sus dos fechas. La cuota *n* cae *n−1* períodos después. Cálculo en `@efe/shared/tarjetas`. |
 | Montos de cuota | `montoTotal / cantidadCuotas` truncado a centavos; la última cuota absorbe la diferencia. |
-| Gasto del mes (criterio caja) | Gastos del mes = movimientos de tipo GASTO con fecha en el mes **+** cuotas con `periodoResumen` = mes. A validar con Flor. |
+| Gasto del mes (criterio caja) | Gastos del mes = movimientos de tipo GASTO con fecha en el mes **+** cuotas con `periodoResumen` = mes **+** gastos fijos del mes que todavía no se cargaron. Ingresos = movimientos INGRESO + ingresos fijos sin cargar. A validar con Flor. |
+| Por venir (08/12/2026) | Lo que suma al mes pero todavía no pasó: fijos (recurrencias activas) del mes actual o futuros que el job aún no generó (`ocurrenciaPendiente` en `@efe/shared/recurrencias`) y cuotas cuyo resumen vence después de hoy. El resumen mensual lo incluye en los totales y lo informa en `ingresosPorVenir` / `gastosPorVenir`; `GET /resumen/previstos` lo lista. En la web se ve aparte y en amarillo suave (Movimientos: bloque "Por venir"; Inicio: "por venir" bajo Ingresos/Egresos). Las cuotas ya vencidas se listan en Movimientos el día del vencimiento. |
 | Pago de resumen | `PagoResumen` descuenta del saldo de la cuenta, pero **no** es gasto (ya se contaron las cuotas). |
 | Cambio de cierre | Si cambia `diaCierre`/`diaVencimiento` o se carga un `CierreTarjeta`, se recalculan los `periodoResumen` de las cuotas con período ≥ al afectado. |
 | Objetivos | Acumulado = suma de aportes (los retiros son aportes negativos). Aporte sugerido = (objetivo − acumulado) / meses restantes (meses calendario hasta la fecha objetivo, mínimo 1). Ritmo = aporte mensual planeado o, si no hay, lo aportado en el mes actual y los 2 anteriores / 3; fecha estimada = cuando se llega con ese ritmo. "Sin empezar" = sin ningún aporte (acumulado y aportes recientes en 0): no está en camino aunque haya un ahorro planeado, y la fecha estimada se muestra como plan ("Si ahorrás…"). "En camino" = cumplido, o (ya empezado y) fecha estimada ≤ fecha objetivo (sin fecha: ritmo > 0). CUMPLIDO se marca a mano al llegar al 100 %. Cálculo en `@efe/shared/objetivos`. |
@@ -817,7 +818,8 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | PATCH/DELETE | `/objetivos/:id` | |
 | POST | `/objetivos/:id/aportes` | |
 | DELETE | `/objetivos/:id/aportes/:aporteId` | |
-| GET | `/resumen/mensual` | `?periodo` → por moneda: ingresos, gastos (movimientos + cuotas), saldo, % de ingresos gastado, por categoría |
+| GET | `/resumen/mensual` | `?periodo` → por moneda: ingresos, gastos (movimientos + cuotas + fijos por venir), parte por venir, saldo, % de ingresos gastado, por categoría |
+| GET | `/resumen/previstos` | `?periodo` → cuotas de tarjeta del mes y fijos por venir (fecha, `porVenir`, monto, categoría, cuota) |
 | GET | `/resumen/evolucion` | `?meses=12` → ingresos y gastos por mes y moneda |
 | GET | `/indicadores` | Público. Último valor de cada indicador + fecha + fuente + brecha calculada |
 | GET | `/indicadores/:codigo/historico` | Público. `?desde&hasta` |

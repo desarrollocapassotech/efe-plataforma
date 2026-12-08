@@ -28,7 +28,7 @@ type RecurrenciaConRelaciones = Prisma.RecurrenciaGetPayload<{ include: typeof I
 
 type Cliente = Prisma.TransactionClient | PrismaService;
 
-function reglaDe(r: RecurrenciaDb): ReglaRecurrencia {
+export function reglaDe(r: RecurrenciaDb): ReglaRecurrencia {
   return {
     frecuencia: r.frecuencia,
     diaDelMes: r.diaDelMes,

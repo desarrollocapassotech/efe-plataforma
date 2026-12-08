@@ -11,5 +11,6 @@ import { TarjetasService } from './tarjetas.service';
   // Compras y pagos primero: sus rutas fijas no deben chocar con /tarjetas/:id.
   controllers: [ComprasController, PagosController, TarjetasController],
   providers: [TarjetasService, ComprasService, PagosService],
+  exports: [TarjetasService],
 })
 export class TarjetasModule {}

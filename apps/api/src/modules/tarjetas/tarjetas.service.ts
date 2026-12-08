@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { aString2Decimales, comparar, MONEDAS, restar, type Moneda } from '@efe/shared/dinero';
-import { hoy, periodoDe, sumarPeriodos, type Periodo } from '@efe/shared/fechas';
+import { type Fecha, hoy, periodoDe, sumarPeriodos, type Periodo } from '@efe/shared/fechas';
 import {
   cierreCorrespondeAPeriodo,
   type ActualizarTarjeta,
@@ -87,6 +87,21 @@ export class TarjetasService {
       porTarjeta.set(f.tarjetaId, lista);
     }
     return porTarjeta;
+  }
+
+  /** Vencimiento del resumen `periodo` de cada tarjeta (con sus overrides), por id. */
+  async vencimientosDel(
+    periodo: Periodo,
+    tarjetas: Pick<TarjetaDb, 'id' | 'diaCierre' | 'diaVencimiento'>[],
+  ): Promise<Map<string, Fecha>> {
+    if (tarjetas.length === 0) return new Map();
+    const overrides = await this.overridesDe(tarjetas.map((t) => t.id));
+    return new Map(
+      tarjetas.map((t) => [
+        t.id,
+        resumenDelPeriodo(periodo, configDe(t), overrides.get(t.id) ?? []).fechaVencimiento,
+      ]),
+    );
   }
 
   async listar(usuarioId: string, q: ListarTarjetasQuery): Promise<Tarjeta[]> {
