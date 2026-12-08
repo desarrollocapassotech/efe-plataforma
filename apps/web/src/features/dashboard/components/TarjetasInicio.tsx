@@ -61,7 +61,7 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
           </span>
         </Link>
       ) : (
-        <p className="text-sm text-muted-foreground">Nada por pagar este mes ✓</p>
+        <p className="text-sm font-medium text-success">Nada por pagar este mes ✓</p>
       )}
       {siguiente && cuotasSiguiente && !esCero(cuotasSiguiente) && (
         <Link
