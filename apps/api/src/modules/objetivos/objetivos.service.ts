@@ -59,10 +59,11 @@ export class ObjetivosService {
         usuarioId,
         nombre: datos.nombre,
         icono: datos.icono ?? null,
-        montoObjetivo: datos.montoObjetivo,
+        montoObjetivo: datos.montoObjetivo ?? null,
         moneda: datos.moneda ?? 'ARS',
         fechaObjetivo: datos.fechaObjetivo ? fechaADb(datos.fechaObjetivo) : null,
         aporteMensualPlaneado: datos.aporteMensualPlaneado ?? null,
+        porcentajeIngresos: datos.porcentajeIngresos ?? null,
       },
     });
     const [conAvance] = await this.conAvance([objetivo]);
@@ -80,16 +81,27 @@ export class ObjetivosService {
         );
       }
     }
+    // Sin meta no puede haber fecha (no hay a dónde llegar): se valida el resultado.
+    const montoFinal =
+      datos.montoObjetivo !== undefined ? datos.montoObjetivo : actual.montoObjetivo;
+    const fechaFinal =
+      datos.fechaObjetivo !== undefined ? datos.fechaObjetivo : actual.fechaObjetivo;
+    if (fechaFinal && montoFinal === null) {
+      throw noProcesable(
+        'OBJETIVO_FECHA_SIN_META',
+        'Para poner una fecha, el objetivo necesita un monto a juntar',
+      );
+    }
     if (datos.estado === 'CUMPLIDO' && actual.estado !== 'CUMPLIDO') {
       const [conAvance] = await this.conAvance([
         {
           ...actual,
-          montoObjetivo: datos.montoObjetivo
-            ? new Prisma.Decimal(datos.montoObjetivo)
-            : actual.montoObjetivo,
+          montoObjetivo: montoFinal === null ? null : new Prisma.Decimal(montoFinal.toString()),
         },
       ]);
-      if (comparar(conAvance!.avance.porcentaje, 100) < 0) {
+      // Sin meta no se "cumple": se archiva cuando ya no se usa.
+      const porcentaje = conAvance!.avance.porcentaje;
+      if (porcentaje === null || comparar(porcentaje, 100) < 0) {
         throw noProcesable(
           'OBJETIVO_INCOMPLETO',
           'Para marcarlo como cumplido tenés que llegar al 100 %',
@@ -108,6 +120,9 @@ export class ObjetivosService {
           : {}),
         ...(datos.aporteMensualPlaneado !== undefined
           ? { aporteMensualPlaneado: datos.aporteMensualPlaneado }
+          : {}),
+        ...(datos.porcentajeIngresos !== undefined
+          ? { porcentajeIngresos: datos.porcentajeIngresos }
           : {}),
         ...(datos.estado !== undefined ? { estado: datos.estado } : {}),
       },
@@ -181,14 +196,15 @@ export class ObjetivosService {
         id: o.id,
         nombre: o.nombre,
         icono: o.icono,
-        montoObjetivo: dec(o.montoObjetivo),
+        montoObjetivo: o.montoObjetivo ? dec(o.montoObjetivo) : null,
         moneda: o.moneda,
         fechaObjetivo,
         aporteMensualPlaneado,
+        porcentajeIngresos: o.porcentajeIngresos ? dec(o.porcentajeIngresos) : null,
         estado: o.estado,
         creadoEn: o.creadoEn.toISOString(),
         avance: calcularAvance({
-          montoObjetivo: dec(o.montoObjetivo),
+          montoObjetivo: o.montoObjetivo ? dec(o.montoObjetivo) : null,
           acumulado: dec(totales.find((t) => t.objetivoId === o.id)?._sum.monto),
           aportadoUltimosMeses: dec(recientes.find((t) => t.objetivoId === o.id)?._sum.monto),
           fechaObjetivo,

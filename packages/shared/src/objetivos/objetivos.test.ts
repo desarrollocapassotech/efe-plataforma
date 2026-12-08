@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { calcularAvance, inicioRitmo, mesesHasta, resumirAportes } from './index';
+import {
+  aportePorPorcentaje,
+  calcularAvance,
+  inicioRitmo,
+  mesesHasta,
+  resumirAportes,
+} from './index';
 
 const hoy = '2026-11-26';
 
@@ -143,5 +149,44 @@ describe('resumirAportes', () => {
         hoy,
       ),
     ).toEqual({ acumulado: '1600.50', aportadoUltimosMeses: '600.50' });
+  });
+});
+
+describe('calcularAvance sin meta', () => {
+  const base = { montoObjetivo: null, hoy: '2026-12-08' as const };
+
+  it('solo acumula: sin porcentaje, faltante ni fechas', () => {
+    expect(
+      calcularAvance({ ...base, acumulado: '280000', aportadoUltimosMeses: '280000' }),
+    ).toEqual({
+      acumulado: '280000.00',
+      porcentaje: null,
+      faltante: null,
+      mesesRestantes: null,
+      aporteMensualSugerido: null,
+      ritmoMensual: '93333.33',
+      fechaEstimada: null,
+      sinEmpezar: false,
+      enCamino: true,
+    });
+  });
+
+  it('sin aportes: sin empezar', () => {
+    const a = calcularAvance({ ...base, acumulado: '0', aportadoUltimosMeses: '0' });
+    expect(a.sinEmpezar).toBe(true);
+    expect(a.enCamino).toBe(false);
+  });
+});
+
+describe('aportePorPorcentaje', () => {
+  it('porcentaje de los ingresos del mes, redondeado a enteros', () => {
+    expect(aportePorPorcentaje('3909657', '10')).toBe('390966.00');
+    expect(aportePorPorcentaje('3909657', '8')).toBe('312773.00');
+    expect(aportePorPorcentaje('3909657', '2.5')).toBe('97741.00');
+  });
+
+  it('sin ingresos en el mes no recomienda nada', () => {
+    expect(aportePorPorcentaje('0', '10')).toBeNull();
+    expect(aportePorPorcentaje('3', '2')).toBeNull();
   });
 });

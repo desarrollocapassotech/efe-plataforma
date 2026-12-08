@@ -1,7 +1,8 @@
 import { esCero } from '@efe/shared/dinero';
+import { periodoDe } from '@efe/shared/fechas';
 import { hoy as hoyAR } from '@efe/shared/fechas';
 import type { Objetivo } from '@efe/shared/schemas';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { MoneyInput } from '@/components/MoneyInput';
@@ -14,7 +15,9 @@ import {
   Segmentado,
   SelectorFecha,
 } from '@/features/movimientos/components/Selectores';
-import { useCrearAporte } from '../hooks';
+import { montoLegible } from '@/lib/formato';
+import { nombrePeriodo } from '@/lib/fechas-ui';
+import { useAporteSugerido, useCrearAporte } from '../hooks';
 
 /** Sumar plata a un objetivo (o sacar: retiro). */
 export function AportePanel({
@@ -40,8 +43,16 @@ export function AportePanel({
 
 function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => void }) {
   const [tipo, setTipo] = useState<'APORTE' | 'RETIRO'>('APORTE');
-  const [monto, setMonto] = useState(objetivo.avance.aporteMensualSugerido ?? '');
   const [fecha, setFecha] = useState(hoyAR());
+  // Hasta que la persona escribe, el monto es el sugerido: el porcentaje de los ingresos del
+  // mes (si el objetivo tiene) o lo que hace falta por mes para llegar a la fecha.
+  const sugerido = useAporteSugerido(objetivo, fecha);
+  const [escrito, setEscrito] = useState<string | null>(null);
+  const monto =
+    escrito ??
+    (tipo === 'APORTE' ? (sugerido?.monto ?? objetivo.avance.aporteMensualSugerido) : null) ??
+    '';
+  const setMonto = setEscrito;
   const [nota, setNota] = useState('');
   const [error, setError] = useState<string | null>(null);
   const crear = useCrearAporte();
@@ -91,6 +102,20 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
           autoFocus
         />
       </div>
+      {tipo === 'APORTE' && sugerido && (
+        <button
+          type="button"
+          onClick={() => setEscrito(sugerido.monto)}
+          className="flex w-full items-start gap-2 rounded-lg bg-gold/10 px-3 py-2.5 text-left text-sm transition hover:bg-gold/20"
+        >
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
+          <span>
+            Te toca <strong>{montoLegible(sugerido.monto, objetivo.moneda)}</strong>: el{' '}
+            {Number(sugerido.porcentaje).toLocaleString('es-AR')} % de tus ingresos de{' '}
+            {nombrePeriodo(periodoDe(fecha)).toLowerCase()}.
+          </span>
+        </button>
+      )}
       <section className="space-y-2">
         <h3 className="text-sm font-medium">¿Cuándo?</h3>
         <SelectorFecha valor={fecha} onChange={setFecha} />

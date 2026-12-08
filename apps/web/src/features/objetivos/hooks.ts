@@ -1,4 +1,6 @@
-import type { ActualizarObjetivo, CrearAporte, CrearObjetivo } from '@efe/shared/schemas';
+import { periodoDe } from '@efe/shared/fechas';
+import { aportePorPorcentaje } from '@efe/shared/objetivos';
+import type { ActualizarObjetivo, CrearAporte, CrearObjetivo, Objetivo } from '@efe/shared/schemas';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   actualizarObjetivo,
@@ -9,6 +11,7 @@ import {
   listarObjetivos,
   obtenerObjetivo,
 } from './api';
+import { useResumenMensual } from '@/features/dashboard/hooks';
 
 export const claveObjetivos = ['objetivos'] as const;
 
@@ -58,4 +61,19 @@ export function useBorrarAporte() {
     mutationFn: ({ id, aporteId }: { id: string; aporteId: string }) => borrarAporte(id, aporteId),
     onSuccess: invalidar,
   });
+}
+
+/**
+ * Aporte recomendado para un objetivo con porcentaje de ingresos: ese porcentaje de los
+ * ingresos del mes de `fecha` (en la moneda del objetivo). null si el objetivo no tiene
+ * porcentaje o si ese mes no hubo ingresos. Reusa el resumen mensual de Inicio (mismo cache).
+ */
+export function useAporteSugerido(objetivo: Objetivo | undefined, fecha: string) {
+  const periodo = periodoDe(fecha);
+  const resumen = useResumenMensual(periodo);
+  const porcentaje = objetivo?.porcentajeIngresos;
+  if (!objetivo || !porcentaje || !resumen.data || resumen.data.periodo !== periodo) return null;
+  const ingresos = resumen.data.monedas.find((m) => m.moneda === objetivo.moneda)?.ingresos;
+  const monto = ingresos ? aportePorPorcentaje(ingresos, porcentaje) : null;
+  return monto ? { monto, porcentaje, periodo, ingresos: ingresos! } : null;
 }

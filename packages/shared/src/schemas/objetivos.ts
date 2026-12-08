@@ -7,16 +7,30 @@ export const EstadoObjetivoSchema = z.enum(ESTADOS_OBJETIVO);
 
 const nombre = z.string().trim().min(1, 'Poné un nombre').max(60);
 const icono = z.string().trim().min(1).max(16);
+/** Porcentaje de los ingresos del mes que se destina al objetivo: "10" o "2.5" (0 < p ≤ 100). */
+export const PorcentajeIngresosSchema = z
+  .string()
+  .regex(/^\d{1,3}(\.\d{1,2})?$/, { message: 'Porcentaje inválido (ej. 10 o 2.5)' })
+  .refine((v) => Number(v) > 0 && Number(v) <= 100, {
+    message: 'El porcentaje tiene que ser mayor a 0 y hasta 100',
+  });
 
 /** POST /objetivos */
-export const CrearObjetivoSchema = z.strictObject({
-  nombre,
-  icono: icono.nullable().optional(),
-  montoObjetivo: MontoSchema,
-  moneda: MonedaSchema.default('ARS'),
-  fechaObjetivo: FechaSchema.nullable().optional(),
-  aporteMensualPlaneado: MontoSchema.nullable().optional(),
-});
+export const CrearObjetivoSchema = z
+  .strictObject({
+    nombre,
+    icono: icono.nullable().optional(),
+    /** null u omitido = objetivo sin meta (solo se acumula). */
+    montoObjetivo: MontoSchema.nullable().optional(),
+    moneda: MonedaSchema.default('ARS'),
+    fechaObjetivo: FechaSchema.nullable().optional(),
+    aporteMensualPlaneado: MontoSchema.nullable().optional(),
+    porcentajeIngresos: PorcentajeIngresosSchema.nullable().optional(),
+  })
+  .refine((d) => !d.fechaObjetivo || d.montoObjetivo, {
+    path: ['fechaObjetivo'],
+    message: 'Para poner una fecha, el objetivo necesita un monto a juntar',
+  });
 export type CrearObjetivo = z.input<typeof CrearObjetivoSchema>;
 
 /**
@@ -27,10 +41,11 @@ export const ActualizarObjetivoSchema = z
   .strictObject({
     nombre,
     icono: icono.nullable(),
-    montoObjetivo: MontoSchema,
+    montoObjetivo: MontoSchema.nullable(),
     moneda: MonedaSchema,
     fechaObjetivo: FechaSchema.nullable(),
     aporteMensualPlaneado: MontoSchema.nullable(),
+    porcentajeIngresos: PorcentajeIngresosSchema.nullable(),
     estado: EstadoObjetivoSchema,
   })
   .partial()
@@ -58,8 +73,8 @@ export type Aporte = z.infer<typeof AporteSchema>;
 
 export const AvanceSchema = z.object({
   acumulado: z.string(),
-  porcentaje: z.string(),
-  faltante: z.string(),
+  porcentaje: z.string().nullable(),
+  faltante: z.string().nullable(),
   mesesRestantes: z.number().int().nullable(),
   aporteMensualSugerido: z.string().nullable(),
   ritmoMensual: z.string(),
@@ -72,10 +87,13 @@ export const ObjetivoSchema = z.object({
   id: z.string(),
   nombre: z.string(),
   icono: z.string().nullable(),
-  montoObjetivo: z.string(),
+  /** null = sin meta. */
+  montoObjetivo: z.string().nullable(),
   moneda: MonedaSchema,
   fechaObjetivo: FechaSchema.nullable(),
   aporteMensualPlaneado: z.string().nullable(),
+  /** Porcentaje de los ingresos del mes asignado al objetivo ("10.00"); null si no tiene. */
+  porcentajeIngresos: z.string().nullable(),
   estado: EstadoObjetivoSchema,
   creadoEn: z.iso.datetime(),
   avance: AvanceSchema,

@@ -140,6 +140,44 @@ describe('Objetivos (e2e)', () => {
     await api(a).get(`/objetivos/${id}`).expect(404);
   });
 
+  it('sin meta y con porcentaje de ingresos: solo acumula, sin fecha ni "cumplido"', async () => {
+    const res = await api(a)
+      .post('/objetivos', { nombre: 'Jubilación', porcentajeIngresos: '10' })
+      .expect(201);
+    const jubilacion = res.body as ObjetivoRes & { porcentajeIngresos: string | null };
+    expect(jubilacion).toMatchObject({ montoObjetivo: null, porcentajeIngresos: '10.00' });
+    expect(jubilacion.avance).toMatchObject({ porcentaje: null, faltante: null });
+
+    await api(a)
+      .post(`/objetivos/${jubilacion.id}/aportes`, { monto: '280000', fecha: hoyAr })
+      .expect(201);
+    const detalle = (await api(a).get(`/objetivos/${jubilacion.id}`).expect(200))
+      .body as ObjetivoRes;
+    expect(detalle.avance.acumulado).toBe('280000.00');
+
+    // Fecha sin meta: al crear (400 del schema) y al editar (422).
+    await api(a).post('/objetivos', { nombre: 'Salud', fechaObjetivo: fechaObjetivo }).expect(400);
+    const r = await api(a)
+      .patch(`/objetivos/${jubilacion.id}`, { fechaObjetivo: fechaObjetivo })
+      .expect(422);
+    expect(codigo(r)).toBe('OBJETIVO_FECHA_SIN_META');
+    expect(
+      codigo(await api(a).patch(`/objetivos/${jubilacion.id}`, { estado: 'CUMPLIDO' }).expect(422)),
+    ).toBe('OBJETIVO_INCOMPLETO');
+
+    // Se le puede poner meta y cambiar el porcentaje.
+    const editado = (
+      await api(a)
+        .patch(`/objetivos/${jubilacion.id}`, {
+          montoObjetivo: '1000000',
+          porcentajeIngresos: '12.5',
+        })
+        .expect(200)
+    ).body as ObjetivoRes & { porcentajeIngresos: string };
+    expect(editado.porcentajeIngresos).toBe('12.50');
+    expect(editado.avance.porcentaje).toBe('28.00');
+  });
+
   it('aislamiento: otro usuario no ve ni toca objetivos ni aportes ajenos', async () => {
     const aporte = await t.prisma.aporteObjetivo.findFirstOrThrow({ where: { objetivoId: viaje } });
     expect((await api(b).get('/objetivos').expect(200)).body).toEqual([]);

@@ -335,10 +335,13 @@ model Objetivo {
   usuarioId             String
   nombre                String
   icono                 String?
-  montoObjetivo         Decimal        @db.Decimal(18, 2)
+  /// null = sin meta (solo se acumula; sin porcentaje de avance ni fechas).
+  montoObjetivo         Decimal?       @db.Decimal(18, 2)
   moneda                Moneda
   fechaObjetivo         DateTime?      @db.Date
   aporteMensualPlaneado Decimal?       @db.Decimal(18, 2)
+  /// Porcentaje de los ingresos del mes asignado al objetivo: el aporte recomendado.
+  porcentajeIngresos    Decimal?       @db.Decimal(5, 2)
   estado                EstadoObjetivo @default(ACTIVO)
   creadoEn              DateTime       @default(now())
   actualizadoEn         DateTime       @updatedAt

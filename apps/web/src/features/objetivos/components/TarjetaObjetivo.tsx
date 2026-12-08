@@ -1,10 +1,15 @@
 import { formatearMoneda } from '@efe/shared/dinero';
+import { hoy } from '@efe/shared/fechas';
 import type { Objetivo } from '@efe/shared/schemas';
 import { CheckCircle2, Circle, Clock, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { porcentajeRedondo } from '@/lib/formato';
 import { cn } from '@/lib/utils';
+import { useAporteSugerido } from '../hooks';
+
+/** "10 %" (sin decimales de más). */
+export const textoPorcentaje = (p: string) => `${Number(p).toLocaleString('es-AR')} %`;
 
 /**
  * Cuándo se llega. Sin ningún aporte la fecha sale del ahorro planeado: se dice como plan
@@ -73,6 +78,8 @@ export function TarjetaObjetivo({
   compacta?: boolean;
 }) {
   const a = o.avance;
+  const sugerido = useAporteSugerido(o, hoy());
+  const conMeta = o.montoObjetivo !== null && a.porcentaje !== null;
   return (
     <Link
       to={`/objetivos/${o.id}`}
@@ -91,25 +98,39 @@ export function TarjetaObjetivo({
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{o.nombre}</span>
           <span className="block text-sm text-muted-foreground">
-            {formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })} de{' '}
-            {formatearMoneda(o.montoObjetivo, o.moneda, { decimales: 0 })}
+            {conMeta
+              ? `${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })} de ${formatearMoneda(o.montoObjetivo!, o.moneda, { decimales: 0 })}`
+              : `Juntaste ${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })}`}
           </span>
         </span>
-        <span className="text-lg font-semibold">{porcentajeRedondo(a.porcentaje)}</span>
+        {conMeta ? (
+          <span className="text-lg font-semibold">{porcentajeRedondo(a.porcentaje!)}</span>
+        ) : (
+          o.porcentajeIngresos && (
+            <span
+              className="rounded-full bg-gold/10 px-2 py-0.5 text-sm font-semibold"
+              title="De tus ingresos"
+            >
+              {textoPorcentaje(o.porcentajeIngresos)}
+            </span>
+          )
+        )}
       </div>
-      <BarraAvance porcentaje={a.porcentaje} />
+      {conMeta && <BarraAvance porcentaje={a.porcentaje!} />}
       {!compacta && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>
             {o.estado !== 'ACTIVO'
               ? ''
-              : a.aporteMensualSugerido
-                ? `Aportá ${formatearMoneda(a.aporteMensualSugerido, o.moneda, { decimales: 0 })} por mes${
-                    o.fechaObjetivo
-                      ? ` hasta ${nombrePeriodo(o.fechaObjetivo.slice(0, 7)).toLowerCase()}`
-                      : ''
-                  }`
-                : (textoEstimacion(o) ?? '')}
+              : sugerido
+                ? `Este mes te toca ${formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}`
+                : a.aporteMensualSugerido
+                  ? `Aportá ${formatearMoneda(a.aporteMensualSugerido, o.moneda, { decimales: 0 })} por mes${
+                      o.fechaObjetivo
+                        ? ` hasta ${nombrePeriodo(o.fechaObjetivo.slice(0, 7)).toLowerCase()}`
+                        : ''
+                    }`
+                  : (textoEstimacion(o) ?? '')}
           </span>
           <EstadoObjetivo objetivo={o} />
         </div>

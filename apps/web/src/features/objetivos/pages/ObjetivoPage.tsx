@@ -1,4 +1,5 @@
-import { comparar, formatearMoneda } from '@efe/shared/dinero';
+import { aString2Decimales, comparar, formatearMoneda, sumar } from '@efe/shared/dinero';
+import { hoy, periodoDe } from '@efe/shared/fechas';
 import type { Aporte } from '@efe/shared/schemas';
 import { PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -13,8 +14,13 @@ import { diaYMes, fechaCorta } from '@/lib/fechas-ui';
 import { porcentajeRedondo } from '@/lib/formato';
 import { AportePanel } from '../components/AportePanel';
 import { ObjetivoPanel } from '../components/ObjetivoPanel';
-import { BarraAvance, EstadoObjetivo, textoEstimacion } from '../components/TarjetaObjetivo';
-import { useBorrarAporte, useObjetivo } from '../hooks';
+import {
+  BarraAvance,
+  EstadoObjetivo,
+  textoEstimacion,
+  textoPorcentaje,
+} from '../components/TarjetaObjetivo';
+import { useAporteSugerido, useBorrarAporte, useObjetivo } from '../hooks';
 
 const fechaLarga = (f: string) =>
   `${diaYMes(Number(f.slice(8)), Number(f.slice(5, 7)))} de ${f.slice(0, 4)}`;
@@ -28,6 +34,13 @@ export function ObjetivoPage() {
   const [editar, setEditar] = useState(false);
   const [aBorrar, setABorrar] = useState<Aporte | null>(null);
   const o = objetivo.data;
+  const sugerido = useAporteSugerido(o, hoy());
+  const mesActual = periodoDe(hoy());
+  const aportadoEsteMes = o
+    ? aString2Decimales(
+        sumar(0, ...o.aportes.filter((a) => periodoDe(a.fecha) === mesActual).map((a) => a.monto)),
+      )
+    : null;
 
   const confirmarBorrar = async () => {
     if (!aBorrar) return;
@@ -77,13 +90,27 @@ export function ObjetivoPage() {
                   {formatearMoneda(o.avance.acumulado, o.moneda, { decimales: 0 })}
                 </p>
               </div>
-              <p className="text-2xl font-semibold">{porcentajeRedondo(o.avance.porcentaje)}</p>
+              {o.avance.porcentaje !== null && (
+                <p className="text-2xl font-semibold">{porcentajeRedondo(o.avance.porcentaje)}</p>
+              )}
             </div>
-            <BarraAvance porcentaje={o.avance.porcentaje} className="bg-primary-foreground/20" />
-            <p className="text-sm opacity-90">
-              Meta: {formatearMoneda(o.montoObjetivo, o.moneda, { decimales: 0 })}
-              {o.fechaObjetivo && ` para el ${fechaLarga(o.fechaObjetivo)}`}
-            </p>
+            {o.avance.porcentaje !== null && o.montoObjetivo !== null && (
+              <>
+                <BarraAvance
+                  porcentaje={o.avance.porcentaje}
+                  className="bg-primary-foreground/20"
+                />
+                <p className="text-sm opacity-90">
+                  Meta: {formatearMoneda(o.montoObjetivo, o.moneda, { decimales: 0 })}
+                  {o.fechaObjetivo && ` para el ${fechaLarga(o.fechaObjetivo)}`}
+                </p>
+              </>
+            )}
+            {o.porcentajeIngresos && (
+              <p className="text-sm opacity-90">
+                Le asignás el {textoPorcentaje(o.porcentajeIngresos)} de tus ingresos
+              </p>
+            )}
           </section>
 
           <section className="space-y-3 rounded-xl border bg-card px-5 py-4 text-sm">
@@ -91,17 +118,40 @@ export function ObjetivoPage() {
               <h2 className="font-semibold">¿Cómo venís?</h2>
               <EstadoObjetivo objetivo={o} />
             </div>
-            {comparar(o.avance.faltante, 0) === 0 ? (
+            {o.avance.faltante !== null && comparar(o.avance.faltante, 0) === 0 ? (
               <p>¡Llegaste a la meta! 🎉</p>
             ) : (
               <ul className="space-y-2 text-muted-foreground">
-                <li>
-                  Te faltan{' '}
-                  <strong className="text-foreground">
-                    {formatearMoneda(o.avance.faltante, o.moneda, { decimales: 0 })}
-                  </strong>
-                  .
-                </li>
+                {sugerido && (
+                  <li>
+                    {aportadoEsteMes && comparar(aportadoEsteMes, 0) > 0 ? (
+                      <>
+                        Este mes aportaste{' '}
+                        <strong className="text-foreground">
+                          {formatearMoneda(aportadoEsteMes, o.moneda, { decimales: 0 })}
+                        </strong>{' '}
+                        de {formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}.
+                      </>
+                    ) : (
+                      <>
+                        Este mes te toca{' '}
+                        <strong className="text-foreground">
+                          {formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}
+                        </strong>{' '}
+                        ({textoPorcentaje(sugerido.porcentaje)} de tus ingresos).
+                      </>
+                    )}
+                  </li>
+                )}
+                {o.avance.faltante !== null && (
+                  <li>
+                    Te faltan{' '}
+                    <strong className="text-foreground">
+                      {formatearMoneda(o.avance.faltante, o.moneda, { decimales: 0 })}
+                    </strong>
+                    .
+                  </li>
+                )}
                 {o.avance.aporteMensualSugerido && (
                   <li>
                     Para llegar a tiempo, aportá{' '}

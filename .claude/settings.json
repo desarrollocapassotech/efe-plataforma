@@ -5,7 +5,9 @@
       "mcp__claude-in-chrome__browser_batch",
       "ClaudeInChromeDomain(dashboard.render.com)",
       "ClaudeInChromeDomain(console.firebase.google.com)",
-      "ClaudeInChromeDomain(github.com)"
+      "ClaudeInChromeDomain(github.com)",
+      "ClaudeInChromeDomain(tracker.capasso.tech)",
+      "mcp__claude-in-chrome__tabs_context_mcp"
     ]
   }
 }

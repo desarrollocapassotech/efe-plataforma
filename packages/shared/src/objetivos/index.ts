@@ -3,6 +3,7 @@ import {
   comparar,
   dividir,
   esCero,
+  multiplicar,
   restar,
   sumar,
   type ValorDinero,
@@ -15,7 +16,8 @@ import { fechaConDia, periodoDe, sumarPeriodos, type Fecha } from '../fechas';
 export const MESES_RITMO = 3;
 
 export interface EntradaAvance {
-  montoObjetivo: string;
+  /** null = objetivo sin meta (solo se acumula: sin porcentaje, faltante ni fechas). */
+  montoObjetivo: string | null;
   /** Suma de todos los aportes (los retiros restan). */
   acumulado: string;
   /** Suma de los aportes del mes actual y los 2 anteriores (para el ritmo de ahorro). */
@@ -27,10 +29,10 @@ export interface EntradaAvance {
 
 export interface Avance {
   acumulado: string;
-  /** 0 a 100, con 2 decimales. */
-  porcentaje: string;
-  /** Lo que falta (nunca negativo). */
-  faltante: string;
+  /** 0 a 100, con 2 decimales; null si el objetivo no tiene meta. */
+  porcentaje: string | null;
+  /** Lo que falta (nunca negativo); null si el objetivo no tiene meta. */
+  faltante: string | null;
   /** Meses que quedan hasta la fecha objetivo (0 si ya pasó); null sin fecha. */
   mesesRestantes: number | null;
   /** faltante / meses restantes; null sin fecha o si ya está cumplido. */
@@ -60,6 +62,24 @@ export function mesesHasta(hoy: Fecha, fechaObjetivo: Fecha): number {
 
 export function calcularAvance(e: EntradaAvance): Avance {
   const acumulado = aString2Decimales(e.acumulado);
+  const ritmoSinMeta = aString2Decimales(
+    e.aporteMensualPlaneado ?? dividir(e.aportadoUltimosMeses, MESES_RITMO),
+  );
+  if (e.montoObjetivo === null) {
+    // Sin meta no hay a dónde llegar: solo lo juntado y el ritmo.
+    const sinEmpezar = esCero(acumulado) && esCero(e.aportadoUltimosMeses);
+    return {
+      acumulado,
+      porcentaje: null,
+      faltante: null,
+      mesesRestantes: null,
+      aporteMensualSugerido: null,
+      ritmoMensual: ritmoSinMeta,
+      fechaEstimada: null,
+      sinEmpezar,
+      enCamino: !sinEmpezar && comparar(ritmoSinMeta, 0) > 0,
+    };
+  }
   const faltante = max0(restar(e.montoObjetivo, acumulado));
   const cumplido = esCero(faltante);
   const pct = dividir(acumulado, e.montoObjetivo).times(100);
@@ -71,9 +91,7 @@ export function calcularAvance(e: EntradaAvance): Avance {
       ? null
       : aString2Decimales(dividir(faltante, Math.max(mesesRestantes, 1)));
 
-  const ritmoMensual = aString2Decimales(
-    e.aporteMensualPlaneado ?? dividir(e.aportadoUltimosMeses, MESES_RITMO),
-  );
+  const ritmoMensual = ritmoSinMeta;
   let fechaEstimada: Fecha | null = null;
   if (!cumplido && comparar(ritmoMensual, 0) > 0) {
     const meses = Math.ceil(Number(dividir(faltante, ritmoMensual).toFixed(6)));
@@ -121,3 +139,17 @@ export function resumirAportes(
 /** Desde qué fecha cuentan los aportes para el ritmo (primer día de hace 2 meses). */
 export const inicioRitmo = (hoy: Fecha): Fecha =>
   `${sumarPeriodos(periodoDe(hoy), -(MESES_RITMO - 1))}-01`;
+
+/**
+ * Aporte recomendado para un objetivo con porcentaje de ingresos asignado: ese porcentaje
+ * de los ingresos del mes del aporte, redondeado a pesos (o dólares) enteros. null si no
+ * hubo ingresos ese mes.
+ */
+export function aportePorPorcentaje(
+  ingresosDelMes: ValorDinero,
+  porcentaje: string,
+): string | null {
+  if (comparar(ingresosDelMes, 0) <= 0) return null;
+  const monto = dividir(multiplicar(ingresosDelMes, porcentaje), 100).toDecimalPlaces(0);
+  return esCero(monto) ? null : aString2Decimales(monto);
+}

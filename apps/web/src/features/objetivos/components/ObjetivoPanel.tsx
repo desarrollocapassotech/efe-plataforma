@@ -1,6 +1,6 @@
 import { comparar, esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
 import { hoy, periodoDe } from '@efe/shared/fechas';
-import type { Objetivo } from '@efe/shared/schemas';
+import { PorcentajeIngresosSchema, type Objetivo } from '@efe/shared/schemas';
 import { Archive, CheckCircle2, Lightbulb, Loader2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -91,6 +91,11 @@ function Formulario({
   const [moneda, setMoneda] = useState<Moneda>(objetivo?.moneda ?? 'ARS');
   const [fecha, setFecha] = useState(objetivo?.fechaObjetivo ?? '');
   const [planeado, setPlaneado] = useState(objetivo?.aporteMensualPlaneado ?? '');
+  // "10.00" → "10" para editar.
+  const [porcentaje, setPorcentaje] = useState(
+    objetivo?.porcentajeIngresos ? String(Number(objetivo.porcentajeIngresos)) : '',
+  );
+  const conMonto = Boolean(monto) && !esCero(monto || '0');
   const [error, setError] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState(false);
 
@@ -109,15 +114,22 @@ function Formulario({
   const guardar = async () => {
     setError(null);
     if (!nombre.trim()) return setError('Poné un nombre.');
-    if (!monto || esCero(monto)) return setError('Poné cuánto querés juntar.');
-    if (fecha && fecha <= hoy()) return setError('La fecha tiene que ser más adelante.');
+    if (conMonto && fecha && fecha <= hoy())
+      return setError('La fecha tiene que ser más adelante.');
+    const pct = porcentaje.trim().replace(',', '.');
+    if (pct && !PorcentajeIngresosSchema.safeParse(pct).success) {
+      return setError('El porcentaje tiene que ser mayor a 0 y hasta 100 (ej. 10 o 2,5).');
+    }
     const datos = {
       nombre: nombre.trim(),
       icono,
-      montoObjetivo: monto,
+      // Sin monto es un objetivo sin meta: solo se va sumando (y entonces no lleva fecha).
+      montoObjetivo: conMonto ? monto : null,
       moneda,
-      fechaObjetivo: fecha || null,
-      aporteMensualPlaneado: planeado && !esCero(planeado) ? planeado : null,
+      fechaObjetivo: conMonto && fecha ? fecha : null,
+      aporteMensualPlaneado:
+        conMonto && !fecha && !pct && planeado && !esCero(planeado) ? planeado : null,
+      porcentajeIngresos: pct || null,
     };
     try {
       if (objetivo) {
@@ -165,7 +177,10 @@ function Formulario({
     }
   };
 
-  const completo = objetivo && comparar(objetivo.avance.porcentaje, 100) >= 0;
+  const completo =
+    objetivo &&
+    objetivo.avance.porcentaje !== null &&
+    comparar(objetivo.avance.porcentaje, 100) >= 0;
 
   return (
     <form
@@ -203,7 +218,7 @@ function Formulario({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="objetivo-monto">¿Cuánto querés juntar?</Label>
+        <Label htmlFor="objetivo-monto">¿Cuánto querés juntar? (opcional)</Label>
         <MoneyInput
           id="objetivo-monto"
           value={monto}
@@ -264,21 +279,45 @@ function Formulario({
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="objetivo-fecha">¿Para cuándo? (opcional)</Label>
-        <Input
-          id="objetivo-fecha"
-          type="date"
-          value={fecha}
-          onChange={(e) => setFecha(e.target.value)}
-        />
-        <p className="text-xs text-muted-foreground">
-          Con fecha te decimos cuánto ahorrar por mes.
-        </p>
+        <Label htmlFor="objetivo-porcentaje">
+          ¿Qué porcentaje de tus ingresos le asignás? (opcional)
+        </Label>
+        <div className="relative">
+          <Input
+            id="objetivo-porcentaje"
+            inputMode="decimal"
+            value={porcentaje}
+            onChange={(e) => setPorcentaje(e.target.value.replace(/[^\d.,]/g, ''))}
+            placeholder="Ej. 10"
+            className="pr-9"
+            maxLength={6}
+          />
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-muted-foreground">
+            %
+          </span>
+        </div>
+        <p className="text-xs text-muted-foreground">Al aportar te sugerimos ese monto.</p>
       </div>
+
+      {/* La fecha solo tiene sentido con un monto a juntar. */}
+      {conMonto && (
+        <div className="space-y-2">
+          <Label htmlFor="objetivo-fecha">¿Para cuándo? (opcional)</Label>
+          <Input
+            id="objetivo-fecha"
+            type="date"
+            value={fecha}
+            onChange={(e) => setFecha(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Con fecha te decimos cuánto ahorrar por mes.
+          </p>
+        </div>
+      )}
 
       {/* Sin fecha, el ahorro mensual pensado sirve para estimar cuándo llegás. Con fecha
           sobra: el aporte sugerido sale de la fecha. */}
-      {!fecha && (
+      {conMonto && !fecha && !porcentaje && (
         <div className="space-y-2">
           <Label htmlFor="objetivo-planeado">¿Cuánto pensás ahorrar por mes? (opcional)</Label>
           <MoneyInput
