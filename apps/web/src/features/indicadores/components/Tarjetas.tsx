@@ -55,7 +55,7 @@ function Titulo({
   ayuda: Parameters<typeof InfoAyuda>[0]['clave'];
 }) {
   return (
-    <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+    <h2 className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold">
       {texto}
       <InfoAyuda clave={ayuda} />
     </h2>
@@ -79,30 +79,28 @@ export function TarjetaDolar({
 
   return (
     <section aria-label={NOMBRES[tipo]} className={TARJETA}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Titulo texto={NOMBRES[tipo]} ayuda={tipo} />
         {brecha && (
-          <span className="shrink-0 rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-medium">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-medium">
             Brecha c/ oficial {formatearPorcentaje(brecha.valor, 0)}
           </span>
         )}
       </div>
       {venta ? (
         <>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[11px] text-muted-foreground">Venta</p>
-              <p className="font-display text-2xl font-semibold tabular-nums">
-                {formatearMoneda(venta.valor, 'ARS')}
-              </p>
-            </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">Venta</p>
+            <p className="font-display text-2xl font-semibold tabular-nums">
+              {formatearMoneda(venta.valor, 'ARS')}
+            </p>
             {compra && (
-              <div className="text-right">
-                <p className="text-[11px] text-muted-foreground">Compra</p>
-                <p className="text-sm font-medium tabular-nums">
+              <p className="text-xs text-muted-foreground">
+                Compra{' '}
+                <span className="font-medium text-foreground tabular-nums">
                   {formatearMoneda(compra.valor, 'ARS')}
-                </p>
-              </div>
+                </span>
+              </p>
             )}
           </div>
           <Variacion variacion={venta.variacion} contra="vs. día anterior" />
@@ -123,24 +121,20 @@ export function TarjetaInflacion({ datos }: { datos: Indicadores }) {
       <Titulo texto="Inflación" ayuda="INFLACION" />
       {ipc ? (
         <>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[11px] text-muted-foreground">
-                En {nombrePeriodo(ipc.fecha.slice(0, 7)).toLowerCase()}
-              </p>
-              <p className="font-display text-2xl font-semibold tabular-nums">
-                {formatearPorcentaje(ipc.valor)}
-              </p>
-            </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">
+              En {nombrePeriodo(ipc.fecha.slice(0, 7)).toLowerCase()}
+            </p>
+            <p className="font-display text-2xl font-semibold tabular-nums">
+              {formatearPorcentaje(ipc.valor)}
+            </p>
             {acumulado && (
-              <div className="text-right">
-                <p className="text-[11px] text-muted-foreground">
-                  En el año ({acumulado.meses} meses)
-                </p>
-                <p className="text-sm font-medium tabular-nums">
+              <p className="text-xs text-muted-foreground">
+                En el año ({acumulado.meses} meses){' '}
+                <span className="font-medium text-foreground tabular-nums">
                   {formatearPorcentaje(acumulado.valor)}
-                </p>
-              </div>
+                </span>
+              </p>
             )}
           </div>
           {ipc.anterior && (
