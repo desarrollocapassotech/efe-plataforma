@@ -30,7 +30,7 @@ function Contenido() {
   }
   const d = indicadores.data;
   return (
-    <div className="space-y-4">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <TarjetaDolar tipo="OFICIAL" datos={d} />
       <TarjetaDolar tipo="MEP" datos={d} />
       <TarjetaDolar tipo="CCL" datos={d} />
