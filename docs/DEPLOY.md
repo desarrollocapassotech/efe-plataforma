@@ -4,7 +4,7 @@ Lo que está en el repo y lo que hay que hacer a mano. **Nada se despliega solo*
 
 ## API en Render (`render.yaml`)
 
-En el repo: el Blueprint con el web service `efe-api` (plan Starter, región Virginia, la más cercana a Neon São Paulo), build con Turbo, `prisma migrate deploy` como pre-deploy, health check `/api/v1/health` y auto-deploy desde `main`.
+En el repo: el Blueprint con el web service `efe-api` (plan **Free** por ahora, región Virginia, la más cercana a Neon São Paulo), build con Turbo + `prisma migrate deploy` al final (Free no tiene pre-deploy; al pasar a Starter, moverlo a `preDeployCommand`), health check `/api/v1/health` y auto-deploy desde `main`.
 
 A mano, en el dashboard de Render:
 

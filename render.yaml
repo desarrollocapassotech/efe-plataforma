@@ -5,14 +5,17 @@ services:
   - type: web
     name: efe-api
     runtime: node
-    plan: starter # no se duerme (ARCHITECTURE §10)
+    # Free por ahora (decisión de Elías, 08/12/2026): se duerme a los 15 min sin uso. Al pasar
+    # a Starter, volver la migración a preDeployCommand (Free no tiene pre-deploy).
+    plan: free
     # La región de Render más cercana a Neon São Paulo (aws-sa-east-1) es Virginia (us-east).
     region: virginia
     branch: main
     autoDeploy: true
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm turbo build --filter=@efe/api
-    # Solo `migrate deploy`: nunca `migrate dev` ni `reset` contra producción.
-    preDeployCommand: pnpm --filter @efe/api exec prisma migrate deploy
+    # Solo `migrate deploy` (al final del build, porque Free no tiene pre-deploy): nunca
+    # `migrate dev` ni `reset` contra producción. `--prod=false`: con NODE_ENV=production pnpm
+    # omitiría las devDependencies (Nest CLI, tsup, TypeScript) y el build fallaría.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo build --filter=@efe/api && pnpm --filter @efe/api exec prisma migrate deploy
     startCommand: pnpm --filter @efe/api start:prod
     healthCheckPath: /api/v1/health
     envVars:

@@ -901,7 +901,7 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 |---|---|---|---|
 | Local | `pnpm dev` (puerto 3000) | Neon `efe-plataforma-desarrollo`, rama `develop` | Vite (5173 web, 5174 admin) |
 | Tests e2e | Jest | Neon `efe-plataforma-desarrollo`, rama `test` (o Postgres de Docker: `docker compose up db`) | — |
-| Producción | Render (web service, plan Starter, sin dormirse) | Neon `efe-plataforma`, rama `production` | Firebase Hosting `efecapitaladmin`, sitios `efe-web` y `efe-admin` |
+| Producción | Render (web service, plan Free por ahora: se duerme a los 15 min sin uso; Starter al lanzar) | Neon `efe-plataforma`, rama `production` | Firebase Hosting `efecapitaladmin`, sitios `efe-web` y `efe-admin` |
 
 **Neon: producción y desarrollo en proyectos separados** (mismo criterio que Vialto). La cuota de cómputo de Neon es por proyecto: si desarrollo vive como rama del proyecto de producción, puede agotarla y suspender producción (le pasó a Vialto en sep 2026). Por eso:
 
@@ -912,7 +912,7 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 
 - No crear ramas de desarrollo ni de pruebas dentro de `efe-plataforma`.
 - Región `aws-sa-east-1` (São Paulo), Postgres 18.
-- Las migraciones se crean y prueban en `develop`; en producción solo se aplican con `prisma migrate deploy` (pre-deploy de Render). Nunca `migrate dev` ni `migrate reset` contra producción.
+- Las migraciones se crean y prueban en `develop`; en producción solo se aplican con `prisma migrate deploy` (al final del build de Render mientras el plan sea Free; en Starter, como pre-deploy). Nunca `migrate dev` ni `migrate reset` contra producción.
 
 ### Variables de entorno
 
@@ -941,7 +941,7 @@ VITE_SENTRY_DSN
 - `ci.yml` (PR y push a `main`): archivos prohibidos (`.env`, keystores, service accounts), formato, `turbo lint typecheck test build`, migraciones al día (`prisma migrate diff --exit-code` contra una base sombra) y e2e contra un Postgres 18 del runner.
 - Los workflows de deploy y `jobs.yml` solo corren si la variable del repo `DEPLOY_HABILITADO` es `true` (seguro mientras el deploy sale del repo viejo). Pasos manuales en `docs/DEPLOY.md`.
 - `deploy-web.yml` / `deploy-admin.yml` (push a `main` con cambios en la app o en `packages/`): build con las `VITE_*` de GitHub Secrets + `FirebaseExtended/action-hosting-deploy` al target `web`/`admin` de `firebase.json` (raíz, multi-sitio, headers de seguridad; CSP primero en modo Report-Only).
-- API: Render (`render.yaml`, región Virginia) con auto-deploy desde `main`. Build: `corepack enable && pnpm install --frozen-lockfile && pnpm turbo build --filter=@efe/api`. Pre-deploy: `pnpm --filter @efe/api exec prisma migrate deploy`. Health check: `/api/v1/health`.
+- API: Render (`render.yaml`, región Virginia) con auto-deploy desde `main`. Build: `corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo build --filter=@efe/api && pnpm --filter @efe/api exec prisma migrate deploy` (plan Free, sin pre-deploy; en Starter la migración vuelve a pre-deploy). Health check: `/api/v1/health`.
 - `jobs.yml`: los crons de la sección 8.
 
 ### Dominios (a definir)
