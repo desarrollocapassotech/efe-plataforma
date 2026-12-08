@@ -15,7 +15,7 @@ A mano, en el dashboard de Render:
    - `CORS_ORIGINS`: `https://app.<dominio>,https://admin.<dominio>` (y los `*.web.app` mientras no haya dominio).
    - `JOBS_SECRET`: largo y aleatorio (`openssl rand -hex 32`). El mismo valor va al secret `API_JOBS_SECRET` de GitHub.
    - `SENTRY_DSN`: el del proyecto `efe-api` (opcional).
-3. Primer deploy. Verificar `https://<servicio>.onrender.com/api/v1/health` → `db: "ok"`.
+3. Primer deploy. Verificar `https://efe-api-jgch.onrender.com/api/v1/health` → `db: "ok"` (hecho el 08/12/2026).
 4. Seed de admins (Elías y Flor), desde una máquina con `DATABASE_URL` de producción en el entorno (sin guardarlo en archivos): `SEED_ADMIN_FIREBASE_UID=… SEED_ADMIN_EMAIL=… pnpm --filter @efe/api exec prisma db seed`.
 5. Carga inicial de indicadores: `curl -X POST -H "X-Jobs-Secret: …" https://<api>/api/v1/internal/jobs/indicadores-historico`.
 6. Dominio `api.<dominio>` en Render (Custom Domains).

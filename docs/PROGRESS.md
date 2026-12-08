@@ -562,3 +562,9 @@ Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (n
 - **Formulario**: campos con ícono y brillo dorado al enfocar, entrada escalonada, botón con brillo y flecha, error que tiembla en cada intento, medidor de fuerza de la contraseña (`fuerza-clave.ts`, con tests) y tilde verde cuando las contraseñas coinciden. Recuperar: ícono animado al mandar el link.
 - **Sin scroll**: alto exacto de la pantalla y variantes por alto (`bajo` ≤ 760 px, `minimo` ≤ 620 px, `alto` ≥ 860 px en `tailwind.config.ts`): en pantallas bajas las etiquetas pasan al placeholder (siguen para lectores de pantalla) y todo se compacta. Verificado con errores visibles en 1127×674, 1366×620, 390×844, 375×667, 360×740 y 320×568.
 - Títulos "Ingresar" / "Crear cuenta" sin descripción. Sin dependencias nuevas (CSS + tailwindcss-animate); con `prefers-reduced-motion` no hay animaciones.
+
+### API en producción (Render, 08/12/2026)
+
+- Blueprint `efe-plataforma` en Render con el web service `efe-api` (plan **Free** por ahora, decisión de Elías: se duerme a los 15 min sin uso). URL: `https://efe-api-jgch.onrender.com`.
+- Primer deploy OK: migraciones aplicadas en Neon `efe-plataforma` / `production` (al final del build: Free no tiene pre-deploy), `/api/v1/health` → `db: "ok"`, CORS acepta `efe-web.web.app`, sin token → 401.
+- `API_JOBS_SECRET` cargado en GitHub. Pendiente: seed de admins, carga inicial de indicadores, deploy de web/admin a Firebase Hosting (`VITE_API_URL` = la URL de arriba) y `DEPLOY_HABILITADO=true`.
