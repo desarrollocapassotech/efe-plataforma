@@ -71,7 +71,7 @@ export function FormularioMovimiento({
     (c) => c.tipo === tipo && (!c.archivada || c.id === existente?.categoria?.id),
   );
   const categoria = categorias.find((c) => c.id === categoriaId) ?? null;
-  const nombreTipo = tipo === 'GASTO' ? 'gasto' : 'ingreso';
+  const nombreTipo = tipo === 'GASTO' ? 'egreso' : 'ingreso';
 
   const cambiarTipo = (nuevo: TipoMovimiento) => {
     setTipo(nuevo);

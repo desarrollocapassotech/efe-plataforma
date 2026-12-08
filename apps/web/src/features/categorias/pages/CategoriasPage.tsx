@@ -11,7 +11,7 @@ import { IconoCategoria } from '../components/IconoCategoria';
 import { useCategorias, useOrdenarCategorias } from '../hooks';
 
 const PESTANAS: { tipo: TipoMovimiento; nombre: string }[] = [
-  { tipo: 'GASTO', nombre: 'Gastos' },
+  { tipo: 'GASTO', nombre: 'Egresos' },
   { tipo: 'INGRESO', nombre: 'Ingresos' },
 ];
 

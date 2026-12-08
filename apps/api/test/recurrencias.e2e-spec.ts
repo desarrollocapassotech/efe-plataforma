@@ -335,6 +335,31 @@ describe('Recurrencias y job (e2e)', () => {
     );
   });
 
+  it('editar la recurrencia no toca los movimientos que ya pasaron', async () => {
+    const r = (
+      await post(a, {
+        cuentaId: cuentaPesos,
+        categoriaId: catVivienda,
+        tipo: 'GASTO',
+        monto: '300000',
+        descripcion: 'Alquiler viejo',
+        diaDelMes: diaQueNoEsHoy,
+        desde: hace3Meses,
+      }).expect(201)
+    ).body as RecurrenciaRes;
+    const antes = await generados(r.id);
+    expect(antes.length).toBeGreaterThan(0);
+
+    await patch(a, r.id, { monto: '350000', descripcion: 'Alquiler nuevo' }).expect(200);
+    await correrJob().expect(200);
+
+    const despues = await generados(r.id);
+    expect(despues.map((m) => m.id)).toEqual(antes.map((m) => m.id));
+    expect(
+      despues.every((m) => m.monto.toString() === '300000' && m.descripcion === 'Alquiler viejo'),
+    ).toBe(true);
+  });
+
   it('aislamiento: otro usuario no ve, edita ni borra recurrencias ajenas', async () => {
     const r = (
       await request(t.server).get('/api/v1/recurrencias').set('Authorization', a.auth).expect(200)

@@ -181,7 +181,7 @@ function chipsDeFiltros(
   categorias: { id: string; nombre: string; icono: string }[],
 ) {
   const chips: { clave: string; texto: string; quitar: Partial<FiltrosLista> }[] = [];
-  const tipos = { GASTO: 'Gastos', INGRESO: 'Ingresos' };
+  const tipos = { GASTO: 'Egresos', INGRESO: 'Ingresos' };
   if (f.tipo) chips.push({ clave: 'tipo', texto: tipos[f.tipo], quitar: { tipo: undefined } });
   if (f.categoriaId) {
     const c = categorias.find((x) => x.id === f.categoriaId);

@@ -10,7 +10,7 @@ import { GrillaCategorias, Segmentado } from './Selectores';
 
 const OPCIONES: { valor: TipoFiltro | 'TODO'; nombre: string }[] = [
   { valor: 'TODO', nombre: 'Todo' },
-  { valor: 'GASTO', nombre: 'Gastos' },
+  { valor: 'GASTO', nombre: 'Egresos' },
   { valor: 'INGRESO', nombre: 'Ingresos' },
 ];
 

@@ -30,7 +30,7 @@ export function RecurrentesPage() {
 
   const lista = recurrencias.data ?? [];
   const grupos = [
-    { titulo: 'Gastos fijos', items: lista.filter((r) => r.activa && r.tipo === 'GASTO') },
+    { titulo: 'Egresos fijos', items: lista.filter((r) => r.activa && r.tipo === 'GASTO') },
     { titulo: 'Ingresos fijos', items: lista.filter((r) => r.activa && r.tipo === 'INGRESO') },
     { titulo: 'Pausados', items: lista.filter((r) => !r.activa) },
   ].filter((g) => g.items.length > 0);

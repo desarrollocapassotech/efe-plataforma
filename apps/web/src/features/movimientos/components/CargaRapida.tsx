@@ -14,7 +14,7 @@ function tituloDe(pedido: PedidoCarga): string {
     case 'nuevo':
       return 'Cargar';
     case 'editar':
-      return pedido.movimiento.tipo === 'GASTO' ? 'Editar gasto' : 'Editar ingreso';
+      return pedido.movimiento.tipo === 'GASTO' ? 'Editar egreso' : 'Editar ingreso';
     case 'compra':
       // Alta: mismo título que un gasto, se siente como un solo formulario.
       return pedido.existente ? 'Editar compra con tarjeta' : 'Cargar';

@@ -239,7 +239,9 @@ function Formulario({
       )}
 
       {recurrencia && (
-        <p className="text-xs text-muted-foreground">El cambio aplica desde ahora.</p>
+        <p className="text-xs text-muted-foreground">
+          Cambia desde ahora. Lo que ya se cargó queda igual.
+        </p>
       )}
 
       <ErrorFormulario mensaje={error} />
