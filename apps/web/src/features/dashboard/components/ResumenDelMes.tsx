@@ -49,7 +49,8 @@ export function ResumenDelMes({ resumen }: { resumen: ResumenMoneda }) {
           <dd className="text-lg font-semibold">
             {formatearMoneda(gastos, moneda, { decimales: 0 })}
           </dd>
-          {!esCero(gastosTarjeta) && (
+          {/* Si todo es con tarjeta, sería la misma cifra dos veces. */}
+          {!esCero(gastosTarjeta) && comparar(gastosTarjeta, gastos) !== 0 && (
             <dd className="text-xs opacity-80">
               {formatearMoneda(gastosTarjeta, moneda, { decimales: 0 })} con tarjeta
             </dd>

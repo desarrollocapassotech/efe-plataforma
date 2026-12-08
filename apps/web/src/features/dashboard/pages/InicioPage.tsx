@@ -80,7 +80,7 @@ export function InicioPage() {
         </div>
       )}
 
-      <TarjetasInicio moneda={moneda ?? 'ARS'} />
+      <TarjetasInicio moneda={moneda ?? 'ARS'} periodo={periodo} />
 
       <ObjetivosInicio />
 

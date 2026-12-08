@@ -1,17 +1,25 @@
 import { esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
+import { hoy, periodoDe, periodosEntre, sumarPeriodos } from '@efe/shared/fechas';
 import { ChevronRight, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { IconoTarjeta } from '@/features/tarjetas/components/IconoTarjeta';
 import { useCompromisos, useTarjetas } from '@/features/tarjetas/hooks';
 import { nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
 
-/** Próximo resumen a pagar y las cuotas del mes que viene, si hay. */
-export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
+/**
+ * Tarjetas del mes elegido en Inicio. Mes actual: el próximo resumen a pagar. Mes futuro:
+ * lo que hay que pagar ese mes. En los dos casos, las cuotas del mes siguiente si hay.
+ * Meses pasados: nada (lo pagado se ve en cada tarjeta).
+ */
+export function TarjetasInicio({ moneda, periodo }: { moneda: Moneda; periodo: string }) {
+  const mesActual = periodoDe(hoy());
   const tarjetas = useTarjetas();
   const activas = tarjetas.data?.filter((t) => !t.archivada) ?? [];
-  const compromisos = useCompromisos(2, activas.length > 0);
+  // Los compromisos arrancan en el mes actual: se piden hasta el mes siguiente al elegido.
+  const meses = periodo < mesActual ? 2 : periodosEntre(mesActual, periodo).length + 1;
+  const compromisos = useCompromisos(Math.min(Math.max(meses, 2), 36), activas.length > 0);
 
-  if (tarjetas.isPending) return null;
+  if (tarjetas.isPending || periodo < mesActual) return null;
   if (activas.length === 0) {
     return (
       <Link
@@ -25,15 +33,28 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
     );
   }
 
+  const cuotasDe = (p: string) =>
+    compromisos.data?.periodos
+      .find((x) => x.periodo === p)
+      ?.totales.find((x) => x.moneda === moneda)?.total;
+  const mes = (p: string) => nombrePeriodo(p).toLowerCase();
+  const esMesActual = periodo === mesActual;
+  const siguiente = sumarPeriodos(periodo, 1);
+  const cuotasSiguiente = cuotasDe(siguiente);
+  const cuotasDelMes = esMesActual ? undefined : cuotasDe(periodo);
+
   const proxima = activas
     .map((t) => ({ t, saldo: t.proximoResumen.saldos.find((s) => s.moneda === moneda) }))
     .filter((x) => x.saldo && !esCero(x.saldo.pendiente))
     .sort((a, b) =>
       a.t.proximoResumen.fechaVencimiento < b.t.proximoResumen.fechaVencimiento ? -1 : 1,
     )[0];
-  // Períodos desde el mes actual: el segundo es el mes que viene.
-  const siguiente = compromisos.data?.periodos[1];
-  const cuotasSiguiente = siguiente?.totales.find((x) => x.moneda === moneda)?.total;
+
+  const nadaPorPagar = (
+    <p className="text-sm font-medium text-success">
+      {esMesActual ? 'Nada por pagar este mes ✓' : `Nada por pagar en ${mes(periodo)} ✓`}
+    </p>
+  );
 
   return (
     <section aria-label="Tarjetas" className="space-y-3 rounded-xl border bg-card px-5 py-4">
@@ -43,34 +64,46 @@ export function TarjetasInicio({ moneda }: { moneda: Moneda }) {
           Ver todas
         </Link>
       </div>
-      {proxima?.saldo ? (
-        <Link
-          to={`/tarjetas/${proxima.t.id}`}
-          className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-accent"
-        >
-          <IconoTarjeta tarjeta={proxima.t} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs text-muted-foreground">
-              Próximo resumen · vence el{' '}
-              {nombreDia(proxima.t.proximoResumen.fechaVencimiento).toLowerCase()}
+      {esMesActual ? (
+        proxima?.saldo ? (
+          <Link
+            to={`/tarjetas/${proxima.t.id}`}
+            className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-accent"
+          >
+            <IconoTarjeta tarjeta={proxima.t} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted-foreground">
+                Próximo resumen · vence el{' '}
+                {nombreDia(proxima.t.proximoResumen.fechaVencimiento).toLowerCase()}
+              </span>
+              <span className="block truncate text-sm font-medium">{proxima.t.nombre}</span>
             </span>
-            <span className="block truncate text-sm font-medium">{proxima.t.nombre}</span>
-          </span>
+            <span className="font-semibold">
+              {formatearMoneda(proxima.saldo.pendiente, moneda, { decimales: 0 })}
+            </span>
+          </Link>
+        ) : (
+          nadaPorPagar
+        )
+      ) : cuotasDelMes && !esCero(cuotasDelMes) ? (
+        <Link
+          to="/tarjetas/comprometido"
+          className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 transition hover:bg-accent"
+        >
+          <span className="text-sm font-medium">A pagar en {mes(periodo)}</span>
           <span className="font-semibold">
-            {formatearMoneda(proxima.saldo.pendiente, moneda, { decimales: 0 })}
+            {formatearMoneda(cuotasDelMes, moneda, { decimales: 0 })}
           </span>
         </Link>
       ) : (
-        <p className="text-sm font-medium text-success">Nada por pagar este mes ✓</p>
+        compromisos.isSuccess && nadaPorPagar
       )}
-      {siguiente && cuotasSiguiente && !esCero(cuotasSiguiente) && (
+      {cuotasSiguiente && !esCero(cuotasSiguiente) && (
         <Link
           to="/tarjetas/comprometido"
           className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm transition hover:bg-accent"
         >
-          <span className="text-muted-foreground">
-            Cuotas de {nombrePeriodo(siguiente.periodo).toLowerCase()}
-          </span>
+          <span className="text-muted-foreground">Cuotas de {mes(siguiente)}</span>
           <span className="font-semibold">
             {formatearMoneda(cuotasSiguiente, moneda, { decimales: 0 })}
           </span>
