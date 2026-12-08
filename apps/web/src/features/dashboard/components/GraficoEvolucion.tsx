@@ -1,8 +1,8 @@
-import { formatearMoneda, type Moneda } from '@efe/shared/dinero';
+import { type Moneda } from '@efe/shared/dinero';
 import type { PuntoEvolucion } from '@efe/shared/schemas';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { nombrePeriodo, periodoCorto } from '@/lib/fechas-ui';
-import { montoCompacto } from '@/lib/formato';
+import { montoCompacto, montoLegible } from '@/lib/formato';
 
 /** Color de un token del preset (Recharts pinta SVG con atributos: no lee var()). */
 function token(nombre: string): string {
@@ -140,7 +140,7 @@ function Detalle({
             style={{ backgroundColor: f.color }}
             aria-hidden
           />
-          <span className="font-semibold tabular-nums">{formatearMoneda(f.valor, moneda)}</span>
+          <span className="font-semibold tabular-nums">{montoLegible(f.valor, moneda)}</span>
           <span className="text-muted-foreground">{f.nombre}</span>
         </p>
       ))}

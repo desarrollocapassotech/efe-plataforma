@@ -1,4 +1,3 @@
-import { formatearMoneda } from '@efe/shared/dinero';
 import { rangoDePeriodo } from '@efe/shared/fechas';
 import type { Movimiento } from '@efe/shared/schemas';
 import { ListFilter, Loader2, Plus, Receipt, Repeat, X } from 'lucide-react';
@@ -18,6 +17,7 @@ import { useCargaRapida } from '../carga-rapida-context';
 import { FiltrosPanel } from '../components/FiltrosPanel';
 import { aParametros, cantidadFiltros, leerFiltros, type FiltrosLista } from '../filtros';
 import { useMovimientos } from '../hooks';
+import { montoLegible } from '@/lib/formato';
 
 export function MovimientosPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -126,7 +126,7 @@ export function MovimientosPage() {
                 </h2>
                 <p className="text-right text-sm tabular-nums text-muted-foreground">
                   {dia.totales
-                    .map((t) => formatearMoneda(t.neto, t.moneda, { signo: true }))
+                    .map((t) => montoLegible(t.neto, t.moneda, { signo: true }))
                     .join(' · ')}
                 </p>
               </div>

@@ -520,3 +520,13 @@ Pedido de Elías: revisar toda la web pensando en gente que no suele usar sistem
 - **Objetivos**: "¿Cómo venís?" sin la línea "todavía no hay aportes…"; el ahorro mensual pensado solo se pide si no hay fecha (con fecha sobra). Textos de ayuda más cortos.
 - **Más**: "Recurrentes" → **"Gastos e ingresos fijos"**.
 - Textos de ayuda, vacíos y confirmaciones recortados en carga rápida, pago de resumen, aportes, categorías, perfil y fijos.
+
+### QA mobile-first de la web (08/12/2026)
+
+La web se va a usar sobre todo en el celular y después se va a convertir en app: se revisó cada pantalla a 390 px y 320 px.
+
+- **Sin barra de logo en el celular**: ocupaba un renglón entero en todas las pantallas. Ahora cada pantalla arranca con su título **fijo arriba** (con la flecha de volver y la acción), como la barra de una app; respeta el notch (`safe-area-inset-top`). Títulos largos en hasta 2 renglones. En desktop no cambia (sidebar con logo).
+- **Botón "+" solo donde cargar es lo principal**: Inicio y Movimientos (gasto/ingreso) y Tarjetas (abre directo una compra con tarjeta). Se sacó de Objetivos y Más: tapaba contenido (la categoría "Mascotas", el botón "Aportar") y competía con el "+" propio de esas pantallas.
+- **Montos sin ",00"** cuando son redondos (`montoLegible` en `lib/formato.ts`, con test): "$ 15.000" en vez de "$ 15.000,00" en listas, resúmenes y cuotas.
+- Resumen de tarjeta: fechas cortas ("10 de diciembre") para que no ocupen dos renglones.
+- Compra con tarjeta: mismo orden que un gasto (primero el monto, después "¿Cómo pagaste?").

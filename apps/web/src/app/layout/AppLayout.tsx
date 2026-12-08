@@ -6,10 +6,11 @@ import { cn } from '@/lib/utils';
 import { NAVEGACION } from './navegacion';
 
 /**
- * Layout de la zona privada (mobile-first):
- * - Móvil: barra superior azul con el logo + barra de navegación inferior fija.
+ * Layout de la zona privada (mobile-first, pensado para convertirse en app):
+ * - Móvil: sin barra de logo (cada pantalla arranca con su título fijo arriba, ver Pagina)
+ *   + barra de navegación inferior fija.
  * - Desktop (lg): sidebar azul a la izquierda con el logo y las secciones.
- * - Siempre: botón flotante "+" de carga rápida (CargaRapidaProvider).
+ * - Botón flotante "+" de carga rápida donde cargar es lo principal (CargaRapidaProvider).
  */
 /** Con `children` se usa como marco de una página que no es hija del router privado. */
 export function AppLayout({ children }: { children?: ReactNode } = {}) {
@@ -49,14 +50,6 @@ export function AppLayout({ children }: { children?: ReactNode } = {}) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Barra superior móvil */}
-          <header className="sticky top-0 z-30 bg-sidebar pt-[env(safe-area-inset-top)] lg:hidden">
-            <div className="flex h-14 items-center px-4">
-              <Logo fondo="oscuro" />
-            </div>
-            <div className="brand-bar h-0.5" aria-hidden />
-          </header>
-
           {/* Contenido: deja lugar a la barra inferior y al botón "+" (que no tape lo último). */}
           <main className="flex-1 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-28">
             {children ?? <Outlet />}

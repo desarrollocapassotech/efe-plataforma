@@ -1,8 +1,8 @@
-import { formatearMoneda, type Moneda } from '@efe/shared/dinero';
+import { type Moneda } from '@efe/shared/dinero';
 import type { CompromisoPeriodo, TarjetaResumida } from '@efe/shared/schemas';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { nombrePeriodo, periodoCorto } from '@/lib/fechas-ui';
-import { montoCompacto } from '@/lib/formato';
+import { montoCompacto, montoLegible } from '@/lib/formato';
 
 function token(nombre: string): string {
   const valor = getComputedStyle(document.documentElement).getPropertyValue(`--${nombre}`).trim();
@@ -101,7 +101,7 @@ export default function GraficoCompromisos({
                         style={{ backgroundColor: colorDeTarjeta(f.tarjeta) }}
                       />
                       <span className="font-semibold tabular-nums">
-                        {formatearMoneda(f.total, moneda)}
+                        {montoLegible(f.total, moneda)}
                       </span>
                       <span className="text-muted-foreground">{f.tarjeta.nombre}</span>
                     </p>

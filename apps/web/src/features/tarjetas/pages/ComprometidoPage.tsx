@@ -1,4 +1,4 @@
-import { formatearMoneda, MONEDAS, type Moneda } from '@efe/shared/dinero';
+import { MONEDAS, type Moneda } from '@efe/shared/dinero';
 import type { TarjetaResumida } from '@efe/shared/schemas';
 import { ChevronRight, CreditCard } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
@@ -11,6 +11,7 @@ import { nombrePeriodo } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { IconoTarjeta } from '../components/IconoTarjeta';
 import { useCompromisos } from '../hooks';
+import { montoLegible } from '@/lib/formato';
 
 const GraficoCompromisos = lazy(() => import('../components/GraficoCompromisos'));
 const MESES = 12;
@@ -99,7 +100,7 @@ export function ComprometidoPage() {
           {detalle && tarjetas.size > 1 && (
             <section className="space-y-2">
               <h2 className="px-1 text-sm font-semibold text-muted-foreground">
-                {nombrePeriodo(detalle.periodo)}: {formatearMoneda(totalDe(detalle) ?? '0', moneda)}
+                {nombrePeriodo(detalle.periodo)}: {montoLegible(totalDe(detalle) ?? '0', moneda)}
               </h2>
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                 {detalle.porTarjeta
@@ -113,7 +114,7 @@ export function ComprometidoPage() {
                         <IconoTarjeta tarjeta={t.tarjeta} />
                         <span className="flex-1 font-medium">{t.tarjeta.nombre}</span>
                         <span className="font-semibold tabular-nums">
-                          {formatearMoneda(t.total, moneda)}
+                          {montoLegible(t.total, moneda)}
                         </span>
                         <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
                       </Link>
@@ -139,7 +140,7 @@ export function ComprometidoPage() {
                   >
                     <span>{nombrePeriodo(p.periodo)}</span>
                     <span className="tabular-nums">
-                      {totalDe(p) ? formatearMoneda(totalDe(p)!, moneda) : '—'}
+                      {totalDe(p) ? montoLegible(totalDe(p)!, moneda) : '—'}
                     </span>
                   </button>
                 </li>

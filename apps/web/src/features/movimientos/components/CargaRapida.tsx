@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Cargando, ErrorCarga } from '@/components/Estados';
 import { Panel } from '@/components/ui/panel';
 import { useCategorias } from '@/features/categorias/hooks';
@@ -21,10 +22,22 @@ function tituloDe(pedido: PedidoCarga): string {
 }
 
 /**
- * Panel único de carga (gasto, ingreso, compra con tarjeta) + botón flotante "+" siempre a
- * mano en la zona privada. Cualquier pantalla puede abrirlo con useCargaRapida().
+ * El botón "+" va solo donde cargar es lo principal: Inicio, Movimientos y Tarjetas (ahí abre
+ * directo una compra con tarjeta). En Objetivos y Más cada pantalla ya tiene su propio botón
+ * de acción y un segundo "+" confundía y tapaba contenido en el celular.
+ */
+function botonDe(ruta: string): PedidoCarga | null {
+  if (ruta.startsWith('/tarjetas')) return { modo: 'compra' };
+  if (ruta === '/' || ruta.startsWith('/movimientos')) return { modo: 'nuevo', tipo: 'GASTO' };
+  return null;
+}
+
+/**
+ * Panel único de carga (gasto, ingreso, compra con tarjeta) + botón flotante "+". Cualquier
+ * pantalla puede abrir el panel con useCargaRapida().
  */
 export function CargaRapidaProvider({ children }: { children: ReactNode }) {
+  const pedidoBoton = botonDe(useLocation().pathname);
   const [pedido, setPedido] = useState<PedidoCarga | null>(null);
   const [abierto, setAbierto] = useState(false);
   // Cambia en cada apertura: el formulario arranca de cero.
@@ -45,14 +58,18 @@ export function CargaRapidaProvider({ children }: { children: ReactNode }) {
     <CargaRapidaContext.Provider value={valor}>
       {children}
 
-      <button
-        type="button"
-        onClick={() => valor.abrir({ modo: 'nuevo', tipo: 'GASTO' })}
-        aria-label="Cargar gasto o ingreso"
-        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition hover:bg-primary-hover active:scale-95 lg:bottom-8 lg:right-8 lg:h-16 lg:w-16"
-      >
-        <Plus className="h-7 w-7" strokeWidth={2.5} />
-      </button>
+      {pedidoBoton && (
+        <button
+          type="button"
+          onClick={() => valor.abrir(pedidoBoton)}
+          aria-label={
+            pedidoBoton.modo === 'compra' ? 'Cargar compra con tarjeta' : 'Cargar gasto o ingreso'
+          }
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition hover:bg-primary-hover active:scale-95 lg:bottom-8 lg:right-8 lg:h-16 lg:w-16"
+        >
+          <Plus className="h-7 w-7" strokeWidth={2.5} />
+        </button>
+      )}
 
       {pedido && (
         <Panel abierto={abierto} onAbiertoChange={setAbierto} titulo={tituloDe(pedido)}>

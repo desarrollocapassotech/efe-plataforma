@@ -1,4 +1,4 @@
-import { esCero, formatearMoneda } from '@efe/shared/dinero';
+import { esCero } from '@efe/shared/dinero';
 import { hoy as hoyAR, sumarPeriodos } from '@efe/shared/fechas';
 import type { Tarjeta } from '@efe/shared/schemas';
 import { resumenDelPeriodo } from '@efe/shared/tarjetas';
@@ -14,6 +14,7 @@ import { IconoTarjeta } from '../components/IconoTarjeta';
 import { TarjetaPanel } from '../components/TarjetaPanel';
 import { useTarjetas } from '../hooks';
 import { diasEntre } from '../redes';
+import { montoLegible } from '@/lib/formato';
 
 export function TarjetasPage() {
   const tarjetas = useTarjetas();
@@ -157,7 +158,7 @@ function TarjetaCard({ tarjeta: t }: { tarjeta: Tarjeta }) {
           </p>
         ) : (
           <p className="text-2xl font-semibold">
-            {pendientes.map((s) => formatearMoneda(s.pendiente, s.moneda)).join(' + ')}
+            {pendientes.map((s) => montoLegible(s.pendiente, s.moneda)).join(' + ')}
           </p>
         )}
       </div>

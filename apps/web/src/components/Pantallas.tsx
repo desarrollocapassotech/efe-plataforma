@@ -41,11 +41,14 @@ interface PaginaProps {
   children?: ReactNode;
 }
 
-/** Encabezado + contenido de una página privada. */
+/**
+ * Encabezado + contenido de una página privada. En el celular el título queda fijo arriba
+ * (con la flecha de volver y la acción a mano), como la barra de una app.
+ */
 export function Pagina({ titulo, volverA, accion, children }: PaginaProps) {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-6 lg:px-8 lg:py-8">
-      <div className="flex items-center gap-2">
+    <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8">
+      <div className="sticky top-0 z-20 -mx-4 flex min-h-14 items-center gap-2 bg-background px-4 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:static lg:mx-0 lg:min-h-0 lg:p-0">
         {volverA && (
           <Link
             to={volverA}
@@ -55,7 +58,9 @@ export function Pagina({ titulo, volverA, accion, children }: PaginaProps) {
             <ArrowLeft className="h-5 w-5" />
           </Link>
         )}
-        <h1 className="flex-1 text-2xl font-semibold">{titulo}</h1>
+        <h1 className="line-clamp-2 min-w-0 flex-1 break-words text-xl font-semibold leading-tight lg:text-2xl">
+          {titulo}
+        </h1>
         {accion}
       </div>
       {children}

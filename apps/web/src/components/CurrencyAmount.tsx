@@ -1,5 +1,6 @@
-import { esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
+import { esCero, type Moneda } from '@efe/shared/dinero';
 import { cn } from '@/lib/utils';
+import { montoLegible } from '@/lib/formato';
 
 interface CurrencyAmountProps {
   valor: string;
@@ -25,7 +26,7 @@ export function CurrencyAmount({
         className,
       )}
     >
-      {formatearMoneda(valor, moneda)}
+      {montoLegible(valor, moneda)}
     </span>
   );
 }

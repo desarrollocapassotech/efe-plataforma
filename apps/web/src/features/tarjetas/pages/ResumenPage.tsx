@@ -1,4 +1,4 @@
-import { esCero, formatearMoneda } from '@efe/shared/dinero';
+import { esCero } from '@efe/shared/dinero';
 import type { PagoResumen, SaldoResumen } from '@efe/shared/schemas';
 import { CalendarDays, Pencil, Trash2, Wallet } from 'lucide-react';
 import { useState } from 'react';
@@ -12,11 +12,12 @@ import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { useCargaRapida } from '@/features/movimientos/carga-rapida-context';
-import { fechaCorta, nombreDia } from '@/lib/fechas-ui';
+import { diaYMes, fechaCorta } from '@/lib/fechas-ui';
 import { CierrePanel } from '../components/CierrePanel';
 import { PagoPanel } from '../components/PagoPanel';
 import { TarjetaPanel } from '../components/TarjetaPanel';
 import { useBorrarPago, useResumenTarjeta, useTarjetas } from '../hooks';
+import { montoLegible } from '@/lib/formato';
 
 /** Detalle del resumen de una tarjeta: fechas, cuotas, total, pagos y lo que falta pagar. */
 export function ResumenPage() {
@@ -88,11 +89,18 @@ export function ResumenPage() {
             <div className="flex items-start justify-between gap-3 text-sm">
               <div>
                 <p className="opacity-80">Vence</p>
-                <p className="font-semibold">{nombreDia(r.fechaVencimiento)}</p>
+                <p className="font-semibold">
+                  {diaYMes(
+                    Number(r.fechaVencimiento.slice(8)),
+                    Number(r.fechaVencimiento.slice(5, 7)),
+                  )}
+                </p>
               </div>
               <div className="text-right">
                 <p className="opacity-80">Cierra</p>
-                <p className="font-semibold">{nombreDia(r.fechaCierre)}</p>
+                <p className="font-semibold">
+                  {diaYMes(Number(r.fechaCierre.slice(8)), Number(r.fechaCierre.slice(5, 7)))}
+                </p>
               </div>
             </div>
 
@@ -106,12 +114,12 @@ export function ResumenPage() {
                     {r.saldos.length > 1 && (s.moneda === 'USD' ? ' en dólares' : ' en pesos')}
                   </p>
                   <p className="font-display text-3xl font-semibold">
-                    {formatearMoneda(esCero(s.pendiente) ? s.total : s.pendiente, s.moneda)}
+                    {montoLegible(esCero(s.pendiente) ? s.total : s.pendiente, s.moneda)}
                   </p>
                   {!esCero(s.pagado) && !esCero(s.pendiente) && (
                     <p className="text-xs opacity-80">
-                      Total {formatearMoneda(s.total, s.moneda)} · pagaste{' '}
-                      {formatearMoneda(s.pagado, s.moneda)}
+                      Total {montoLegible(s.total, s.moneda)} · pagaste{' '}
+                      {montoLegible(s.pagado, s.moneda)}
                     </p>
                   )}
                 </div>

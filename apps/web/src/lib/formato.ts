@@ -22,6 +22,19 @@ export function montoCompacto(valor: string | number, moneda: Moneda): string {
   return `${signo}${SIMBOLO[moneda]}${NBSP}${numero}`;
 }
 
+/**
+ * Monto para leer: "$ 15.000" si es redondo y "$ 15.000,50" solo si tiene centavos. Los ",00"
+ * ocupan lugar en el celular y no dicen nada.
+ */
+export function montoLegible(
+  valor: string,
+  moneda: Moneda,
+  opciones: { signo?: boolean } = {},
+): string {
+  const redondo = dinero(valor).toDecimalPlaces(2).isInteger();
+  return formatearMoneda(valor, moneda, { ...opciones, decimales: redondo ? 0 : 2 });
+}
+
 /** "46 %" a partir de "46.15" (sin decimales: es para leer de un vistazo). */
 export function porcentajeRedondo(valor: string): string {
   return `${dinero(valor).toDecimalPlaces(0).toString()}${NBSP}%`;

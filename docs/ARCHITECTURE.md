@@ -131,7 +131,7 @@ src/
 │   ├── recurrencias/      # Más → Gastos e ingresos fijos
 │   ├── cuentas/
 │   ├── categorias/
-│   ├── tarjetas/          # listado, resumen, compra (desde el "+"), comprometido
+│   ├── tarjetas/          # listado, resumen, compra (desde el "+"), próximas cuotas
 │   ├── objetivos/
 │   ├── indicadores/
 │   └── perfil/            # datos de la cuenta, exportar, eliminar cuenta

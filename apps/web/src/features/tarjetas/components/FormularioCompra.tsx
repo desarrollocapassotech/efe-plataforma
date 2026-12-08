@@ -1,4 +1,4 @@
-import { esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
+import { esCero, type Moneda } from '@efe/shared/dinero';
 import { hoy as hoyAR } from '@efe/shared/fechas';
 import type { Categoria, CuotaDeResumen, Tarjeta } from '@efe/shared/schemas';
 import { CalendarClock, Loader2, Trash2 } from 'lucide-react';
@@ -24,6 +24,7 @@ import type { BorradorCarga } from '@/features/movimientos/carga-rapida-context'
 import { useActualizarCompra, useBorrarCompra, useCrearCompra } from '../hooks';
 import { totalDesdeCuota, vistaPrevia } from '../vista-previa';
 import { IconoTarjeta } from './IconoTarjeta';
+import { montoLegible } from '@/lib/formato';
 
 const PREFERENCIA_ULTIMA_TARJETA = 'ultimaTarjeta';
 const CUOTAS_RAPIDAS = [1, 3, 6, 12, 18];
@@ -172,21 +173,6 @@ export function FormularioCompra({
         void guardar();
       }}
     >
-      {volverSinTarjeta && (
-        <section className="space-y-2">
-          <h3 className="text-sm font-medium">¿Cómo pagaste?</h3>
-          <Segmentado
-            etiqueta="¿Cómo pagaste?"
-            opciones={[
-              { valor: 'CONTADO', nombre: 'Efectivo o débito' },
-              { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
-            ]}
-            valor="TARJETA"
-            onChange={(v) => v === 'CONTADO' && volverSinTarjeta()}
-          />
-        </section>
-      )}
-
       {activas.length > 1 && (
         <div
           role="radiogroup"
@@ -243,11 +229,27 @@ export function FormularioCompra({
           </div>
           {cuotas > 1 && modoMonto === 'CUOTA' && monto && (
             <span className="text-sm text-muted-foreground">
-              Total: {formatearMoneda(montoTotal, moneda)}
+              Total: {montoLegible(montoTotal, moneda)}
             </span>
           )}
         </div>
       </div>
+
+      {/* Mismo orden que en un gasto: primero el monto, después cómo se pagó. */}
+      {volverSinTarjeta && (
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">¿Cómo pagaste?</h3>
+          <Segmentado
+            etiqueta="¿Cómo pagaste?"
+            opciones={[
+              { valor: 'CONTADO', nombre: 'Efectivo o débito' },
+              { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
+            ]}
+            valor="TARJETA"
+            onChange={(v) => v === 'CONTADO' && volverSinTarjeta()}
+          />
+        </section>
+      )}
 
       <section className="space-y-2">
         <h3 className="text-sm font-medium">¿En cuántas cuotas?</h3>
@@ -309,7 +311,7 @@ export function FormularioCompra({
                 y la última en <strong>
                   {nombrePeriodo(previa.ultimoPeriodo).toLowerCase()}
                 </strong>{' '}
-                ({formatearMoneda(previa.cuotas[0]!.monto, moneda)} por mes)
+                ({montoLegible(previa.cuotas[0]!.monto, moneda)} por mes)
               </>
             )}
             .
