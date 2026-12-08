@@ -567,4 +567,6 @@ Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (n
 
 - Blueprint `efe-plataforma` en Render con el web service `efe-api` (plan **Free** por ahora, decisión de Elías: se duerme a los 15 min sin uso). URL: `https://efe-api-jgch.onrender.com`.
 - Primer deploy OK: migraciones aplicadas en Neon `efe-plataforma` / `production` (al final del build: Free no tiene pre-deploy), `/api/v1/health` → `db: "ok"`, CORS acepta `efe-web.web.app`, sin token → 401.
-- `API_JOBS_SECRET` cargado en GitHub. Pendiente: seed de admins, carga inicial de indicadores, deploy de web/admin a Firebase Hosting (`VITE_API_URL` = la URL de arriba) y `DEPLOY_HABILITADO=true`.
+- `API_JOBS_SECRET` cargado en GitHub.
+- **Web publicada** en `https://efe-web.web.app`: sitio `efe-web` creado en Firebase Hosting (`efecapitaladmin`), build local con `VITE_API_URL=https://efe-api-jgch.onrender.com/api/v1` y `firebase deploy --only hosting:web`. `efe-web.web.app` agregado a los dominios autorizados de Firebase Auth (login con Google).
+- Pendiente: deploy automático (secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub; el sitio `efe-admin` todavía no existe, revisar antes de `DEPLOY_HABILITADO=true`), seed de admins y carga inicial de indicadores.
