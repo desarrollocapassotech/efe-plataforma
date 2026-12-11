@@ -629,3 +629,5 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Objetivos: "¿Dónde lo tenés?"** (opcional): texto libre con sugerencias (Mercado Pago, cuenta bancaria, plazo fijo, efectivo, Bull Market, IOL, Balanz, Inviu, Cocos, Naranja X, Ualá). Se ve en la tarjeta del objetivo y en su detalle. Migración `objetivo_ubicacion` (agrega una columna que acepta vacío: no toca datos existentes).
 
 - **Inicio sin "$ X con tarjeta" en Egresos** (pedido de Elías): esa cifra eran las cuotas del resumen del mes y se confundía con el próximo resumen que muestra la card de Tarjetas. Las cuotas siguen sumando en Egresos; el detalle de tarjeta queda solo en su card.
+- **Inicio sin el medidor "Egresos: X % de los ingresos"** (pedido de Elías): el recuadro azul queda con lo que te queda, Ingresos y Egresos.
+- **Marca sutil arriba en el celular**: el encabezado de cada pantalla lleva una franja fina con el "EC" y "EFE CAPITAL" en gris (en desktop ya está el logo en la barra lateral).

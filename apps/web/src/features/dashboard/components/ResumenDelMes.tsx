@@ -1,14 +1,12 @@
 import { comparar, esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
 import type { ResumenMoneda, TipoMovimiento } from '@efe/shared/schemas';
-import { AlertTriangle, Clock, Plus } from 'lucide-react';
+import { Clock, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { porcentajeRedondo } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 
 /**
- * La tarjeta principal del inicio: cuánto te queda este mes (la cifra protagonista),
- * ingresos y egresos, y qué parte de los ingresos ya se fue. Sin textos de
- * ayuda ni comparaciones: solo las cifras.
+ * La tarjeta principal del inicio: cuánto te queda este mes (la cifra protagonista) e
+ * ingresos y egresos. Sin textos de ayuda, comparaciones ni medidor: solo las cifras.
  */
 /**
  * Parte del total que todavía no llegó (fijos sin cargar, cuotas sin vencer), en amarillo
@@ -72,20 +70,9 @@ export function ResumenDelMes({
   /** Tocar Ingresos o Egresos abre la carga de ese tipo. */
   onCargar?: (tipo: TipoMovimiento) => void;
 }) {
-  const { moneda, ingresos, gastos, saldo, porcentajeGastado } = resumen;
+  const { moneda, ingresos, gastos, saldo } = resumen;
   const { ingresosPorVenir, gastosPorVenir } = resumen;
   const negativo = saldo.startsWith('-') && !esCero(saldo);
-  const pct = porcentajeGastado;
-  // Severidad del medidor: hasta 80 % normal, 80–100 % atención, más de 100 % pasado.
-  const nivel =
-    pct === null
-      ? null
-      : comparar(pct, 100) > 0
-        ? 'pasado'
-        : comparar(pct, 80) >= 0
-          ? 'atencion'
-          : 'normal';
-  const ancho = pct === null ? 0 : Math.min(Number(pct), 100); // Solo para dibujar el ancho.
 
   return (
     <section
@@ -122,33 +109,6 @@ export function ResumenDelMes({
           <PorVenir monto={gastosPorVenir} total={gastos} moneda={moneda} />
         </Cifra>
       </div>
-
-      {pct !== null && (
-        <div className="space-y-2">
-          <div
-            role="meter"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(ancho)}
-            aria-label="Parte de los ingresos que ya se fue en egresos"
-            className="h-2 overflow-hidden rounded-full bg-primary-foreground/20"
-          >
-            <div
-              className={cn(
-                'h-full rounded-full',
-                nivel === 'normal' && 'bg-gold-light',
-                nivel === 'atencion' && 'bg-warning',
-                nivel === 'pasado' && 'bg-destructive',
-              )}
-              style={{ width: `${ancho}%` }}
-            />
-          </div>
-          <p className="flex items-center gap-1.5 text-sm">
-            {nivel === 'pasado' && <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />}
-            Egresos: {porcentajeRedondo(pct)} de los ingresos
-          </p>
-        </div>
-      )}
     </section>
   );
 }
