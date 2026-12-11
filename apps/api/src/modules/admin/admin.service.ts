@@ -14,6 +14,7 @@ import type {
 import { Prisma, type Usuario } from '@prisma/client';
 import { noEncontrado } from '../../common/errors/errores';
 import { fechaADb, fechaDeDb } from '../../common/fechas';
+import { SesionService } from '../../common/auth/sesion.service';
 import { AuditoriaService } from '../../common/auditoria/auditoria.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -31,6 +32,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditar: AuditoriaService,
+    private readonly sesion: SesionService,
   ) {}
 
   async listarUsuarios(q: ListarUsuariosAdminQuery): Promise<PaginaAdmin<UsuarioAdmin>> {
@@ -138,6 +140,7 @@ export class AdminService {
       );
       return actualizado;
     });
+    this.sesion.olvidar(id);
     const movimientos = await this.prisma.movimiento.count({ where: { usuarioId: id } });
     return this.aUsuario(usuario, movimientos);
   }

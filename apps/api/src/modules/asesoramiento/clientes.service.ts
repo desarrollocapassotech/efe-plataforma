@@ -20,6 +20,7 @@ import type {
   SuscripcionCliente,
 } from '@efe/shared/schemas';
 import { Prisma } from '@prisma/client';
+import { SesionService } from '../../common/auth/sesion.service';
 import { AuditoriaService } from '../../common/auditoria/auditoria.service';
 import { conflicto, noEncontrado, noProcesable } from '../../common/errors/errores';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -94,6 +95,7 @@ export class ClientesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
+    private readonly sesion: SesionService,
   ) {}
 
   async listar(q: ListarClientesQuery): Promise<ClienteAsesoramiento[]> {
@@ -241,6 +243,7 @@ export class ClientesService {
         tx,
       );
     });
+    if (usuarioId) this.sesion.olvidar(usuarioId);
     return this.obtener(id);
   }
 

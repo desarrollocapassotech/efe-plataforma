@@ -6,7 +6,8 @@ import { AppException } from '../errors/app.exception';
 import { FEATURE_REQUERIDA, ES_PUBLICO, ROLES_REQUERIDOS } from './decoradores';
 import { FirebaseAuthGuard } from './firebase-auth.guard';
 import { FeatureGuard, RolesGuard } from './permisos.guard';
-import { SesionService } from './sesion.service';
+import { CACHE_SESION_MS, SesionService } from './sesion.service';
+import type { ConfigService } from '../../config/config.service';
 import type { RequestConUsuario } from './usuario-actual';
 import { VerificadorDePrueba } from './verificador-token';
 
@@ -192,6 +193,54 @@ describe('SesionService: último acceso', () => {
       data: { email: 'nuevo@b.com' },
     });
     expect(actual.email).toBe('nuevo@b.com');
+  });
+});
+
+describe('SesionService: caché de sesión', () => {
+  const config = { esTest: false } as ConfigService;
+  const identidad = { firebaseUid: 'uid1', email: 'a@b.com' };
+  const reciente = () => usuario({ ultimoAccesoEn: AHORA });
+
+  it('reusa el usuario leído durante CACHE_SESION_MS y después vuelve a la base', async () => {
+    const { prisma } = prismaFalso();
+    const sesion = new SesionService(prisma as unknown as PrismaService, config);
+    prisma.usuario.findUnique.mockResolvedValue(reciente());
+
+    await sesion.resolver(identidad, AHORA);
+    await sesion.resolver(identidad, new Date(AHORA.getTime() + CACHE_SESION_MS - 1));
+    expect(prisma.usuario.findUnique).toHaveBeenCalledTimes(1);
+
+    await sesion.resolver(identidad, new Date(AHORA.getTime() + CACHE_SESION_MS));
+    expect(prisma.usuario.findUnique).toHaveBeenCalledTimes(2);
+  });
+
+  it('olvidar(usuarioId) fuerza a releer (cambio de plan, baja)', async () => {
+    const { prisma } = prismaFalso();
+    const sesion = new SesionService(prisma as unknown as PrismaService, config);
+    prisma.usuario.findUnique.mockResolvedValue(reciente());
+    await sesion.resolver(identidad, AHORA);
+
+    prisma.usuario.findUnique.mockResolvedValue(
+      usuario({ ultimoAccesoEn: AHORA, plan: 'PREMIUM' }),
+    );
+    sesion.olvidar('u1');
+    const actual = await sesion.resolver(identidad, AHORA);
+    expect(prisma.usuario.findUnique).toHaveBeenCalledTimes(2);
+    expect(actual.plan).toBe('PREMIUM');
+  });
+
+  it('en test no guarda nada', async () => {
+    const { prisma } = prismaFalso();
+    const sesion = new SesionService(
+      prisma as unknown as PrismaService,
+      {
+        esTest: true,
+      } as ConfigService,
+    );
+    prisma.usuario.findUnique.mockResolvedValue(reciente());
+    await sesion.resolver(identidad, AHORA);
+    await sesion.resolver(identidad, AHORA);
+    expect(prisma.usuario.findUnique).toHaveBeenCalledTimes(2);
   });
 });
 

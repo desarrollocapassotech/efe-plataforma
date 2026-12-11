@@ -11,14 +11,229 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fuentes sin bloquear el primer dibujo: se precargan acá y main.tsx las aplica. -->
     <link
+      id="fuentes"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap"
-      rel="stylesheet"
     />
+    <!-- Splash: se ve apenas llega el HTML, antes de que cargue el JavaScript. React lo
+         reemplaza al montar. CSS copiado de src/index.css ("Logo animado"): mantenerlos iguales. -->
+    <style>
+      body {
+        margin: 0;
+      }
+      .logo-efe--animado .logo-efe__e-arriba,
+      .logo-efe--animado .logo-efe__e-abajo,
+      .logo-efe--animado .logo-efe__barra,
+      .logo-efe--animado .logo-efe__c {
+        animation-duration: 2.4s;
+        animation-iteration-count: infinite;
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+        animation-delay: var(--logo-desfase, 0s);
+      }
+      .logo-efe--animado .logo-efe__e-arriba {
+        animation-name: logo-efe-arriba;
+      }
+      .logo-efe--animado .logo-efe__e-abajo {
+        animation-name: logo-efe-abajo;
+      }
+      .logo-efe--animado .logo-efe__barra {
+        animation-name: logo-efe-barra;
+        transform-box: fill-box;
+        transform-origin: left center;
+      }
+      .logo-efe--animado .logo-efe__c {
+        animation-name: logo-efe-c;
+        stroke-dasharray: 100;
+      }
+      @keyframes logo-efe-arriba {
+        0%,
+        8% {
+          transform: translateY(70px);
+          opacity: 0;
+        }
+        30%,
+        82% {
+          transform: none;
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-30px);
+          opacity: 0;
+        }
+      }
+      @keyframes logo-efe-abajo {
+        0%,
+        8% {
+          transform: translateY(-70px);
+          opacity: 0;
+        }
+        30%,
+        82% {
+          transform: none;
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(30px);
+          opacity: 0;
+        }
+      }
+      @keyframes logo-efe-barra {
+        0% {
+          transform: scaleX(0);
+          opacity: 1;
+        }
+        25% {
+          transform: scaleX(1.08);
+        }
+        34%,
+        82% {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scaleX(1);
+          opacity: 0;
+        }
+      }
+      @keyframes logo-efe-c {
+        0%,
+        12% {
+          stroke-dashoffset: 100;
+        }
+        48%,
+        82% {
+          stroke-dashoffset: 0;
+        }
+        100% {
+          stroke-dashoffset: -100;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .logo-efe--animado * {
+          animation: none !important;
+        }
+        .logo-efe--animado {
+          animation: logo-efe-latido 1.6s ease-in-out infinite;
+        }
+      }
+      @keyframes logo-efe-latido {
+        50% {
+          opacity: 0.55;
+        }
+      }
+      .pantalla-carga {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.75rem;
+        background: radial-gradient(120% 80% at 50% 35%, #273a66 0%, #1e2e51 55%, #16223d 100%);
+        z-index: 100;
+      }
+      .pantalla-carga__logo {
+        width: 7.5rem;
+        height: auto;
+        filter: drop-shadow(0 10px 30px rgb(250 220 92 / 0.18));
+      }
+      .pantalla-carga__nombre {
+        font-family: Montserrat, ui-sans-serif, system-ui, sans-serif;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.45em;
+        text-indent: 0.45em;
+        color: rgb(255 255 255 / 0.85);
+        animation: pantalla-carga-nombre 2.4s ease-in-out infinite;
+        animation-delay: var(--logo-desfase, 0s);
+      }
+      .pantalla-carga__barra {
+        position: relative;
+        width: 7.5rem;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: rgb(255 255 255 / 0.12);
+      }
+      .pantalla-carga__barra::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, transparent, #fadc5c, #9e7c00, transparent);
+        animation: pantalla-carga-barra 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        animation-delay: var(--logo-desfase, 0s);
+      }
+      @keyframes pantalla-carga-nombre {
+        0%,
+        100% {
+          opacity: 0.45;
+          letter-spacing: 0.38em;
+        }
+        50% {
+          opacity: 1;
+          letter-spacing: 0.45em;
+        }
+      }
+      @keyframes pantalla-carga-barra {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pantalla-carga__nombre,
+        .pantalla-carga__barra::after {
+          animation: none;
+        }
+      }
+    </style>
     <title>EFE Capital</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="pantalla-carga" role="status">
+        <svg
+          viewBox="90 270 890 530"
+          class="logo-efe logo-efe--animado pantalla-carga__logo"
+          aria-hidden="true"
+          fill="#FFFFFF"
+        >
+          <defs>
+            <linearGradient id="oro-splash" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#FADC5C" />
+              <stop offset="1" stop-color="#9E7C00" />
+            </linearGradient>
+          </defs>
+          <path class="logo-efe__e-arriba" d="M166 291h320v56H221v125h-55z" />
+          <path class="logo-efe__e-abajo" d="M166 579h55v132h277v47H166z" />
+          <rect
+            class="logo-efe__barra"
+            x="108"
+            y="500"
+            width="390"
+            height="52"
+            fill="url(#oro-splash)"
+          />
+          <path
+            class="logo-efe__c"
+            d="M944.8 366.2A233 233 0 1 0 944.8 695.8"
+            fill="none"
+            stroke="#FFFFFF"
+            stroke-width="51"
+            pathLength="100"
+          />
+        </svg>
+        <span class="pantalla-carga__nombre">EFE CAPITAL</span>
+        <span class="pantalla-carga__barra" aria-hidden="true"></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

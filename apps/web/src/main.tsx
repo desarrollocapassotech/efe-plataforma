@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { Providers } from './app/Providers';
-import { router } from './app/router';
+import { precargarPantallas, router } from './app/router';
 import './index.css';
 import { env } from './lib/env';
 import { iniciarSonidos } from './lib/sonidos';
@@ -14,6 +14,15 @@ if (env.VITE_SENTRY_DSN) {
 
 iniciarSonidos();
 
+// Aplica las fuentes precargadas en index.html (no bloquean el primer dibujo del splash).
+const fuentes = document.getElementById('fuentes');
+if (fuentes instanceof HTMLLinkElement) {
+  const hoja = document.createElement('link');
+  hoja.rel = 'stylesheet';
+  hoja.href = fuentes.href;
+  document.head.appendChild(hoja);
+}
+
 const raiz = document.getElementById('root');
 if (!raiz) throw new Error('Falta #root en index.html');
 
@@ -24,3 +33,6 @@ createRoot(raiz).render(
     </Providers>
   </StrictMode>,
 );
+
+// Las pantallas más usadas bajan en segundo plano cuando el navegador está libre.
+precargarPantallas();

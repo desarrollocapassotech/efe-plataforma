@@ -7,6 +7,7 @@ import {
   type Me,
 } from '@efe/shared/schemas';
 import type { Usuario } from '@prisma/client';
+import { SesionService } from '../../common/auth/sesion.service';
 import { AuditoriaService } from '../../common/auditoria/auditoria.service';
 import { CuentasFirebase } from '../../common/auth/cuentas-firebase';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -42,6 +43,7 @@ export class UsuariosService {
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
     private readonly firebase: CuentasFirebase,
+    private readonly sesion: SesionService,
   ) {}
 
   async obtenerMe(usuarioId: string): Promise<Me> {
@@ -177,6 +179,7 @@ export class UsuariosService {
       );
       return actualizado;
     });
+    this.sesion.olvidar(usuarioId);
     try {
       await this.firebase.revocarSesiones(usuario.firebaseUid);
     } catch (error) {
@@ -209,6 +212,7 @@ export class UsuariosService {
       );
       return actualizado;
     });
+    this.sesion.olvidar(usuarioId);
     return aMe(usuario);
   }
 

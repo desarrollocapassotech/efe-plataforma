@@ -172,7 +172,7 @@ src/
 ### Flujo
 1. El front autentica con Firebase (email/contraseña o Google) y obtiene el ID token.
 2. Cada request a la API va con `Authorization: Bearer <idToken>`.
-3. `FirebaseAuthGuard` verifica el token con `firebase-admin`, busca el `Usuario` por `firebaseUid` y, si no existe, lo crea (con categorías default). Actualiza `ultimoAccesoEn` como máximo una vez por hora.
+3. `FirebaseAuthGuard` verifica el token con `firebase-admin`, busca el `Usuario` por `firebaseUid` y, si no existe, lo crea (con categorías default). Actualiza `ultimoAccesoEn` como máximo una vez por hora. El `Usuario` leído se reusa 15 s por `firebaseUid` (caché en memoria de `SesionService`, sin caché en test) para no sumar un viaje a la base por request; cambiar plan, vincular un cliente y dar de baja o restaurar la cuenta lo invalidan con `olvidar(usuarioId)`. Con más de una instancia, otra puede ver el plan anterior hasta 15 s.
 4. El usuario queda en `req.user` y se obtiene con `@CurrentUser()`.
 
 Recuperación de contraseña y verificación de email: las maneja Firebase.

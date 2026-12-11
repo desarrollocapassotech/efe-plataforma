@@ -1,23 +1,7 @@
-import { createBrowserRouter, Link } from 'react-router-dom';
-import { PantallaError } from '@/components/Pantallas';
+import type { ComponentType } from 'react';
+import { createBrowserRouter, Link, type RouteObject } from 'react-router-dom';
+import { PantallaCarga, PantallaError } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
-import { LoginPage } from '@/features/auth/pages/LoginPage';
-import { RecuperarPage } from '@/features/auth/pages/RecuperarPage';
-import { RegistroPage } from '@/features/auth/pages/RegistroPage';
-import { CategoriasPage } from '@/features/categorias/pages/CategoriasPage';
-import { InicioPage } from '@/features/dashboard/pages/InicioPage';
-import { IndicadoresPage } from '@/features/indicadores/pages/IndicadoresPage';
-import { OnboardingPage } from '@/features/onboarding/pages/OnboardingPage';
-import { LegalPage } from '@/features/legal/pages/LegalPage';
-import { MasPage } from '@/features/perfil/pages/MasPage';
-import { PerfilPage } from '@/features/perfil/pages/PerfilPage';
-import { MovimientosPage } from '@/features/movimientos/pages/MovimientosPage';
-import { RecurrentesPage } from '@/features/recurrencias/pages/RecurrentesPage';
-import { ObjetivoPage } from '@/features/objetivos/pages/ObjetivoPage';
-import { ObjetivosPage } from '@/features/objetivos/pages/ObjetivosPage';
-import { ComprometidoPage } from '@/features/tarjetas/pages/ComprometidoPage';
-import { ResumenPage } from '@/features/tarjetas/pages/ResumenPage';
-import { TarjetasPage } from '@/features/tarjetas/pages/TarjetasPage';
 import { RequiereSesion, SoloPublico } from './guards';
 import { AppLayout } from './layout/AppLayout';
 
@@ -35,41 +19,115 @@ function NoEncontrado() {
   );
 }
 
+/**
+ * Cada pantalla se carga aparte (code splitting): el primer ingreso baja solo el shell y la
+ * pantalla que se abre. El router espera a tener el módulo antes de mostrarla (sin
+ * parpadeos) y, mientras tanto, se ve la pantalla de carga.
+ */
+const cargadores = {
+  login: () => import('@/features/auth/pages/LoginPage'),
+  registro: () => import('@/features/auth/pages/RegistroPage'),
+  recuperar: () => import('@/features/auth/pages/RecuperarPage'),
+  onboarding: () => import('@/features/onboarding/pages/OnboardingPage'),
+  inicio: () => import('@/features/dashboard/pages/InicioPage'),
+  movimientos: () => import('@/features/movimientos/pages/MovimientosPage'),
+  tarjetas: () => import('@/features/tarjetas/pages/TarjetasPage'),
+  comprometido: () => import('@/features/tarjetas/pages/ComprometidoPage'),
+  resumen: () => import('@/features/tarjetas/pages/ResumenPage'),
+  objetivos: () => import('@/features/objetivos/pages/ObjetivosPage'),
+  objetivo: () => import('@/features/objetivos/pages/ObjetivoPage'),
+  mas: () => import('@/features/perfil/pages/MasPage'),
+  categorias: () => import('@/features/categorias/pages/CategoriasPage'),
+  recurrentes: () => import('@/features/recurrencias/pages/RecurrentesPage'),
+  perfil: () => import('@/features/perfil/pages/PerfilPage'),
+  indicadores: () => import('@/features/indicadores/pages/IndicadoresPage'),
+  legal: () => import('@/features/legal/pages/LegalPage'),
+};
+
+/** Ruta perezosa: toma el componente exportado con ese nombre del módulo. */
+function pagina<M extends Record<string, unknown>>(
+  cargar: () => Promise<M>,
+  nombre: keyof M & string,
+  props?: Record<string, unknown>,
+): Pick<RouteObject, 'lazy'> {
+  return {
+    lazy: async () => {
+      const Componente = (await cargar())[nombre] as ComponentType<Record<string, unknown>>;
+      return props ? { element: <Componente {...props} /> } : { Component: Componente };
+    },
+  };
+}
+
+/**
+ * Después del primer render, baja en segundo plano las pantallas más usadas: así la
+ * navegación entre secciones es instantánea sin engordar la carga inicial.
+ */
+export function precargarPantallas(): void {
+  const precargar = () => {
+    for (const cargar of [
+      cargadores.movimientos,
+      cargadores.tarjetas,
+      cargadores.objetivos,
+      cargadores.mas,
+      cargadores.inicio,
+    ]) {
+      void cargar().catch(() => undefined);
+    }
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(precargar, { timeout: 4000 });
+  else setTimeout(precargar, 2500);
+}
+
 export const router = createBrowserRouter([
   {
-    element: <SoloPublico />,
+    // Mientras se resuelve el módulo de la primera pantalla.
+    HydrateFallback: PantallaCarga,
     children: [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/registro', element: <RegistroPage /> },
-      { path: '/recuperar', element: <RecuperarPage /> },
-    ],
-  },
-  {
-    element: <RequiereSesion />,
-    children: [
-      { path: '/onboarding', element: <OnboardingPage /> },
       {
-        element: <AppLayout />,
+        element: <SoloPublico />,
         children: [
-          { path: '/', element: <InicioPage /> },
-          { path: '/movimientos', element: <MovimientosPage /> },
-          { path: '/tarjetas', element: <TarjetasPage /> },
-          { path: '/tarjetas/comprometido', element: <ComprometidoPage /> },
-          { path: '/tarjetas/:id', element: <ResumenPage /> },
-          { path: '/objetivos', element: <ObjetivosPage /> },
-          { path: '/objetivos/:id', element: <ObjetivoPage /> },
-          { path: '/mas', element: <MasPage /> },
-          { path: '/mas/categorias', element: <CategoriasPage /> },
-          { path: '/mas/recurrentes', element: <RecurrentesPage /> },
-          { path: '/mas/perfil', element: <PerfilPage /> },
+          { path: '/login', ...pagina(cargadores.login, 'LoginPage') },
+          { path: '/registro', ...pagina(cargadores.registro, 'RegistroPage') },
+          { path: '/recuperar', ...pagina(cargadores.recuperar, 'RecuperarPage') },
         ],
       },
+      {
+        element: <RequiereSesion />,
+        children: [
+          { path: '/onboarding', ...pagina(cargadores.onboarding, 'OnboardingPage') },
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', ...pagina(cargadores.inicio, 'InicioPage') },
+              { path: '/movimientos', ...pagina(cargadores.movimientos, 'MovimientosPage') },
+              { path: '/tarjetas', ...pagina(cargadores.tarjetas, 'TarjetasPage') },
+              {
+                path: '/tarjetas/comprometido',
+                ...pagina(cargadores.comprometido, 'ComprometidoPage'),
+              },
+              { path: '/tarjetas/:id', ...pagina(cargadores.resumen, 'ResumenPage') },
+              { path: '/objetivos', ...pagina(cargadores.objetivos, 'ObjetivosPage') },
+              { path: '/objetivos/:id', ...pagina(cargadores.objetivo, 'ObjetivoPage') },
+              { path: '/mas', ...pagina(cargadores.mas, 'MasPage') },
+              { path: '/mas/categorias', ...pagina(cargadores.categorias, 'CategoriasPage') },
+              { path: '/mas/recurrentes', ...pagina(cargadores.recurrentes, 'RecurrentesPage') },
+              { path: '/mas/perfil', ...pagina(cargadores.perfil, 'PerfilPage') },
+            ],
+          },
+        ],
+      },
+      // Pública y privada a la vez: con sesión se ve dentro de la app (ver IndicadoresPage).
+      { path: '/indicadores', ...pagina(cargadores.indicadores, 'IndicadoresPage') },
+      // Públicas: se abren desde el registro, sin sesión.
+      {
+        path: '/terminos',
+        ...pagina(cargadores.legal, 'LegalPage', { documento: 'terminos' }),
+      },
+      {
+        path: '/privacidad',
+        ...pagina(cargadores.legal, 'LegalPage', { documento: 'privacidad' }),
+      },
+      { path: '*', element: <NoEncontrado /> },
     ],
   },
-  // Pública y privada a la vez: con sesión se ve dentro de la app (ver IndicadoresPage).
-  { path: '/indicadores', element: <IndicadoresPage /> },
-  // Públicas: se abren desde el registro, sin sesión.
-  { path: '/terminos', element: <LegalPage documento="terminos" /> },
-  { path: '/privacidad', element: <LegalPage documento="privacidad" /> },
-  { path: '*', element: <NoEncontrado /> },
 ]);

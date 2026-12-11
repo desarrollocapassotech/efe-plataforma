@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { LogoEfe } from './LogoEfe';
 
 interface LogoProps {
   /** "claro" para fondos claros (EC negro), "oscuro" para barras azules (EC blanco). */
@@ -7,16 +8,14 @@ interface LogoProps {
   className?: string;
 }
 
-/** Marca de EFE Capital: el EC del logo + "EFE CAPITAL" en Montserrat espaciada. */
+/** Marca de EFE Capital: el EC del logo (SVG) + "EFE CAPITAL" en Montserrat espaciada. */
 export function Logo({ fondo = 'claro', conTexto = true, className }: LogoProps) {
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
-      <img
-        src={fondo === 'oscuro' ? '/logo-white.png' : '/logo-mark.png'}
-        alt={conTexto ? '' : 'EFE Capital'}
-        className="h-9 w-9"
-        width={36}
-        height={36}
+      <LogoEfe
+        fondo={fondo}
+        titulo={conTexto ? undefined : 'EFE Capital'}
+        className="h-[22px] w-auto"
       />
       {conTexto && (
         <span

@@ -602,3 +602,21 @@ Pedido de Elías: más interactivo y atractivo, con animaciones, y sin scroll (n
 - **Sonidos** sutiles con Web Audio (tic al tocar, acorde al guardar, tono grave en errores; `lib/sonidos.ts`), con interruptor en Tu perfil.
 - **Dejar un comentario** (sidebar abajo y en Más) + **Salir**. Los comentarios van a la tabla nueva `comentarios` (migración `comentarios`) y se leen en el admin → Comentarios (filtro sin leer, marcar como leído). e2e nuevo con permisos.
 - **Datos económicos, más compactos** (08/12/2026): sin gráficos y en grilla (1 columna en el celular, 2 en tablet, 3 en desktop), tarjetas más chicas con venta, compra, variación y la fuente. Se borraron `Sparkline` y `useHistorico` (el endpoint de histórico sigue en la API).
+
+### Carga inicial más rápida y pantalla de carga con el logo animado (11/12/2026)
+
+Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader tenía que ser moderno, con el logo moviéndose.
+
+- **Pantalla de carga**: logo "EC" redibujado en SVG (`components/LogoEfe.tsx`): las dos mitades de la E entran desde arriba y abajo, la barra dorada barre de izquierda a derecha y la C se dibuja con el trazo; ciclo de 2,4 s, con `prefers-reduced-motion` queda un latido suave. Fondo azul de marca, "EFE CAPITAL" y una barrita dorada que recorre.
+- **Splash en el HTML**: la misma animación está escrita dentro de `index.html` (CSS inline + SVG en `#root`), así se ve en el primer dibujo, antes de bajar el JS. Cuando React monta, `PantallaCarga` sigue la animación desde el mismo punto (`--logo-desfase`), sin salto. **Si cambiás la animación, cambiala en los dos lados** (`src/index.css`, bloque "Logo animado", e `index.html`).
+- **Menos JS para arrancar**: todas las páginas son `lazy` en el router (con `HydrateFallback`); las principales se precargan cuando el navegador está libre. El chunk de entrada pasó de 506 kB (152 kB gzip) a 79 kB (25 kB gzip); lo que se baja para el primer dibujo bajó ~15 %. Recharts y Sentry ya no entran en el precache del service worker.
+- **Sin cascada de pedidos**: al restaurar la sesión de Firebase se piden en paralelo `/me` y los datos de Inicio (resumen del mes, tarjetas, compromisos, objetivos); los indicadores se piden apenas arranca. `/me` se guarda en `localStorage` (`efe:me`, solo el perfil, nunca datos financieros) para mostrar la app al toque y revalidar atrás; se borra al salir.
+- **Firebase**: `getRedirectResult` solo corre si se volvió de un login con redirect (antes cargaba un iframe en cada arranque).
+- **Fuentes** de Google sin bloquear el primer dibujo (`preload` + se aplican desde `main.tsx`). Logos PNG reemplazados por el SVG.
+- **API**: caché de sesión de 15 s en `SesionService` (ver ARCHITECTURE §auth): ahorra un viaje a la base en cada request. Tests unitarios nuevos; e2e sin cambios (en test no hay caché).
+
+**Para revisar en infraestructura (no lo toqué):**
+- **Neon está en São Paulo y Render en Virginia**: cada consulta cruza el continente (~120-140 ms ida y vuelta) y una pantalla hace varias seguidas. Es lo que más pesa hoy. Opciones: mover la base de producción a `aws-us-east-1` (nuevo proyecto Neon + restaurar; es la de mayor impacto). Render no tiene región en Sudamérica, así que acercar la API a la base no es opción.
+- **Instancia de Render**: confirmar que el servicio `efe-api` dejó de ser *Free* (el plan del workspace "Professional" no cambia el tipo de instancia). Si sigue en Free se duerme a los 15 min y el primer ingreso tarda 30-60 s. `render.yaml` sigue diciendo `plan: free`: no lo cambié porque el Blueprint lo sincroniza y afecta la facturación.
+- **Neon scale-to-zero** en producción: si el cómputo se suspende, la primera consulta suma ~0,5-1 s. Para producción conviene desactivarlo.
+

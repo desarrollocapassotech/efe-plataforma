@@ -13,12 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: [
-        'favicon.png',
-        'icons/apple-touch-icon.png',
-        'logo-mark.png',
-        'logo-white.png',
-      ],
+      includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'EFE Capital',
         short_name: 'EFE Capital',
@@ -45,6 +40,10 @@ export default defineConfig({
         // Solo el shell de la app (JS, CSS, HTML, íconos). Las respuestas de la API nunca se
         // cachean: no hay runtimeCaching, y la API está en otro origen.
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        // Fuera del precache lo pesado que no hace falta para arrancar (gráficos, Sentry, logos
+        // PNG viejos): así la primera instalación del service worker no compite con la carga.
+        // Si se usan, se bajan a demanda y quedan en el caché HTTP (nombres con hash).
+        globIgnores: ['**/Grafico*.js', '**/sentry*.js', 'logo-*.png', 'icons/icon-*.png'],
         navigateFallback: '/index.html',
         // /__/ es el handler de Firebase Auth si en el futuro se sirve desde este dominio.
         navigateFallbackDenylist: [/^\/__\//, /^\/api\//],

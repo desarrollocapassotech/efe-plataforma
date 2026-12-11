@@ -233,3 +233,179 @@
     animation: none !important;
   }
 }
+
+/* ── Logo animado (pantalla de carga) ─────────────────────────────────────────────
+   Las mismas reglas están copiadas en index.html para el splash que se ve antes de que
+   cargue el JavaScript: si se cambia una, cambiar la otra. Ciclo de 2,4 s:
+   la E se abre, la barra dorada entra con un brillo, la C se dibuja y todo respira. */
+.logo-efe--animado .logo-efe__e-arriba,
+.logo-efe--animado .logo-efe__e-abajo,
+.logo-efe--animado .logo-efe__barra,
+.logo-efe--animado .logo-efe__c {
+  animation-duration: 2.4s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-delay: var(--logo-desfase, 0s);
+}
+.logo-efe--animado .logo-efe__e-arriba {
+  animation-name: logo-efe-arriba;
+}
+.logo-efe--animado .logo-efe__e-abajo {
+  animation-name: logo-efe-abajo;
+}
+.logo-efe--animado .logo-efe__barra {
+  animation-name: logo-efe-barra;
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.logo-efe--animado .logo-efe__c {
+  animation-name: logo-efe-c;
+  stroke-dasharray: 100;
+}
+@keyframes logo-efe-arriba {
+  0%,
+  8% {
+    transform: translateY(70px);
+    opacity: 0;
+  }
+  30%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+}
+@keyframes logo-efe-abajo {
+  0%,
+  8% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+  30%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
+@keyframes logo-efe-barra {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  25% {
+    transform: scaleX(1.08);
+  }
+  34%,
+  82% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes logo-efe-c {
+  0%,
+  12% {
+    stroke-dashoffset: 100;
+  }
+  48%,
+  82% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-efe--animado * {
+    animation: none !important;
+  }
+  .logo-efe--animado {
+    animation: logo-efe-latido 1.6s ease-in-out infinite;
+  }
+}
+@keyframes logo-efe-latido {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Pantalla de carga: fondo azul de marca, logo, nombre y una barrita dorada que recorre. */
+.pantalla-carga {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  background: radial-gradient(120% 80% at 50% 35%, #273a66 0%, #1e2e51 55%, #16223d 100%);
+  z-index: 100;
+}
+.pantalla-carga__logo {
+  width: 7.5rem;
+  height: auto;
+  filter: drop-shadow(0 10px 30px rgb(250 220 92 / 0.18));
+}
+.pantalla-carga__nombre {
+  font-family: Montserrat, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.45em;
+  text-indent: 0.45em;
+  color: rgb(255 255 255 / 0.85);
+  animation: pantalla-carga-nombre 2.4s ease-in-out infinite;
+  animation-delay: var(--logo-desfase, 0s);
+}
+.pantalla-carga__barra {
+  position: relative;
+  width: 7.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+.pantalla-carga__barra::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fadc5c, #9e7c00, transparent);
+  animation: pantalla-carga-barra 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: var(--logo-desfase, 0s);
+}
+@keyframes pantalla-carga-nombre {
+  0%,
+  100% {
+    opacity: 0.45;
+    letter-spacing: 0.38em;
+  }
+  50% {
+    opacity: 1;
+    letter-spacing: 0.45em;
+  }
+}
+@keyframes pantalla-carga-barra {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pantalla-carga__nombre,
+  .pantalla-carga__barra::after {
+    animation: none;
+  }
+}

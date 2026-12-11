@@ -1,13 +1,29 @@
-import { AlertTriangle, ArrowLeft, Loader2, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { AlertTriangle, ArrowLeft, type LucideIcon } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
+import { LogoEfe } from './LogoEfe';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 
-/** Pantalla completa de carga (mientras se resuelve la sesión o /me). */
+/** Duración del ciclo del logo animado (index.css e index.html). */
+const CICLO_MS = 2400;
+
+/**
+ * Pantalla completa de carga: el logo de EFE animado sobre el azul de marca. Es la misma
+ * que muestra index.html antes de que cargue el JavaScript; el desfase hace que la
+ * animación siga donde iba en lugar de arrancar de nuevo al pasar de una a otra.
+ */
 export function PantallaCarga() {
+  // Se calcula una vez al montar (performance.now() cuenta desde que se abrió la página).
+  const [desfase] = useState(() => `-${Math.round(performance.now() % CICLO_MS)}ms`);
   return (
-    <div className="flex min-h-dvh items-center justify-center" role="status">
-      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+    <div
+      className="pantalla-carga"
+      role="status"
+      style={{ '--logo-desfase': desfase } as CSSProperties}
+    >
+      <LogoEfe fondo="oscuro" animado className="pantalla-carga__logo" />
+      <span className="pantalla-carga__nombre">EFE CAPITAL</span>
+      <span className="pantalla-carga__barra" aria-hidden />
       <span className="sr-only">Cargando…</span>
     </div>
   );
