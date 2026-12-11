@@ -72,7 +72,7 @@ export function ResumenDelMes({
   /** Tocar Ingresos o Egresos abre la carga de ese tipo. */
   onCargar?: (tipo: TipoMovimiento) => void;
 }) {
-  const { moneda, ingresos, gastos, saldo, porcentajeGastado, gastosTarjeta } = resumen;
+  const { moneda, ingresos, gastos, saldo, porcentajeGastado } = resumen;
   const { ingresosPorVenir, gastosPorVenir } = resumen;
   const negativo = saldo.startsWith('-') && !esCero(saldo);
   const pct = porcentajeGastado;
@@ -119,12 +119,6 @@ export function ResumenDelMes({
           <span className="block text-lg font-semibold">
             {formatearMoneda(gastos, moneda, { decimales: 0 })}
           </span>
-          {/* Si todo es con tarjeta, sería la misma cifra dos veces. */}
-          {!esCero(gastosTarjeta) && comparar(gastosTarjeta, gastos) !== 0 && (
-            <span className="block text-xs opacity-80">
-              {formatearMoneda(gastosTarjeta, moneda, { decimales: 0 })} con tarjeta
-            </span>
-          )}
           <PorVenir monto={gastosPorVenir} total={gastos} moneda={moneda} />
         </Cifra>
       </div>
