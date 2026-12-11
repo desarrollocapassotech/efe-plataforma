@@ -11,5 +11,7 @@ const API_PRODUCCION = 'https://efe-api-jgch.onrender.com/api/v1';
 const correr = (comando, env = {}) =>
   execSync(comando, { stdio: 'inherit', env: { ...process.env, ...env } });
 
-correr('pnpm --filter @efe/web build', { VITE_API_URL: API_PRODUCCION });
+// `@efe/web...` = la web y sus dependencias del monorepo (@efe/shared, @efe/config), en orden:
+// así nunca se despliega con un dist viejo de shared.
+correr('pnpm --filter "@efe/web..." build', { VITE_API_URL: API_PRODUCCION });
 correr('firebase deploy --only hosting:web --project efecapitaladmin');
