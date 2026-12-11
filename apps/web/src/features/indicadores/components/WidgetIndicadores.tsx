@@ -29,7 +29,7 @@ export function WidgetIndicadores() {
   const riesgo = de('RIESGO_PAIS');
   const acumulado = data.ipcAcumuladoAnio;
   const brechaTexto = (b: { valor: string } | null) =>
-    b ? `Brecha con dólar oficial: ${formatearPorcentaje(b.valor, 0)}` : undefined;
+    b ? `Brecha con dólar oficial: ${formatearPorcentaje(b.valor, 1)}` : undefined;
 
   const datos = [
     oficial && { clave: 'OFICIAL', nombre: 'Dólar oficial', valor: pesos(oficial.valor) },

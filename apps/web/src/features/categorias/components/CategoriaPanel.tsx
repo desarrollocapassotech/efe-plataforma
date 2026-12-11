@@ -146,7 +146,7 @@ function FormularioCategoria({
             id="categoria-nombre"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            placeholder={tipo === 'GASTO' ? 'Ej. Supermercado' : 'Ej. Changas'}
+            placeholder={tipo === 'GASTO' ? 'Ej. Supermercado' : 'Ej. Aguinaldo'}
             maxLength={40}
             autoFocus={!categoria}
           />

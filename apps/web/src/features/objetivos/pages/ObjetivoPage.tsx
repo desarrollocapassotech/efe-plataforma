@@ -1,7 +1,7 @@
 import { aString2Decimales, comparar, formatearMoneda, sumar } from '@efe/shared/dinero';
 import { hoy, periodoDe } from '@efe/shared/fechas';
 import type { Aporte } from '@efe/shared/schemas';
-import { PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
+import { MapPin, PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -109,6 +109,12 @@ export function ObjetivoPage() {
             {o.porcentajeIngresos && (
               <p className="text-sm opacity-90">
                 Le asignás el {textoPorcentaje(o.porcentajeIngresos)} de tus ingresos
+              </p>
+            )}
+            {o.ubicacion && (
+              <p className="flex items-center gap-1.5 text-sm opacity-90">
+                <MapPin className="h-4 w-4 shrink-0" aria-hidden />
+                Lo tenés en {o.ubicacion}
               </p>
             )}
           </section>

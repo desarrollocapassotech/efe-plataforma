@@ -61,7 +61,7 @@ function Formulario({
             className="pl-9"
             value={borrador.q ?? ''}
             onChange={(e) => setBorrador((b) => ({ ...b, q: e.target.value || undefined }))}
-            placeholder="Ej. súper"
+            placeholder="Ej. supermercado"
             maxLength={100}
           />
         </div>

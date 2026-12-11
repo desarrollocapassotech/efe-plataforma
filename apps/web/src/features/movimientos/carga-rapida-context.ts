@@ -11,12 +11,20 @@ export interface BorradorCarga {
   categoriaId: string | null;
   fecha: string;
   descripcion: string;
+  /**
+   * Al cambiar la forma de pago de algo ya cargado: lo que se reemplaza. Se crea lo nuevo
+   * (compra o egreso) y después se borra el original.
+   */
+  reemplaza?: Reemplazo;
 }
+
+export type Reemplazo =
+  { clase: 'movimiento'; movimiento: Movimiento } | { clase: 'compra'; existente: CompraExistente };
 
 /** Qué abrir en el panel de carga. */
 export type PedidoCarga =
   | { modo: 'nuevo'; tipo: TipoMovimiento; borrador?: BorradorCarga }
-  | { modo: 'editar'; movimiento: Movimiento }
+  | { modo: 'editar'; movimiento: Movimiento; borrador?: BorradorCarga }
   | { modo: 'compra'; existente?: CompraExistente; borrador?: BorradorCarga };
 
 export interface CargaRapida {

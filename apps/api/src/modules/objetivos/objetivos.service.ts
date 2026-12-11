@@ -64,6 +64,7 @@ export class ObjetivosService {
         fechaObjetivo: datos.fechaObjetivo ? fechaADb(datos.fechaObjetivo) : null,
         aporteMensualPlaneado: datos.aporteMensualPlaneado ?? null,
         porcentajeIngresos: datos.porcentajeIngresos ?? null,
+        ubicacion: datos.ubicacion ?? null,
       },
     });
     const [conAvance] = await this.conAvance([objetivo]);
@@ -124,6 +125,7 @@ export class ObjetivosService {
         ...(datos.porcentajeIngresos !== undefined
           ? { porcentajeIngresos: datos.porcentajeIngresos }
           : {}),
+        ...(datos.ubicacion !== undefined ? { ubicacion: datos.ubicacion } : {}),
         ...(datos.estado !== undefined ? { estado: datos.estado } : {}),
       },
     });
@@ -201,6 +203,7 @@ export class ObjetivosService {
         fechaObjetivo,
         aporteMensualPlaneado,
         porcentajeIngresos: o.porcentajeIngresos ? dec(o.porcentajeIngresos) : null,
+        ubicacion: o.ubicacion,
         estado: o.estado,
         creadoEn: o.creadoEn.toISOString(),
         avance: calcularAvance({

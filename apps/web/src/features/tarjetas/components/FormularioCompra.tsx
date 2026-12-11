@@ -21,6 +21,7 @@ import { diaYMes, nombrePeriodo } from '@/lib/fechas-ui';
 import { guardarPreferencia, leerPreferencia } from '@/lib/preferencias';
 import { cn } from '@/lib/utils';
 import type { BorradorCarga } from '@/features/movimientos/carga-rapida-context';
+import { useBorrarMovimiento } from '@/features/movimientos/hooks';
 import { useActualizarCompra, useBorrarCompra, useCrearCompra } from '../hooks';
 import { totalDesdeCuota, vistaPrevia } from '../vista-previa';
 import { IconoTarjeta } from './IconoTarjeta';
@@ -37,7 +38,7 @@ export interface CompraExistente {
 
 interface FormularioCompraProps {
   existente?: CompraExistente;
-  /** Lo ya cargado en el formulario de gasto (monto, categoría, fecha, nota). */
+  /** Lo ya cargado en el formulario de gasto (monto, categoría, fecha, nota). Gana sobre `existente`. */
   borrador?: BorradorCarga;
   tarjetas: Tarjeta[];
   categorias: Categoria[];
@@ -66,20 +67,32 @@ export function FormularioCompra({
     existente?.tarjetaId ?? activas.find((t) => t.id === ultima)?.id ?? activas[0]?.id ?? null,
   );
   const [modoMonto, setModoMonto] = useState<'TOTAL' | 'CUOTA'>('TOTAL');
-  const [monto, setMonto] = useState(c?.montoTotal ?? borrador?.monto ?? '');
+  const [monto, setMonto] = useState(borrador?.monto ?? c?.montoTotal ?? '');
   const [moneda, setMoneda] = useState<Moneda>(c?.moneda ?? 'ARS');
   const [cuotas, setCuotas] = useState(c?.cantidadCuotas ?? 1);
   const [otraCantidad, setOtraCantidad] = useState(
     c && !CUOTAS_RAPIDAS.includes(c.cantidadCuotas) ? String(c.cantidadCuotas) : '',
   );
   const [categoriaId, setCategoriaId] = useState<string | null>(
-    c?.categoria?.id ?? borrador?.categoriaId ?? null,
+    borrador ? borrador.categoriaId : (c?.categoria?.id ?? null),
   );
-  const [fecha, setFecha] = useState(c?.fechaCompra ?? borrador?.fecha ?? hoyAR());
-  const [descripcion, setDescripcion] = useState(c?.descripcion ?? borrador?.descripcion ?? '');
+  const [fecha, setFecha] = useState(borrador?.fecha ?? c?.fechaCompra ?? hoyAR());
+  const [descripcion, setDescripcion] = useState(borrador?.descripcion ?? c?.descripcion ?? '');
+  // Un egreso de contado que pasa a tarjeta: al guardar se crea la compra y se borra el egreso.
+  const movimientoReemplazado =
+    borrador?.reemplaza?.clase === 'movimiento' ? borrador.reemplaza.movimiento : null;
+  // Pasar a contado: en el alta, o al editar una compra en pesos (la cuenta es en pesos).
+  // Al editar, el egreso nuevo reemplaza a la compra entera, con todas sus cuotas.
   const volverSinTarjeta =
-    onSinTarjeta && !existente
-      ? () => onSinTarjeta({ monto, categoriaId, fecha, descripcion })
+    onSinTarjeta && (!existente || moneda === 'ARS')
+      ? () =>
+          onSinTarjeta({
+            monto: montoTotal,
+            categoriaId,
+            fecha,
+            descripcion,
+            reemplaza: existente ? { clase: 'compra', existente } : borrador?.reemplaza,
+          })
       : undefined;
   const [error, setError] = useState<string | null>(null);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
@@ -87,7 +100,8 @@ export function FormularioCompra({
   const crear = useCrearCompra();
   const actualizar = useActualizarCompra();
   const borrar = useBorrarCompra();
-  const guardando = crear.isPending || actualizar.isPending;
+  const borrarMovimiento = useBorrarMovimiento();
+  const guardando = crear.isPending || actualizar.isPending || borrarMovimiento.isPending;
 
   const tarjeta = activas.find((t) => t.id === tarjetaId);
   const categoriasGasto = categorias.filter(
@@ -120,11 +134,22 @@ export function FormularioCompra({
       if (existente) await actualizar.mutateAsync({ id: existente.cuota.compraId, datos });
       else await crear.mutateAsync(datos);
       guardarPreferencia(PREFERENCIA_ULTIMA_TARJETA, tarjeta.id);
-      toast.success(existente ? 'Compra actualizada' : 'Compra guardada');
-      onListo();
     } catch (e) {
-      setError((e as Error).message);
+      return setError((e as Error).message);
     }
+    if (movimientoReemplazado) {
+      try {
+        await borrarMovimiento.mutateAsync(movimientoReemplazado.id);
+        toast.success('Listo: ahora figura como compra con tarjeta');
+      } catch {
+        toast.error(
+          'Se cargó la compra, pero no pudimos borrar el egreso de contado. Borralo desde Movimientos.',
+        );
+      }
+    } else {
+      toast.success(existente ? 'Compra actualizada' : 'Compra guardada');
+    }
+    onListo();
   };
 
   const eliminar = async () => {
@@ -373,7 +398,7 @@ export function FormularioCompra({
       <PieFijo>
         <Button type="submit" size="lg" className="w-full" disabled={guardando}>
           {guardando && <Loader2 className="animate-spin" />}
-          {existente ? 'Guardar cambios' : 'Guardar compra'}
+          {existente || movimientoReemplazado ? 'Guardar cambios' : 'Guardar compra'}
         </Button>
       </PieFijo>
     </form>

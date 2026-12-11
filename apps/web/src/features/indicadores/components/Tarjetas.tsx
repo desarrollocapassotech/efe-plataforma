@@ -98,7 +98,7 @@ export function TarjetaDolar({
         <Titulo texto={NOMBRES[tipo]} ayuda={tipo} />
         {brecha && (
           <span className="shrink-0 whitespace-nowrap rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-medium">
-            Brecha c/ oficial {formatearPorcentaje(brecha.valor, 0)}
+            Brecha c/ oficial {formatearPorcentaje(brecha.valor, 1)}
           </span>
         )}
       </div>

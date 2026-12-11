@@ -102,6 +102,9 @@ export function TarjetaObjetivo({
               ? `${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })} de ${formatearMoneda(o.montoObjetivo!, o.moneda, { decimales: 0 })}`
               : `Ahorraste ${formatearMoneda(a.acumulado, o.moneda, { decimales: 0 })}`}
           </span>
+          {o.ubicacion && (
+            <span className="block truncate text-xs text-muted-foreground">En {o.ubicacion}</span>
+          )}
         </span>
         {conMeta ? (
           <span className="text-lg font-semibold">{porcentajeRedondo(a.porcentaje!)}</span>

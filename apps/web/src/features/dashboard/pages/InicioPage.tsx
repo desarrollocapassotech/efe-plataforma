@@ -73,7 +73,7 @@ export function InicioPage() {
         <div
           className={cn('space-y-4 transition-opacity', resumen.isPlaceholderData && 'opacity-60')}
         >
-          <ResumenDelMes resumen={delMes} />
+          <ResumenDelMes resumen={delMes} onCargar={(tipo) => abrir({ modo: 'nuevo', tipo })} />
           {delMes.porCategoria.length > 0 && (
             <GastosPorCategoria resumen={delMes} periodo={periodo} />
           )}

@@ -1,6 +1,7 @@
 import { comparar, esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
-import type { ResumenMoneda } from '@efe/shared/schemas';
-import { AlertTriangle, Clock } from 'lucide-react';
+import type { ResumenMoneda, TipoMovimiento } from '@efe/shared/schemas';
+import { AlertTriangle, Clock, Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { porcentajeRedondo } from '@/lib/formato';
 import { cn } from '@/lib/utils';
 
@@ -16,16 +17,61 @@ import { cn } from '@/lib/utils';
 function PorVenir({ monto, total, moneda }: { monto: string; total: string; moneda: Moneda }) {
   if (esCero(monto)) return null;
   return (
-    <dd className="flex items-center gap-1 text-xs text-gold-light">
+    <span className="flex items-center gap-1 text-xs text-gold-light">
       <Clock className="h-3 w-3 shrink-0" aria-hidden />
       {comparar(monto, total) === 0
         ? 'Todo por venir'
         : `${formatearMoneda(monto, moneda, { decimales: 0 })} por venir`}
-    </dd>
+    </span>
   );
 }
 
-export function ResumenDelMes({ resumen }: { resumen: ResumenMoneda }) {
+/** Ingresos o Egresos: tocarlo abre la carga de ese tipo (si hay `onCargar`). */
+function Cifra({
+  titulo,
+  accion,
+  onClick,
+  children,
+}: {
+  titulo: string;
+  accion: string;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
+  const clase = 'block w-full rounded-lg bg-primary-foreground/10 px-3 py-2.5 text-left';
+  const contenido = (
+    <>
+      <span className="flex items-center justify-between text-xs opacity-80">
+        {titulo}
+        {onClick && <Plus className="h-4 w-4" aria-hidden />}
+      </span>
+      {children}
+    </>
+  );
+  if (!onClick) return <div className={clase}>{contenido}</div>;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={accion}
+      className={cn(
+        clase,
+        'transition hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light active:scale-[0.98]',
+      )}
+    >
+      {contenido}
+    </button>
+  );
+}
+
+export function ResumenDelMes({
+  resumen,
+  onCargar,
+}: {
+  resumen: ResumenMoneda;
+  /** Tocar Ingresos o Egresos abre la carga de ese tipo. */
+  onCargar?: (tipo: TipoMovimiento) => void;
+}) {
   const { moneda, ingresos, gastos, saldo, porcentajeGastado, gastosTarjeta } = resumen;
   const { ingresosPorVenir, gastosPorVenir } = resumen;
   const negativo = saldo.startsWith('-') && !esCero(saldo);
@@ -54,28 +100,34 @@ export function ResumenDelMes({ resumen }: { resumen: ResumenMoneda }) {
         </p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg bg-primary-foreground/10 px-3 py-2.5">
-          <dt className="text-xs opacity-80">Ingresos</dt>
-          <dd className="text-lg font-semibold">
+      <div className="grid grid-cols-2 gap-3">
+        <Cifra
+          titulo="Ingresos"
+          accion={`Ingresos: ${formatearMoneda(ingresos, moneda, { decimales: 0 })}. Cargar ingreso`}
+          onClick={onCargar && (() => onCargar('INGRESO'))}
+        >
+          <span className="block text-lg font-semibold">
             {formatearMoneda(ingresos, moneda, { decimales: 0 })}
-          </dd>
+          </span>
           <PorVenir monto={ingresosPorVenir} total={ingresos} moneda={moneda} />
-        </div>
-        <div className="rounded-lg bg-primary-foreground/10 px-3 py-2.5">
-          <dt className="text-xs opacity-80">Egresos</dt>
-          <dd className="text-lg font-semibold">
+        </Cifra>
+        <Cifra
+          titulo="Egresos"
+          accion={`Egresos: ${formatearMoneda(gastos, moneda, { decimales: 0 })}. Cargar egreso`}
+          onClick={onCargar && (() => onCargar('GASTO'))}
+        >
+          <span className="block text-lg font-semibold">
             {formatearMoneda(gastos, moneda, { decimales: 0 })}
-          </dd>
+          </span>
           {/* Si todo es con tarjeta, sería la misma cifra dos veces. */}
           {!esCero(gastosTarjeta) && comparar(gastosTarjeta, gastos) !== 0 && (
-            <dd className="text-xs opacity-80">
+            <span className="block text-xs opacity-80">
               {formatearMoneda(gastosTarjeta, moneda, { decimales: 0 })} con tarjeta
-            </dd>
+            </span>
           )}
           <PorVenir monto={gastosPorVenir} total={gastos} moneda={moneda} />
-        </div>
-      </dl>
+        </Cifra>
+      </div>
 
       {pct !== null && (
         <div className="space-y-2">

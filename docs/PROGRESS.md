@@ -620,3 +620,11 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Instancia de Render**: confirmar que el servicio `efe-api` dejó de ser *Free* (el plan del workspace "Professional" no cambia el tipo de instancia). Si sigue en Free se duerme a los 15 min y el primer ingreso tarda 30-60 s. `render.yaml` sigue diciendo `plan: free`: no lo cambié porque el Blueprint lo sincroniza y afecta la facturación.
 - **Neon scale-to-zero** en producción: si el cómputo se suspende, la primera consulta suma ~0,5-1 s. Para producción conviene desactivarlo.
 
+### Pedidos de Flor (11/12/2026)
+
+- **Brecha MEP/CCL con el oficial con 1 decimal** (ej. "6,6 %"): la API ya la calculaba con 2 decimales; la web la redondeaba a entero.
+- **Ingresos y Egresos clickeables** en el recuadro azul de Inicio: abren la carga de ese tipo (con un "+" chico para que se note).
+- **Textos más profesionales**: el ejemplo de categoría de ingreso nueva pasa a "Ej. Aguinaldo" (en vez de "Changas"; "Sueldo" ya viene de base y sugería duplicarla), "Compra en el supermercado" y "supermercado" en vez de "Súper del finde" y "súper".
+- **Cambiar la forma de pago al editar**: un egreso de contado se puede pasar a tarjeta y una compra con tarjeta en pesos, a contado (por el total, aunque sea en cuotas). Como son registros distintos (movimiento y compra), se crea el nuevo y después se borra el original; si el borrado falla, se avisa para borrarlo a mano. Los egresos fijos no se pueden pasar a tarjeta (el mes siguiente se volverían a cargar de contado) y las compras en dólares no ofrecen contado (la cuenta es en pesos).
+- **Objetivos: "¿Dónde lo tenés?"** (opcional): texto libre con sugerencias (Mercado Pago, cuenta bancaria, plazo fijo, efectivo, Bull Market, IOL, Balanz, Inviu, Cocos, Naranja X, Ualá). Se ve en la tarjeta del objetivo y en su detalle. Migración `objetivo_ubicacion` (agrega una columna que acepta vacío: no toca datos existentes).
+

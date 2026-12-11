@@ -343,6 +343,8 @@ model Objetivo {
   aporteMensualPlaneado Decimal?       @db.Decimal(18, 2)
   /// Porcentaje de los ingresos del mes asignado al objetivo: el aporte recomendado.
   porcentajeIngresos    Decimal?       @db.Decimal(5, 2)
+  /// Dónde se guarda la plata del objetivo (texto libre: "Mercado Pago", "IOL", "Plazo fijo").
+  ubicacion             String?
   estado                EstadoObjetivo @default(ACTIVO)
   creadoEn              DateTime       @default(now())
   actualizadoEn         DateTime       @updatedAt

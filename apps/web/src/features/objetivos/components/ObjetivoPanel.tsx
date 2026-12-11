@@ -1,6 +1,10 @@
 import { comparar, esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
 import { hoy, periodoDe } from '@efe/shared/fechas';
-import { PorcentajeIngresosSchema, type Objetivo } from '@efe/shared/schemas';
+import {
+  PorcentajeIngresosSchema,
+  UBICACIONES_SUGERIDAS,
+  type Objetivo,
+} from '@efe/shared/schemas';
 import { Archive, CheckCircle2, Lightbulb, Loader2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -99,6 +103,7 @@ function Formulario({
   const [porcentaje, setPorcentaje] = useState(
     objetivo?.porcentajeIngresos ? String(Number(objetivo.porcentajeIngresos)) : '',
   );
+  const [ubicacion, setUbicacion] = useState(objetivo?.ubicacion ?? '');
   const conMonto = Boolean(monto) && !esCero(monto || '0');
   const [error, setError] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState(false);
@@ -134,6 +139,7 @@ function Formulario({
       aporteMensualPlaneado:
         modoAporte === 'MONTO' && planeado && !esCero(planeado) ? planeado : null,
       porcentajeIngresos: pct || null,
+      ubicacion: ubicacion.trim() || null,
     };
     try {
       if (objetivo) {
@@ -351,6 +357,35 @@ function Formulario({
             </span>
           </div>
         )}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="objetivo-ubicacion">¿Dónde lo tenés? (opcional)</Label>
+        <Input
+          id="objetivo-ubicacion"
+          value={ubicacion}
+          onChange={(e) => setUbicacion(e.target.value)}
+          placeholder="Ej. Mercado Pago, un bróker, plazo fijo"
+          maxLength={60}
+        />
+        <div className="flex flex-wrap gap-1.5">
+          {UBICACIONES_SUGERIDAS.map((u) => (
+            <button
+              key={u}
+              type="button"
+              aria-pressed={ubicacion === u}
+              onClick={() => setUbicacion(ubicacion === u ? '' : u)}
+              className={cn(
+                'h-8 rounded-full border px-3 text-xs font-medium transition',
+                ubicacion === u
+                  ? 'border-primary bg-primary/5 text-foreground'
+                  : 'text-muted-foreground hover:bg-accent',
+              )}
+            >
+              {u}
+            </button>
+          ))}
+        </div>
       </div>
 
       <ErrorFormulario mensaje={error} />

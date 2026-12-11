@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PieFijo } from '@/components/ui/panel';
 import { useCrearRecurrencia } from '@/features/recurrencias/hooks';
+import { useBorrarCompra } from '@/features/tarjetas/hooks';
 import { cn } from '@/lib/utils';
 import type { BorradorCarga } from '../carga-rapida-context';
 import { useActualizarMovimiento, useBorrarMovimiento, useCrearMovimiento } from '../hooks';
@@ -25,7 +26,7 @@ import {
 interface FormularioMovimientoProps {
   /** Alta (con el tipo inicial) o edición de un movimiento existente. */
   inicial: { tipo: TipoMovimiento } | Movimiento;
-  /** Lo ya cargado si se vuelve desde "Tarjeta de crédito". */
+  /** Lo ya cargado si se vuelve desde "Tarjeta de crédito" (gana sobre `inicial`). */
   borrador?: BorradorCarga;
   categorias: Categoria[];
   onListo: () => void;
@@ -48,14 +49,17 @@ export function FormularioMovimiento({
 }: FormularioMovimientoProps) {
   const existente = 'id' in inicial ? inicial : null;
   const [tipo, setTipo] = useState<TipoMovimiento>(inicial.tipo);
-  const [monto, setMonto] = useState(existente?.monto ?? borrador?.monto ?? '');
+  const [monto, setMonto] = useState(borrador?.monto ?? existente?.monto ?? '');
   const [categoriaId, setCategoriaId] = useState<string | null>(
-    existente?.categoria?.id ?? borrador?.categoriaId ?? null,
+    borrador ? borrador.categoriaId : (existente?.categoria?.id ?? null),
   );
-  const [fecha, setFecha] = useState(existente?.fecha ?? borrador?.fecha ?? hoyAR());
+  const [fecha, setFecha] = useState(borrador?.fecha ?? existente?.fecha ?? hoyAR());
   const [descripcion, setDescripcion] = useState(
-    existente?.descripcion ?? borrador?.descripcion ?? '',
+    borrador?.descripcion ?? existente?.descripcion ?? '',
   );
+  // Una compra con tarjeta que pasa a contado: al guardar se crea el egreso y se borra la compra.
+  const compraReemplazada =
+    borrador?.reemplaza?.clase === 'compra' ? borrador.reemplaza.existente : null;
   const [repetir, setRepetir] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
@@ -64,7 +68,11 @@ export function FormularioMovimiento({
   const crearRecurrencia = useCrearRecurrencia();
   const actualizar = useActualizarMovimiento();
   const borrar = useBorrarMovimiento();
-  const guardando = crearRecurrencia.isPending || actualizar.isPending;
+  const borrarCompra = useBorrarCompra();
+  const guardando =
+    crearRecurrencia.isPending ||
+    actualizar.isPending ||
+    (compraReemplazada !== null && (crear.isPending || borrarCompra.isPending));
 
   // Activas + (al editar) la categoría actual aunque esté archivada.
   const categoriasVisibles = categorias.filter(
@@ -72,6 +80,19 @@ export function FormularioMovimiento({
   );
   const categoria = categorias.find((c) => c.id === categoriaId) ?? null;
   const nombreTipo = tipo === 'GASTO' ? 'egreso' : 'ingreso';
+
+  // Cambiar la forma de pago: alta (pasa a compra con lo cargado), edición de un egreso de
+  // contado (lo reemplaza una compra) o una compra que pasó a contado (vuelve a la compra).
+  // Los fijos no: el próximo mes se cargarían otra vez de contado.
+  const pasarATarjeta =
+    onConTarjeta && tipo === 'GASTO' && !existente?.recurrenciaId
+      ? () => {
+          const actual = { monto, categoriaId, fecha, descripcion };
+          if (existente)
+            onConTarjeta({ ...actual, reemplaza: { clase: 'movimiento', movimiento: existente } });
+          else onConTarjeta({ ...actual, reemplaza: borrador?.reemplaza });
+        }
+      : undefined;
 
   const cambiarTipo = (nuevo: TipoMovimiento) => {
     setTipo(nuevo);
@@ -94,6 +115,36 @@ export function FormularioMovimiento({
       } catch (e) {
         setError((e as Error).message);
       }
+      return;
+    }
+
+    const nuevo = {
+      datos: { tipo, monto, categoriaId, fecha, descripcion: nota || null },
+      categoria: categoria
+        ? {
+            id: categoria.id,
+            nombre: categoria.nombre,
+            color: categoria.color,
+            icono: categoria.icono,
+          }
+        : null,
+    };
+
+    if (compraReemplazada) {
+      try {
+        await crear.mutateAsync(nuevo);
+      } catch (e) {
+        return setError((e as Error).message);
+      }
+      try {
+        await borrarCompra.mutateAsync(compraReemplazada.cuota.compraId);
+        toast.success('Listo: ahora figura como pago de contado');
+      } catch {
+        toast.error(
+          'Se cargó el egreso, pero no pudimos borrar la compra con tarjeta. Borrala desde el resumen.',
+        );
+      }
+      onListo();
       return;
     }
 
@@ -120,17 +171,7 @@ export function FormularioMovimiento({
     }
 
     // Alta optimista: se cierra al toque y aparece en la lista; si falla, avisa.
-    crear.mutate({
-      datos: { tipo, monto, categoriaId, fecha, descripcion: nota || null },
-      categoria: categoria
-        ? {
-            id: categoria.id,
-            nombre: categoria.nombre,
-            color: categoria.color,
-            icono: categoria.icono,
-          }
-        : null,
-    });
+    crear.mutate(nuevo);
     toast.success(tipo === 'GASTO' ? 'Egreso guardado' : 'Ingreso guardado');
     onListo();
   };
@@ -155,7 +196,7 @@ export function FormularioMovimiento({
         void guardar();
       }}
     >
-      {!existente && (
+      {!existente && !compraReemplazada && (
         <Segmentado
           etiqueta="¿Qué querés cargar?"
           opciones={OPCIONES_TIPO}
@@ -179,7 +220,7 @@ export function FormularioMovimiento({
         />
       </div>
 
-      {!existente && onConTarjeta && tipo === 'GASTO' && (
+      {pasarATarjeta && (
         <section className="space-y-2">
           <h3 className="text-sm font-medium">¿Cómo pagaste?</h3>
           {/* Elegir tarjeta pasa al formulario de compra con lo ya cargado. */}
@@ -190,9 +231,7 @@ export function FormularioMovimiento({
               { valor: 'TARJETA', nombre: 'Tarjeta de crédito' },
             ]}
             valor="CONTADO"
-            onChange={(v) =>
-              v === 'TARJETA' && onConTarjeta({ monto, categoriaId, fecha, descripcion })
-            }
+            onChange={(v) => v === 'TARJETA' && pasarATarjeta()}
           />
         </section>
       )}
@@ -218,12 +257,14 @@ export function FormularioMovimiento({
           id="movimiento-nota"
           value={descripcion}
           onChange={(e) => setDescripcion(e.target.value)}
-          placeholder={tipo === 'GASTO' ? 'Ej. Súper del finde' : 'Ej. Sueldo de noviembre'}
+          placeholder={
+            tipo === 'GASTO' ? 'Ej. Compra en el supermercado' : 'Ej. Sueldo de noviembre'
+          }
           maxLength={200}
         />
       </div>
 
-      {!existente && (
+      {!existente && !compraReemplazada && (
         <label className="flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3">
           <Repeat className="h-5 w-5 shrink-0 text-muted-foreground" />
           <span className="flex-1 text-sm font-medium">Se repite todos los meses</span>
@@ -272,7 +313,11 @@ export function FormularioMovimiento({
       <PieFijo>
         <Button type="submit" size="lg" className="w-full" disabled={guardando}>
           {guardando && <Loader2 className="animate-spin" />}
-          {existente ? 'Guardar cambios' : tipo === 'GASTO' ? 'Cargar gasto' : 'Cargar ingreso'}
+          {existente || compraReemplazada
+            ? 'Guardar cambios'
+            : tipo === 'GASTO'
+              ? 'Cargar gasto'
+              : 'Cargar ingreso'}
         </Button>
       </PieFijo>
     </form>

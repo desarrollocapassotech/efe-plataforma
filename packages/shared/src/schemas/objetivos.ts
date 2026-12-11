@@ -7,6 +7,23 @@ export const EstadoObjetivoSchema = z.enum(ESTADOS_OBJETIVO);
 
 const nombre = z.string().trim().min(1, 'Poné un nombre').max(60);
 const icono = z.string().trim().min(1).max(16);
+/** Dónde se guarda la plata del objetivo: texto libre ("Mercado Pago", "IOL", "Plazo fijo"). */
+const ubicacion = z.string().trim().min(1).max(60);
+
+/** Sugerencias para "¿Dónde lo tenés?" (se puede escribir cualquier otra). */
+export const UBICACIONES_SUGERIDAS = [
+  'Mercado Pago',
+  'Cuenta bancaria',
+  'Plazo fijo',
+  'Efectivo',
+  'Bull Market (BMB)',
+  'InvertirOnline (IOL)',
+  'Balanz',
+  'Inviu',
+  'Cocos',
+  'Naranja X',
+  'Ualá',
+] as const;
 /** Porcentaje de los ingresos del mes que se destina al objetivo: "10" o "2.5" (0 < p ≤ 100). */
 export const PorcentajeIngresosSchema = z
   .string()
@@ -26,6 +43,7 @@ export const CrearObjetivoSchema = z
     fechaObjetivo: FechaSchema.nullable().optional(),
     aporteMensualPlaneado: MontoSchema.nullable().optional(),
     porcentajeIngresos: PorcentajeIngresosSchema.nullable().optional(),
+    ubicacion: ubicacion.nullable().optional(),
   })
   .refine((d) => !d.fechaObjetivo || d.montoObjetivo, {
     path: ['fechaObjetivo'],
@@ -46,6 +64,7 @@ export const ActualizarObjetivoSchema = z
     fechaObjetivo: FechaSchema.nullable(),
     aporteMensualPlaneado: MontoSchema.nullable(),
     porcentajeIngresos: PorcentajeIngresosSchema.nullable(),
+    ubicacion: ubicacion.nullable(),
     estado: EstadoObjetivoSchema,
   })
   .partial()
@@ -94,6 +113,8 @@ export const ObjetivoSchema = z.object({
   aporteMensualPlaneado: z.string().nullable(),
   /** Porcentaje de los ingresos del mes asignado al objetivo ("10.00"); null si no tiene. */
   porcentajeIngresos: z.string().nullable(),
+  /** Dónde se guarda la plata; null si no se indicó. */
+  ubicacion: z.string().nullable(),
   estado: EstadoObjetivoSchema,
   creadoEn: z.iso.datetime(),
   avance: AvanceSchema,

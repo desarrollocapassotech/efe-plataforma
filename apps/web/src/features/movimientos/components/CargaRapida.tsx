@@ -12,12 +12,15 @@ import { FormularioMovimiento } from './FormularioMovimiento';
 function tituloDe(pedido: PedidoCarga): string {
   switch (pedido.modo) {
     case 'nuevo':
-      return 'Cargar';
+      // Una compra con tarjeta que pasa a contado sigue siendo una edición.
+      return pedido.borrador?.reemplaza ? 'Editar egreso' : 'Cargar';
     case 'editar':
       return pedido.movimiento.tipo === 'GASTO' ? 'Editar egreso' : 'Editar ingreso';
     case 'compra':
       // Alta: mismo título que un gasto, se siente como un solo formulario.
-      return pedido.existente ? 'Editar compra con tarjeta' : 'Cargar';
+      return pedido.existente || pedido.borrador?.reemplaza
+        ? 'Editar compra con tarjeta'
+        : 'Cargar';
   }
 }
 
@@ -119,7 +122,16 @@ function ContenidoCarga({
         tarjetas={tarjetas.data}
         categorias={categorias.data}
         onListo={onListo}
-        onSinTarjeta={(borrador) => onCambiar({ modo: 'nuevo', tipo: 'GASTO', borrador })}
+        onSinTarjeta={(borrador) =>
+          // Si la compra venía de un egreso de contado, se vuelve a editar ese egreso.
+          borrador.reemplaza?.clase === 'movimiento'
+            ? onCambiar({
+                modo: 'editar',
+                movimiento: borrador.reemplaza.movimiento,
+                borrador: { ...borrador, reemplaza: undefined },
+              })
+            : onCambiar({ modo: 'nuevo', tipo: 'GASTO', borrador })
+        }
       />
     );
   }
@@ -127,10 +139,19 @@ function ContenidoCarga({
   return (
     <FormularioMovimiento
       inicial={pedido.modo === 'editar' ? pedido.movimiento : { tipo: pedido.tipo }}
-      borrador={pedido.modo === 'nuevo' ? pedido.borrador : undefined}
+      borrador={pedido.borrador}
       categorias={categorias.data}
       onListo={onListo}
-      onConTarjeta={(borrador) => onCambiar({ modo: 'compra', borrador })}
+      onConTarjeta={(borrador) =>
+        // Si el egreso venía de una compra con tarjeta, se vuelve a editar esa compra.
+        borrador.reemplaza?.clase === 'compra'
+          ? onCambiar({
+              modo: 'compra',
+              existente: borrador.reemplaza.existente,
+              borrador: { ...borrador, reemplaza: undefined },
+            })
+          : onCambiar({ modo: 'compra', borrador })
+      }
     />
   );
 }

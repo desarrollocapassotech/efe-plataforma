@@ -178,6 +178,32 @@ describe('Objetivos (e2e)', () => {
     expect(editado.avance.porcentaje).toBe('28.00');
   });
 
+  it('"¿dónde lo tenés?": opcional, se guarda, se cambia y se borra', async () => {
+    type ConUbicacion = ObjetivoRes & { ubicacion: string | null };
+    const creado = (
+      await api(a).post('/objetivos', { nombre: 'Auto', ubicacion: '  Mercado Pago ' }).expect(201)
+    ).body as ConUbicacion;
+    expect(creado.ubicacion).toBe('Mercado Pago');
+
+    const sin = (await api(a).post('/objetivos', { nombre: 'Casa' }).expect(201))
+      .body as ConUbicacion;
+    expect(sin.ubicacion).toBeNull();
+
+    const editado = (
+      await api(a).patch(`/objetivos/${creado.id}`, { ubicacion: 'Bull Market (BMB)' }).expect(200)
+    ).body as ConUbicacion;
+    expect(editado.ubicacion).toBe('Bull Market (BMB)');
+    const borrado = (await api(a).patch(`/objetivos/${creado.id}`, { ubicacion: null }).expect(200))
+      .body as ConUbicacion;
+    expect(borrado.ubicacion).toBeNull();
+
+    await api(a)
+      .post('/objetivos', { nombre: 'X', ubicacion: 'a'.repeat(61) })
+      .expect(400);
+    await api(a).delete(`/objetivos/${creado.id}`).expect(204);
+    await api(a).delete(`/objetivos/${sin.id}`).expect(204);
+  });
+
   it('aislamiento: otro usuario no ve ni toca objetivos ni aportes ajenos', async () => {
     const aporte = await t.prisma.aporteObjetivo.findFirstOrThrow({ where: { objetivoId: viaje } });
     expect((await api(b).get('/objetivos').expect(200)).body).toEqual([]);
