@@ -1,0 +1,63 @@
+# Publicación MANUAL de la web en Firebase Hosting (sitio efe-web del proyecto efecapitaladmin).
+# Hace lo mismo que `pnpm deploy:web`, pero desde GitHub: solo corre cuando alguien lo dispara
+# (Actions → "Publicar web" → Run workflow). Un push a main NO publica nada: el deploy
+# automático (deploy-web.yml) sigue apagado con DEPLOY_HABILITADO.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions → Secrets), ver docs/DEPLOY.md:
+#   FIREBASE_SERVICE_ACCOUNT_HOSTING  JSON completo de una cuenta de servicio de efecapitaladmin
+#   VITE_FIREBASE_API_KEY             del .env.local de apps/web
+#   VITE_FIREBASE_WEB_APP_ID          VITE_FIREBASE_APP_ID del .env.local de apps/web
+#   VITE_SENTRY_DSN_WEB               opcional, VITE_SENTRY_DSN del .env.local
+name: Publicar web
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    # Solo desde main: nunca se publica una rama a medio hacer.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar secrets
+        env:
+          CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
+          API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
+        run: |
+          falta=0
+          [ -n "$CUENTA" ] || { echo "::error::Falta el secret FIREBASE_SERVICE_ACCOUNT_HOSTING"; falta=1; }
+          [ -n "$API_KEY" ] || { echo "::error::Falta el secret VITE_FIREBASE_API_KEY"; falta=1; }
+          [ -n "$APP_ID" ] || { echo "::error::Falta el secret VITE_FIREBASE_WEB_APP_ID"; falta=1; }
+          exit $falta
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `@efe/web...` = la web y sus dependencias del monorepo, igual que scripts/deploy-web.mjs.
+      - name: Build
+        run: pnpm --filter "@efe/web..." build
+        env:
+          VITE_API_URL: https://efe-api-jgch.onrender.com/api/v1
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: efecapitaladmin.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: efecapitaladmin
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN_WEB }}
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
+          projectId: efecapitaladmin
+          target: web
+          channelId: live

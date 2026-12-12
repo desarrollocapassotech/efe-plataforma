@@ -24,6 +24,13 @@ A mano, en el dashboard de Render:
 
 **Web, hoy (manual):** `pnpm deploy:web` (necesita `firebase login`): build con la URL de la API de producción + deploy al sitio `efe-web` → `https://efe-web.web.app`. El workflow `deploy-web.yml` queda para cuando estén los secrets `VITE_*` y `FIREBASE_SERVICE_ACCOUNT_HOSTING` en GitHub y `DEPLOY_HABILITADO=true`.
 
+**Web desde GitHub (manual, sin la PC):** workflow `publicar-web.yml` ("Publicar web"). Solo corre a mano (Actions → Publicar web → Run workflow, rama `main`); un push no publica. Hace lo mismo que `pnpm deploy:web`. Necesita estos secrets del repo (Settings → Secrets and variables → Actions → New repository secret):
+- `FIREBASE_SERVICE_ACCOUNT_HOSTING`: el JSON completo de una clave de cuenta de servicio de `efecapitaladmin` (Firebase console → ⚙ Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada). Pegar el contenido entero del archivo y después borrarlo de la compu.
+- `VITE_FIREBASE_API_KEY`: el valor de `VITE_FIREBASE_API_KEY` del `.env.local` de `apps/web` (también está en Firebase console → Configuración del proyecto → General → Tus apps → la web app).
+- `VITE_FIREBASE_WEB_APP_ID`: el valor de `VITE_FIREBASE_APP_ID` del mismo `.env.local` (o el "ID de la app" en el mismo lugar de la consola).
+- `VITE_SENTRY_DSN_WEB` (opcional): el de `VITE_SENTRY_DSN`, si está cargado.
+La URL de la API, el dominio de auth y el projectId van fijos en el workflow (son los de producción y públicos).
+
 **Admin, hoy (manual):** `pnpm deploy:admin`: build con las URLs de producción (API de EFE y Faktia) + deploy al sitio **`efecapitaladmin`** (`https://efecapitaladmin.web.app`, el mismo del admin viejo: el target `admin` de `.firebaserc` apunta ahí). Para que funcione del todo:
 - `CORS_ORIGINS` de la API en Render tiene que incluir `https://efecapitaladmin.web.app` y `https://efecapitaladmin.firebaseapp.com`.
 - Faktia (facturas): integración creada en Faktia y `FIREBASE_FEDERACION` en su backend con el projectId `efecapitaladmin`, el id de la integración y los emails que operan (ver `FAKTIA/faktia-backend/docs/PRODUCCION.md` §7). Sin eso, Faktia responde 401.
