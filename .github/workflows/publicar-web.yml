@@ -8,6 +8,10 @@
 #   VITE_FIREBASE_API_KEY             del .env.local de apps/web
 #   VITE_FIREBASE_WEB_APP_ID          VITE_FIREBASE_APP_ID del .env.local de apps/web
 #   VITE_SENTRY_DSN_WEB               opcional, VITE_SENTRY_DSN del .env.local
+#   VITE_FIREBASE_MESSAGING_SENDER_ID opcional (recordatorios push): Firebase → Configuración
+#                                     del proyecto → Cloud Messaging → ID del remitente
+#   VITE_FIREBASE_VAPID_KEY           opcional (recordatorios push): misma página → Certificados
+#                                     push web → par de claves (la pública)
 name: Publicar web
 
 on:
@@ -54,6 +58,8 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: efecapitaladmin
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN_WEB }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

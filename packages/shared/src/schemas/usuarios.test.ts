@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ActualizarMeSchema, MeSchema } from './index';
+import { ActualizarMeSchema, DispositivoPushSchema, MeSchema } from './index';
 
 describe('ActualizarMeSchema', () => {
   it('acepta cambios parciales', () => {
@@ -42,7 +42,19 @@ describe('MeSchema', () => {
         creadoEn: '2026-11-26T15:00:00.000Z',
         terminosVersion: null,
         terminosAceptadosEn: null,
+        recordatorioGastos: true,
+        recordatorioIngresos: true,
+        recordatorioObjetivos: false,
       }).success,
     ).toBe(true);
+  });
+});
+
+describe('DispositivoPushSchema', () => {
+  it('acepta un token de FCM y nada más', () => {
+    const token = 'a'.repeat(150);
+    expect(DispositivoPushSchema.safeParse({ token }).success).toBe(true);
+    expect(DispositivoPushSchema.safeParse({ token: 'corto' }).success).toBe(false);
+    expect(DispositivoPushSchema.safeParse({ token, usuarioId: 'otro' }).success).toBe(false);
   });
 });

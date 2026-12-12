@@ -148,3 +148,29 @@ export function hoy(zonaHoraria: string = ZONA_HORARIA_AR, ahora: Date = new Dat
     partes.find((p) => p.type === tipo)?.value ?? '';
   return `${valor('year')}-${valor('month')}-${valor('day')}`;
 }
+
+/**
+ * Instante en que empieza `fecha` en una zona horaria (default Argentina), sin importar la
+ * zona del proceso. Para comparar contra timestamps (por ejemplo, "lo cargado hoy").
+ */
+export function inicioDelDia(fecha: Fecha, zonaHoraria: string = ZONA_HORARIA_AR): Date {
+  const [anio, mes, dia] = fecha.split('-').map(Number) as [number, number, number];
+  const medianocheUtc = Date.UTC(anio, mes - 1, dia);
+  // Diferencia entre la hora local de la zona y UTC en ese instante (Argentina: −3 h).
+  const desfase = (instante: number) => {
+    const p = new Intl.DateTimeFormat('en-US', {
+      timeZone: zonaHoraria,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).formatToParts(new Date(instante));
+    const v = (t: Intl.DateTimeFormatPartTypes) => Number(p.find((x) => x.type === t)?.value);
+    return Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'), v('second')) - instante;
+  };
+  const aprox = medianocheUtc - desfase(medianocheUtc);
+  return new Date(medianocheUtc - desfase(aprox));
+}

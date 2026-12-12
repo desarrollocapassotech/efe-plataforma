@@ -1,10 +1,11 @@
 import { LogOut, MessageSquareText } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { useAuth } from '@/features/auth/auth-context';
 import { ComentarioPanel } from '@/features/comentarios/ComentarioPanel';
 import { CargaRapidaProvider } from '@/features/movimientos/components/CargaRapida';
+import { sincronizarPush } from '@/lib/push';
 import { cn } from '@/lib/utils';
 import { NAVEGACION } from './navegacion';
 
@@ -18,6 +19,8 @@ import { NAVEGACION } from './navegacion';
 /** Con `children` se usa como marco de una página que no es hija del router privado. */
 export function AppLayout({ children }: { children?: ReactNode } = {}) {
   const { logout } = useAuth();
+  // Con el permiso ya dado, se vuelve a registrar el dispositivo (los tokens de FCM rotan).
+  useEffect(() => void sincronizarPush(), []);
   const [comentando, setComentando] = useState(false);
   return (
     <CargaRapidaProvider>

@@ -42,6 +42,7 @@ Documento de arquitectura. Fuente de verdad para decisiones técnicas. Si una de
 Se **reutiliza el proyecto `efecapitaladmin`** para Auth y Hosting:
 - El admin ya autentica ahí y Faktia ya acepta tokens de ese proyecto (federación). Usar otro proyecto obliga a reconfigurar Faktia.
 - Hosting multi-sitio: un sitio para `web` y otro para `admin`.
+- Cloud Messaging para los recordatorios push (§8).
 - Firestore deja de usarse para datos de negocio. Queda permitido solo para tiempo real (chat/notificaciones) si en el futuro hace falta.
 - Pendiente cosmético: dominio de auth propio para que el popup de Google no muestre `efecapitaladmin.firebaseapp.com`.
 
@@ -320,6 +321,11 @@ model Usuario {
   eliminadoEn          DateTime?
   terminosVersion      String?   // versión de términos y privacidad aceptada
   terminosAceptadosEn  DateTime?
+  // Recordatorios push (§8). Se eligen en Perfil; el aviso de objetivos sale una vez por mes.
+  recordatorioGastos    Boolean @default(true)
+  recordatorioIngresos  Boolean @default(true)
+  recordatorioObjetivos Boolean @default(true)
+  ultimoAvisoObjetivos  String? // "YYYY-MM" del último aviso de objetivos mandado
 
   cuentas         Cuenta[]
   categorias      Categoria[]
@@ -333,9 +339,25 @@ model Usuario {
   objetivos       Objetivo[]
   perfiles        PerfilInversor[]
   suscripciones   Suscripcion[]
+  dispositivosPush DispositivoPush[]
 
   @@index([email])
   @@map("usuarios")
+}
+
+// Navegador o celular donde el usuario activó los recordatorios (token de FCM). Un token es de
+// un solo usuario: si en el mismo dispositivo entra otro, se reasigna. Los tokens que FCM
+// rechaza se borran al mandar.
+model DispositivoPush {
+  id            String   @id @default(cuid())
+  usuarioId     String
+  token         String   @unique
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("dispositivos_push")
 }
 
 model Cuenta {
@@ -793,7 +815,8 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 |---|---|---|
 | GET | `/health` | Público. Estado + versión |
 | GET | `/me` | Usuario, plan, features, onboarding |
-| PATCH | `/me` | Nombre, moneda principal, onboarding completado |
+| PATCH | `/me` | Nombre, moneda principal, onboarding completado, recordatorios (`recordatorioGastos`, `recordatorioIngresos`, `recordatorioObjetivos`) |
+| POST/DELETE | `/me/dispositivos` | Registra / quita el token de FCM de este dispositivo (`{ token }`, 204) |
 | GET | `/me/exportar` | JSON con todos los datos del usuario (3 por hora, auditado) |
 | POST | `/me/terminos` | Acepta la versión vigente de términos y privacidad (`TERMINOS_VERSION`) |
 | DELETE | `/me` | Baja de cuenta con `{ confirmacion: "ELIMINAR" }` (soft delete, revoca sesiones de Firebase; borrado definitivo a los 30 días; 3 por hora) |
@@ -830,7 +853,7 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/resumen/evolucion` | `?meses=12` → ingresos y gastos por mes y moneda |
 | GET | `/indicadores` | Público. Último valor de cada indicador + fecha + fuente + brecha calculada |
 | GET | `/indicadores/:codigo/historico` | Público. `?desde&hasta` |
-| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas` |
+| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas`, `recordatorio-gastos`, `recordatorios-matutinos` |
 | GET | `/admin/usuarios` | ADMIN. Filtros (`q`, plan, rol, `activoDias`, registro desde/hasta), orden por columna, paginado por página |
 | GET | `/admin/usuarios/:id` | ADMIN. Solo contadores (sin datos financieros) |
 | PATCH | `/admin/usuarios/:id/plan` | ADMIN. Cambio manual de plan (auditado) |
@@ -884,6 +907,20 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 | `indicadores-historico` | Una sola vez, a mano, al poner la base en marcha |
 | `recurrencias` | Diario 03:00 ART (idempotente) |
 | `purgar-cuentas` | Diario 04:00 ART |
+| `recordatorio-gastos` | Diario 21:00 ART |
+| `recordatorios-matutinos` | Diario 10:00 ART (ingresos solo el día 5) |
+
+### Recordatorios push
+
+Con **Firebase Cloud Messaging** (mismo proyecto `efecapitaladmin` y la cuenta de servicio de la API; sin librerías nuevas). La API manda mensajes solo de datos (`titulo`, `cuerpo`, `url`, `etiqueta`) y el service worker de la web (`public/push-sw.js`, importado por Workbox) arma la notificación y abre la pantalla al tocarla. El permiso se pide solo cuando el usuario toca "Activar" (Inicio o Perfil). En iPhone funciona solo con la app agregada a la pantalla de inicio. Sin `VITE_FIREBASE_MESSAGING_SENDER_ID` y `VITE_FIREBASE_VAPID_KEY` la web no ofrece nada; sin `FIREBASE_PRIVATE_KEY` la API solo los registra en el log.
+
+| Aviso | Cuándo | Condición |
+|---|---|---|
+| Gastos del día | 21:00 ART | Ese día no cargó gastos (los que crea una recurrencia no cuentan) ni compras con tarjeta |
+| Ingresos del mes | Día 5, 10:00 ART | No tiene ingresos con fecha en el mes |
+| Objetivos | 10:00 ART, el día siguiente a cargar el primer ingreso del mes; una vez por mes | Tiene objetivos activos |
+
+Cada uno se puede apagar en Perfil (columnas `recordatorio*` de `Usuario`). Al cerrar sesión la web quita el token del dispositivo.
 
 ---
 
@@ -940,6 +977,7 @@ SENTRY_DSN
 ```
 VITE_API_URL
 VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID
+VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_VAPID_KEY   # opcionales: recordatorios push
 VITE_SENTRY_DSN
 ```
 

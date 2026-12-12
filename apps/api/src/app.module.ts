@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AuditoriaModule } from './common/auditoria/auditoria.module';
 import { AuthModule } from './common/auth/auth.module';
+import { PushModule } from './common/push/push.module';
 import { FirebaseAuthGuard } from './common/auth/firebase-auth.guard';
 import { FeatureGuard, RolesGuard } from './common/auth/permisos.guard';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -25,6 +26,7 @@ import { RecurrenciasModule } from './modules/recurrencias/recurrencias.module';
 import { ResumenModule } from './modules/resumen/resumen.module';
 import { TarjetasModule } from './modules/tarjetas/tarjetas.module';
 import { TransferenciasModule } from './modules/transferencias/transferencias.module';
+import { RecordatoriosModule } from './modules/recordatorios/recordatorios.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -56,9 +58,11 @@ import { PrismaModule } from './prisma/prisma.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule,
     AuthModule,
+    PushModule,
     AuditoriaModule,
     HealthModule,
     UsuariosModule,
+    RecordatoriosModule,
     CuentasModule,
     CategoriasModule,
     MovimientosModule,

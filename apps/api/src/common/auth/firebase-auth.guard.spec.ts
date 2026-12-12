@@ -29,6 +29,10 @@ function usuario(parcial: Partial<Usuario> = {}): Usuario {
     eliminadoEn: null,
     terminosVersion: null,
     terminosAceptadosEn: null,
+    recordatorioGastos: true,
+    recordatorioIngresos: true,
+    recordatorioObjetivos: true,
+    ultimoAvisoObjetivos: null,
     ...parcial,
   };
 }

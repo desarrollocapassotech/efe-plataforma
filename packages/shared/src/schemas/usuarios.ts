@@ -15,6 +15,10 @@ export const ActualizarMeSchema = z
     nombre: z.string().trim().min(1, 'El nombre no puede estar vacío').max(80).nullable(),
     monedaPrincipal: MonedaSchema,
     onboardingCompletado: z.boolean(),
+    /** Recordatorios por notificación push (ver ARCHITECTURE §8). */
+    recordatorioGastos: z.boolean(),
+    recordatorioIngresos: z.boolean(),
+    recordatorioObjetivos: z.boolean(),
   })
   .partial()
   .refine((datos) => Object.keys(datos).length > 0, {
@@ -37,6 +41,9 @@ export const MeSchema = z.object({
   /** Versión de términos y privacidad aceptada (null: todavía no aceptó ninguna). */
   terminosVersion: z.string().nullable(),
   terminosAceptadosEn: z.iso.datetime().nullable(),
+  recordatorioGastos: z.boolean(),
+  recordatorioIngresos: z.boolean(),
+  recordatorioObjetivos: z.boolean(),
 });
 
 export type Me = z.infer<typeof MeSchema>;
@@ -61,3 +68,9 @@ export type EliminarCuenta = z.infer<typeof EliminarCuentaSchema>;
 
 /** Días entre la baja y el borrado definitivo (se puede recuperar la cuenta en ese plazo). */
 export const DIAS_PARA_PURGAR = 30;
+
+/** POST /me/dispositivos y DELETE /me/dispositivos: token de Firebase Cloud Messaging. */
+export const DispositivoPushSchema = z.strictObject({
+  token: z.string().trim().min(20, 'Token inválido').max(4096, 'Token inválido'),
+});
+export type DispositivoPush = z.infer<typeof DispositivoPushSchema>;

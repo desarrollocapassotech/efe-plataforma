@@ -48,6 +48,8 @@ export default defineConfig({
         // /__/ es el handler de Firebase Auth si en el futuro se sirve desde este dominio.
         navigateFallbackDenylist: [/^\/__\//, /^\/api\//],
         cleanupOutdatedCaches: true,
+        // Recordatorios push: arma y abre las notificaciones (ver public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

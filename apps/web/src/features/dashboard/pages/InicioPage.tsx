@@ -12,6 +12,7 @@ import { WidgetIndicadores } from '@/features/indicadores/components/WidgetIndic
 import { useCargaRapida } from '@/features/movimientos/carga-rapida-context';
 import { Segmentado } from '@/features/movimientos/components/Selectores';
 import { useObjetivos } from '@/features/objetivos/hooks';
+import { OfrecerRecordatorios } from '@/features/recordatorios/OfrecerRecordatorios';
 import { useMe } from '@/features/perfil/hooks';
 import { useTarjetas } from '@/features/tarjetas/hooks';
 import { nombrePeriodo } from '@/lib/fechas-ui';
@@ -101,6 +102,8 @@ export function InicioPage() {
               )}
             </div>
           )}
+
+          <OfrecerRecordatorios />
 
           <TarjetasInicio moneda={moneda ?? 'ARS'} periodo={periodo} />
 

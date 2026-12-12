@@ -29,13 +29,14 @@ A mano, en el dashboard de Render:
 - `VITE_FIREBASE_API_KEY`: el valor de `VITE_FIREBASE_API_KEY` del `.env.local` de `apps/web` (también está en Firebase console → Configuración del proyecto → General → Tus apps → la web app).
 - `VITE_FIREBASE_WEB_APP_ID`: el valor de `VITE_FIREBASE_APP_ID` del mismo `.env.local` (o el "ID de la app" en el mismo lugar de la consola).
 - `VITE_SENTRY_DSN_WEB` (opcional): el de `VITE_SENTRY_DSN`, si está cargado.
+- `VITE_FIREBASE_MESSAGING_SENDER_ID` y `VITE_FIREBASE_VAPID_KEY` (opcionales, para los recordatorios push): Firebase console → ⚙ Configuración del proyecto → Cloud Messaging. El primero es el "ID del remitente"; el segundo, en "Certificados push web" → "Generar par de claves", la clave pública que aparece. En la misma página, "API de Firebase Cloud Messaging (V1)" tiene que estar habilitada. Sin estos dos la web no ofrece activar recordatorios.
 La URL de la API, el dominio de auth y el projectId van fijos en el workflow (son los de producción y públicos).
 
 **Admin, hoy (manual):** `pnpm deploy:admin`: build con las URLs de producción (API de EFE y Faktia) + deploy al sitio **`efecapitaladmin`** (`https://efecapitaladmin.web.app`, el mismo del admin viejo: el target `admin` de `.firebaserc` apunta ahí). Para que funcione del todo:
 - `CORS_ORIGINS` de la API en Render tiene que incluir `https://efecapitaladmin.web.app` y `https://efecapitaladmin.firebaseapp.com`.
 - Faktia (facturas): integración creada en Faktia y `FIREBASE_FEDERACION` en su backend con el projectId `efecapitaladmin`, el id de la integración y los emails que operan (ver `FAKTIA/faktia-backend/docs/PRODUCCION.md` §7). Sin eso, Faktia responde 401.
 
-**Jobs programados:** `jobs.yml` corre con la variable `JOBS_HABILITADO=true` y los secrets `API_URL` (`https://efe-api-jgch.onrender.com`) y `API_JOBS_SECRET`.
+**Jobs programados:** `jobs.yml` corre con la variable `JOBS_HABILITADO=true` y los secrets `API_URL` (`https://efe-api-jgch.onrender.com`) y `API_JOBS_SECRET`. Los recordatorios push salen de ahí (21:00 y 10:00 ART) y usan la misma cuenta de servicio de Firebase que ya tiene la API (`FIREBASE_*`).
 
 Ver la sección del paso 8.3 en `docs/PROGRESS.md` (archivos `firebase.json`, `.firebaserc` y workflows).
 

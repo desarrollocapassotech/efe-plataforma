@@ -89,6 +89,13 @@ model Usuario {
   /// Versión de términos y privacidad aceptada y cuándo (Ley 25.326, ARCHITECTURE §9).
   terminosVersion      String?
   terminosAceptadosEn  DateTime?
+  /// Recordatorios por notificación push (12/12/2026). Prendidos por defecto; solo llegan
+  /// a los dispositivos que dieron permiso.
+  recordatorioGastos    Boolean @default(true)
+  recordatorioIngresos  Boolean @default(true)
+  recordatorioObjetivos Boolean @default(true)
+  /// Último mes (YYYY-MM) en que se mandó el recordatorio de objetivos (uno por mes).
+  ultimoAvisoObjetivos  String?
 
   cuentas              Cuenta[]
   categorias           Categoria[]
@@ -105,6 +112,7 @@ model Usuario {
   /// Si además es cliente de asesoramiento de EFE (Fase 11).
   clienteAsesoramiento ClienteAsesoramiento?
   comentarios          Comentario[]
+  dispositivosPush     DispositivoPush[]
 
   @@index([email])
   @@map("usuarios")
@@ -560,4 +568,20 @@ model Comentario {
   @@index([creadoEn(sort: Desc)])
   @@index([usuarioId])
   @@map("comentarios")
+}
+
+/// Navegador o celular que dio permiso para notificaciones push (token de Firebase Cloud
+/// Messaging). Un token es de un solo usuario: si otro inicia sesión en el mismo dispositivo,
+/// pasa a ser suyo.
+model DispositivoPush {
+  id            String   @id @default(cuid())
+  usuarioId     String
+  token         String   @unique
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("dispositivos_push")
 }

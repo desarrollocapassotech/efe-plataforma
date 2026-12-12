@@ -647,3 +647,12 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Marca solo en Inicio, al lado del saludo** (pedido de Elías, 12/12/2026): en el celular, el "EC EFE CAPITAL" pasó de su propia fila a la derecha de "Hola, …" (prop `marca` de `Pagina`). En las demás pantallas no va: le quitaba lugar al título (en Tarjetas se cortaba).
 - **Ahorro previo en objetivos** (pedido de Elías, 12/12/2026): un aporte puede ser plata que ya estaba ahorrada (`ahorroPrevio`, columna nueva con default `false`, migración `aporte_ahorro_previo`). Suma al objetivo, pero no a lo puesto en el mes, así no baja "Te queda". Se carga con "¿Ya tenés algo ahorrado?" al crear el objetivo, con la casilla "Ya lo tenía ahorrado de antes" al aportar, o tocando un aporte ya cargado (`PATCH /objetivos/:id/aportes/:aporteId`). Tampoco cuenta para el ritmo.
 - **Tarjeta de objetivo con lo aportado del mes** (pedido de Elías, 12/12/2026): si ya hubo aportes en el mes (sin contar el ahorro previo), en vez de "Este mes te toca $X" dice "Este mes aportaste el N % de lo estimado" (puede pasar de 100 %). `GET /objetivos` devuelve `aportadoEsteMes` (agregado en SQL); el porcentaje sale de `porcentajeAportado` en `@efe/shared/objetivos`. Sin migración.
+
+### Recordatorios push (12/12/2026, pedido de Elías)
+
+- **Tres avisos** por Firebase Cloud Messaging (detalle en ARCHITECTURE §8 "Recordatorios push"): a las 21 si ese día no cargaste gastos (los de recurrencias no cuentan; las compras con tarjeta sí), el día 5 a las 10 si no hay ingresos del mes, y a las 10 del día siguiente a cargar los ingresos, una vez por mes, si hay objetivos activos ("Tus objetivos de {mes}", abre Objetivos).
+- **Permiso solo a pedido**: tarjeta "¿Te avisamos?" en Inicio (se va con "Ahora no") y sección "Recordatorios" en Perfil, con el estado del dispositivo y un interruptor por aviso. En iPhone pide agregar la app a la pantalla de inicio.
+- **Datos**: migración `recordatorios_push` (tabla nueva `dispositivos_push` y cuatro columnas nuevas en `usuarios` con default; no toca datos existentes). Endpoints `POST/DELETE /me/dispositivos`; `PATCH /me` acepta las tres preferencias.
+- **Jobs** `recordatorio-gastos` (00:00 UTC) y `recordatorios-matutinos` (13:00 UTC) en `jobs.yml`. Tests: e2e `recordatorios.e2e-spec.ts` (reglas de cada aviso, tokens inválidos, aislamiento) y `inicioDelDia` en `@efe/shared/fechas`.
+- **Para activarlo**: secrets `VITE_FIREBASE_MESSAGING_SENDER_ID` y `VITE_FIREBASE_VAPID_KEY` (ver `docs/DEPLOY.md`) y volver a publicar la web.
+

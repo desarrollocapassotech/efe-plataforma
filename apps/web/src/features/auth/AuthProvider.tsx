@@ -14,6 +14,7 @@ import {
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { borrarMe } from '@/lib/me-guardado';
+import { olvidarDispositivo } from '@/lib/push';
 import { AuthContext, type AuthContextValue, type UsuarioAuth } from './auth-context';
 
 const MARCA_REDIRECT = 'efe:loginRedirect';
@@ -105,6 +106,8 @@ export function AuthProvider({
         await sendPasswordResetEmail(auth, email);
       },
       async logout() {
+        // Antes de salir (todavía con sesión): que este dispositivo no reciba más sus avisos.
+        await olvidarDispositivo();
         await signOut(auth);
         queryClient.clear();
         borrarMe();

@@ -27,6 +27,9 @@ function aMe(usuario: Usuario): Me {
     creadoEn: usuario.creadoEn.toISOString(),
     terminosVersion: usuario.terminosVersion,
     terminosAceptadosEn: usuario.terminosAceptadosEn?.toISOString() ?? null,
+    recordatorioGastos: usuario.recordatorioGastos,
+    recordatorioIngresos: usuario.recordatorioIngresos,
+    recordatorioObjetivos: usuario.recordatorioObjetivos,
   };
 }
 

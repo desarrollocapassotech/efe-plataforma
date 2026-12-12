@@ -11,6 +11,7 @@ import {
   rangoDePeriodo,
   sumarDias,
   sumarPeriodos,
+  inicioDelDia,
 } from './index';
 
 describe('validación', () => {
@@ -159,5 +160,17 @@ describe('hoy', () => {
     expect(hoy('America/Argentina/Buenos_Aires', ahora)).toBe('2026-11-26');
     expect(hoy('UTC', ahora)).toBe('2026-11-27');
     expect(hoy(undefined, ahora)).toBe('2026-11-26');
+  });
+});
+
+describe('inicioDelDia', () => {
+  it('en Argentina el día empieza a las 03:00 UTC', () => {
+    expect(inicioDelDia('2026-12-12').toISOString()).toBe('2026-12-12T03:00:00.000Z');
+    expect(inicioDelDia('2027-01-01').toISOString()).toBe('2027-01-01T03:00:00.000Z');
+  });
+  it('respeta otras zonas, con y sin horario de verano', () => {
+    expect(inicioDelDia('2026-07-01', 'UTC').toISOString()).toBe('2026-07-01T00:00:00.000Z');
+    expect(inicioDelDia('2026-07-01', 'Europe/Madrid').toISOString()).toBe('2026-06-30T22:00:00.000Z');
+    expect(inicioDelDia('2026-12-01', 'Europe/Madrid').toISOString()).toBe('2026-11-30T23:00:00.000Z');
   });
 });

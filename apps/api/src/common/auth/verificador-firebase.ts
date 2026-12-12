@@ -1,12 +1,12 @@
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { type App, cert, getApps, initializeApp } from 'firebase-admin/app';
 import { type Auth, getAuth } from 'firebase-admin/auth';
 import { ConfigService } from '../../config/config.service';
 import { CuentasFirebase } from './cuentas-firebase';
 import { type IdentidadToken, VerificadorToken } from './verificador-token';
 
 /** App de firebase-admin (una sola por proceso) con la service account de la config. */
-function authDeFirebase(config: ConfigService): Auth {
-  const app =
+export function appDeFirebase(config: ConfigService): App {
+  return (
     getApps()[0] ??
     initializeApp({
       credential: cert({
@@ -15,8 +15,12 @@ function authDeFirebase(config: ConfigService): Auth {
         // En Render la clave suele quedar con "\\n" literales: se convierten a saltos reales.
         privateKey: config.get('FIREBASE_PRIVATE_KEY')?.replace(/\\n/g, '\n'),
       }),
-    });
-  return getAuth(app);
+    })
+  );
+}
+
+function authDeFirebase(config: ConfigService): Auth {
+  return getAuth(appDeFirebase(config));
 }
 
 /**
