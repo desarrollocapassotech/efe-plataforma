@@ -52,8 +52,8 @@ export const CrearObjetivoSchema = z
 export type CrearObjetivo = z.input<typeof CrearObjetivoSchema>;
 
 /**
- * PATCH /objetivos/:id. CUMPLIDO solo se puede marcar al llegar al 100 % (no es
- * automático). La moneda no se cambia si ya tiene aportes.
+ * PATCH /objetivos/:id. CUMPLIDO es "terminado": se marca a mano, en cualquier momento
+ * (no hace falta llegar al 100 % ni tener meta). La moneda no se cambia si ya tiene aportes.
  */
 export const ActualizarObjetivoSchema = z
   .strictObject({

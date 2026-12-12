@@ -1,4 +1,4 @@
-import { formatearMoneda } from '@efe/shared/dinero';
+import { comparar, formatearMoneda } from '@efe/shared/dinero';
 import { hoy } from '@efe/shared/fechas';
 import type { Objetivo } from '@efe/shared/schemas';
 import { CheckCircle2, Circle, Clock, TrendingUp } from 'lucide-react';
@@ -24,12 +24,16 @@ export function textoEstimacion(o: Objetivo): string | null {
     : `A este ritmo llegás en ${mes}.`;
 }
 
+/** Llegó al 100 % de su meta (sin meta, nunca: se da por terminado). */
+const llegoALaMeta = (o: Objetivo) =>
+  o.avance.porcentaje !== null && comparar(o.avance.porcentaje, 100) >= 0;
+
 /** Estado de un objetivo en palabras + ícono (nunca solo color). */
 export function EstadoObjetivo({ objetivo: o }: { objetivo: Objetivo }) {
   if (o.estado === 'CUMPLIDO') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
-        <CheckCircle2 className="h-3.5 w-3.5" /> Cumplido
+        <CheckCircle2 className="h-3.5 w-3.5" /> {llegoALaMeta(o) ? 'Cumplido' : 'Terminado'}
       </span>
     );
   }

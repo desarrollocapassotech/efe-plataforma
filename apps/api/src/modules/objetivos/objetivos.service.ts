@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { aString2Decimales, comparar } from '@efe/shared/dinero';
+import { aString2Decimales } from '@efe/shared/dinero';
 import { hoy } from '@efe/shared/fechas';
 import { calcularAvance, inicioRitmo } from '@efe/shared/objetivos';
 import type {
@@ -10,7 +10,7 @@ import type {
   Objetivo,
   ObjetivoDetalle,
 } from '@efe/shared/schemas';
-import { Prisma, type AporteObjetivo, type Objetivo as ObjetivoDb } from '@prisma/client';
+import type { AporteObjetivo, Objetivo as ObjetivoDb } from '@prisma/client';
 import { conflicto, noEncontrado, noProcesable } from '../../common/errors/errores';
 import { fechaADb, fechaDeDb } from '../../common/fechas';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -93,22 +93,8 @@ export class ObjetivosService {
         'Para poner una fecha, el objetivo necesita un monto a juntar',
       );
     }
-    if (datos.estado === 'CUMPLIDO' && actual.estado !== 'CUMPLIDO') {
-      const [conAvance] = await this.conAvance([
-        {
-          ...actual,
-          montoObjetivo: montoFinal === null ? null : new Prisma.Decimal(montoFinal.toString()),
-        },
-      ]);
-      // Sin meta no se "cumple": se archiva cuando ya no se usa.
-      const porcentaje = conAvance!.avance.porcentaje;
-      if (porcentaje === null || comparar(porcentaje, 100) < 0) {
-        throw noProcesable(
-          'OBJETIVO_INCOMPLETO',
-          'Para marcarlo como cumplido tenés que llegar al 100 %',
-        );
-      }
-    }
+    // Se puede dar por terminado (CUMPLIDO) en cualquier momento, aunque no haya llegado
+    // a la meta o no tenga meta (12/12/2026, pedido de Elías).
     const objetivo = await this.prisma.objetivo.update({
       where: { id },
       data: {

@@ -87,11 +87,12 @@ export class ResumenService {
     const periodo = periodoPedido ?? periodoDe(hoyAr);
     const anterior = sumarPeriodos(periodo, -1);
 
-    const [actual, previo, fijos, cuotas] = await Promise.all([
+    const [actual, previo, fijos, cuotas, aportes] = await Promise.all([
       this.totalesPorMoneda(usuarioId, periodo),
       this.totalesPorMoneda(usuarioId, anterior),
       this.fijosPendientes(usuarioId, periodo),
       this.cuotasPorTarjeta(usuarioId, periodo),
+      this.aportesPorMoneda(usuarioId, periodo),
     ]);
     const porCategoria = await this.gastosPorCategoria(
       usuarioId,
@@ -119,6 +120,7 @@ export class ResumenService {
     const monedas: ResumenMoneda[] = ordenarMonedas([
       ...actual.keys(),
       ...fijos.map((f) => f.r.moneda),
+      ...aportes.keys(),
     ]).map((moneda) => {
       const t = actual.get(moneda) ?? TOTALES_VACIOS;
       const p = previo.get(moneda) ?? TOTALES_VACIOS;
@@ -126,13 +128,17 @@ export class ResumenService {
       const ingresos = sumar(t.ingresos, v.ingresosFijos);
       const gastos = sumar(t.gastosMovimientos, t.gastosTarjeta, v.gastosFijos);
       const gastosAnterior = sumar(p.gastosMovimientos, p.gastosTarjeta);
+      const saldo = restar(ingresos, gastos);
+      const aportado = aportes.get(moneda) ?? '0';
       return {
         moneda,
         ingresos: s(ingresos.toString()),
         gastos: s(gastos.toString()),
         ingresosPorVenir: s(v.ingresosFijos),
         gastosPorVenir: s(sumar(v.gastosFijos, v.cuotas).toString()),
-        saldo: s(restar(ingresos, gastos).toString()),
+        saldo: s(saldo.toString()),
+        aportesObjetivos: s(aportado),
+        disponible: s(restar(saldo, aportado).toString()),
         porcentajeGastado: porcentaje(gastos, ingresos),
         gastosMovimientos: s(t.gastosMovimientos),
         gastosTarjeta: s(t.gastosTarjeta),
@@ -314,6 +320,24 @@ export class ResumenService {
         }),
       })),
     };
+  }
+
+  /**
+   * Aportes a objetivos con fecha en el período, por moneda del objetivo (los retiros son
+   * aportes negativos y restan). Usa el índice aportes_objetivo (objetivoId, fecha).
+   */
+  private async aportesPorMoneda(usuarioId: string, periodo: Periodo) {
+    const { desde, hasta } = rangoDePeriodo(periodo);
+    const filas = await this.prisma.$queryRaw<{ moneda: Moneda; total: Prisma.Decimal }[]>`
+      SELECT o.moneda::text AS moneda, SUM(a.monto) AS total
+      FROM aportes_objetivo a
+      JOIN objetivos o ON o.id = a."objetivoId"
+      WHERE o."usuarioId" = ${usuarioId}
+        AND a.fecha >= ${desde}::date
+        AND a.fecha <= ${hasta}::date
+      GROUP BY 1
+    `;
+    return new Map(filas.map((f) => [f.moneda, f.total.toString()]));
   }
 
   /** Ingresos, gastos en movimientos y cuotas del período, por moneda (solo monedas con datos). */

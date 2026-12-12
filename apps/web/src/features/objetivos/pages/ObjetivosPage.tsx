@@ -66,7 +66,7 @@ function Otros({ objetivos }: { objetivos: Objetivo[] }) {
         aria-expanded={ver}
       >
         {ver ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-        Cumplidos y archivados ({objetivos.length})
+        Terminados y archivados ({objetivos.length})
       </button>
       {ver && (
         <ul className="mt-2 space-y-3">

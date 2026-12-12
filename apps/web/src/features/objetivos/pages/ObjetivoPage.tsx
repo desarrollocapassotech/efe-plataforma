@@ -1,7 +1,7 @@
 import { aString2Decimales, comparar, formatearMoneda, sumar } from '@efe/shared/dinero';
 import { hoy, periodoDe } from '@efe/shared/fechas';
 import type { Aporte } from '@efe/shared/schemas';
-import { MapPin, PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Flag, MapPin, PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -20,7 +20,7 @@ import {
   textoEstimacion,
   textoPorcentaje,
 } from '../components/TarjetaObjetivo';
-import { useAporteSugerido, useBorrarAporte, useObjetivo } from '../hooks';
+import { useActualizarObjetivo, useAporteSugerido, useBorrarAporte, useObjetivo } from '../hooks';
 
 const fechaLarga = (f: string) =>
   `${diaYMes(Number(f.slice(8)), Number(f.slice(5, 7)))} de ${f.slice(0, 4)}`;
@@ -33,6 +33,8 @@ export function ObjetivoPage() {
   const [aportar, setAportar] = useState(false);
   const [editar, setEditar] = useState(false);
   const [aBorrar, setABorrar] = useState<Aporte | null>(null);
+  const [terminar, setTerminar] = useState(false);
+  const actualizar = useActualizarObjetivo();
   const o = objetivo.data;
   const sugerido = useAporteSugerido(o, hoy());
   const mesActual = periodoDe(hoy());
@@ -41,6 +43,18 @@ export function ObjetivoPage() {
         sumar(0, ...o.aportes.filter((a) => periodoDe(a.fecha) === mesActual).map((a) => a.monto)),
       )
     : null;
+
+  const confirmarTerminar = async () => {
+    if (!o) return;
+    try {
+      await actualizar.mutateAsync({ id, datos: { estado: 'CUMPLIDO' } });
+      const llego = o.avance.porcentaje !== null && comparar(o.avance.porcentaje, 100) >= 0;
+      toast.success(llego ? '¡Felicitaciones! 🎉' : 'Objetivo terminado');
+      setTerminar(false);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
 
   const confirmarBorrar = async () => {
     if (!aBorrar) return;
@@ -182,9 +196,21 @@ export function ObjetivoPage() {
           </section>
 
           {o.estado !== 'ARCHIVADO' && (
-            <Button size="lg" className="w-full" onClick={() => setAportar(true)}>
-              <Plus /> Aportar
-            </Button>
+            <div className="space-y-2">
+              <Button size="lg" className="w-full" onClick={() => setAportar(true)}>
+                <Plus /> Aportar
+              </Button>
+              {o.estado === 'ACTIVO' && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setTerminar(true)}
+                >
+                  <Flag /> Dar por terminado
+                </Button>
+              )}
+            </div>
           )}
 
           <section className="space-y-2">
@@ -226,6 +252,17 @@ export function ObjetivoPage() {
           <AportePanel abierto={aportar} onCerrar={() => setAportar(false)} objetivo={o} />
           <ObjetivoPanel abierto={editar} onCerrar={() => setEditar(false)} objetivo={o} />
         </Aparecer>
+      )}
+      {o && (
+        <Confirmacion
+          abierta={terminar}
+          onAbiertaChange={setTerminar}
+          titulo={`¿Dar por terminado "${o.nombre}"?`}
+          mensaje="Lo que juntaste queda guardado y el objetivo pasa a Terminados. Si cambiás de idea, lo podés volver a activar."
+          textoConfirmar="Dar por terminado"
+          cargando={actualizar.isPending}
+          onConfirmar={() => void confirmarTerminar()}
+        />
       )}
       <Confirmacion
         abierta={aBorrar !== null}

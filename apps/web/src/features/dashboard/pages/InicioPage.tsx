@@ -2,6 +2,7 @@ import type { Moneda } from '@efe/shared/dinero';
 import { hoy, periodoDe } from '@efe/shared/fechas';
 import { Plus, Receipt } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Aparecer, ErrorCarga, Vacio } from '@/components/Estados';
 import { MesNavigator } from '@/components/MesNavigator';
 import { Pagina } from '@/components/Pantallas';
@@ -31,6 +32,7 @@ import { useResumenMensual } from '../hooks';
 export function InicioPage() {
   const { data: me } = useMe();
   const { abrir } = useCargaRapida();
+  const navigate = useNavigate();
   const mesActual = periodoDe(hoy());
   const [periodo, setPeriodo] = useState(mesActual);
   const [monedaElegida, setMonedaElegida] = useState<Moneda | null>(null);
@@ -89,7 +91,11 @@ export function InicioPage() {
                 resumen.isPlaceholderData && 'opacity-60',
               )}
             >
-              <ResumenDelMes resumen={delMes} onCargar={(tipo) => abrir({ modo: 'nuevo', tipo })} />
+              <ResumenDelMes
+                resumen={delMes}
+                onCargar={(tipo) => abrir({ modo: 'nuevo', tipo })}
+                onVerObjetivos={() => void navigate('/objetivos')}
+              />
               {delMes.porCategoria.length > 0 && (
                 <GastosPorCategoria resumen={delMes} periodo={periodo} />
               )}

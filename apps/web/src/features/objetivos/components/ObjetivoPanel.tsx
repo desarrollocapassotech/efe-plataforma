@@ -163,7 +163,9 @@ function Formulario({
       await actualizar.mutateAsync({ id: objetivo.id, datos: { estado } });
       toast.success(
         estado === 'CUMPLIDO'
-          ? '¡Felicitaciones! 🎉'
+          ? completo
+            ? '¡Felicitaciones! 🎉'
+            : 'Objetivo terminado'
           : estado === 'ARCHIVADO'
             ? 'Objetivo archivado'
             : 'Objetivo activo de nuevo',
@@ -397,9 +399,9 @@ function Formulario({
 
       {objetivo && (
         <div className="flex flex-col gap-1 border-t pt-4">
-          {completo && objetivo.estado === 'ACTIVO' && (
+          {objetivo.estado === 'ACTIVO' && (
             <Button type="button" variant="ghost" onClick={() => void cambiarEstado('CUMPLIDO')}>
-              <CheckCircle2 /> Marcar como cumplido
+              <CheckCircle2 /> {completo ? 'Marcar como cumplido' : 'Dar por terminado'}
             </Button>
           )}
           {objetivo.estado === 'ACTIVO' ? (

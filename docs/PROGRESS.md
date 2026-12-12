@@ -637,3 +637,9 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Sin ruedita "Cargando…"**: `Cargando` (`components/Estados.tsx`) ahora muestra esqueletos con la forma de lo que va a aparecer (`forma`: lista, tarjetas, detalle, grilla, íconos, gráfico, formulario), con un brillo suave que los recorre. Aparecen con 120 ms de retraso, así una carga rápida no parpadea. La pantalla de carga con el logo animado no cambia.
 - **Inicio entra de una vez**: hasta que llegan el resumen, las tarjetas y los objetivos se ve el esqueleto de toda la pantalla (`EsqueletoInicio`), y después los bloques entran juntos en cascada (antes aparecía cada uno cuando llegaba su dato). Los datos económicos y las cuotas de otro mes tienen su propio esqueleto si tardan más.
 - **Aparición suave**: el contenido cargado entra con un fundido corto de abajo hacia arriba y en cascada (`Aparecer`, clases `.efe-aparecer` y `.efe-escalonado` en `index.css`). Con `prefers-reduced-motion` no hay animación.
+
+### Inicio con lo puesto en objetivos y objetivos terminables (12/12/2026, pedido de Elías)
+
+- **"Te queda este mes" descuenta lo puesto en objetivos**: `/resumen/mensual` devuelve por moneda `aportesObjetivos` (aportes con fecha en el mes; los retiros restan; se suma en SQL) y `disponible` (`saldo − aportesObjetivos`). Los aportes no son gasto: Egresos no cambia. Sin migración.
+- **Tarjeta azul de Inicio**: Ingresos y Egresos quedan como estaban, y abajo una fila angosta "Puesto en objetivos" (o "Retirado de objetivos") que lleva a Objetivos; solo aparece si ese mes hubo aportes. La cifra de "Te queda" bajó un tamaño.
+- **Dar por terminado un objetivo**: `CUMPLIDO` se puede marcar en cualquier momento, aunque no se haya llegado a la meta o no tenga meta (antes exigía el 100 % con `OBJETIVO_INCOMPLETO`). Botón "Dar por terminado" con confirmación en el detalle; la web muestra "Cumplido" si llegó a la meta y "Terminado" si no. Se puede volver a activar.

@@ -23,6 +23,9 @@ import {
  * OCTUBRE 2026, ARS: ingreso 1000 (el 31/10), gasto 400 + cuota 100 (período 2026-10) → gastos 500
  *   Variación: ingresos (1500.50 − 1000) / 1000 = 50.05 %, gastos (700 − 500) / 500 = 40.00 %
  *
+ * Aportes a objetivos en noviembre: ARS 300 − 50.50 (retiro) = 249.50 → disponible 551.00;
+ *   USD 10 → disponible 50.00. El aporte del 02/12 no cuenta. Los aportes no son gasto.
+ *
  * NO deben contar: transferencias, pagos de resumen, el movimiento del 01/12, la cuota
  * con período 2026-12, y los datos del usuario B.
  */
@@ -138,6 +141,25 @@ describe('Resumen (e2e)', () => {
       },
     });
 
+    // Aportes a objetivos (no son gasto: se restan aparte en `disponible`).
+    const objetivo = (usuarioId: string, moneda: 'ARS' | 'USD', aportes: [string, string][]) =>
+      t.prisma.objetivo.create({
+        data: {
+          usuarioId,
+          nombre: `Ahorro ${moneda}`,
+          montoObjetivo: '100000',
+          moneda,
+          aportes: { create: aportes.map(([monto, dia]) => ({ monto, fecha: fecha(dia) })) },
+        },
+      });
+    await objetivo(a.id, 'ARS', [
+      ['300', '2026-11-08'],
+      ['-50.50', '2026-11-20'],
+      ['999', '2026-12-02'],
+    ]);
+    await objetivo(a.id, 'USD', [['10', '2026-11-03']]);
+    await objetivo(b.id, 'ARS', [['123', '2026-11-10']]);
+
     // Datos de otro usuario en el mismo mes.
     const cuentaB = await t.prisma.cuenta.create({ data: { usuarioId: b.id, nombre: 'B' } });
     await t.prisma.movimiento.create({
@@ -178,6 +200,8 @@ describe('Resumen (e2e)', () => {
       gastosTarjeta: '149.75',
       gastos: '700.00',
       saldo: '800.50',
+      aportesObjetivos: '249.50',
+      disponible: '551.00',
       porcentajeGastado: '46.65',
       comparacionMesAnterior: {
         ingresosAnterior: '1000.00',
@@ -192,6 +216,8 @@ describe('Resumen (e2e)', () => {
       gastos: '40.00',
       gastosTarjeta: '0.00',
       saldo: '60.00',
+      aportesObjetivos: '10.00',
+      disponible: '50.00',
       porcentajeGastado: '40.00',
       comparacionMesAnterior: {
         ingresosAnterior: '0.00',
@@ -230,6 +256,8 @@ describe('Resumen (e2e)', () => {
       gastos: '500.00',
       gastosTarjeta: '100.00',
       saldo: '500.00',
+      aportesObjetivos: '0.00',
+      disponible: '500.00',
     });
     expect((await mensual(a, '2020-01')).monedas).toEqual([]);
   });
@@ -241,6 +269,8 @@ describe('Resumen (e2e)', () => {
       moneda: 'ARS',
       ingresos: '0.00',
       gastos: '777.00',
+      aportesObjetivos: '123.00',
+      disponible: '-900.00',
       porcentajeGastado: null,
     });
   });

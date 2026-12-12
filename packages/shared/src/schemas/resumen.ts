@@ -39,6 +39,10 @@ export const ResumenMonedaSchema = z.object({
   gastosPorVenir: z.string(),
   /** ingresos − gastos del mes. */
   saldo: z.string(),
+  /** Aportes a objetivos con fecha en el mes, en esta moneda (los retiros restan). No son gasto. */
+  aportesObjetivos: z.string(),
+  /** saldo − aportesObjetivos: lo que te queda este mes después de ahorrar. */
+  disponible: z.string(),
   /** gastos / ingresos en %, null si no hubo ingresos. */
   porcentajeGastado: z.string().nullable(),
   gastosMovimientos: z.string(),

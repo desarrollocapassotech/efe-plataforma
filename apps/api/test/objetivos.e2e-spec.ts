@@ -105,9 +105,10 @@ describe('Objetivos (e2e)', () => {
     expect((lista.body as ObjetivoRes[])[0]!.avance.acumulado).toBe('500000.00');
   });
 
-  it('solo se marca cumplido al llegar al 100 %', async () => {
-    const r = await api(a).patch(`/objetivos/${viaje}`, { estado: 'CUMPLIDO' }).expect(422);
-    expect(codigo(r)).toBe('OBJETIVO_INCOMPLETO');
+  it('se puede dar por terminado antes del 100 % y volver a activar', async () => {
+    const r = await api(a).patch(`/objetivos/${viaje}`, { estado: 'CUMPLIDO' }).expect(200);
+    expect(r.body).toMatchObject({ estado: 'CUMPLIDO', avance: { acumulado: '500000.00' } });
+    await api(a).patch(`/objetivos/${viaje}`, { estado: 'ACTIVO' }).expect(200);
 
     await api(a).post(`/objetivos/${viaje}/aportes`, { monto: '700000', fecha: hoyAr }).expect(201);
     const ok = await api(a).patch(`/objetivos/${viaje}`, { estado: 'CUMPLIDO' }).expect(200);
@@ -140,7 +141,7 @@ describe('Objetivos (e2e)', () => {
     await api(a).get(`/objetivos/${id}`).expect(404);
   });
 
-  it('sin meta y con porcentaje de ingresos: solo acumula, sin fecha ni "cumplido"', async () => {
+  it('sin meta y con porcentaje de ingresos: solo acumula, sin fecha', async () => {
     const res = await api(a)
       .post('/objetivos', { nombre: 'Jubilación', porcentajeIngresos: '10' })
       .expect(201);
@@ -161,9 +162,9 @@ describe('Objetivos (e2e)', () => {
       .patch(`/objetivos/${jubilacion.id}`, { fechaObjetivo: fechaObjetivo })
       .expect(422);
     expect(codigo(r)).toBe('OBJETIVO_FECHA_SIN_META');
-    expect(
-      codigo(await api(a).patch(`/objetivos/${jubilacion.id}`, { estado: 'CUMPLIDO' }).expect(422)),
-    ).toBe('OBJETIVO_INCOMPLETO');
+    // Sin meta también se puede dar por terminado.
+    await api(a).patch(`/objetivos/${jubilacion.id}`, { estado: 'CUMPLIDO' }).expect(200);
+    await api(a).patch(`/objetivos/${jubilacion.id}`, { estado: 'ACTIVO' }).expect(200);
 
     // Se le puede poner meta y cambiar el porcentaje.
     const editado = (
