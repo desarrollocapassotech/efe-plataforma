@@ -65,13 +65,6 @@ export function Pagina({ titulo, volverA, accion, children }: PaginaProps) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8">
       <div className="sticky top-0 z-20 -mx-4 bg-background px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:static lg:mx-0 lg:p-0">
-        {/* Marca sutil en el celular (en desktop el logo está en la barra lateral). */}
-        <div className="flex items-center gap-1.5 pb-1 text-muted-foreground opacity-70 lg:hidden">
-          <LogoEfe className="h-3 w-auto" />
-          <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em]">
-            EFE Capital
-          </span>
-        </div>
         <div className="flex min-h-11 items-center gap-2 lg:min-h-0">
           {volverA && (
             <Link
@@ -85,6 +78,17 @@ export function Pagina({ titulo, volverA, accion, children }: PaginaProps) {
           <h1 className="line-clamp-2 min-w-0 flex-1 break-words text-xl font-semibold leading-tight lg:text-2xl">
             {titulo}
           </h1>
+          {/* Marca sutil en el celular, en la misma línea que el título para no gastar una fila
+              (en desktop el logo está en la barra lateral). */}
+          <div
+            className="flex shrink-0 items-center gap-1.5 text-muted-foreground opacity-70 lg:hidden"
+            aria-hidden
+          >
+            <LogoEfe className="h-3 w-auto" />
+            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em]">
+              EFE Capital
+            </span>
+          </div>
           {accion}
         </div>
       </div>
