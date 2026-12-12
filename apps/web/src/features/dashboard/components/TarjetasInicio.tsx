@@ -2,6 +2,7 @@ import { esCero, formatearMoneda, type Moneda } from '@efe/shared/dinero';
 import { hoy, periodoDe, periodosEntre, sumarPeriodos } from '@efe/shared/fechas';
 import { ChevronRight, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Esqueleto } from '@/components/Estados';
 import { IconoTarjeta } from '@/features/tarjetas/components/IconoTarjeta';
 import { useCompromisos, useTarjetas } from '@/features/tarjetas/hooks';
 import { nombreDia, nombrePeriodo } from '@/lib/fechas-ui';
@@ -64,50 +65,60 @@ export function TarjetasInicio({ moneda, periodo }: { moneda: Moneda; periodo: s
           Ver todas
         </Link>
       </div>
-      {esMesActual ? (
-        proxima?.saldo ? (
-          <Link
-            to={`/tarjetas/${proxima.t.id}`}
-            className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-accent"
-          >
-            <IconoTarjeta tarjeta={proxima.t} />
-            <span className="min-w-0 flex-1">
-              <span className="block text-xs text-muted-foreground">
-                Próximo resumen · vence el{' '}
-                {nombreDia(proxima.t.proximoResumen.fechaVencimiento).toLowerCase()}
-              </span>
-              <span className="block truncate text-sm font-medium">{proxima.t.nombre}</span>
-            </span>
-            <span className="font-semibold">
-              {formatearMoneda(proxima.saldo.pendiente, moneda, { decimales: 0 })}
-            </span>
-          </Link>
-        ) : (
-          nadaPorPagar
-        )
-      ) : cuotasDelMes && !esCero(cuotasDelMes) ? (
-        <Link
-          to="/tarjetas/comprometido"
-          className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 transition hover:bg-accent"
-        >
-          <span className="text-sm font-medium">A pagar en {mes(periodo)}</span>
-          <span className="font-semibold">
-            {formatearMoneda(cuotasDelMes, moneda, { decimales: 0 })}
-          </span>
-        </Link>
+      {compromisos.isLoading ? (
+        // Mientras llegan las cuotas: un renglón en gris en lugar de un hueco.
+        <div className="flex items-center justify-between py-2" aria-hidden>
+          <Esqueleto className="h-3.5 w-1/3" />
+          <Esqueleto className="h-4 w-20" />
+        </div>
       ) : (
-        compromisos.isSuccess && nadaPorPagar
-      )}
-      {cuotasSiguiente && !esCero(cuotasSiguiente) && (
-        <Link
-          to="/tarjetas/comprometido"
-          className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm transition hover:bg-accent"
-        >
-          <span className="text-muted-foreground">Cuotas de {mes(siguiente)}</span>
-          <span className="font-semibold">
-            {formatearMoneda(cuotasSiguiente, moneda, { decimales: 0 })}
-          </span>
-        </Link>
+        <div className="efe-aparecer space-y-3">
+          {esMesActual ? (
+            proxima?.saldo ? (
+              <Link
+                to={`/tarjetas/${proxima.t.id}`}
+                className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-accent"
+              >
+                <IconoTarjeta tarjeta={proxima.t} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted-foreground">
+                    Próximo resumen · vence el{' '}
+                    {nombreDia(proxima.t.proximoResumen.fechaVencimiento).toLowerCase()}
+                  </span>
+                  <span className="block truncate text-sm font-medium">{proxima.t.nombre}</span>
+                </span>
+                <span className="font-semibold">
+                  {formatearMoneda(proxima.saldo.pendiente, moneda, { decimales: 0 })}
+                </span>
+              </Link>
+            ) : (
+              nadaPorPagar
+            )
+          ) : cuotasDelMes && !esCero(cuotasDelMes) ? (
+            <Link
+              to="/tarjetas/comprometido"
+              className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 transition hover:bg-accent"
+            >
+              <span className="text-sm font-medium">A pagar en {mes(periodo)}</span>
+              <span className="font-semibold">
+                {formatearMoneda(cuotasDelMes, moneda, { decimales: 0 })}
+              </span>
+            </Link>
+          ) : (
+            compromisos.isSuccess && nadaPorPagar
+          )}
+          {cuotasSiguiente && !esCero(cuotasSiguiente) && (
+            <Link
+              to="/tarjetas/comprometido"
+              className="-mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-sm transition hover:bg-accent"
+            >
+              <span className="text-muted-foreground">Cuotas de {mes(siguiente)}</span>
+              <span className="font-semibold">
+                {formatearMoneda(cuotasSiguiente, moneda, { decimales: 0 })}
+              </span>
+            </Link>
+          )}
+        </div>
       )}
     </section>
   );

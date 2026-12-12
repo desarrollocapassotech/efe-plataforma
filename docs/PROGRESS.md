@@ -631,3 +631,9 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Inicio sin "$ X con tarjeta" en Egresos** (pedido de Elías): esa cifra eran las cuotas del resumen del mes y se confundía con el próximo resumen que muestra la card de Tarjetas. Las cuotas siguen sumando en Egresos; el detalle de tarjeta queda solo en su card.
 - **Inicio sin el medidor "Egresos: X % de los ingresos"** (pedido de Elías): el recuadro azul queda con lo que te queda, Ingresos y Egresos.
 - **Marca sutil arriba en el celular**: el encabezado de cada pantalla lleva una franja fina con el "EC" y "EFE CAPITAL" en gris (en desktop ya está el logo en la barra lateral).
+
+### Carga de pantallas más suave (12/12/2026, pedido de Elías)
+
+- **Sin ruedita "Cargando…"**: `Cargando` (`components/Estados.tsx`) ahora muestra esqueletos con la forma de lo que va a aparecer (`forma`: lista, tarjetas, detalle, grilla, íconos, gráfico, formulario), con un brillo suave que los recorre. Aparecen con 120 ms de retraso, así una carga rápida no parpadea. La pantalla de carga con el logo animado no cambia.
+- **Inicio entra de una vez**: hasta que llegan el resumen, las tarjetas y los objetivos se ve el esqueleto de toda la pantalla (`EsqueletoInicio`), y después los bloques entran juntos en cascada (antes aparecía cada uno cuando llegaba su dato). Los datos económicos y las cuotas de otro mes tienen su propio esqueleto si tardan más.
+- **Aparición suave**: el contenido cargado entra con un fundido corto de abajo hacia arriba y en cascada (`Aparecer`, clases `.efe-aparecer` y `.efe-escalonado` en `index.css`). Con `prefers-reduced-motion` no hay animación.

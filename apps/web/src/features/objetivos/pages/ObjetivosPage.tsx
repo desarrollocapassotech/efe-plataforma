@@ -1,7 +1,7 @@
 import type { Objetivo } from '@efe/shared/schemas';
 import { ChevronDown, ChevronRight, Plus, Target } from 'lucide-react';
 import { useState } from 'react';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { ObjetivoPanel } from '../components/ObjetivoPanel';
@@ -18,7 +18,7 @@ export function ObjetivosPage() {
   return (
     <Pagina titulo="Objetivos" volverA="/">
       {objetivos.isPending ? (
-        <Cargando />
+        <Cargando forma="tarjetas" />
       ) : objetivos.isError ? (
         <ErrorCarga
           mensaje={objetivos.error.message}
@@ -36,7 +36,7 @@ export function ObjetivosPage() {
           }
         />
       ) : (
-        <>
+        <Aparecer>
           <ul className="space-y-3">
             {activos.map((o) => (
               <li key={o.id}>
@@ -48,7 +48,7 @@ export function ObjetivosPage() {
             <Plus /> Nuevo objetivo
           </Button>
           {otros.length > 0 && <Otros objetivos={otros} />}
-        </>
+        </Aparecer>
       )}
       <ObjetivoPanel abierto={nuevo} onCerrar={() => setNuevo(false)} objetivo={null} />
     </Pagina>

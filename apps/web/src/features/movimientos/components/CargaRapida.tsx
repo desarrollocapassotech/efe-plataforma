@@ -102,7 +102,7 @@ function ContenidoCarga({
   const categorias = useCategorias();
   const tarjetas = useTarjetas();
 
-  if (categorias.isPending || tarjetas.isPending) return <Cargando />;
+  if (categorias.isPending || tarjetas.isPending) return <Cargando forma="formulario" />;
   if (categorias.isError || tarjetas.isError) {
     return (
       <ErrorCarga

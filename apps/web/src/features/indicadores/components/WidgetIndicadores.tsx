@@ -2,6 +2,7 @@ import { formatearMoneda } from '@efe/shared/dinero';
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Esqueleto } from '@/components/Estados';
 import { formatearPorcentaje, formatearPuntos } from '../formato';
 import { useIndicadores } from '../hooks';
 import type { ClaveAyuda } from '../ayudas';
@@ -19,7 +20,10 @@ interface Dato {
  * riesgo país e inflación acumulada del año. Cada dato tiene su ícono de información.
  */
 export function WidgetIndicadores() {
-  const { data } = useIndicadores();
+  const { data, isPending } = useIndicadores();
+  // Un div (no section) para que, al llegar los datos, el bloque se monte de nuevo y entre
+  // con el fundido.
+  if (isPending) return <EsqueletoIndicadores />;
   if (!data || data.valores.length === 0) return null;
   const de = (codigo: string) => data.valores.find((v) => v.codigo === codigo);
   const pesos = (valor: string) => formatearMoneda(valor, 'ARS', { decimales: 0 });
@@ -66,7 +70,7 @@ export function WidgetIndicadores() {
   return (
     <section
       aria-label="Datos económicos"
-      className="space-y-3 rounded-xl border bg-card p-4 sm:p-5"
+      className="efe-aparecer space-y-3 rounded-xl border bg-card p-4 sm:p-5"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold">Datos económicos</h2>
@@ -97,5 +101,25 @@ export function WidgetIndicadores() {
         ))}
       </dl>
     </section>
+  );
+}
+
+/** "Datos económicos" mientras cargan: la misma grilla, en gris. */
+export function EsqueletoIndicadores() {
+  return (
+    <div aria-hidden className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
+      <div className="flex items-center justify-between">
+        <Esqueleto className="h-4 w-36" />
+        <Esqueleto className="h-3.5 w-14" />
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="space-y-2 rounded-lg bg-muted/60 px-3 py-2.5">
+            <Esqueleto className="h-3 w-2/3 bg-background/70" />
+            <Esqueleto className="h-5 w-3/4 bg-background/70" />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

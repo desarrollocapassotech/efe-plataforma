@@ -2,7 +2,7 @@ import type { Recurrencia } from '@efe/shared/schemas';
 import { Plus, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
@@ -38,7 +38,7 @@ export function RecurrentesPage() {
   return (
     <Pagina titulo="Ingresos y egresos fijos" volverA="/mas">
       {recurrencias.isPending ? (
-        <Cargando />
+        <Cargando filas={5} />
       ) : recurrencias.isError ? (
         <ErrorCarga
           mensaje={recurrencias.error.message}
@@ -56,7 +56,7 @@ export function RecurrentesPage() {
           }
         />
       ) : (
-        <>
+        <Aparecer>
           {grupos.map((g) => (
             <section key={g.titulo} className="space-y-2">
               <h2 className="px-1 text-sm font-semibold text-muted-foreground">{g.titulo}</h2>
@@ -110,7 +110,7 @@ export function RecurrentesPage() {
           <Button className="w-full" size="lg" onClick={() => abrir(null)}>
             <Plus /> Agregar
           </Button>
-        </>
+        </Aparecer>
       )}
 
       <RecurrenciaPanel

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
@@ -71,14 +71,14 @@ export function ObjetivoPage() {
       }
     >
       {objetivo.isPending ? (
-        <Cargando />
+        <Cargando forma="detalle" />
       ) : objetivo.isError || !o ? (
         <ErrorCarga
           mensaje={objetivo.error?.message}
           onReintentar={() => void objetivo.refetch()}
         />
       ) : (
-        <>
+        <Aparecer>
           <section className="space-y-4 rounded-xl bg-primary px-5 py-5 text-primary-foreground">
             <div className="flex items-center gap-3">
               <span className="text-4xl" aria-hidden>
@@ -225,7 +225,7 @@ export function ObjetivoPage() {
 
           <AportePanel abierto={aportar} onCerrar={() => setAportar(false)} objetivo={o} />
           <ObjetivoPanel abierto={editar} onCerrar={() => setEditar(false)} objetivo={o} />
-        </>
+        </Aparecer>
       )}
       <Confirmacion
         abierta={aBorrar !== null}

@@ -2,7 +2,7 @@ import type { Moneda } from '@efe/shared/dinero';
 import { hoy, periodoDe } from '@efe/shared/fechas';
 import { Plus, Receipt } from 'lucide-react';
 import { useState } from 'react';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Aparecer, ErrorCarga, Vacio } from '@/components/Estados';
 import { MesNavigator } from '@/components/MesNavigator';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
@@ -10,9 +10,12 @@ import { NOMBRE_MONEDA } from '@/features/cuentas/tipos';
 import { WidgetIndicadores } from '@/features/indicadores/components/WidgetIndicadores';
 import { useCargaRapida } from '@/features/movimientos/carga-rapida-context';
 import { Segmentado } from '@/features/movimientos/components/Selectores';
+import { useObjetivos } from '@/features/objetivos/hooks';
 import { useMe } from '@/features/perfil/hooks';
+import { useTarjetas } from '@/features/tarjetas/hooks';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
+import { EsqueletoInicio } from '../components/EsqueletoInicio';
 import { GastosPorCategoria } from '../components/GastosPorCategoria';
 import { ObjetivosInicio } from '../components/ObjetivosInicio';
 import { ResumenDelMes } from '../components/ResumenDelMes';
@@ -33,6 +36,11 @@ export function InicioPage() {
   const [monedaElegida, setMonedaElegida] = useState<Moneda | null>(null);
 
   const resumen = useResumenMensual(periodo);
+  // Los bloques de Inicio se piden en paralelo (ver precarga.ts). Hasta que estén los
+  // principales se ve el esqueleto completo, y después entran todos juntos en cascada.
+  const tarjetas = useTarjetas();
+  const objetivos = useObjetivos();
+  const listo = !resumen.isPending && !tarjetas.isPending && !objetivos.isPending;
 
   const monedas = resumen.data?.monedas ?? [];
   const disponibles = monedas.map((m) => m.moneda);
@@ -46,45 +54,55 @@ export function InicioPage() {
     <Pagina titulo={me?.nombre ? `Hola, ${me.nombre}` : 'Hola'}>
       <MesNavigator periodo={periodo} onChange={setPeriodo} />
 
-      {disponibles.length > 1 && moneda && (
-        <Segmentado
-          etiqueta="Moneda"
-          opciones={disponibles.map((m) => ({ valor: m, nombre: NOMBRE_MONEDA[m] }))}
-          valor={moneda}
-          onChange={setMonedaElegida}
-        />
-      )}
-
-      {resumen.isPending ? (
-        <Cargando />
-      ) : resumen.isError ? (
-        <ErrorCarga mensaje={resumen.error.message} onReintentar={() => void resumen.refetch()} />
-      ) : !delMes ? (
-        <Vacio
-          icono={Receipt}
-          titulo={`Nada cargado en ${nombrePeriodo(periodo).toLowerCase()}`}
-          accion={
-            <Button onClick={() => abrir({ modo: 'nuevo', tipo: 'GASTO' })}>
-              <Plus /> Cargar
-            </Button>
-          }
-        />
+      {!listo ? (
+        <EsqueletoInicio />
       ) : (
-        <div
-          className={cn('space-y-4 transition-opacity', resumen.isPlaceholderData && 'opacity-60')}
-        >
-          <ResumenDelMes resumen={delMes} onCargar={(tipo) => abrir({ modo: 'nuevo', tipo })} />
-          {delMes.porCategoria.length > 0 && (
-            <GastosPorCategoria resumen={delMes} periodo={periodo} />
+        <Aparecer>
+          {disponibles.length > 1 && moneda && (
+            <Segmentado
+              etiqueta="Moneda"
+              opciones={disponibles.map((m) => ({ valor: m, nombre: NOMBRE_MONEDA[m] }))}
+              valor={moneda}
+              onChange={setMonedaElegida}
+            />
           )}
-        </div>
+
+          {resumen.isError ? (
+            <ErrorCarga
+              mensaje={resumen.error.message}
+              onReintentar={() => void resumen.refetch()}
+            />
+          ) : !delMes ? (
+            <Vacio
+              icono={Receipt}
+              titulo={`Nada cargado en ${nombrePeriodo(periodo).toLowerCase()}`}
+              accion={
+                <Button onClick={() => abrir({ modo: 'nuevo', tipo: 'GASTO' })}>
+                  <Plus /> Cargar
+                </Button>
+              }
+            />
+          ) : (
+            <div
+              className={cn(
+                'space-y-4 transition-opacity',
+                resumen.isPlaceholderData && 'opacity-60',
+              )}
+            >
+              <ResumenDelMes resumen={delMes} onCargar={(tipo) => abrir({ modo: 'nuevo', tipo })} />
+              {delMes.porCategoria.length > 0 && (
+                <GastosPorCategoria resumen={delMes} periodo={periodo} />
+              )}
+            </div>
+          )}
+
+          <TarjetasInicio moneda={moneda ?? 'ARS'} periodo={periodo} />
+
+          <ObjetivosInicio />
+
+          <WidgetIndicadores />
+        </Aparecer>
       )}
-
-      <TarjetasInicio moneda={moneda ?? 'ARS'} periodo={periodo} />
-
-      <ObjetivosInicio />
-
-      <WidgetIndicadores />
     </Pagina>
   );
 }

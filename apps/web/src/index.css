@@ -409,3 +409,92 @@
     animation: none;
   }
 }
+
+/* ── Carga y aparición de contenido ──────────────────────────────────────────────────
+   Mientras llegan los datos se ven esqueletos con la forma del contenido (con un brillo
+   suave que los recorre), en lugar de una ruedita con "Cargando…". Cuando llegan, el
+   contenido entra con un fundido corto y en cascada, sin saltos de a un bloque.
+   Las animaciones usan `backwards` (no `both`): al terminar no dejan transform aplicado,
+   que crearía un contexto de apilamiento y rompería los fixed/sticky de adentro. */
+@layer components {
+  .efe-esqueleto {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: calc(var(--radius) - 4px);
+    background-color: hsl(var(--muted));
+  }
+  .efe-esqueleto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, hsl(var(--card) / 0.65), transparent);
+    animation: efe-brillo 1.6s ease-in-out infinite;
+  }
+  /* Sobre los bloques azules (resumen del mes, objetivo, resumen de tarjeta). */
+  .efe-esqueleto--claro {
+    background-color: hsl(var(--primary-foreground) / 0.14);
+  }
+  .efe-esqueleto--claro::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--primary-foreground) / 0.14),
+      transparent
+    );
+  }
+  /* El esqueleto aparece con un pequeño retraso: si los datos llegan enseguida, ni se ve. */
+  .efe-esqueleto-grupo {
+    animation: efe-fundido 0.3s ease 0.12s backwards;
+  }
+
+  .efe-aparecer,
+  .efe-escalonado > * {
+    animation: efe-aparecer 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .efe-escalonado > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .efe-escalonado > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .efe-escalonado > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .efe-escalonado > :nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .efe-escalonado > :nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .efe-escalonado > :nth-child(n + 7) {
+    animation-delay: 240ms;
+  }
+}
+
+@keyframes efe-brillo {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes efe-fundido {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes efe-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .efe-esqueleto::after,
+  .efe-esqueleto-grupo,
+  .efe-aparecer,
+  .efe-escalonado > * {
+    animation: none !important;
+  }
+}

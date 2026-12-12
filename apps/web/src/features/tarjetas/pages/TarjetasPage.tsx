@@ -5,7 +5,7 @@ import { resumenDelPeriodo } from '@efe/shared/tarjetas';
 import { BarChart3, ChevronDown, ChevronRight, CreditCard, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { nombreDia } from '@/lib/fechas-ui';
@@ -42,7 +42,7 @@ export function TarjetasPage() {
       }
     >
       {tarjetas.isPending ? (
-        <Cargando />
+        <Cargando forma="tarjetas" />
       ) : tarjetas.isError ? (
         <ErrorCarga mensaje={tarjetas.error.message} onReintentar={() => void tarjetas.refetch()} />
       ) : activas.length === 0 && archivadas.length === 0 ? (
@@ -57,7 +57,7 @@ export function TarjetasPage() {
           }
         />
       ) : (
-        <>
+        <Aparecer>
           <ul className="space-y-3">
             {activas.map((t) => (
               <li key={t.id}>
@@ -103,7 +103,7 @@ export function TarjetasPage() {
               )}
             </section>
           )}
-        </>
+        </Aparecer>
       )}
 
       <TarjetaPanel

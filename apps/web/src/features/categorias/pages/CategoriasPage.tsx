@@ -2,7 +2,7 @@ import type { Categoria, TipoMovimiento } from '@efe/shared/schemas';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Loader2, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Cargando, ErrorCarga } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -101,7 +101,7 @@ export function CategoriasPage() {
       </div>
 
       {categorias.isPending ? (
-        <Cargando />
+        <Cargando forma="iconos" />
       ) : categorias.isError ? (
         <ErrorCarga
           mensaje={categorias.error.message}
@@ -144,7 +144,7 @@ export function CategoriasPage() {
           </ul>
         </section>
       ) : (
-        <>
+        <Aparecer>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
             {activas.map((c) => (
               <li key={c.id}>
@@ -205,7 +205,7 @@ export function CategoriasPage() {
               )}
             </section>
           )}
-        </>
+        </Aparecer>
       )}
 
       <CategoriaPanel

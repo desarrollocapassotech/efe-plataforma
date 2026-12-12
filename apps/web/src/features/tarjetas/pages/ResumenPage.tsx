@@ -18,6 +18,7 @@ import { PagoPanel } from '../components/PagoPanel';
 import { TarjetaPanel } from '../components/TarjetaPanel';
 import { useBorrarPago, useResumenTarjeta, useTarjetas } from '../hooks';
 import { montoLegible } from '@/lib/formato';
+import { cn } from '@/lib/utils';
 
 /** Detalle del resumen de una tarjeta: fechas, cuotas, total, pagos y lo que falta pagar. */
 export function ResumenPage() {
@@ -75,11 +76,11 @@ export function ResumenPage() {
       }
     >
       {resumen.isPending ? (
-        <Cargando />
+        <Cargando forma="detalle" />
       ) : resumen.isError ? (
         <ErrorCarga mensaje={resumen.error.message} onReintentar={() => void resumen.refetch()} />
       ) : !r ? null : (
-        <div className={resumen.isPlaceholderData ? 'space-y-5 opacity-60' : 'space-y-5'}>
+        <div className={cn('efe-escalonado space-y-5', resumen.isPlaceholderData && 'opacity-60')}>
           <MesNavigator
             periodo={r.periodo}
             onChange={(periodo) => setSearchParams({ periodo }, { replace: true })}

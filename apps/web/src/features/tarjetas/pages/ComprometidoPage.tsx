@@ -3,7 +3,7 @@ import type { TarjetaResumida } from '@efe/shared/schemas';
 import { ChevronRight, CreditCard } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga, Esqueleto, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { NOMBRE_MONEDA } from '@/features/cuentas/tipos';
 import { Segmentado } from '@/features/movimientos/components/Selectores';
@@ -40,7 +40,7 @@ export function ComprometidoPage() {
   return (
     <Pagina titulo="Próximas cuotas" volverA="/tarjetas">
       {compromisos.isPending ? (
-        <Cargando />
+        <Cargando forma="grafico" />
       ) : compromisos.isError ? (
         <ErrorCarga
           mensaje={compromisos.error.message}
@@ -49,7 +49,7 @@ export function ComprometidoPage() {
       ) : !moneda ? (
         <Vacio icono={CreditCard} titulo="No tenés cuotas por pagar" />
       ) : (
-        <>
+        <Aparecer>
           {disponibles.length > 1 && (
             <Segmentado
               etiqueta="Moneda"
@@ -84,7 +84,7 @@ export function ComprometidoPage() {
               )}
             </div>
             <div aria-hidden>
-              <Suspense fallback={<Cargando />}>
+              <Suspense fallback={<Esqueleto className="h-48 w-full" />}>
                 <GraficoCompromisos
                   periodos={periodos}
                   tarjetas={[...tarjetas.values()]}
@@ -147,7 +147,7 @@ export function ComprometidoPage() {
               ))}
             </ul>
           </section>
-        </>
+        </Aparecer>
       )}
     </Pagina>
   );

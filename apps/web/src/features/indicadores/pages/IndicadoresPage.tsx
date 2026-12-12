@@ -16,7 +16,7 @@ import { useIndicadores } from '../hooks';
 
 function Contenido() {
   const indicadores = useIndicadores();
-  if (indicadores.isPending) return <Cargando />;
+  if (indicadores.isPending) return <Cargando forma="grilla" />;
   if (indicadores.isError) {
     return (
       <ErrorCarga
@@ -30,7 +30,7 @@ function Contenido() {
   }
   const d = indicadores.data;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="efe-escalonado grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <TarjetaDolar tipo="OFICIAL" datos={d} />
       <TarjetaDolar tipo="MEP" datos={d} />
       <TarjetaDolar tipo="CCL" datos={d} />

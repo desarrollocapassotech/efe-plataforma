@@ -106,7 +106,7 @@ export function MovimientosPage() {
       )}
 
       {movimientos.isPending ? (
-        <Cargando />
+        <Cargando filas={6} />
       ) : error ? (
         <ErrorCarga mensaje={error.message} onReintentar={() => void movimientos.refetch()} />
       ) : dias.length === 0 && porVenir.length === 0 ? (
@@ -130,7 +130,7 @@ export function MovimientosPage() {
           }
         />
       ) : (
-        <div className="space-y-5">
+        <div className="efe-aparecer space-y-5">
           {porVenir.length > 0 && <PorVenir items={porVenir} periodo={filtros.mes} />}
           {dias.map((dia) => (
             <section key={dia.fecha} aria-label={nombreDia(dia.fecha)}>
