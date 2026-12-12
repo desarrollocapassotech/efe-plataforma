@@ -108,9 +108,7 @@ function EstadoDispositivo({
       );
     default:
       return (
-        <p className="text-sm text-muted-foreground">
-          Este navegador no permite notificaciones.
-        </p>
+        <p className="text-sm text-muted-foreground">Este navegador no permite notificaciones.</p>
       );
   }
 }

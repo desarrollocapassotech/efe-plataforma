@@ -21,8 +21,7 @@ function entornoActual(): EntornoPush {
     (/iPad|iPhone|iPod/.test(nav.userAgent) ||
       (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1));
   const instalada =
-    (typeof window !== 'undefined' &&
-      window.matchMedia?.('(display-mode: standalone)').matches) ||
+    (typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches) ||
     (nav as (Navigator & { standalone?: boolean }) | undefined)?.standalone === true;
   const soportaPush =
     !!nav &&

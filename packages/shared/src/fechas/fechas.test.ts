@@ -170,7 +170,11 @@ describe('inicioDelDia', () => {
   });
   it('respeta otras zonas, con y sin horario de verano', () => {
     expect(inicioDelDia('2026-07-01', 'UTC').toISOString()).toBe('2026-07-01T00:00:00.000Z');
-    expect(inicioDelDia('2026-07-01', 'Europe/Madrid').toISOString()).toBe('2026-06-30T22:00:00.000Z');
-    expect(inicioDelDia('2026-12-01', 'Europe/Madrid').toISOString()).toBe('2026-11-30T23:00:00.000Z');
+    expect(inicioDelDia('2026-07-01', 'Europe/Madrid').toISOString()).toBe(
+      '2026-06-30T22:00:00.000Z',
+    );
+    expect(inicioDelDia('2026-12-01', 'Europe/Madrid').toISOString()).toBe(
+      '2026-11-30T23:00:00.000Z',
+    );
   });
 });

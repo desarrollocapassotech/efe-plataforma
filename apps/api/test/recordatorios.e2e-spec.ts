@@ -135,7 +135,12 @@ describe('Recordatorios por push (e2e)', () => {
     });
     await api(apagado.u).patch('/me', { recordatorioGastos: false }).expect(200);
     await api(conIngreso.u)
-      .post('/movimientos', { tipo: 'INGRESO', monto: '100', fecha: hoy(), cuentaId: conIngreso.cuentaId })
+      .post('/movimientos', {
+        tipo: 'INGRESO',
+        monto: '100',
+        fecha: hoy(),
+        cuentaId: conIngreso.cuentaId,
+      })
       .expect(201);
 
     const r = await recordatorios.gastos();
@@ -143,7 +148,10 @@ describe('Recordatorios por push (e2e)', () => {
     for (const x of [sinNada, soloFijo, conIngreso]) {
       expect(recibio(x.token)).toEqual([
         expect.objectContaining({
-          mensaje: expect.objectContaining({ titulo: '¿Cargaste tus gastos de hoy?', url: '/movimientos' }),
+          mensaje: expect.objectContaining({
+            titulo: '¿Cargaste tus gastos de hoy?',
+            url: '/movimientos',
+          }),
         }),
       ]);
     }
@@ -170,7 +178,9 @@ describe('Recordatorios por push (e2e)', () => {
 
     const ingreso = { tipo: 'INGRESO', monto: '1000', fecha: '2030-03-02' };
     for (const x of [conIngresos, ingresoDeHoy, sinObjetivos]) {
-      await api(x.u).post('/movimientos', { ...ingreso, cuentaId: x.cuentaId }).expect(201);
+      await api(x.u)
+        .post('/movimientos', { ...ingreso, cuentaId: x.cuentaId })
+        .expect(201);
     }
     // El de "hoy" se cargó el mismo 5: el de objetivos le llega recién mañana.
     await t.prisma.movimiento.updateMany({
@@ -190,7 +200,8 @@ describe('Recordatorios por push (e2e)', () => {
     expect(recibio(conIngresos.token).map((e) => e.mensaje)).toEqual([
       expect.objectContaining({
         titulo: 'Tus objetivos de marzo',
-        cuerpo: 'Arrancó marzo y tenés 2 objetivos en marcha. Mirá cuánto te toca aportar este mes.',
+        cuerpo:
+          'Arrancó marzo y tenés 2 objetivos en marcha. Mirá cuánto te toca aportar este mes.',
         url: '/objetivos',
       }),
     ]);

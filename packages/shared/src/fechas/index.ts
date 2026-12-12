@@ -169,7 +169,9 @@ export function inicioDelDia(fecha: Fecha, zonaHoraria: string = ZONA_HORARIA_AR
       second: '2-digit',
     }).formatToParts(new Date(instante));
     const v = (t: Intl.DateTimeFormatPartTypes) => Number(p.find((x) => x.type === t)?.value);
-    return Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'), v('second')) - instante;
+    return (
+      Date.UTC(v('year'), v('month') - 1, v('day'), v('hour'), v('minute'), v('second')) - instante
+    );
   };
   const aprox = medianocheUtc - desfase(medianocheUtc);
   return new Date(medianocheUtc - desfase(aprox));

@@ -24,9 +24,9 @@ describe('calcularEstadoPush', () => {
     );
   });
   it('iPhone: hace falta instalar la app; instalada funciona como cualquier otro', () => {
-    expect(
-      calcularEstadoPush({ ...base, esIos: true, soportaPush: false, permiso: null }),
-    ).toBe('instalar-iphone');
+    expect(calcularEstadoPush({ ...base, esIos: true, soportaPush: false, permiso: null })).toBe(
+      'instalar-iphone',
+    );
     expect(calcularEstadoPush({ ...base, esIos: true, instalada: true })).toBe('pendiente');
   });
 });

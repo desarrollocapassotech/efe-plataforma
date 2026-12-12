@@ -37,7 +37,8 @@ export class EnviadorFcm extends EnviadorPush {
       });
       enviados += r.successCount;
       r.responses.forEach((res, j) => {
-        if (!res.success && res.error && TOKEN_VENCIDO.has(res.error.code)) invalidos.push(lote[j]!);
+        if (!res.success && res.error && TOKEN_VENCIDO.has(res.error.code))
+          invalidos.push(lote[j]!);
       });
     }
     return { enviados, invalidos };
