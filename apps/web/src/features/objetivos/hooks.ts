@@ -1,8 +1,15 @@
 import { periodoDe } from '@efe/shared/fechas';
 import { aportePorPorcentaje } from '@efe/shared/objetivos';
-import type { ActualizarObjetivo, CrearAporte, CrearObjetivo, Objetivo } from '@efe/shared/schemas';
+import type {
+  ActualizarAporte,
+  ActualizarObjetivo,
+  CrearAporte,
+  CrearObjetivo,
+  Objetivo,
+} from '@efe/shared/schemas';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  actualizarAporte,
   actualizarObjetivo,
   borrarAporte,
   borrarObjetivo,
@@ -23,9 +30,14 @@ export function useObjetivo(id: string) {
   return useQuery({ queryKey: [...claveObjetivos, id], queryFn: () => obtenerObjetivo(id) });
 }
 
+/** Objetivos y resumen: lo puesto en objetivos se resta en Inicio ("Te queda este mes"). */
 function useInvalidarObjetivos() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: claveObjetivos });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: claveObjetivos }),
+      queryClient.invalidateQueries({ queryKey: ['resumen'] }),
+    ]);
 }
 
 export function useCrearObjetivo() {
@@ -51,6 +63,23 @@ export function useCrearAporte() {
   const invalidar = useInvalidarObjetivos();
   return useMutation({
     mutationFn: ({ id, datos }: { id: string; datos: CrearAporte }) => crearAporte(id, datos),
+    onSuccess: invalidar,
+  });
+}
+
+/** Marca o desmarca un aporte como ahorro previo. */
+export function useActualizarAporte() {
+  const invalidar = useInvalidarObjetivos();
+  return useMutation({
+    mutationFn: ({
+      id,
+      aporteId,
+      datos,
+    }: {
+      id: string;
+      aporteId: string;
+      datos: ActualizarAporte;
+    }) => actualizarAporte(id, aporteId, datos),
     onSuccess: invalidar,
   });
 }

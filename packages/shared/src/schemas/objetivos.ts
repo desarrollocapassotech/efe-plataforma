@@ -44,6 +44,11 @@ export const CrearObjetivoSchema = z
     aporteMensualPlaneado: MontoSchema.nullable().optional(),
     porcentajeIngresos: PorcentajeIngresosSchema.nullable().optional(),
     ubicacion: ubicacion.nullable().optional(),
+    /**
+     * Lo que ya tenías ahorrado antes de crear el objetivo. Se guarda como un aporte de hoy
+     * marcado como ahorro previo: suma al avance pero no a lo puesto en el mes.
+     */
+    ahorroInicial: MontoSchema.nullable().optional(),
   })
   .refine((d) => !d.fechaObjetivo || d.montoObjetivo, {
     path: ['fechaObjetivo'],
@@ -78,14 +83,24 @@ export const CrearAporteSchema = z.strictObject({
   }),
   fecha: FechaSchema,
   nota: z.string().trim().max(200).nullable().optional(),
+  /**
+   * Plata que ya estaba ahorrada de antes: suma al objetivo, pero no cuenta como puesta en el
+   * mes de su fecha (no se resta de "Te queda este mes" ni entra en el ritmo de ahorro).
+   */
+  ahorroPrevio: z.boolean().optional(),
 });
 export type CrearAporte = z.infer<typeof CrearAporteSchema>;
+
+/** PATCH /objetivos/:id/aportes/:aporteId: marcar o desmarcar un aporte como ahorro previo. */
+export const ActualizarAporteSchema = z.strictObject({ ahorroPrevio: z.boolean() });
+export type ActualizarAporte = z.infer<typeof ActualizarAporteSchema>;
 
 export const AporteSchema = z.object({
   id: z.string(),
   monto: z.string(),
   fecha: FechaSchema,
   nota: z.string().nullable(),
+  ahorroPrevio: z.boolean(),
   creadoEn: z.iso.datetime(),
 });
 export type Aporte = z.infer<typeof AporteSchema>;

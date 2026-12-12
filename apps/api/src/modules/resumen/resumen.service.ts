@@ -324,7 +324,7 @@ export class ResumenService {
 
   /**
    * Aportes a objetivos con fecha en el período, por moneda del objetivo (los retiros son
-   * aportes negativos y restan). Usa el índice aportes_objetivo (objetivoId, fecha).
+   * aportes negativos y restan; el ahorro previo no cuenta). Usa el índice aportes_objetivo (objetivoId, fecha).
    */
   private async aportesPorMoneda(usuarioId: string, periodo: Periodo) {
     const { desde, hasta } = rangoDePeriodo(periodo);
@@ -335,6 +335,7 @@ export class ResumenService {
       WHERE o."usuarioId" = ${usuarioId}
         AND a.fecha >= ${desde}::date
         AND a.fecha <= ${hasta}::date
+        AND NOT a."ahorroPrevio"
       GROUP BY 1
     `;
     return new Map(filas.map((f) => [f.moneda, f.total.toString()]));

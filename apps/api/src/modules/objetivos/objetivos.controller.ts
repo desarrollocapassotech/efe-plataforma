@@ -14,6 +14,7 @@ import type { Aporte, Objetivo, ObjetivoDetalle } from '@efe/shared/schemas';
 import { CurrentUser, RequiresFeature } from '../../common/auth/decoradores';
 import type { UsuarioActual } from '../../common/auth/usuario-actual';
 import {
+  ActualizarAporteDto,
   ActualizarObjetivoDto,
   AporteDto,
   CrearAporteDto,
@@ -77,6 +78,18 @@ export class ObjetivosController {
     @Body() datos: CrearAporteDto,
   ): Promise<Aporte> {
     return this.objetivos.aportar(usuario.id, id, datos);
+  }
+
+  /** Marca o desmarca un aporte como ahorro previo (no cuenta como puesto en su mes). */
+  @Patch(':id/aportes/:aporteId')
+  @ApiOkResponse({ type: AporteDto })
+  actualizarAporte(
+    @CurrentUser() usuario: UsuarioActual,
+    @Param('id') id: string,
+    @Param('aporteId') aporteId: string,
+    @Body() datos: ActualizarAporteDto,
+  ): Promise<Aporte> {
+    return this.objetivos.actualizarAporte(usuario.id, id, aporteId, datos);
   }
 
   @Delete(':id/aportes/:aporteId')

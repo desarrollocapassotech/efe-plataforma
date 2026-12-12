@@ -1,4 +1,5 @@
 import type {
+  ActualizarAporte,
   ActualizarObjetivo,
   Aporte,
   CrearAporte,
@@ -22,6 +23,9 @@ export const borrarObjetivo = (id: string) => api<void>(`/objetivos/${id}`, { me
 
 export const crearAporte = (id: string, datos: CrearAporte) =>
   api<Aporte>(`/objetivos/${id}/aportes`, { method: 'POST', body: datos });
+
+export const actualizarAporte = (id: string, aporteId: string, datos: ActualizarAporte) =>
+  api<Aporte>(`/objetivos/${id}/aportes/${aporteId}`, { method: 'PATCH', body: datos });
 
 export const borrarAporte = (id: string, aporteId: string) =>
   api<void>(`/objetivos/${id}/aportes/${aporteId}`, { method: 'DELETE' });

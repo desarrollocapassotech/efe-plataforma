@@ -91,6 +91,8 @@ function Formulario({
   );
   const [icono, setIcono] = useState(objetivo?.icono ?? base?.icono ?? '🎯');
   const [monto, setMonto] = useState(objetivo?.montoObjetivo ?? '');
+  // Solo al crear: lo que ya tenía ahorrado (no cuenta como puesto en el mes).
+  const [ahorroInicial, setAhorroInicial] = useState('');
   // En pesos salvo que el objetivo sea ahorrar en dólares (caso puntual).
   const [moneda, setMoneda] = useState<Moneda>(objetivo?.moneda ?? 'ARS');
   const [fecha, setFecha] = useState(objetivo?.fechaObjetivo ?? '');
@@ -147,7 +149,10 @@ function Formulario({
         toast.success('Objetivo actualizado');
         onListo();
       } else {
-        const creado = await crear.mutateAsync(datos);
+        const creado = await crear.mutateAsync({
+          ...datos,
+          ahorroInicial: ahorroInicial && !esCero(ahorroInicial) ? ahorroInicial : null,
+        });
         toast.success('¡Objetivo creado!');
         onListo();
         void navigate(`/objetivos/${creado.id}`);
@@ -291,6 +296,21 @@ function Formulario({
               </div>
             </>
           )}
+        </div>
+      )}
+
+      {!objetivo && (
+        <div className="space-y-2">
+          <Label htmlFor="objetivo-inicial">¿Ya tenés algo ahorrado? (opcional)</Label>
+          <MoneyInput
+            id="objetivo-inicial"
+            value={ahorroInicial}
+            onChange={setAhorroInicial}
+            moneda={moneda}
+          />
+          <p className="text-xs text-muted-foreground">
+            Suma al objetivo, pero no se descuenta de lo que te queda este mes.
+          </p>
         </div>
       )}
 

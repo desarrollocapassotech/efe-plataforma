@@ -24,7 +24,8 @@ import {
  *   Variación: ingresos (1500.50 − 1000) / 1000 = 50.05 %, gastos (700 − 500) / 500 = 40.00 %
  *
  * Aportes a objetivos en noviembre: ARS 300 − 50.50 (retiro) = 249.50 → disponible 551.00;
- *   USD 10 → disponible 50.00. El aporte del 02/12 no cuenta. Los aportes no son gasto.
+ *   USD 10 → disponible 50.00. El aporte del 02/12 y el ahorro previo de 5000 no cuentan.
+ *   Los aportes no son gasto.
  *
  * NO deben contar: transferencias, pagos de resumen, el movimiento del 01/12, la cuota
  * con período 2026-12, y los datos del usuario B.
@@ -142,19 +143,31 @@ describe('Resumen (e2e)', () => {
     });
 
     // Aportes a objetivos (no son gasto: se restan aparte en `disponible`).
-    const objetivo = (usuarioId: string, moneda: 'ARS' | 'USD', aportes: [string, string][]) =>
+    // [monto, día, ahorro previo]: el ahorro previo suma al objetivo pero no al mes.
+    const objetivo = (
+      usuarioId: string,
+      moneda: 'ARS' | 'USD',
+      aportes: [string, string, boolean?][],
+    ) =>
       t.prisma.objetivo.create({
         data: {
           usuarioId,
           nombre: `Ahorro ${moneda}`,
           montoObjetivo: '100000',
           moneda,
-          aportes: { create: aportes.map(([monto, dia]) => ({ monto, fecha: fecha(dia) })) },
+          aportes: {
+            create: aportes.map(([monto, dia, previo]) => ({
+              monto,
+              fecha: fecha(dia),
+              ahorroPrevio: previo ?? false,
+            })),
+          },
         },
       });
     await objetivo(a.id, 'ARS', [
       ['300', '2026-11-08'],
       ['-50.50', '2026-11-20'],
+      ['5000', '2026-11-10', true],
       ['999', '2026-12-02'],
     ]);
     await objetivo(a.id, 'USD', [['10', '2026-11-03']]);

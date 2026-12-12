@@ -362,6 +362,8 @@ model AporteObjetivo {
   monto      Decimal  @db.Decimal(18, 2) // negativo = retiro
   fecha      DateTime @db.Date
   nota       String?
+  /// Plata que ya estaba ahorrada de antes: suma al objetivo, no a lo puesto en el mes.
+  ahorroPrevio Boolean @default(false)
   creadoEn   DateTime @default(now())
 
   objetivo Objetivo @relation(fields: [objetivoId], references: [id], onDelete: Cascade)

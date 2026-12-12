@@ -10,7 +10,7 @@ import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
-import { diaYMes, fechaCorta } from '@/lib/fechas-ui';
+import { diaYMes, fechaCorta, nombrePeriodo } from '@/lib/fechas-ui';
 import { porcentajeRedondo } from '@/lib/formato';
 import { AportePanel } from '../components/AportePanel';
 import { ObjetivoPanel } from '../components/ObjetivoPanel';
@@ -20,7 +20,13 @@ import {
   textoEstimacion,
   textoPorcentaje,
 } from '../components/TarjetaObjetivo';
-import { useActualizarObjetivo, useAporteSugerido, useBorrarAporte, useObjetivo } from '../hooks';
+import {
+  useActualizarAporte,
+  useActualizarObjetivo,
+  useAporteSugerido,
+  useBorrarAporte,
+  useObjetivo,
+} from '../hooks';
 
 const fechaLarga = (f: string) =>
   `${diaYMes(Number(f.slice(8)), Number(f.slice(5, 7)))} de ${f.slice(0, 4)}`;
@@ -34,13 +40,20 @@ export function ObjetivoPage() {
   const [editar, setEditar] = useState(false);
   const [aBorrar, setABorrar] = useState<Aporte | null>(null);
   const [terminar, setTerminar] = useState(false);
+  const [aMarcar, setAMarcar] = useState<Aporte | null>(null);
+  const actualizarAporte = useActualizarAporte();
   const actualizar = useActualizarObjetivo();
   const o = objetivo.data;
   const sugerido = useAporteSugerido(o, hoy());
   const mesActual = periodoDe(hoy());
   const aportadoEsteMes = o
     ? aString2Decimales(
-        sumar(0, ...o.aportes.filter((a) => periodoDe(a.fecha) === mesActual).map((a) => a.monto)),
+        sumar(
+          0,
+          ...o.aportes
+            .filter((a) => !a.ahorroPrevio && periodoDe(a.fecha) === mesActual)
+            .map((a) => a.monto),
+        ),
       )
     : null;
 
@@ -51,6 +64,21 @@ export function ObjetivoPage() {
       const llego = o.avance.porcentaje !== null && comparar(o.avance.porcentaje, 100) >= 0;
       toast.success(llego ? '¡Felicitaciones! 🎉' : 'Objetivo terminado');
       setTerminar(false);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const confirmarMarcar = async () => {
+    if (!aMarcar) return;
+    try {
+      await actualizarAporte.mutateAsync({
+        id,
+        aporteId: aMarcar.id,
+        datos: { ahorroPrevio: !aMarcar.ahorroPrevio },
+      });
+      toast.success(aMarcar.ahorroPrevio ? 'Ahora cuenta en su mes' : 'Marcado como ahorro previo');
+      setAMarcar(null);
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -215,20 +243,33 @@ export function ObjetivoPage() {
 
           <section className="space-y-2">
             <h2 className="px-1 text-sm font-semibold text-muted-foreground">Aportes</h2>
+            {o.aportes.length > 0 && (
+              <p className="px-1 text-xs text-muted-foreground">
+                Si un aporte era plata que ya tenías de antes, tocalo para que no se descuente del
+                mes.
+              </p>
+            )}
             {o.aportes.length === 0 ? (
               <Vacio icono={PiggyBank} titulo="Todavía no aportaste" />
             ) : (
               <ul className="divide-y overflow-hidden rounded-lg border bg-card">
                 {o.aportes.map((a) => (
-                  <li key={a.id} className="flex items-center gap-3 px-4 py-3">
-                    <span className="min-w-0 flex-1">
+                  <li key={a.id} className="flex items-center gap-3 py-1 pl-1 pr-4">
+                    {/* Tocar el aporte permite marcarlo (o no) como ahorro previo. */}
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 rounded-md px-3 py-2 text-left transition hover:bg-accent disabled:hover:bg-transparent"
+                      onClick={() => setAMarcar(a)}
+                      disabled={a.monto.startsWith('-')}
+                    >
                       <span className="block truncate font-medium">
                         {a.nota || (a.monto.startsWith('-') ? 'Retiro' : 'Aporte')}
                       </span>
                       <span className="block text-sm text-muted-foreground">
                         {fechaCorta(a.fecha)}
+                        {a.ahorroPrevio && ' · Ahorro previo'}
                       </span>
-                    </span>
+                    </button>
                     <CurrencyAmount
                       valor={a.monto}
                       moneda={o.moneda}
@@ -264,6 +305,19 @@ export function ObjetivoPage() {
           onConfirmar={() => void confirmarTerminar()}
         />
       )}
+      <Confirmacion
+        abierta={aMarcar !== null}
+        onAbiertaChange={(a) => !a && setAMarcar(null)}
+        titulo={aMarcar?.ahorroPrevio ? '¿Contarlo en su mes?' : '¿Lo tenías ahorrado de antes?'}
+        mensaje={
+          aMarcar?.ahorroPrevio
+            ? `Vuelve a contar como puesto en ${aMarcar ? nombrePeriodo(periodoDe(aMarcar.fecha)).toLowerCase() : ''} y se descuenta de lo que te quedaba ese mes.`
+            : 'Lo marcamos como ahorro previo: sigue sumando al objetivo, pero no se descuenta de lo que te queda en el mes.'
+        }
+        textoConfirmar={aMarcar?.ahorroPrevio ? 'Contarlo en su mes' : 'Es ahorro previo'}
+        cargando={actualizarAporte.isPending}
+        onConfirmar={() => void confirmarMarcar()}
+      />
       <Confirmacion
         abierta={aBorrar !== null}
         onAbiertaChange={(a) => !a && setABorrar(null)}

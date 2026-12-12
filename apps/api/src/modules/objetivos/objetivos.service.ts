@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { aString2Decimales } from '@efe/shared/dinero';
+import { aString2Decimales, esCero } from '@efe/shared/dinero';
 import { hoy } from '@efe/shared/fechas';
 import { calcularAvance, inicioRitmo } from '@efe/shared/objetivos';
 import type {
+  ActualizarAporte,
   ActualizarObjetivo,
   Aporte,
   CrearAporte,
@@ -24,6 +25,7 @@ function aAporte(a: AporteObjetivo): Aporte {
     monto: dec(a.monto),
     fecha: fechaDeDb(a.fecha),
     nota: a.nota,
+    ahorroPrevio: a.ahorroPrevio,
     creadoEn: a.creadoEn.toISOString(),
   };
 }
@@ -65,6 +67,15 @@ export class ObjetivosService {
         aporteMensualPlaneado: datos.aporteMensualPlaneado ?? null,
         porcentajeIngresos: datos.porcentajeIngresos ?? null,
         ubicacion: datos.ubicacion ?? null,
+        // Lo que ya tenía ahorrado: un aporte de hoy marcado como ahorro previo, en la misma
+        // escritura (si falla, no queda el objetivo a medias).
+        ...(datos.ahorroInicial && !esCero(datos.ahorroInicial)
+          ? {
+              aportes: {
+                create: { monto: datos.ahorroInicial, fecha: fechaADb(hoy()), ahorroPrevio: true },
+              },
+            }
+          : {}),
       },
     });
     const [conAvance] = await this.conAvance([objetivo]);
@@ -135,9 +146,25 @@ export class ObjetivosService {
         monto: datos.monto,
         fecha: fechaADb(datos.fecha),
         nota: datos.nota ?? null,
+        ahorroPrevio: datos.ahorroPrevio ?? false,
       },
     });
     return aAporte(aporte);
+  }
+
+  async actualizarAporte(
+    usuarioId: string,
+    id: string,
+    aporteId: string,
+    datos: ActualizarAporte,
+  ): Promise<Aporte> {
+    await this.obtenerPropio(usuarioId, id);
+    const { count } = await this.prisma.aporteObjetivo.updateMany({
+      where: { id: aporteId, objetivoId: id },
+      data: { ahorroPrevio: datos.ahorroPrevio },
+    });
+    if (count === 0) throw noEncontrado('No encontramos el aporte');
+    return aAporte(await this.prisma.aporteObjetivo.findUniqueOrThrow({ where: { id: aporteId } }));
   }
 
   async borrarAporte(usuarioId: string, id: string, aporteId: string): Promise<void> {
@@ -173,6 +200,8 @@ export class ObjetivosService {
         where: {
           objetivoId: { in: ids },
           fecha: { gte: fechaADb(inicioRitmo(hoyAr)), lte: fechaADb(hoyAr) },
+          // El ahorro previo no es ritmo de ahorro: inflaría la estimación de fecha.
+          ahorroPrevio: false,
         },
         _sum: { monto: true },
       }),

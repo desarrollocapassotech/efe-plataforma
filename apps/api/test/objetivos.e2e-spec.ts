@@ -205,6 +205,61 @@ describe('Objetivos (e2e)', () => {
     await api(a).delete(`/objetivos/${sin.id}`).expect(204);
   });
 
+  it('ahorro previo: suma al avance pero no a lo puesto en el mes; se marca y se desmarca', async () => {
+    const creado = (
+      await api(a)
+        .post('/objetivos', { nombre: 'Fondo', montoObjetivo: '1000000', ahorroInicial: '400000' })
+        .expect(201)
+    ).body as ObjetivoRes;
+    expect(creado.avance.acumulado).toBe('400000.00');
+    const detalle = (await api(a).get(`/objetivos/${creado.id}`).expect(200)).body as ObjetivoRes;
+    expect(detalle.aportes).toEqual([
+      expect.objectContaining({ monto: '400000.00', fecha: hoyAr, ahorroPrevio: true }),
+    ]);
+
+    const puesto = async () => {
+      const r = await api(a)
+        .get(`/resumen/mensual?periodo=${periodoDe(hoyAr)}`)
+        .expect(200);
+      const ars = (
+        r.body as { monedas: { moneda: string; aportesObjetivos: string }[] }
+      ).monedas.find((m) => m.moneda === 'ARS');
+      return Number(ars?.aportesObjetivos ?? '0');
+    };
+    const antes = await puesto();
+    const aporte = (
+      await api(a)
+        .post(`/objetivos/${creado.id}/aportes`, { monto: '1000', fecha: hoyAr })
+        .expect(201)
+    ).body as { id: string; ahorroPrevio: boolean };
+    expect(aporte.ahorroPrevio).toBe(false);
+    expect(await puesto()).toBe(antes + 1000);
+
+    const ruta = `/objetivos/${creado.id}/aportes/${aporte.id}`;
+    await api(a).patch(ruta, {}).expect(400);
+    await api(a).patch(ruta, { ahorroPrevio: 'si' }).expect(400);
+    await api(a)
+      .patch(`/objetivos/${creado.id}/aportes/no-existe`, { ahorroPrevio: true })
+      .expect(404);
+    const marcado = (await api(a).patch(ruta, { ahorroPrevio: true }).expect(200)).body as {
+      ahorroPrevio: boolean;
+    };
+    expect(marcado.ahorroPrevio).toBe(true);
+    expect(await puesto()).toBe(antes);
+    const conTodo = (await api(a).get(`/objetivos/${creado.id}`).expect(200)).body as ObjetivoRes;
+    expect(conTodo.avance.acumulado).toBe('401000.00');
+
+    await api(a).patch(ruta, { ahorroPrevio: false }).expect(200);
+    expect(await puesto()).toBe(antes + 1000);
+
+    // Otro usuario no lo puede marcar.
+    await api(b).patch(ruta, { ahorroPrevio: true }).expect(404);
+    const intacto = await t.prisma.aporteObjetivo.findUniqueOrThrow({ where: { id: aporte.id } });
+    expect(intacto.ahorroPrevio).toBe(false);
+
+    await api(a).delete(`/objetivos/${creado.id}`).expect(204);
+  });
+
   it('aislamiento: otro usuario no ve ni toca objetivos ni aportes ajenos', async () => {
     const aporte = await t.prisma.aporteObjetivo.findFirstOrThrow({ where: { objetivoId: viaje } });
     expect((await api(b).get('/objetivos').expect(200)).body).toEqual([]);
@@ -213,6 +268,9 @@ describe('Objetivos (e2e)', () => {
     await api(b).delete(`/objetivos/${viaje}`).expect(404);
     await api(b).post(`/objetivos/${viaje}/aportes`, { monto: '1', fecha: hoyAr }).expect(404);
     await api(b).delete(`/objetivos/${viaje}/aportes/${aporte.id}`).expect(404);
+    await api(b)
+      .patch(`/objetivos/${viaje}/aportes/${aporte.id}`, { ahorroPrevio: true })
+      .expect(404);
 
     const intacto = await t.prisma.objetivo.findUniqueOrThrow({ where: { id: viaje } });
     expect(intacto.nombre).toBe('Viaje a Brasil');

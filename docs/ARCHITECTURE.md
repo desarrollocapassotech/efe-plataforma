@@ -226,7 +226,7 @@ export const FEATURES_POR_PLAN: Record<Plan, Feature[]> = {
 | Por venir (08/12/2026) | Lo que suma al mes pero todavía no pasó: fijos (recurrencias activas) del mes actual o futuros que el job aún no generó (`ocurrenciaPendiente` en `@efe/shared/recurrencias`) y cuotas cuyo resumen vence después de hoy. El resumen mensual lo incluye en los totales y lo informa en `ingresosPorVenir` / `gastosPorVenir`; `GET /resumen/previstos` lo lista. En la web se ve aparte y en amarillo suave (Movimientos: bloque "Por venir"; Inicio: "por venir" bajo Ingresos/Egresos). Las cuotas ya vencidas se listan en Movimientos el día del vencimiento. |
 | Pago de resumen | `PagoResumen` descuenta del saldo de la cuenta, pero **no** es gasto (ya se contaron las cuotas). |
 | Cambio de cierre | Si cambia `diaCierre`/`diaVencimiento` o se carga un `CierreTarjeta`, se recalculan los `periodoResumen` de las cuotas con período ≥ al afectado. |
-| Objetivos | Acumulado = suma de aportes (los retiros son aportes negativos). Aporte sugerido = (objetivo − acumulado) / meses restantes (meses calendario hasta la fecha objetivo, mínimo 1). Ritmo = aporte mensual planeado o, si no hay, lo aportado en el mes actual y los 2 anteriores / 3; fecha estimada = cuando se llega con ese ritmo. "Sin empezar" = sin ningún aporte (acumulado y aportes recientes en 0): no está en camino aunque haya un ahorro planeado, y la fecha estimada se muestra como plan ("Si ahorrás…"). "En camino" = cumplido, o (ya empezado y) fecha estimada ≤ fecha objetivo (sin fecha: ritmo > 0). CUMPLIDO ("terminado") se marca a mano, en cualquier momento: no hace falta llegar al 100 % ni tener meta (12/12/2026; antes solo al 100 %). En la web se ve "Cumplido" si llegó a la meta y "Terminado" si no. **Sin meta** (`montoObjetivo` null, 08/12/2026): solo acumula; sin porcentaje, faltante ni fecha objetivo. **Porcentaje de ingresos** (`porcentajeIngresos`, opcional): el aporte recomendado al aportar es ese % de los ingresos del mes del aporte (los del resumen mensual, en la moneda del objetivo), redondeado a enteros (`aportePorPorcentaje`). **Dónde lo tenés** (`ubicacion`, opcional, 11/12/2026): texto libre de hasta 60 caracteres (Mercado Pago, banco, bróker), con sugerencias en `UBICACIONES_SUGERIDAS`; solo informativo. Cálculo en `@efe/shared/objetivos`. |
+| Objetivos | Acumulado = suma de aportes (los retiros son aportes negativos). Aporte sugerido = (objetivo − acumulado) / meses restantes (meses calendario hasta la fecha objetivo, mínimo 1). Ritmo = aporte mensual planeado o, si no hay, lo aportado en el mes actual y los 2 anteriores / 3 (sin contar ahorro previo); fecha estimada = cuando se llega con ese ritmo. "Sin empezar" = sin ningún aporte (acumulado y aportes recientes en 0): no está en camino aunque haya un ahorro planeado, y la fecha estimada se muestra como plan ("Si ahorrás…"). "En camino" = cumplido, o (ya empezado y) fecha estimada ≤ fecha objetivo (sin fecha: ritmo > 0). CUMPLIDO ("terminado") se marca a mano, en cualquier momento: no hace falta llegar al 100 % ni tener meta (12/12/2026; antes solo al 100 %). En la web se ve "Cumplido" si llegó a la meta y "Terminado" si no. **Sin meta** (`montoObjetivo` null, 08/12/2026): solo acumula; sin porcentaje, faltante ni fecha objetivo. **Porcentaje de ingresos** (`porcentajeIngresos`, opcional): el aporte recomendado al aportar es ese % de los ingresos del mes del aporte (los del resumen mensual, en la moneda del objetivo), redondeado a enteros (`aportePorPorcentaje`). **Dónde lo tenés** (`ubicacion`, opcional, 11/12/2026): texto libre de hasta 60 caracteres (Mercado Pago, banco, bróker), con sugerencias en `UBICACIONES_SUGERIDAS`; solo informativo. **Ahorro previo** (`ahorroPrevio` en el aporte, 12/12/2026): plata que ya estaba ahorrada antes de cargarla. Suma al acumulado, pero no a lo puesto en objetivos del mes (ni descuenta de "Te queda") ni al ritmo. Se carga al crear el objetivo (`ahorroInicial`), al aportar o marcando un aporte ya cargado. Cálculo en `@efe/shared/objetivos`. |
 | Borrado de cuenta | Soft delete (`eliminadoEn`) + borrado definitivo a los 30 días por job. También se borra el usuario de Firebase. |
 | IDs | `cuid()`. |
 
@@ -583,6 +583,8 @@ model AporteObjetivo {
   monto      Decimal  @db.Decimal(18, 2) // negativo = retiro
   fecha      DateTime @db.Date
   nota       String?
+  /// Plata que ya estaba ahorrada antes: suma al acumulado, no a lo puesto en el mes ni al ritmo.
+  ahorroPrevio Boolean @default(false)
   creadoEn   DateTime @default(now())
 
   objetivo Objetivo @relation(fields: [objetivoId], references: [id], onDelete: Cascade)
@@ -817,10 +819,11 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/tarjetas/compromisos` | `?meses=12` → total comprometido por período y tarjeta |
 | GET/POST | `/tarjetas/pagos` | Pagos de resumen (`?tarjetaId&periodo`) |
 | DELETE | `/tarjetas/pagos/:id` | |
-| GET/POST | `/objetivos` | Con acumulado, avance y aporte sugerido |
+| GET/POST | `/objetivos` | Con acumulado, avance y aporte sugerido. El POST acepta `ahorroInicial` (se guarda como aporte de ahorro previo) |
 | GET | `/objetivos/:id` | Con el historial de aportes |
 | PATCH/DELETE | `/objetivos/:id` | |
-| POST | `/objetivos/:id/aportes` | |
+| POST | `/objetivos/:id/aportes` | `ahorroPrevio` opcional |
+| PATCH | `/objetivos/:id/aportes/:aporteId` | `{ ahorroPrevio }`: marca o desmarca un aporte como ahorro previo |
 | DELETE | `/objetivos/:id/aportes/:aporteId` | |
 | GET | `/resumen/mensual` | `?periodo` → por moneda: ingresos, gastos (movimientos + cuotas + fijos por venir), parte por venir, saldo, aportes a objetivos del mes y disponible (saldo − aportes, lo que se muestra como "Te queda este mes"), % de ingresos gastado, por categoría |
 | GET | `/resumen/previstos` | `?periodo` → cuotas de tarjeta del mes y fijos por venir (fecha, `porVenir`, monto, categoría, cuota) |

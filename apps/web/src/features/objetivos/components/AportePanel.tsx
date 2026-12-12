@@ -57,6 +57,8 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
     '';
   const setMonto = setEscrito;
   const [nota, setNota] = useState('');
+  // Plata que ya tenía de antes: suma al objetivo pero no se resta de lo que queda en el mes.
+  const [previo, setPrevio] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const crear = useCrearAporte();
 
@@ -66,7 +68,12 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
     try {
       await crear.mutateAsync({
         id: objetivo.id,
-        datos: { monto: tipo === 'RETIRO' ? `-${monto}` : monto, fecha, nota: nota.trim() || null },
+        datos: {
+          monto: tipo === 'RETIRO' ? `-${monto}` : monto,
+          fecha,
+          nota: nota.trim() || null,
+          ahorroPrevio: tipo === 'APORTE' && previo,
+        },
       });
       toast.success(tipo === 'RETIRO' ? 'Retiro registrado' : '¡Un pasito más! Aporte guardado');
       onListo();
@@ -105,7 +112,8 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
           autoFocus
         />
       </div>
-      {tipo === 'APORTE' && sugerido && (
+      {tipo === 'APORTE' && <AhorroPrevio marcado={previo} onChange={setPrevio} />}
+      {tipo === 'APORTE' && !previo && sugerido && (
         <button
           type="button"
           onClick={() => setEscrito(sugerido.monto)}
@@ -119,10 +127,12 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
           </span>
         </button>
       )}
-      <section className="space-y-2">
-        <h3 className="text-sm font-medium">¿Cuándo?</h3>
-        <SelectorFecha valor={fecha} onChange={setFecha} />
-      </section>
+      {!previo && (
+        <section className="space-y-2">
+          <h3 className="text-sm font-medium">¿Cuándo?</h3>
+          <SelectorFecha valor={fecha} onChange={setFecha} />
+        </section>
+      )}
       <div className="space-y-2">
         <Label htmlFor="aporte-nota">Nota (opcional)</Label>
         <Input
@@ -139,5 +149,31 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
         Guardar
       </Button>
     </form>
+  );
+}
+
+/** Casilla "Ya lo tenía ahorrado": también la usa el alta del objetivo. */
+export function AhorroPrevio({
+  marcado,
+  onChange,
+}: {
+  marcado: boolean;
+  onChange: (marcado: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-sm transition hover:bg-accent">
+      <input
+        type="checkbox"
+        checked={marcado}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+      />
+      <span>
+        <span className="block font-medium">Ya lo tenía ahorrado de antes</span>
+        <span className="block text-muted-foreground">
+          Suma al objetivo, pero no se descuenta de lo que te queda este mes.
+        </span>
+      </span>
+    </label>
   );
 }
