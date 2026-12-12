@@ -133,6 +133,8 @@ export const ObjetivoSchema = z.object({
   estado: EstadoObjetivoSchema,
   creadoEn: z.iso.datetime(),
   avance: AvanceSchema,
+  /** Aportes con fecha en el mes actual, sin el ahorro previo (los retiros restan). */
+  aportadoEsteMes: z.string(),
 });
 export type Objetivo = z.infer<typeof ObjetivoSchema>;
 

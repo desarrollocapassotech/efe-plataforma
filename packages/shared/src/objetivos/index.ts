@@ -153,3 +153,12 @@ export function aportePorPorcentaje(
   const monto = dividir(multiplicar(ingresosDelMes, porcentaje), 100).toDecimalPlaces(0);
   return esCero(monto) ? null : aString2Decimales(monto);
 }
+
+/**
+ * Qué parte de lo estimado para el mes ya se aportó, en % entero ("28"). Puede pasar de 100.
+ * null si no hay estimado o si todavía no se aportó nada (o se retiró).
+ */
+export function porcentajeAportado(aportado: ValorDinero, estimado: ValorDinero): string | null {
+  if (comparar(estimado, 0) <= 0 || comparar(aportado, 0) <= 0) return null;
+  return dividir(multiplicar(aportado, 100), estimado).toDecimalPlaces(0).toFixed(0);
+}

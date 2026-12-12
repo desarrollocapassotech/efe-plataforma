@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { aString2Decimales, esCero } from '@efe/shared/dinero';
-import { hoy } from '@efe/shared/fechas';
+import { hoy, periodoDe, rangoDePeriodo } from '@efe/shared/fechas';
 import { calcularAvance, inicioRitmo } from '@efe/shared/objetivos';
 import type {
   ActualizarAporte,
@@ -182,14 +182,15 @@ export class ObjetivosService {
   }
 
   /**
-   * Agrega el avance a cada objetivo con dos agregados en SQL (total de aportes y lo
-   * aportado en los últimos meses, por objetivo); el cálculo es el de @efe/shared.
+   * Agrega el avance a cada objetivo con tres agregados en SQL (total de aportes, lo aportado
+   * en los últimos meses y lo del mes actual, por objetivo); el cálculo es el de @efe/shared.
    */
   private async conAvance(objetivos: ObjetivoDb[]): Promise<Objetivo[]> {
     if (objetivos.length === 0) return [];
     const ids = objetivos.map((o) => o.id);
     const hoyAr = hoy();
-    const [totales, recientes] = await Promise.all([
+    const mes = rangoDePeriodo(periodoDe(hoyAr));
+    const [totales, recientes, delMes] = await Promise.all([
       this.prisma.aporteObjetivo.groupBy({
         by: ['objetivoId'],
         where: { objetivoId: { in: ids } },
@@ -201,6 +202,15 @@ export class ObjetivosService {
           objetivoId: { in: ids },
           fecha: { gte: fechaADb(inicioRitmo(hoyAr)), lte: fechaADb(hoyAr) },
           // El ahorro previo no es ritmo de ahorro: inflaría la estimación de fecha.
+          ahorroPrevio: false,
+        },
+        _sum: { monto: true },
+      }),
+      this.prisma.aporteObjetivo.groupBy({
+        by: ['objetivoId'],
+        where: {
+          objetivoId: { in: ids },
+          fecha: { gte: fechaADb(mes.desde), lte: fechaADb(mes.hasta) },
           ahorroPrevio: false,
         },
         _sum: { monto: true },
@@ -229,6 +239,7 @@ export class ObjetivosService {
           aporteMensualPlaneado,
           hoy: hoyAr,
         }),
+        aportadoEsteMes: dec(delMes.find((t) => t.objetivoId === o.id)?._sum.monto),
       };
     });
   }

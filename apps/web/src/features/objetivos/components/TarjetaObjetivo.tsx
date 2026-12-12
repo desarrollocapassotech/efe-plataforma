@@ -1,5 +1,6 @@
 import { comparar, formatearMoneda } from '@efe/shared/dinero';
 import { hoy } from '@efe/shared/fechas';
+import { porcentajeAportado } from '@efe/shared/objetivos';
 import type { Objetivo } from '@efe/shared/schemas';
 import { CheckCircle2, Circle, Clock, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,6 +23,17 @@ export function textoEstimacion(o: Objetivo): string | null {
   return a.sinEmpezar
     ? `Si ahorrás ${formatearMoneda(a.ritmoMensual, o.moneda, { decimales: 0 })} por mes, llegás en ${mes}.`
     : `A este ritmo llegás en ${mes}.`;
+}
+
+/**
+ * Lo del mes en la tarjeta: cuánto toca aportar, o, si ya se aportó algo este mes (sin contar
+ * el ahorro previo), qué parte de lo estimado se puso.
+ */
+function textoDelMes(aportado: string, estimado: string, moneda: Objetivo['moneda']): string {
+  const pct = porcentajeAportado(aportado, estimado);
+  return pct === null
+    ? `Este mes te toca ${formatearMoneda(estimado, moneda, { decimales: 0 })}`
+    : `Este mes aportaste el ${pct} % de lo estimado`;
 }
 
 /** Llegó al 100 % de su meta (sin meta, nunca: se da por terminado). */
@@ -130,7 +142,7 @@ export function TarjetaObjetivo({
             {o.estado !== 'ACTIVO'
               ? ''
               : sugerido
-                ? `Este mes te toca ${formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}`
+                ? textoDelMes(o.aportadoEsteMes, sugerido.monto, o.moneda)
                 : a.aporteMensualSugerido
                   ? `Aportá ${formatearMoneda(a.aporteMensualSugerido, o.moneda, { decimales: 0 })} por mes${
                       o.fechaObjetivo

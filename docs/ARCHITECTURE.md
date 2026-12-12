@@ -819,7 +819,7 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/tarjetas/compromisos` | `?meses=12` → total comprometido por período y tarjeta |
 | GET/POST | `/tarjetas/pagos` | Pagos de resumen (`?tarjetaId&periodo`) |
 | DELETE | `/tarjetas/pagos/:id` | |
-| GET/POST | `/objetivos` | Con acumulado, avance y aporte sugerido. El POST acepta `ahorroInicial` (se guarda como aporte de ahorro previo) |
+| GET/POST | `/objetivos` | Con acumulado, avance, aporte sugerido y `aportadoEsteMes` (aportes del mes actual sin ahorro previo). El POST acepta `ahorroInicial` (se guarda como aporte de ahorro previo) |
 | GET | `/objetivos/:id` | Con el historial de aportes |
 | PATCH/DELETE | `/objetivos/:id` | |
 | POST | `/objetivos/:id/aportes` | `ahorroPrevio` opcional |

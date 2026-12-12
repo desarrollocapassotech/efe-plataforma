@@ -15,6 +15,7 @@ interface ObjetivoRes {
   estado: string;
   montoObjetivo: string;
   avance: { acumulado: string; porcentaje: string; faltante: string; enCamino: boolean };
+  aportadoEsteMes?: string;
   aportes?: { id: string; monto: string; fecha: string }[];
 }
 
@@ -212,6 +213,7 @@ describe('Objetivos (e2e)', () => {
         .expect(201)
     ).body as ObjetivoRes;
     expect(creado.avance.acumulado).toBe('400000.00');
+    expect(creado.aportadoEsteMes).toBe('0.00');
     const detalle = (await api(a).get(`/objetivos/${creado.id}`).expect(200)).body as ObjetivoRes;
     expect(detalle.aportes).toEqual([
       expect.objectContaining({ monto: '400000.00', fecha: hoyAr, ahorroPrevio: true }),
@@ -234,6 +236,11 @@ describe('Objetivos (e2e)', () => {
     ).body as { id: string; ahorroPrevio: boolean };
     expect(aporte.ahorroPrevio).toBe(false);
     expect(await puesto()).toBe(antes + 1000);
+    const enLista = async () =>
+      ((await api(a).get('/objetivos').expect(200)).body as ObjetivoRes[]).find(
+        (o) => o.id === creado.id,
+      )?.aportadoEsteMes;
+    expect(await enLista()).toBe('1000.00');
 
     const ruta = `/objetivos/${creado.id}/aportes/${aporte.id}`;
     await api(a).patch(ruta, {}).expect(400);
@@ -246,6 +253,7 @@ describe('Objetivos (e2e)', () => {
     };
     expect(marcado.ahorroPrevio).toBe(true);
     expect(await puesto()).toBe(antes);
+    expect(await enLista()).toBe('0.00');
     const conTodo = (await api(a).get(`/objetivos/${creado.id}`).expect(200)).body as ObjetivoRes;
     expect(conTodo.avance.acumulado).toBe('401000.00');
 

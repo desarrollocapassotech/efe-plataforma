@@ -4,6 +4,7 @@ import {
   calcularAvance,
   inicioRitmo,
   mesesHasta,
+  porcentajeAportado,
   resumirAportes,
 } from './index';
 
@@ -188,5 +189,19 @@ describe('aportePorPorcentaje', () => {
   it('sin ingresos en el mes no recomienda nada', () => {
     expect(aportePorPorcentaje('0', '10')).toBeNull();
     expect(aportePorPorcentaje('3', '2')).toBeNull();
+  });
+});
+
+describe('porcentajeAportado', () => {
+  it('redondea al entero lo aportado sobre lo estimado, y puede pasar de 100', () => {
+    expect(porcentajeAportado('110000.00', '390966.00')).toBe('28');
+    expect(porcentajeAportado('390966.00', '390966.00')).toBe('100');
+    expect(porcentajeAportado('500000.00', '390966.00')).toBe('128');
+    expect(porcentajeAportado('1000.00', '390966.00')).toBe('0');
+  });
+  it('null si no se aportó nada, se retiró o no hay estimado', () => {
+    expect(porcentajeAportado('0.00', '390966.00')).toBeNull();
+    expect(porcentajeAportado('-5000.00', '390966.00')).toBeNull();
+    expect(porcentajeAportado('1000.00', '0.00')).toBeNull();
   });
 });
