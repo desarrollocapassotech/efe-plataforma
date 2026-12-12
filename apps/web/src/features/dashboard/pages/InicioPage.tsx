@@ -53,7 +53,7 @@ export function InicioPage() {
   const delMes = monedas.find((m) => m.moneda === moneda);
 
   return (
-    <Pagina titulo={me?.nombre ? `Hola, ${me.nombre}` : 'Hola'}>
+    <Pagina titulo={me?.nombre ? `Hola, ${me.nombre}` : 'Hola'} marca>
       <MesNavigator periodo={periodo} onChange={setPeriodo} />
 
       {!listo ? (

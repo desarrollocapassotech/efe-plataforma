@@ -54,6 +54,8 @@ interface PaginaProps {
   volverA?: string;
   /** Acción secundaria a la derecha del título. */
   accion?: ReactNode;
+  /** Marca "EC EFE CAPITAL" a la derecha del título en el celular (solo Inicio). */
+  marca?: boolean;
   children?: ReactNode;
 }
 
@@ -61,7 +63,7 @@ interface PaginaProps {
  * Encabezado + contenido de una página privada. En el celular el título queda fijo arriba
  * (con la flecha de volver y la acción a mano), como la barra de una app.
  */
-export function Pagina({ titulo, volverA, accion, children }: PaginaProps) {
+export function Pagina({ titulo, volverA, accion, marca, children }: PaginaProps) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8">
       <div className="sticky top-0 z-20 -mx-4 bg-background px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:static lg:mx-0 lg:p-0">
@@ -78,17 +80,19 @@ export function Pagina({ titulo, volverA, accion, children }: PaginaProps) {
           <h1 className="line-clamp-2 min-w-0 flex-1 break-words text-xl font-semibold leading-tight lg:text-2xl">
             {titulo}
           </h1>
-          {/* Marca sutil en el celular, en la misma línea que el título para no gastar una fila
-              (en desktop el logo está en la barra lateral). */}
-          <div
-            className="flex shrink-0 items-center gap-1.5 text-muted-foreground opacity-70 lg:hidden"
-            aria-hidden
-          >
-            <LogoEfe className="h-3 w-auto" />
-            <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em]">
-              EFE Capital
-            </span>
-          </div>
+          {/* Marca sutil en el celular, solo en Inicio y en la misma línea que el saludo (en
+              desktop el logo está en la barra lateral). */}
+          {marca && (
+            <div
+              className="flex shrink-0 items-center gap-1.5 text-muted-foreground opacity-70 lg:hidden"
+              aria-hidden
+            >
+              <LogoEfe className="h-3 w-auto" />
+              <span className="font-display text-[10px] font-semibold uppercase tracking-[0.2em]">
+                EFE Capital
+              </span>
+            </div>
+          )}
           {accion}
         </div>
       </div>
