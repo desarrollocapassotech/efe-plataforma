@@ -669,3 +669,10 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Desde la edición del cliente**: tarjeta "Eliminar cliente" al pie de `ClientForm`. Abre una confirmación (`EliminarClienteDialog`) que lista lo que se borra (datos, notas, suscripción, mensajes, documentos compartidos solo con ese cliente), avisa que no se puede volver atrás y pide escribir `ELIMINAR`. Deshabilitar sigue siendo la opción normal.
 - **Qué borra** (`eliminarCliente` en el store, Firestore): sus mensajes, los documentos compartidos solo con ese cliente (y su archivo en Storage); de los compartidos con otros lo saca de la lista. El doc del cliente se borra al final. **Las facturas no se tocan** (son comprobantes fiscales en Faktia/ARCA).
 - Sin cambios en la API ni en el esquema de la base: los clientes del admin siguen en Firestore hasta la Fase 11. Tests: `src/lib/clientes.test.ts` (primer test del admin).
+
+### Login con Google en el celular con el dominio propio (15/12/2026, pedido de Elías)
+
+- **Problema**: en `app.efecapital.com.ar`, el login con Google del celular (redirect) volvía a la pantalla de login. El `authDomain` era `efecapitaladmin.firebaseapp.com`, otro sitio, y Safari y Chrome nuevo bloquean ese almacenamiento como de terceros (el pendiente anotado en 1.6).
+- **Arreglo**: `src/lib/firebase.ts` usa como `authDomain` el propio `app.efecapital.com.ar` cuando la web se abre desde ahí (Firebase Hosting sirve `/__/auth/` en ese dominio; el service worker ya excluye `/__/`). En localhost y otros dominios sigue `VITE_FIREBASE_AUTH_DOMAIN`. CSP (report-only): `frame-src` suma `'self'`.
+- **Requisitos en consola**: URI de redirección `https://app.efecapital.com.ar/__/auth/handler` en el cliente OAuth web de Google Cloud, y el dominio en Firebase Auth → Dominios autorizados. La API necesita `https://app.efecapital.com.ar` en `CORS_ORIGINS` (Render).
+
