@@ -18,6 +18,7 @@ import { CONDICIONES_IVA } from '@/lib/faktia';
 import { PerfilBadge } from '@/components/PerfilBadge';
 import { CopyableText } from '@/components/CopyButton';
 import { useDataStore } from '@/stores/dataStore';
+import { useToast } from '@/hooks/use-toast';
 import { useShowPreviewModules } from '@/stores/previewStore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,6 +52,13 @@ const ClientDetail = () => {
 
   const showPreviewModules = useShowPreviewModules();
   const [newNote, setNewNote] = useState('');
+  const { toast } = useToast();
+  const avisarErrorNota = (error: unknown) =>
+    toast({
+      title: 'No se pudo guardar la nota',
+      description: error instanceof Error ? error.message : 'Probá de nuevo en un rato.',
+      variant: 'destructive',
+    });
   const [editingNoteIndex, setEditingNoteIndex] = useState<number | null>(null);
   const [editingNoteText, setEditingNoteText] = useState('');
 
@@ -95,6 +103,7 @@ const ClientDetail = () => {
       setNewNote('');
     } catch (error) {
       console.error('Error al actualizar las notas', error);
+      avisarErrorNota(error);
     }
   };
 
@@ -132,6 +141,7 @@ const ClientDetail = () => {
       setEditingNoteText('');
     } catch (error) {
       console.error('Error al guardar la nota', error);
+      avisarErrorNota(error);
     }
   };
 

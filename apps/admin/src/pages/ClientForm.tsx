@@ -34,6 +34,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+
+const fechaNota = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : format(d, 'dd/MM/yyyy HH:mm', { locale: es });
+};
 
 type FormState = {
   firstName: string;
@@ -55,6 +62,14 @@ export const ClientForm = () => {
   const isEditing = id && id !== 'new';
   const existingClient = isEditing ? clients.find((c) => c.id === id) : null;
   const [eliminarAbierto, setEliminarAbierto] = useState(false);
+  // Las notas ya guardadas se muestran arriba del campo, que solo agrega una nota nueva
+  const notasGuardadas = useMemo(
+    () =>
+      [...(existingClient?.notes ?? [])].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+      ),
+    [existingClient?.notes],
+  );
 
   const [formData, setFormData] = useState<FormState>({
     firstName: existingClient?.firstName ?? '',
@@ -284,9 +299,10 @@ export const ClientForm = () => {
       }
       navigate('/clients');
     } catch (error) {
+      console.error('Error al guardar el cliente', error);
       toast({
-        title: 'Error',
-        description: 'Ocurrió un error al guardar el cliente',
+        title: 'No se pudo guardar el cliente',
+        description: error instanceof Error ? error.message : 'Probá de nuevo en un rato.',
         variant: 'destructive',
       });
     }
@@ -501,15 +517,32 @@ export const ClientForm = () => {
           <CardHeader>
             <CardTitle>Notas Internas</CardTitle>
           </CardHeader>
-          <CardContent>
-            <Label htmlFor="notes">Notas (opcional)</Label>
-            <Textarea
-              id="notes"
-              value={formData.notes}
-              onChange={(e) => handleChange('notes', e.target.value)}
-              placeholder="Notas adicionales sobre el cliente..."
-              rows={4}
-            />
+          <CardContent className="space-y-4">
+            {notasGuardadas.length > 0 && (
+              <ul className="space-y-2" aria-label="Notas guardadas">
+                {notasGuardadas.map((n, i) => (
+                  <li key={`${n.date}-${i}`} className="rounded-md border border-border p-3">
+                    <p className="text-xs font-medium text-primary">{fechaNota(n.date)}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm">{n.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="notes">
+                {notasGuardadas.length > 0 ? 'Agregar otra nota (opcional)' : 'Nota (opcional)'}
+              </Label>
+              <Textarea
+                id="notes"
+                value={formData.notes}
+                onChange={(e) => handleChange('notes', e.target.value)}
+                placeholder="Notas adicionales sobre el cliente..."
+                rows={4}
+              />
+              <p className="text-xs text-muted-foreground">
+                Se suma a las notas del cliente al {isEditing ? 'actualizar' : 'crear'}.
+              </p>
+            </div>
           </CardContent>
         </Card>
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
 import { Edit, MessageCircle, Search } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
+import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
@@ -24,6 +25,13 @@ export const Messages = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClientId, setSelectedClientId] = useState<string>('');
   const [newNote, setNewNote] = useState('');
+  const { toast } = useToast();
+  const avisarErrorNota = (error: unknown) =>
+    toast({
+      title: 'No se pudo guardar la nota',
+      description: error instanceof Error ? error.message : 'Probá de nuevo en un rato.',
+      variant: 'destructive',
+    });
   const [editingNote, setEditingNote] = useState<{ clientId: string; index: number } | null>(null);
   const [editingNoteText, setEditingNoteText] = useState('');
 
@@ -107,6 +115,7 @@ export const Messages = () => {
       setNewNote('');
     } catch (error) {
       console.error('Error al agregar la nota', error);
+      avisarErrorNota(error);
     }
   };
 
@@ -142,6 +151,7 @@ export const Messages = () => {
       setEditingNoteText('');
     } catch (error) {
       console.error('Error al guardar la nota', error);
+      avisarErrorNota(error);
     }
   };
 
