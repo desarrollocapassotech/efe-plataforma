@@ -1,0 +1,56 @@
+# Publicación MANUAL del admin en Firebase Hosting (sitio efecapitaladmin del proyecto
+# efecapitaladmin → https://efecapitaladmin.web.app). Hace lo mismo que `pnpm deploy:admin`,
+# pero desde GitHub: solo corre cuando alguien lo dispara (Actions → "Publicar admin" →
+# Run workflow). Un push a main NO publica nada: el deploy automático (deploy-admin.yml)
+# sigue apagado con DEPLOY_HABILITADO.
+#
+# Secrets del repo (Settings → Secrets and variables → Actions → Secrets), ver docs/DEPLOY.md:
+#   FIREBASE_SERVICE_ACCOUNT_HOSTING  el mismo que usa "Publicar web"
+#   VITE_SENTRY_DSN_ADMIN             opcional, VITE_SENTRY_DSN del .env de apps/admin
+# Las URLs de la API de EFE y de Faktia van fijas (son las de producción y públicas), igual
+# que en scripts/deploy-admin.mjs. La config de Firebase del admin está en el código.
+name: Publicar admin
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-admin
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    # Solo desde main: nunca se publica una rama a medio hacer.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar secrets
+        env:
+          CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
+        run: |
+          [ -n "$CUENTA" ] || { echo "::error::Falta el secret FIREBASE_SERVICE_ACCOUNT_HOSTING"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `@efe/admin...` = el admin y sus dependencias del monorepo (@efe/shared, @efe/config).
+      - name: Build
+        run: pnpm --filter "@efe/admin..." build
+        env:
+          VITE_API_URL: https://efe-api-jgch.onrender.com/api/v1
+          VITE_FAKTIA_API_URL: https://facturador-backend-i8dl.onrender.com/api
+          VITE_FAKTIA_APP_URL: https://facturador-frontend-s6oi.onrender.com
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN_ADMIN }}
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
+          projectId: efecapitaladmin
+          target: admin
+          channelId: live

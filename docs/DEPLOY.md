@@ -36,6 +36,8 @@ La URL de la API, el dominio de auth y el projectId van fijos en el workflow (so
 - `CORS_ORIGINS` de la API en Render tiene que incluir `https://efecapitaladmin.web.app` y `https://efecapitaladmin.firebaseapp.com`.
 - Faktia (facturas): integración creada en Faktia y `FIREBASE_FEDERACION` en su backend con el projectId `efecapitaladmin`, el id de la integración y los emails que operan (ver `FAKTIA/faktia-backend/docs/PRODUCCION.md` §7). Sin eso, Faktia responde 401.
 
+**Admin desde GitHub (manual, sin la PC):** workflow `publicar-admin.yml` ("Publicar admin"). Solo corre a mano (Actions → Publicar admin → Run workflow, rama `main`); un push no publica. Hace lo mismo que `pnpm deploy:admin`, con las mismas URLs de producción fijas. Usa el mismo secret `FIREBASE_SERVICE_ACCOUNT_HOSTING` que "Publicar web"; `VITE_SENTRY_DSN_ADMIN` es opcional (el `VITE_SENTRY_DSN` del `.env` de `apps/admin`, si está cargado).
+
 **Jobs programados:** `jobs.yml` corre con la variable `JOBS_HABILITADO=true` y los secrets `API_URL` (`https://efe-api-jgch.onrender.com`) y `API_JOBS_SECRET`. Los recordatorios push salen de ahí (21:00 y 10:00 ART) y usan la misma cuenta de servicio de Firebase que ya tiene la API (`FIREBASE_*`).
 
 Ver la sección del paso 8.3 en `docs/PROGRESS.md` (archivos `firebase.json`, `.firebaserc` y workflows).
