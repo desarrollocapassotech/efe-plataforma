@@ -47,6 +47,11 @@ describe('validarEnv', () => {
     expect(env.CORS_ORIGINS).toEqual(['https://a.com', 'https://b.com']);
   });
 
+  it('saca la barra final de los orígenes de CORS', () => {
+    const env = validarEnv({ ...BASE, CORS_ORIGINS: 'https://a.com/, https://b.com//' });
+    expect(env.CORS_ORIGINS).toEqual(['https://a.com', 'https://b.com']);
+  });
+
   it('fuera de tests exige la service account de Firebase', () => {
     expect(() => validarEnv({ ...DB })).toThrow(
       /FIREBASE_PROJECT_ID[\s\S]*FIREBASE_CLIENT_EMAIL[\s\S]*FIREBASE_PRIVATE_KEY/,

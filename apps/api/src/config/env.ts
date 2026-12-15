@@ -7,6 +7,12 @@ const listaSeparadaPorComas = z.string().transform((v) =>
     .filter(Boolean),
 );
 
+// Orígenes de CORS: el navegador manda el Origin sin barra final, así que se saca la que venga
+// cargada ("https://app.efecapital.com.ar/" no coincidía con nada).
+const listaDeOrigenes = listaSeparadaPorComas.transform((origenes) =>
+  origenes.map((o) => o.replace(/\/+$/, '')),
+);
+
 /**
  * Variables de entorno de la API (docs/ARCHITECTURE.md §10).
  * - Firebase: obligatoria salvo en tests (los e2e usan tokens de prueba, sin Firebase).
@@ -25,7 +31,7 @@ export const EnvSchema = z
     FIREBASE_CLIENT_EMAIL: z.email().optional(),
     FIREBASE_PRIVATE_KEY: z.string().min(1).optional(),
 
-    CORS_ORIGINS: listaSeparadaPorComas.default(['http://localhost:5173', 'http://localhost:5174']),
+    CORS_ORIGINS: listaDeOrigenes.default(['http://localhost:5173', 'http://localhost:5174']),
     JOBS_SECRET: z
       .string()
       .min(32, 'JOBS_SECRET tiene que tener al menos 32 caracteres')
