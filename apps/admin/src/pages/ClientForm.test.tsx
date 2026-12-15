@@ -25,7 +25,10 @@ const cliente: Client = {
   objectives: '<p>Ahorrar</p>',
   investmentHorizon: '5 años',
   brokers: ['IOL'],
-  notes: [{ text: 'Nota vieja', date: '2026-12-01T10:00:00.000Z' }],
+  notes: [
+    { text: 'Nota vieja', date: '2026-12-01T10:00:00.000Z' },
+    { text: 'Otra nota', date: '2026-12-05T10:00:00.000Z' },
+  ],
   lastContact: new Date(),
   createdAt: new Date(),
 };
@@ -102,6 +105,56 @@ describe('ClientForm · notas internas', () => {
     await enviar();
     expect(updateClient).toHaveBeenCalledTimes(1);
     const [, payload] = updateClient.mock.calls[0] as unknown as [string, Partial<Client>];
-    expect(payload.notes?.map((n) => n.text)).toEqual(['Nota vieja', 'Llamar el lunes']);
+    expect(payload.notes?.map((n) => n.text)).toEqual([
+      'Nota vieja',
+      'Otra nota',
+      'Llamar el lunes',
+    ]);
+  });
+
+  const boton = (nombre: string, n = 0) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('button')].filter(
+      (b) => b.getAttribute('aria-label') === nombre || b.textContent?.trim() === nombre,
+    )[n]!;
+  const click = async (b: HTMLButtonElement) => {
+    await act(async () => {
+      b.click();
+    });
+  };
+
+  it('edita una nota guardada en el momento, conservando su fecha', async () => {
+    montar();
+    // La más nueva va primero: "Otra nota"
+    await click(boton('Editar nota', 0));
+    const area = document.body.querySelector<HTMLTextAreaElement>(
+      '[aria-label="Texto de la nota"]',
+    )!;
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    act(() => {
+      setter.call(area, 'Otra nota corregida');
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await click(boton('Guardar nota'));
+    expect(updateClient).toHaveBeenCalledWith('c1', {
+      notes: [
+        { text: 'Nota vieja', date: '2026-12-01T10:00:00.000Z' },
+        { text: 'Otra nota corregida', date: '2026-12-05T10:00:00.000Z' },
+      ],
+    });
+  });
+
+  it('pide confirmación antes de borrar una nota', async () => {
+    montar();
+    // La segunda de la lista es la más vieja
+    await click(boton('Borrar nota', 1));
+    expect(updateClient).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('¿Borrar esta nota?');
+    const confirmar = [
+      ...document.body.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button'),
+    ].find((b) => b.textContent?.trim() === 'Borrar nota')!;
+    await click(confirmar);
+    expect(updateClient).toHaveBeenCalledWith('c1', {
+      notes: [{ text: 'Otra nota', date: '2026-12-05T10:00:00.000Z' }],
+    });
   });
 });

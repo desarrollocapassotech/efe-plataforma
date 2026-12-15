@@ -20,6 +20,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { Save, Trash2 } from 'lucide-react';
 import { RichTextEditor, textoPlano } from '@/components/RichTextEditor';
 import { EliminarClienteDialog } from '@/components/EliminarClienteDialog';
+import { NotasGuardadas } from '@/components/NotasGuardadas';
+import type { Note } from '@/types';
 import { useDataStore } from '@/stores/dataStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,13 +36,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
-
-const fechaNota = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : format(d, 'dd/MM/yyyy HH:mm', { locale: es });
-};
 
 type FormState = {
   firstName: string;
@@ -62,14 +57,9 @@ export const ClientForm = () => {
   const isEditing = id && id !== 'new';
   const existingClient = isEditing ? clients.find((c) => c.id === id) : null;
   const [eliminarAbierto, setEliminarAbierto] = useState(false);
-  // Las notas ya guardadas se muestran arriba del campo, que solo agrega una nota nueva
-  const notasGuardadas = useMemo(
-    () =>
-      [...(existingClient?.notes ?? [])].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      ),
-    [existingClient?.notes],
-  );
+  // Las notas ya guardadas se listan arriba del campo (que solo agrega una nueva) y se editan
+  // o borran en el momento, sin tocar el resto del formulario.
+  const notasGuardadas = existingClient?.notes ?? [];
 
   const [formData, setFormData] = useState<FormState>({
     firstName: existingClient?.firstName ?? '',
@@ -127,6 +117,21 @@ export const ClientForm = () => {
     setSuscripcionDraft(suscripcionDraftFrom(existingClient.suscripcion));
     setCargado(true);
   }, [existingClient, cargado]);
+
+  const guardarNotas = async (notas: Note[]) => {
+    if (!id) return;
+    try {
+      await updateClient(id, { notes: notas });
+    } catch (error) {
+      console.error('Error al guardar las notas', error);
+      toast({
+        title: 'No se pudo guardar la nota',
+        description: error instanceof Error ? error.message : 'Probá de nuevo en un rato.',
+        variant: 'destructive',
+      });
+      throw error;
+    }
+  };
 
   const handleBrokersChange = (next: string[]) => {
     setSelectedBrokers(next);
@@ -518,15 +523,8 @@ export const ClientForm = () => {
             <CardTitle>Notas Internas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {notasGuardadas.length > 0 && (
-              <ul className="space-y-2" aria-label="Notas guardadas">
-                {notasGuardadas.map((n, i) => (
-                  <li key={`${n.date}-${i}`} className="rounded-md border border-border p-3">
-                    <p className="text-xs font-medium text-primary">{fechaNota(n.date)}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm">{n.text}</p>
-                  </li>
-                ))}
-              </ul>
+            {existingClient && (
+              <NotasGuardadas notas={existingClient.notes ?? []} onGuardar={guardarNotas} />
             )}
             <div className="space-y-2">
               <Label htmlFor="notes">
