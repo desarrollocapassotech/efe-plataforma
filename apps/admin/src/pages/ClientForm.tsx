@@ -17,8 +17,9 @@ import {
 import { buildBrokerOptions } from '@/lib/brokers';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
-import { Save } from 'lucide-react';
+import { Save, Trash2 } from 'lucide-react';
 import { RichTextEditor, textoPlano } from '@/components/RichTextEditor';
+import { EliminarClienteDialog } from '@/components/EliminarClienteDialog';
 import { useDataStore } from '@/stores/dataStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -53,6 +54,7 @@ export const ClientForm = () => {
 
   const isEditing = id && id !== 'new';
   const existingClient = isEditing ? clients.find((c) => c.id === id) : null;
+  const [eliminarAbierto, setEliminarAbierto] = useState(false);
 
   const [formData, setFormData] = useState<FormState>({
     firstName: existingClient?.firstName ?? '',
@@ -522,6 +524,37 @@ export const ClientForm = () => {
           </Button>
         </div>
       </form>
+
+      {isEditing && existingClient && (
+        <>
+          <Card className="border-destructive/40">
+            <CardHeader>
+              <CardTitle>Eliminar cliente</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">
+                Borra el cliente y todo lo relacionado (mensajes, documentos propios, suscripción y
+                notas). No se puede volver atrás.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => setEliminarAbierto(true)}
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Eliminar cliente
+              </Button>
+            </CardContent>
+          </Card>
+          <EliminarClienteDialog
+            client={existingClient}
+            open={eliminarAbierto}
+            onOpenChange={setEliminarAbierto}
+            onEliminado={() => navigate('/clients', { replace: true })}
+          />
+        </>
+      )}
     </div>
   );
 };

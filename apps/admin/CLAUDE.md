@@ -50,12 +50,17 @@ Servicios de pago único (`servicios` en Firestore: `nombre`, `precio`): ABM en 
 
 Receptores en Faktia: clientes con `referenciaExterna` = id del cliente; brokers con `broker:<id>` (`faktia.asegurarReceptor`).
 
-## Clientes: baja lógica
+## Clientes: baja lógica y eliminación definitiva
 
-Los clientes **nunca se eliminan** de Firestore: se deshabilitan (`deshabilitadoEn` + `motivoDeshabilitacion` opcional) y conservan facturas, mensajes, documentos y actividades. Store: `deshabilitarCliente` / `habilitarCliente` (no existe `deleteClient`). Helper `clienteHabilitado` en `src/lib/clientes.ts`.
+Lo normal es **deshabilitar**: el cliente se marca (`deshabilitadoEn` + `motivoDeshabilitacion` opcional) y conserva facturas, mensajes, documentos y actividades. Store: `deshabilitarCliente` / `habilitarCliente`. Helper `clienteHabilitado` en `src/lib/clientes.ts`.
 - En Clientes, el último botón de Acciones es "Deshabilitar" (`UserX`, rojo) o "Volver a habilitar" (`UserCheck`) en `EstadoClienteDialog`. El listado muestra por defecto solo habilitados (filtro **Estado**); los deshabilitados llevan la marca "Deshabilitado" junto al nombre.
 - Al deshabilitar se ofrece dar de baja la suscripción con `hasta` = mes vencido (o el mes de alta si es posterior), `periodoBajaHoy`. Habilitar no reactiva la suscripción.
 - Se excluyen de "Nueva factura", asignación y precio de planes y la cartera del Dashboard. Los filtros de historial (Facturas) siguen mostrándolos. Toda pantalla nueva que ofrezca clientes para operar tiene que filtrar con `clienteHabilitado`.
+
+**Eliminación definitiva** (pedido de Elías, 15/12/2026): solo desde la edición del cliente (`ClientForm`, tarjeta "Eliminar cliente" al pie), con `EliminarClienteDialog`: detalla qué se borra, avisa que no se puede deshacer y pide escribir `ELIMINAR`. Store `eliminarCliente`:
+- Borra sus `messages`, los `documents` compartidos solo con él (`visibility: 'selected'`, con su archivo en Storage) y de los demás documentos lo saca de `clientIds` (`documentoSoloDe` / `impactoEliminacion` en `src/lib/clientes.ts`). El doc de `clients` se borra al final: si algo falla antes, el cliente sigue existiendo y se puede reintentar.
+- **Las facturas no se tocan**: son comprobantes fiscales en Faktia/ARCA. El receptor de Faktia queda con su `referenciaExterna` vieja; el listado de Facturas las muestra con el nombre de Faktia.
+- Cuando el admin pase a la API (Fase 11.3) hace falta un `DELETE /admin/asesoramiento/clientes/:id` equivalente (las relaciones de Postgres ya borran en cascada).
 
 ## Brokers
 

@@ -663,3 +663,9 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Admin, editar cliente entrando directo por URL**: el formulario quedaba vacío si los clientes llegaban después que la pantalla. Ahora se precarga una sola vez cuando aparece el cliente, igual que `BrokerForm`.
 - **Web**: al volver a la pestaña React Query actualiza los datos; si esa actualización fallaba (por ejemplo, la API despertando), la pantalla se cambiaba por el error aunque ya hubiera datos, y se cerraba el panel o la carga rápida que estaba abierta. Ahora el error de carga solo se muestra cuando no hay datos todavía (objetivos, categorías, tarjetas, resumen de tarjeta, cuotas, recurrentes, Inicio y carga rápida).
 - Revisados sin cambios: el resto de los formularios del admin (brokers, facturas, planes, servicios, indicadores, plan de usuario) y los paneles de la web guardan lo escrito en estado propio que no se reinicia al actualizar datos.
+
+### Admin: eliminar un cliente definitivamente (15/12/2026, pedido de Elías)
+
+- **Desde la edición del cliente**: tarjeta "Eliminar cliente" al pie de `ClientForm`. Abre una confirmación (`EliminarClienteDialog`) que lista lo que se borra (datos, notas, suscripción, mensajes, documentos compartidos solo con ese cliente), avisa que no se puede volver atrás y pide escribir `ELIMINAR`. Deshabilitar sigue siendo la opción normal.
+- **Qué borra** (`eliminarCliente` en el store, Firestore): sus mensajes, los documentos compartidos solo con ese cliente (y su archivo en Storage); de los compartidos con otros lo saca de la lista. El doc del cliente se borra al final. **Las facturas no se tocan** (son comprobantes fiscales en Faktia/ARCA).
+- Sin cambios en la API ni en el esquema de la base: los clientes del admin siguen en Firestore hasta la Fase 11. Tests: `src/lib/clientes.test.ts` (primer test del admin).

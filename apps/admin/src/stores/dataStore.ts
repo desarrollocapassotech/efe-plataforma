@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   addDoc,
+  arrayRemove,
   collection,
   deleteDoc,
   doc,
@@ -31,6 +32,7 @@ import {
 } from '@/types';
 import { notificationService } from '@/lib/notifications';
 import { conNuevoMonto, suscripcionDesdeDatos } from '@/lib/suscripciones';
+import { documentoSoloDe } from '@/lib/clientes';
 import {
   DEFAULT_BROKERS,
   brokersFromClientData,
@@ -153,6 +155,12 @@ interface DataStore {
   ) => Promise<void>;
   /** Vuelve a habilitar un cliente. La suscripción no se reactiva sola: se edita desde la columna Plan. */
   habilitarCliente: (id: string) => Promise<void>;
+  /**
+   * Eliminación definitiva: borra el cliente, sus mensajes y los documentos compartidos solo con él
+   * (con su archivo); de los compartidos con otros solo lo quita. No se puede deshacer.
+   * Las facturas quedan en Faktia. El doc del cliente se borra al final: si algo falla antes, sigue existiendo.
+   */
+  eliminarCliente: (id: string) => Promise<void>;
 
   addMessage: (message: Omit<Message, 'id'>) => Promise<void>;
   updateMessageStatus: (id: string, status: Message['status']) => Promise<void>;
@@ -716,6 +724,57 @@ export const useDataStore = create<DataStore>((set, get) => {
         description: 'Se volvió a habilitar el cliente',
         timestamp: new Date(),
       });
+    },
+
+    eliminarCliente: async (id) => {
+      const LOTE = 450; // límite de Firestore: 500 operaciones por batch
+
+      const mensajes = await getDocs(
+        query(collection(db, 'messages'), where('clientId', '==', id)),
+      );
+      for (let i = 0; i < mensajes.docs.length; i += LOTE) {
+        const batch = writeBatch(db);
+        mensajes.docs.slice(i, i + LOTE).forEach((m) => batch.delete(m.ref));
+        await batch.commit();
+      }
+
+      const documentos = await getDocs(
+        query(collection(db, 'documents'), where('clientIds', 'array-contains', id)),
+      );
+      const archivosABorrar: string[] = [];
+      for (let i = 0; i < documentos.docs.length; i += LOTE) {
+        const batch = writeBatch(db);
+        documentos.docs.slice(i, i + LOTE).forEach((d) => {
+          const data = d.data();
+          const clientIds = Array.isArray(data.clientIds) ? (data.clientIds as string[]) : [];
+          const visibility = data.visibility === 'all' ? 'all' : 'selected';
+          if (documentoSoloDe(id, { visibility, clientIds })) {
+            batch.delete(d.ref);
+            if (typeof data.storagePath === 'string') archivosABorrar.push(data.storagePath);
+          } else {
+            batch.update(d.ref, { clientIds: arrayRemove(id) });
+          }
+        });
+        await batch.commit();
+      }
+      // El archivo se borra después del doc: si falla, queda huérfano en Storage pero nadie lo ve
+      await Promise.all(
+        archivosABorrar.map((path) => deleteObject(ref(storage, path)).catch(() => undefined)),
+      );
+
+      await deleteDoc(doc(db, 'clients', id));
+
+      set((state) => ({
+        clients: state.clients.filter((c) => c.id !== id),
+        messages: state.messages.filter((m) => m.clientId !== id),
+        documents: state.documents
+          .filter((d) => !documentoSoloDe(id, d))
+          .map((d) =>
+            d.clientIds.includes(id) ? { ...d, clientIds: d.clientIds.filter((c) => c !== id) } : d,
+          ),
+        activities: state.activities.filter((a) => a.clientId !== id),
+        notifications: state.notifications.filter((n) => n.clientId !== id),
+      }));
     },
 
     addMessage: async (messageData) => {

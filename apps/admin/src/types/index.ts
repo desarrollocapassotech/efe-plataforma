@@ -17,8 +17,8 @@ export interface Client {
   lastContact: Date;
   createdAt: Date;
   /**
-   * Baja lógica: los clientes no se eliminan, se deshabilitan y conservan todos sus datos
-   * (facturas, mensajes, documentos, actividades). Sin valor = habilitado. Ver src/lib/clientes.ts
+   * Baja lógica: deshabilitado conserva todos sus datos (facturas, mensajes, documentos, actividades).
+   * Sin valor = habilitado. La eliminación definitiva es aparte (`eliminarCliente`). Ver src/lib/clientes.ts
    */
   deshabilitadoEn?: Date | null;
   motivoDeshabilitacion?: string;
