@@ -39,7 +39,7 @@ export function RecurrentesPage() {
     <Pagina titulo="Ingresos y egresos fijos" volverA="/mas">
       {recurrencias.isPending ? (
         <Cargando filas={5} />
-      ) : recurrencias.isError ? (
+      ) : recurrencias.isError && !recurrencias.data ? (
         <ErrorCarga
           mensaje={recurrencias.error.message}
           onReintentar={() => void recurrencias.refetch()}

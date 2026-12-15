@@ -70,7 +70,7 @@ export function InicioPage() {
             />
           )}
 
-          {resumen.isError ? (
+          {resumen.isError && !resumen.data ? (
             <ErrorCarga
               mensaje={resumen.error.message}
               onReintentar={() => void resumen.refetch()}

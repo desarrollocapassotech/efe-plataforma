@@ -102,7 +102,7 @@ export function CategoriasPage() {
 
       {categorias.isPending ? (
         <Cargando forma="iconos" />
-      ) : categorias.isError ? (
+      ) : categorias.isError && !categorias.data ? (
         <ErrorCarga
           mensaje={categorias.error.message}
           onReintentar={() => void categorias.refetch()}

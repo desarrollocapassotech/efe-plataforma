@@ -19,7 +19,7 @@ export function ObjetivosPage() {
     <Pagina titulo="Objetivos" volverA="/">
       {objetivos.isPending ? (
         <Cargando forma="tarjetas" />
-      ) : objetivos.isError ? (
+      ) : objetivos.isError && !objetivos.data ? (
         <ErrorCarga
           mensaje={objetivos.error.message}
           onReintentar={() => void objetivos.refetch()}

@@ -77,7 +77,7 @@ export function ResumenPage() {
     >
       {resumen.isPending ? (
         <Cargando forma="detalle" />
-      ) : resumen.isError ? (
+      ) : resumen.isError && !resumen.data ? (
         <ErrorCarga mensaje={resumen.error.message} onReintentar={() => void resumen.refetch()} />
       ) : !r ? null : (
         <div className={cn('efe-escalonado space-y-5', resumen.isPlaceholderData && 'opacity-60')}>

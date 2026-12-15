@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { BrokerPicker } from '@/components/BrokerPicker';
 import {
   FiscalFields,
@@ -17,17 +17,8 @@ import {
 import { buildBrokerOptions } from '@/lib/brokers';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
-import {
-  Save,
-  Bold,
-  Italic,
-  Underline,
-  List,
-  ListOrdered,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-} from 'lucide-react';
+import { Save } from 'lucide-react';
+import { RichTextEditor, textoPlano } from '@/components/RichTextEditor';
 import { useDataStore } from '@/stores/dataStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,214 +43,6 @@ type FormState = {
   objectives: string;
   investmentHorizon: string;
   notes: string;
-};
-
-// Componente RichTextEditor solo para objetivos
-const RichTextEditor = ({
-  value,
-  onChange,
-  placeholder,
-  error,
-  id,
-  onFieldBlur,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  error?: string;
-  id: string;
-  onFieldBlur?: () => void;
-}) => {
-  const editorRef = useRef<HTMLDivElement>(null);
-  const blurCallbackRef = useRef(onFieldBlur);
-
-  useEffect(() => {
-    blurCallbackRef.current = onFieldBlur;
-  }, [onFieldBlur]);
-
-  useEffect(() => {
-    if (editorRef.current) {
-      editorRef.current.contentEditable = 'true';
-      editorRef.current.style.minHeight = '120px';
-      editorRef.current.style.padding = '12px';
-      editorRef.current.style.outline = 'none';
-      editorRef.current.style.fontSize = '14px';
-      editorRef.current.style.lineHeight = '1.5';
-
-      if (value) {
-        editorRef.current.innerHTML = value;
-      } else {
-        editorRef.current.innerHTML = `<p style="color: #94a3b8; margin: 0;">${placeholder}</p>`;
-      }
-
-      editorRef.current.addEventListener('focus', handleFocus);
-      editorRef.current.addEventListener('blur', handleEditorBlur);
-      editorRef.current.addEventListener('input', handleInput);
-    }
-
-    return () => {
-      if (editorRef.current) {
-        editorRef.current.removeEventListener('focus', handleFocus);
-        editorRef.current.removeEventListener('blur', handleEditorBlur);
-        editorRef.current.removeEventListener('input', handleInput);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (editorRef.current && value !== undefined) {
-      const currentContent = editorRef.current.innerHTML;
-      if (value && value !== currentContent) {
-        editorRef.current.innerHTML = value;
-      } else if (!value && !editorRef.current.textContent?.trim()) {
-        editorRef.current.innerHTML = `<p style="color: #94a3b8; margin: 0;">${placeholder}</p>`;
-      }
-    }
-  }, [value, placeholder]);
-
-  const handleFocus = () => {
-    if (editorRef.current && !value) {
-      editorRef.current.innerHTML = '<p></p>';
-      const range = document.createRange();
-      const sel = window.getSelection();
-      if (editorRef.current.firstChild) {
-        range.setStart(editorRef.current.firstChild, 0);
-        range.collapse(true);
-        sel?.removeAllRanges();
-        sel?.addRange(range);
-      }
-    }
-  };
-
-  const handleEditorBlur = () => {
-    if (editorRef.current && !editorRef.current.textContent?.trim()) {
-      editorRef.current.innerHTML = `<p style="color: #94a3b8; margin: 0;">${placeholder}</p>`;
-      onChange('');
-    }
-    blurCallbackRef.current?.();
-  };
-
-  const handleInput = () => {
-    if (editorRef.current) {
-      const content = editorRef.current.innerHTML;
-      const textContent = editorRef.current.textContent || '';
-
-      if (textContent.trim()) {
-        onChange(content);
-      } else {
-        onChange('');
-      }
-    }
-  };
-
-  const executeCommand = (command: string, value: string | null = null) => {
-    document.execCommand(command, false, value || undefined);
-    editorRef.current?.focus();
-  };
-
-  const isCommandActive = (command: string) => {
-    return document.queryCommandState(command);
-  };
-
-  const ToolbarButton = ({
-    command,
-    icon: Icon,
-    title,
-    value: commandValue = null,
-  }: {
-    command: string;
-    icon: React.ComponentType<{ className?: string }>;
-    title: string;
-    value?: string | null;
-  }) => {
-    const isActive = isCommandActive(command);
-
-    return (
-      <Button
-        type="button"
-        variant={isActive ? 'default' : 'outline'}
-        size="sm"
-        onClick={() => executeCommand(command, commandValue)}
-        title={title}
-        className="h-8 w-8 p-0"
-      >
-        <Icon className="h-4 w-4" />
-      </Button>
-    );
-  };
-
-  const insertList = (ordered = false) => {
-    const command = ordered ? 'insertOrderedList' : 'insertUnorderedList';
-    executeCommand(command);
-  };
-
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-1 p-2 border border-input rounded-t-md bg-muted">
-        <ToolbarButton command="bold" icon={Bold} title="Negrita (Ctrl+B)" />
-        <ToolbarButton command="italic" icon={Italic} title="Cursiva (Ctrl+I)" />
-        <ToolbarButton command="underline" icon={Underline} title="Subrayado (Ctrl+U)" />
-
-        <div className="w-px h-6 bg-border mx-1" />
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => insertList(false)}
-          title="Lista con viñetas"
-          className="h-8 w-8 p-0"
-        >
-          <List className="h-4 w-4" />
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => insertList(true)}
-          title="Lista numerada"
-          className="h-8 w-8 p-0"
-        >
-          <ListOrdered className="h-4 w-4" />
-        </Button>
-
-        <div className="w-px h-6 bg-border mx-1" />
-
-        <ToolbarButton command="justifyLeft" icon={AlignLeft} title="Alinear a la izquierda" />
-        <ToolbarButton command="justifyCenter" icon={AlignCenter} title="Centrar" />
-        <ToolbarButton command="justifyRight" icon={AlignRight} title="Alinear a la derecha" />
-
-        <div className="w-px h-6 bg-border mx-1" />
-
-        <select
-          onChange={(e) => executeCommand('fontSize', e.target.value)}
-          className="h-8 text-sm border border-input rounded px-2 bg-background"
-          title="Tamaño de fuente"
-        >
-          <option value="2">Pequeño</option>
-          <option value="3">Normal</option>
-          <option value="4">Grande</option>
-          <option value="5">Muy Grande</option>
-        </select>
-      </div>
-
-      <div
-        ref={editorRef}
-        id={id}
-        className={`border border-t-0 rounded-b-md focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring ${
-          error ? 'border-destructive' : 'border-input'
-        }`}
-        style={{
-          minHeight: '120px',
-          maxHeight: '300px',
-          overflowY: 'auto',
-        }}
-      />
-
-      {error && <p className="text-sm text-destructive mt-1">{error}</p>}
-    </div>
-  );
 };
 
 export const ClientForm = () => {
@@ -306,6 +89,28 @@ export const ClientForm = () => {
   );
   const [suscripcionError, setSuscripcionError] = useState('');
 
+  // Si se entra directo a /clients/:id/edit, los clientes llegan después por el listener:
+  // se precarga el formulario una sola vez cuando aparece el registro (después no se pisa lo escrito).
+  const [cargado, setCargado] = useState(!isEditing || Boolean(existingClient));
+  useEffect(() => {
+    if (cargado || !existingClient) return;
+    setFormData((prev) => ({
+      ...prev,
+      firstName: existingClient.firstName ?? '',
+      lastName: existingClient.lastName ?? '',
+      email: existingClient.email ?? '',
+      phone: existingClient.phone ?? '',
+      investorProfile: (existingClient.investorProfile?.toLowerCase() ??
+        'moderado') as FormState['investorProfile'],
+      objectives: existingClient.objectives ?? '',
+      investmentHorizon: existingClient.investmentHorizon ?? '',
+    }));
+    setSelectedBrokers(existingClient.brokers ?? []);
+    setFiscalDraft(fiscalDraftFrom(existingClient.fiscal));
+    setSuscripcionDraft(suscripcionDraftFrom(existingClient.suscripcion));
+    setCargado(true);
+  }, [existingClient, cargado]);
+
   const handleBrokersChange = (next: string[]) => {
     setSelectedBrokers(next);
     if (next.length > 0) setBrokersError('');
@@ -341,13 +146,8 @@ export const ClientForm = () => {
           ? ''
           : 'Utiliza un formato válido (ej: +54 11 1234-5678)';
       }
-      case 'objectives': {
-        const plainText = value
-          .replace(/<[^>]*>/g, ' ')
-          .replace(/&nbsp;/g, ' ')
-          .trim();
-        return plainText ? '' : 'Los objetivos son requeridos';
-      }
+      case 'objectives':
+        return textoPlano(value) ? '' : 'Los objetivos son requeridos';
       case 'investmentHorizon':
         return value.trim() ? '' : 'El horizonte de inversión es requerido';
       default:

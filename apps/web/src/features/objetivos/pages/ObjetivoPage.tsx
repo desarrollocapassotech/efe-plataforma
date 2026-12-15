@@ -114,7 +114,7 @@ export function ObjetivoPage() {
     >
       {objetivo.isPending ? (
         <Cargando forma="detalle" />
-      ) : objetivo.isError || !o ? (
+      ) : !o ? (
         <ErrorCarga
           mensaje={objetivo.error?.message}
           onReintentar={() => void objetivo.refetch()}

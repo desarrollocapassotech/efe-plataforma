@@ -43,7 +43,7 @@ export function TarjetasPage() {
     >
       {tarjetas.isPending ? (
         <Cargando forma="tarjetas" />
-      ) : tarjetas.isError ? (
+      ) : tarjetas.isError && !tarjetas.data ? (
         <ErrorCarga mensaje={tarjetas.error.message} onReintentar={() => void tarjetas.refetch()} />
       ) : activas.length === 0 && archivadas.length === 0 ? (
         <Vacio

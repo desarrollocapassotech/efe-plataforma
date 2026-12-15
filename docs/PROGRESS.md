@@ -656,3 +656,10 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Jobs** `recordatorio-gastos` (00:00 UTC) y `recordatorios-matutinos` (13:00 UTC) en `jobs.yml`. Tests: e2e `recordatorios.e2e-spec.ts` (reglas de cada aviso, tokens inválidos, aislamiento) y `inicioDelDia` en `@efe/shared/fechas`.
 - **Para activarlo**: secrets `VITE_FIREBASE_MESSAGING_SENDER_ID` y `VITE_FIREBASE_VAPID_KEY` (ver `docs/DEPLOY.md`) y volver a publicar la web.
 
+
+### Formularios que no pierden lo escrito al cambiar de pestaña (15/12/2026, pedido de Elías)
+
+- **Admin, "Objetivos de Inversión" del cliente**: el editor de texto con formato registraba sus eventos una sola vez y se quedaba con el valor del primer render. Al volver a la pestaña el navegador le devuelve el foco, y ese `focus` reemplazaba el contenido por un párrafo vacío (pasaba también al usar la barra de formato). Ahora es `components/RichTextEditor.tsx`: eventos de React, placeholder por CSS (`data-placeholder`) y el valor externo solo se vuelca al DOM cuando cambia desde afuera. Tests en `RichTextEditor.test.tsx`.
+- **Admin, editar cliente entrando directo por URL**: el formulario quedaba vacío si los clientes llegaban después que la pantalla. Ahora se precarga una sola vez cuando aparece el cliente, igual que `BrokerForm`.
+- **Web**: al volver a la pestaña React Query actualiza los datos; si esa actualización fallaba (por ejemplo, la API despertando), la pantalla se cambiaba por el error aunque ya hubiera datos, y se cerraba el panel o la carga rápida que estaba abierta. Ahora el error de carga solo se muestra cuando no hay datos todavía (objetivos, categorías, tarjetas, resumen de tarjeta, cuotas, recurrentes, Inicio y carga rápida).
+- Revisados sin cambios: el resto de los formularios del admin (brokers, facturas, planes, servicios, indicadores, plan de usuario) y los paneles de la web guardan lo escrito en estado propio que no se reinicia al actualizar datos.

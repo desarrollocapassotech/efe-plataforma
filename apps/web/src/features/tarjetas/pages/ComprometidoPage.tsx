@@ -41,7 +41,7 @@ export function ComprometidoPage() {
     <Pagina titulo="Próximas cuotas" volverA="/tarjetas">
       {compromisos.isPending ? (
         <Cargando forma="grafico" />
-      ) : compromisos.isError ? (
+      ) : compromisos.isError && !compromisos.data ? (
         <ErrorCarga
           mensaje={compromisos.error.message}
           onReintentar={() => void compromisos.refetch()}
