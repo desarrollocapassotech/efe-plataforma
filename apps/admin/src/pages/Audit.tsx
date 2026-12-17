@@ -48,6 +48,9 @@ import { apiEfe, query } from '@/lib/api-efe';
 const ACCIONES: Record<string, string> = {
   'admin.cambiar_plan': 'Cambio de plan',
   'admin.corregir_indicador': 'Corrección de indicador',
+  'admin.vincular_cliente': 'Cliente vinculado',
+  'admin.eliminar_cliente': 'Cliente eliminado',
+  'migracion.admin': 'Migración del admin',
 };
 const nombreAccion = (a: string) => ACCIONES[a] ?? a;
 

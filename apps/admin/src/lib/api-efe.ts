@@ -35,7 +35,7 @@ export function query(params: Query): string {
 
 export async function apiEfe<T>(
   ruta: string,
-  opciones: { method?: 'GET' | 'PATCH' | 'PUT' | 'POST'; body?: unknown } = {},
+  opciones: { method?: 'GET' | 'PATCH' | 'PUT' | 'POST' | 'DELETE'; body?: unknown } = {},
 ): Promise<T> {
   if (!apiEfeConfigurada) {
     throw new ApiEfeError(0, 'NO_CONFIGURADA', 'Falta configurar VITE_API_URL en el admin.');

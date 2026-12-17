@@ -73,8 +73,8 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 ## Fase 11 — Migrar el admin de Firestore a la API
 
 - [x] 11.1 Modelos y API de asesoramiento
-- [ ] 11.2 Script de migración Firestore → Postgres
-- [ ] 11.3 Admin contra la API
+- [x] 11.2 Script de migración Firestore → Postgres (falta correrlo con los datos reales)
+- [x] 11.3 Admin contra la API (falta publicarlo, después de migrar)
 
 ---
 
@@ -438,6 +438,14 @@ Bitácora de los pasos de `docs/PLAN.md`. Al terminar un paso: marcarlo, y anota
 - **Decisiones**: los clientes y brokers **nuevos** (creados desde la API) tienen `faktiaReferencia` = UUID / `broker:<uuid>` (los migrados del 11.2 conservan el id de Firestore, que es lo que Faktia ya conoce). Listados sin paginación (decenas de clientes). Borrar un plan deja a sus clientes con monto propio (`planId` → null).
 - e2e `asesoramiento.e2e-spec.ts` (9 tests): solo ADMIN, brokers, clientes con filtros, broker con clientes, asignar plan y precio a los tildados (el otro queda atrasado), suscripción inválida, deshabilitar/habilitar, vincular usuario (plan ASESORAMIENTO, auditoría, usuario ya vinculado) y servicios. Suite completa: 106 e2e verdes.
 - **Pendiente**: 11.2 (script Firestore → Postgres: necesita la service account de `efecapitaladmin` y probar contra datos reales; **crítico conservar `faktiaReferencia`**) y 11.3 (admin contra la API, con prueba de facturación contra Faktia de homologación). No se hicieron en esta sesión.
+
+### 11.2 Migración Firestore → Postgres y 11.3 Admin contra la API (17/12/2026)
+
+- **API**: `DELETE /admin/asesoramiento/clientes/:id` (borrado definitivo en cascada, auditado `admin.eliminar_cliente`; el admin ya lo tenía con Firestore desde el 15/12) y `DELETE :id/suscripcion`. Sin cambios de esquema: producción ya tenía las 9 migraciones y las tablas del asesoramiento vacías.
+- **Migración** (`pnpm --filter @efe/api migrar:admin`, `scripts/migracion-admin.ts` + `src/migracion-admin/`): lee `clients`, `brokers`, `planes` y `servicios` de Firestore `efecapitaladmin` (credenciales `FIREBASE_*` del `.env` de la API o `ADMIN_SERVICE_ACCOUNT`) y no lo modifica. **Ids de Postgres = ids de Firestore**, así `faktiaReferencia` = id (y `broker:<id>`) y mensajes y documentos siguen apuntando al cliente. Brokers: de `brokers[]` o del `broker` viejo, unificados por nombre (si hay repetidos gana el que tiene datos fiscales; se avisa porque Faktia puede tener el otro como receptor). Sin `--ejecutar` es un dry-run: imprime la base destino, cantidades, lo que se facturaría por el mes vencido y avisos (`--detalle` lista cada cliente). Con `--ejecutar` crea **solo lo que falta**, en una transacción, y deja `migracion.admin` en auditoría: se puede correr de nuevo sin duplicar ni pisar lo editado. Tests: 7 unit del plan y 2 e2e (escritura leída por la API, y re-ejecución). Probado con datos de mentira contra un Postgres local; **no se corrió contra Firestore real** (la sesión no tiene la credencial).
+- **Admin**: `src/lib/asesoramiento.ts` (API ↔ tipos del admin, con tests) y `dataStore` contra la API para clientes, brokers, planes y servicios (tests con la API simulada). Facturación, Dashboard y Facturas usan `faktiaReferencia` en vez del id. Mensajes y documentos siguen en Firestore. `addMessage` actualiza `ultimoContacto` por la API.
+- **Orden para salir**: 1) correr el dry-run contra producción y revisar los avisos; 2) `--ejecutar`; 3) mergear y publicar API y admin juntos (el admin nuevo con la base vacía mostraría cero clientes). Mientras tanto, lo que se cargue en el admin viejo después de migrar se trae corriendo la migración otra vez (solo crea lo que falta; **no** trae ediciones de clientes ya migrados).
+- **Pendiente**: probar la facturación mensual contra Faktia de homologación antes de publicar; sacar Firestore del admin cuando mensajes y documentos pasen a la API.
 
 ---
 

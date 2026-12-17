@@ -53,7 +53,6 @@ import {
   hoyISO,
   receptorDeBroker,
   receptorDeCliente,
-  referenciaBroker,
   reintentarFaktia,
   type FaktiaComprobante,
   type Receptor,
@@ -216,13 +215,13 @@ export const Billing = () => {
     () =>
       suscriptos
         .map((c) => ({
-          ref: c.id,
+          ref: c.faktiaReferencia,
           tipo: 'cliente' as const,
           nombre: `${c.firstName} ${c.lastName}`.trim(),
           detalle: planes.find((p) => p.id === c.suscripcion!.planId)?.nombre ?? 'Sin plan',
           receptor: receptorDeCliente(c),
           monto: montoEn(c.suscripcion!, periodo),
-          comprobante: facturasDelPeriodo.get(c.id),
+          comprobante: facturasDelPeriodo.get(c.faktiaReferencia),
           editarUrl: `/clients/${c.id}/edit`,
         }))
         .sort((a, b) => collator.compare(a.nombre, b.nombre)),
@@ -233,7 +232,7 @@ export const Billing = () => {
     () =>
       brokers
         .map((b) => {
-          const ref = referenciaBroker(b.id);
+          const ref = b.faktiaReferencia;
           const comprobante = facturasDelPeriodo.get(ref);
           const cargado = parsearMonto(montosBroker[ref] ?? '');
           return {

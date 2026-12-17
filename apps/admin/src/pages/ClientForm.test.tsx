@@ -17,6 +17,7 @@ const addClient = vi.fn(async () => {});
 
 const cliente: Client = {
   id: 'c1',
+  faktiaReferencia: 'c1',
   firstName: 'Ana',
   lastName: 'Pérez',
   email: 'ana@example.com',

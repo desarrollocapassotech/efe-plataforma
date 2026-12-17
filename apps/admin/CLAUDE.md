@@ -12,9 +12,10 @@ pnpm --filter @efe/admin lint
 
 ## Migración en curso
 
-- **Clientes, brokers, planes y servicios siguen en Firestore** (`src/stores/dataStore.ts`) hasta la Fase 11 del plan (`docs/PLAN.md`), cuando pasan a Postgres y el admin deja de usar Firestore.
+- **Clientes, brokers, planes y servicios van contra la API** (Postgres, Fase 11.3): `src/lib/asesoramiento.ts` traduce entre la API (`@efe/shared/schemas`: montos string, perfil en mayúsculas, notas `{texto, fecha}`) y los tipos del admin (`src/types`, montos number). `src/stores/dataStore.ts` sigue siendo la fachada de las pantallas: carga todo al entrar, al volver a la pestaña y después de cada cambio (ya no es tiempo real). Si la API falla, `Layout` muestra un aviso con "Reintentar" (sin eso la lista de clientes quedaría vacía como si no hubiera ninguno).
+- **Mensajes y documentos (módulos en vista previa) siguen en Firestore**, con el mismo id de cliente (los clientes migrados conservan el id del doc de Firestore). Por eso el admin todavía usa Firestore.
 - **Los módulos nuevos van contra la API** (`@efe/api`, `apps/api`), no contra Firestore: usuarios de la plataforma, métricas, auditoría e indicadores (Fase 6). Se autentican con el mismo ID token de Firebase (proyecto `efecapitaladmin`).
-- La facturación sigue igual: Faktia con el ID token de Firebase. **No tocar `referenciaExterna`** (id del doc del cliente en Firestore; `broker:<id>` para brokers): en la Fase 11 se conserva en `faktiaReferencia` para que Faktia no duplique receptores.
+- La facturación sigue igual: Faktia con el ID token de Firebase. **La `referenciaExterna` de Faktia es `faktiaReferencia`** del cliente o del broker, nunca su `id`: en los migrados coincide con el id de Firestore (`broker:<id>` en brokers), en los nuevos la genera la API. Usar siempre `receptorDeCliente` / `receptorDeBroker` o `faktiaReferencia`.
 - El deploy sigue saliendo del repo viejo `efecapital-portal-admin` hasta la Fase 8.
 - Código heredado: TypeScript sin modo estricto y algunas reglas de lint en aviso (ver `tsconfig.json` y `eslint.config.js`). Lo nuevo se escribe estricto igual.
 
@@ -27,7 +28,7 @@ La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`): un resum
 Las facturas se emiten con **Faktia** (proyecto en `../../../../FAKTIA` respecto de `apps/admin`, API pública `/api/v1`), que es la fuente de verdad: número, CAE y PDF salen de ahí. No se guardan facturas en Firestore.
 - Cliente HTTP en `src/lib/faktia.ts`. Sin API key en el navegador: cada llamada va con el ID token de Firebase del usuario y Faktia lo valida (federación, `FIREBASE_FEDERACION` en faktia-backend; ver `docs/PRODUCCION.md` allá).
 - Config: `VITE_FAKTIA_API_URL` (ver `.env.example`).
-- Cliente EFE ↔ cliente Faktia: se asocian por `referenciaExterna` = id del cliente en Firestore (`faktia.asegurarCliente`). Para facturar, el cliente necesita `fiscal` (documento + condición IVA), que se carga en el formulario de cliente.
+- Cliente EFE ↔ cliente Faktia: se asocian por `referenciaExterna` = `faktiaReferencia` del cliente (`faktia.asegurarCliente`). Para facturar, el cliente necesita `fiscal` (documento + condición IVA), que se carga en el formulario de cliente.
 - **Emitir siempre pide confirmación** (`AlertDialog` con receptor, total y aviso de que no se puede deshacer): en "Nueva factura", al emitir un borrador desde el listado y en Facturación mensual. Toda entrada nueva que emita en ARCA tiene que hacer lo mismo.
 - **Siempre factura C en pesos (ARS)**, sin IVA discriminado (alícuota 0). No hay selector de moneda. Se manda `tipo: 'FACTURA_C'` desde "Nueva factura" y desde Facturación mensual; no hay selector de tipo. Cada línea de "Nueva factura" tiene solo descripción e importe (cantidad 1, unidad Servicio).
 - Pantallas: `/invoices` (listado, emitir borradores, PDF) y `/invoices/new`. La futura **cuenta corriente** (pagos/saldos) va aparte y se apoya en estos comprobantes.
@@ -44,9 +45,9 @@ Suscripción del cliente (`client.suscripcion`, lógica en `src/lib/suscripcione
 - `desde` = mes de alta (se cobra completo), `hasta` = último mes facturado (baja), `planId` opcional.
 - `historial` de montos con vigencia `desde`. **Cada cliente tiene su propio monto** (los viejos pueden quedar atrasados respecto del plan). Un cambio rige desde el mes en curso, así la factura del mes anterior sale con el monto viejo. La opción "Es una corrección" reemplaza todo el historial.
 - Atajos para asignar plan: en Clientes, la columna **Plan** es un botón de ícono (`SuscripcionIcon` de `src/components/icons/`, flecha circular con signo pesos = pago periódico, el mismo ícono de Planes en todo el admin; `RefreshCw` queda solo para "Actualizar"; verde sutil `success` si tiene suscripción, punteado si no; plan y monto en el tooltip) que abre `SuscripcionDialog` (los mismos `SuscripcionFields` del formulario); en `/plans`, el botón "Asignar clientes" (`UserPlus`) asigna un plan a varios a la vez (`conPlan` en `suscripciones.ts`, `guardarSuscripciones` en el store). Los que no tienen suscripción se dan de alta en el mes en curso al precio del plan; a los que ya tienen, opcionalmente se les aplica el precio desde el mes en curso. Las bajas no se ofrecen.
-- Planes (`planes` en Firestore: `nombre`, `precio`) en `/plans`. "Actualizar precio" cambia el precio del plan y lo aplica solo a los clientes tildados: por defecto, los que pagaban el precio vigente; los atrasados quedan como están.
+- Planes (API `/admin/asesoramiento/planes`: `nombre`, `precio`) en `/plans`. "Actualizar precio" cambia el precio del plan y lo aplica solo a los clientes tildados: por defecto, los que pagaban el precio vigente; los atrasados quedan como están.
 
-Servicios de pago único (`servicios` en Firestore: `nombre`, `precio`): ABM en `/services` (`Services.tsx`, alta y edición en diálogo). No entran en la facturación mensual. Se eligen en "Nueva factura" con "Agregar servicio…", que completa la línea con el nombre y el precio. Cargados al 2026-11-12: plan mensual "Asesoramiento con seguimiento" $14.900; servicios "Tu primera inversión" $79.900, "Asesoramiento por única vez" $79.900 y "Diagnóstico inicial (asesoramiento con seguimiento)" $34.900.
+Servicios de pago único (API `/admin/asesoramiento/servicios`: `nombre`, `precio`): ABM en `/services` (`Services.tsx`, alta y edición en diálogo). No entran en la facturación mensual. Se eligen en "Nueva factura" con "Agregar servicio…", que completa la línea con el nombre y el precio. Cargados al 2026-11-12: plan mensual "Asesoramiento con seguimiento" $14.900; servicios "Tu primera inversión" $79.900, "Asesoramiento por única vez" $79.900 y "Diagnóstico inicial (asesoramiento con seguimiento)" $34.900.
 
 Receptores en Faktia: clientes con `referenciaExterna` = id del cliente; brokers con `broker:<id>` (`faktia.asegurarReceptor`).
 
@@ -58,20 +59,18 @@ Lo normal es **deshabilitar**: el cliente se marca (`deshabilitadoEn` + `motivoD
 - Se excluyen de "Nueva factura", asignación y precio de planes y la cartera del Dashboard. Los filtros de historial (Facturas) siguen mostrándolos. Toda pantalla nueva que ofrezca clientes para operar tiene que filtrar con `clienteHabilitado`.
 
 **Eliminación definitiva** (pedido de Elías, 15/12/2026): solo desde la edición del cliente (`ClientForm`, tarjeta "Eliminar cliente" al pie), con `EliminarClienteDialog`: detalla qué se borra, avisa que no se puede deshacer y pide escribir `ELIMINAR`. Store `eliminarCliente`:
-- Borra sus `messages`, los `documents` compartidos solo con él (`visibility: 'selected'`, con su archivo en Storage) y de los demás documentos lo saca de `clientIds` (`documentoSoloDe` / `impactoEliminacion` en `src/lib/clientes.ts`). El doc de `clients` se borra al final: si algo falla antes, el cliente sigue existiendo y se puede reintentar.
+- Borra sus `messages`, los `documents` compartidos solo con él (`visibility: 'selected'`, con su archivo en Storage) y de los demás documentos lo saca de `clientIds` (`documentoSoloDe` / `impactoEliminacion` en `src/lib/clientes.ts`). El cliente se borra al final en la API (`DELETE /admin/asesoramiento/clientes/:id`, en cascada y auditado como `admin.eliminar_cliente`) y después la copia vieja de `clients` en Firestore si existe: si algo falla antes, el cliente sigue existiendo y se puede reintentar.
 - **Las facturas no se tocan**: son comprobantes fiscales en Faktia/ARCA. El receptor de Faktia queda con su `referenciaExterna` vieja; el listado de Facturas las muestra con el nombre de Faktia.
-- Cuando el admin pase a la API (Fase 11.3) hace falta un `DELETE /admin/asesoramiento/clientes/:id` equivalente (las relaciones de Postgres ya borran en cascada).
 
 ## Brokers
 
-ABM en `/brokers` (`Brokers.tsx`, `BrokerForm.tsx`, `BrokerDetailSheet.tsx`). El broker tiene datos fiscales (`fiscal`) para facturarle. Si se renombra, el nombre se reemplaza también en los clientes que lo usan (batch). No se puede eliminar si algún cliente lo tiene asignado.
+ABM en `/brokers` (`Brokers.tsx`, `BrokerForm.tsx`, `BrokerDetailSheet.tsx`). El broker tiene datos fiscales (`fiscal`) para facturarle. Los clientes lo referencian por id, así que renombrarlo no toca a los clientes. No se puede eliminar si algún cliente lo tiene asignado.
 
 Un cliente puede tener varios brokers. Lógica en `src/lib/brokers.ts`.
 
-- Fuente de verdad: `brokers: string[]` en el doc del cliente, con nombres canónicos (`BMB`, `IOL`, `Balanz`, + los que se agreguen).
-- Se sigue escribiendo `broker: string` (nombres unidos por ", ") porque el portal de clientes todavía lee ese campo.
-- Datos viejos con texto libre ("BMB y IOL", "Invertir Online") se separan y mapean al leer; además el store reescribe una vez los docs que no tienen `brokers`.
-- Los brokers base se crean en la colección `brokers` si faltan. En el alta/edición (`BrokerPicker`) se eligen varios o se agrega uno nuevo, que se crea en la colección al guardar.
+- En la API el cliente tiene ids de brokers; el admin los muestra como `brokers: string[]` (nombres canónicos: `BMB`, `IOL`, `Balanz`, + los que se agreguen) y al guardar los traduce a ids, creando en la API los que falten.
+- Ya no se escribe el `broker: string` viejo en Firestore (lo leía el portal de clientes viejo). El texto libre de datos viejos ("BMB y IOL") lo normalizó la migración (`apps/api/src/migracion-admin`).
+- Los brokers base se crean en la API si faltan. En el alta/edición (`BrokerPicker`) se eligen varios o se agrega uno nuevo, que se crea al guardar.
 
 ## Módulos en desarrollo
 

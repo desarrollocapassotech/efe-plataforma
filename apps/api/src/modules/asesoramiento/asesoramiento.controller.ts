@@ -82,7 +82,7 @@ export class ClientesController {
     return this.clientes.actualizar(id, d);
   }
 
-  /** Baja lógica (los clientes nunca se borran). */
+  /** Baja lógica (lo normal; la eliminación definitiva es DELETE :id). */
   @Post(':id/deshabilitar')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: ClienteAsesoramientoDto })
@@ -107,6 +107,24 @@ export class ClientesController {
     @Body() d: SuscripcionClienteDto,
   ): Promise<ClienteAsesoramiento> {
     return this.clientes.guardarSuscripcion(id, d);
+  }
+
+  @Delete(':id/suscripcion')
+  @ApiOkResponse({ type: ClienteAsesoramientoDto })
+  quitarSuscripcion(@Param('id') id: string): Promise<ClienteAsesoramiento> {
+    return this.clientes.quitarSuscripcion(id);
+  }
+
+  /** Eliminación definitiva (lo normal es deshabilitar). Auditado. */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
+  eliminar(
+    @CurrentUser() actor: UsuarioActual,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ): Promise<void> {
+    return this.clientes.eliminar(actor.id, id, req.ip);
   }
 
   /** Vincula con un usuario de la plataforma (le pone plan ASESORAMIENTO). Auditado. */

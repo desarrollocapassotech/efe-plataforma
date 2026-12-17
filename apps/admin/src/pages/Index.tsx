@@ -16,12 +16,7 @@ import { useDataStore } from '@/stores/dataStore';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  faktiaConfigurado,
-  formatoMoneda,
-  referenciaBroker,
-  type FaktiaComprobante,
-} from '@/lib/faktia';
+import { faktiaConfigurado, formatoMoneda, type FaktiaComprobante } from '@/lib/faktia';
 import {
   etiquetaPeriodo,
   montoActual,
@@ -102,10 +97,10 @@ const Index = () => {
   const datosFaktia = faktiaConfigurado && !cargando && !error;
 
   // ── Facturación del mes vencido ──────────────────────────────────────────
-  const clientesFacturados = suscriptos.filter((c) => resuelta(facturas.get(c.id)));
-  const clientesPendientes = suscriptos.filter((c) => !resuelta(facturas.get(c.id)));
+  const clientesFacturados = suscriptos.filter((c) => resuelta(facturas.get(c.faktiaReferencia)));
+  const clientesPendientes = suscriptos.filter((c) => !resuelta(facturas.get(c.faktiaReferencia)));
   const totalFacturadoClientes = clientesFacturados.reduce(
-    (a, c) => a + netoDe(facturas.get(c.id)!),
+    (a, c) => a + netoDe(facturas.get(c.faktiaReferencia)!),
     0,
   );
   const totalPendienteClientes = clientesPendientes.reduce(
@@ -113,10 +108,10 @@ const Index = () => {
     0,
   );
 
-  const brokersFacturados = brokers.filter((b) => resuelta(facturas.get(referenciaBroker(b.id))));
-  const brokersPendientes = brokers.filter((b) => !resuelta(facturas.get(referenciaBroker(b.id))));
+  const brokersFacturados = brokers.filter((b) => resuelta(facturas.get(b.faktiaReferencia)));
+  const brokersPendientes = brokers.filter((b) => !resuelta(facturas.get(b.faktiaReferencia)));
   const totalComisiones = brokersFacturados.reduce(
-    (a, b) => a + netoDe(facturas.get(referenciaBroker(b.id))!),
+    (a, b) => a + netoDe(facturas.get(b.faktiaReferencia)!),
     0,
   );
 

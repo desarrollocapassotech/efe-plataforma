@@ -16,6 +16,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { apiAsesoramiento, brokerApi, camposClienteApi } from '@/lib/asesoramiento';
 import { db, storage } from '@/lib/firebase';
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
@@ -24,20 +25,16 @@ import {
   Client,
   Document,
   Message,
-  Note,
   Notification,
   Plan,
   Servicio,
   Suscripcion,
 } from '@/types';
 import { notificationService } from '@/lib/notifications';
-import { conNuevoMonto, suscripcionDesdeDatos } from '@/lib/suscripciones';
 import { documentoSoloDe } from '@/lib/clientes';
 import {
   DEFAULT_BROKERS,
-  brokersFromClientData,
   canonicalBrokerName,
-  formatBrokers,
   normalizeBrokerList,
   sameBroker,
 } from '@/lib/brokers';
@@ -58,30 +55,6 @@ const toDate = (value: unknown): Date => {
   return new Date();
 };
 
-const normalizeNotes = (value: unknown): Note[] => {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value
-    .filter((note) => note && typeof note === 'object')
-    .map((note) => {
-      const noteRecord = note as Partial<Note> & { date?: any };
-      const text = typeof noteRecord.text === 'string' ? noteRecord.text : '';
-      const dateValue =
-        noteRecord.date instanceof Timestamp
-          ? noteRecord.date.toDate().toISOString()
-          : typeof noteRecord.date === 'string'
-            ? noteRecord.date
-            : new Date().toISOString();
-
-      return {
-        text,
-        date: dateValue,
-      };
-    });
-};
-
 interface AddDocumentInput {
   name: string;
   description: string;
@@ -91,21 +64,16 @@ interface AddDocumentInput {
   file: File;
 }
 
-const collectionKeys = [
-  'clients',
-  'messages',
-  'brokers',
-  'documents',
-  'planes',
-  'servicios',
-] as const;
+/**
+ * Mensajes y documentos siguen en Firestore (tiempo real). Clientes, brokers, planes y servicios
+ * vienen de la API de la plataforma (Postgres, PLAN 11.3): se cargan al entrar, al volver a la
+ * pestaña y después de cada cambio.
+ */
+const collectionKeys = ['asesoramiento', 'messages', 'documents'] as const;
 type CollectionKey = (typeof collectionKeys)[number];
 
-/** Firestore no acepta `undefined`: se quitan esas claves. */
-const sinIndefinidos = <T extends Record<string, unknown>>(obj: T) =>
-  Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
-
-export type BrokerInput = Omit<Broker, 'id'>;
+export type BrokerInput = Omit<Broker, 'id' | 'faktiaReferencia'>;
+export type ClientInput = Omit<Client, 'id' | 'createdAt' | 'faktiaReferencia'>;
 
 interface DataStore {
   clients: Client[];
@@ -117,9 +85,13 @@ interface DataStore {
   activities: Activity[];
   notifications: Notification[];
   isLoading: boolean;
+  /** Error al leer clientes, brokers, planes o servicios de la API (null si cargó bien). */
+  errorAsesoramiento: string | null;
 
   startDataListeners: () => void;
   stopDataListeners: () => void;
+  /** Vuelve a leer clientes, brokers, planes y servicios de la API. */
+  recargarAsesoramiento: () => Promise<void>;
   ensureBrokerExists: (name: string) => Promise<void>;
 
   addBroker: (broker: BrokerInput) => Promise<void>;
@@ -134,7 +106,7 @@ interface DataStore {
   deletePlan: (id: string) => Promise<void>;
   /** Cambia el precio del plan y, a los clientes indicados, les aplica el nuevo monto desde el mes en curso. */
   actualizarPrecioPlan: (planId: string, precio: number, clientIds: string[]) => Promise<void>;
-  /** Guarda la suscripción de varios clientes en un solo batch (asignación masiva de plan). */
+  /** Guarda la suscripción de varios clientes (asignación masiva de plan). */
   guardarSuscripciones: (
     cambios: { clientId: string; suscripcion: Suscripcion }[],
   ) => Promise<void>;
@@ -143,7 +115,7 @@ interface DataStore {
   updateServicio: (id: string, servicio: Omit<Servicio, 'id'>) => Promise<void>;
   deleteServicio: (id: string) => Promise<void>;
 
-  addClient: (client: Omit<Client, 'id' | 'createdAt'>) => Promise<void>;
+  addClient: (client: ClientInput) => Promise<void>;
   updateClient: (id: string, updates: Partial<Client>) => Promise<void>;
   /**
    * Baja lógica (los clientes no se eliminan): marca `deshabilitadoEn` y, si se indica `suscripcionHasta`,
@@ -158,7 +130,7 @@ interface DataStore {
   /**
    * Eliminación definitiva: borra el cliente, sus mensajes y los documentos compartidos solo con él
    * (con su archivo); de los compartidos con otros solo lo quita. No se puede deshacer.
-   * Las facturas quedan en Faktia. El doc del cliente se borra al final: si algo falla antes, sigue existiendo.
+   * Las facturas quedan en Faktia. El cliente se borra al final: si algo falla antes, sigue existiendo.
    */
   eliminarCliente: (id: string) => Promise<void>;
 
@@ -177,22 +149,16 @@ interface DataStore {
 }
 
 export const useDataStore = create<DataStore>((set, get) => {
-  let clientsUnsubscribe: Unsubscribe | null = null;
   let messagesUnsubscribe: Unsubscribe | null = null;
-  let brokersUnsubscribe: Unsubscribe | null = null;
   let documentsUnsubscribe: Unsubscribe | null = null;
-  let planesUnsubscribe: Unsubscribe | null = null;
-  let serviciosUnsubscribe: Unsubscribe | null = null;
-  const migratedClientIds = new Set<string>();
+  let activo = false;
   let defaultBrokersEnsured = false;
+  let cargaEnCurso: Promise<void> | null = null;
 
   const collectionsLoaded: Record<CollectionKey, boolean> = {
-    clients: false,
+    asesoramiento: false,
     messages: false,
-    brokers: false,
     documents: false,
-    planes: false,
-    servicios: false,
   };
 
   const resetLoadingState = () => {
@@ -216,6 +182,90 @@ export const useDataStore = create<DataStore>((set, get) => {
     }
   };
 
+  /** Lee todo de la API. Si ya hay una lectura en curso, espera esa y lee de nuevo. */
+  const cargarAsesoramiento = async (): Promise<void> => {
+    if (cargaEnCurso) await cargaEnCurso.catch(() => undefined);
+    const carga = (async () => {
+      try {
+        const [clients, brokers, planes, servicios] = await Promise.all([
+          apiAsesoramiento.clientes(),
+          apiAsesoramiento.brokers(),
+          apiAsesoramiento.planes(),
+          apiAsesoramiento.servicios(),
+        ]);
+        if (!activo) return;
+        clients.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        planes.sort((a, b) => a.precio - b.precio);
+        set({ clients, brokers, planes, servicios, errorAsesoramiento: null });
+      } catch (error) {
+        console.error('No se pudieron leer clientes, brokers, planes y servicios', error);
+        if (activo) {
+          set({
+            errorAsesoramiento:
+              error instanceof Error ? error.message : 'No se pudieron leer los clientes.',
+          });
+        }
+        throw error;
+      } finally {
+        if (activo) markCollectionAsLoaded('asesoramiento');
+      }
+    })();
+    cargaEnCurso = carga;
+    try {
+      await carga;
+    } finally {
+      if (cargaEnCurso === carga) cargaEnCurso = null;
+    }
+  };
+
+  /** Después de un cambio: relee y no hace fallar la operación si la relectura falla. */
+  const refrescar = () => cargarAsesoramiento().catch(() => undefined);
+
+  const alVolverALaPestana = () => {
+    if (document.visibilityState === 'visible') void refrescar();
+  };
+
+  /** Los brokers base (BMB, IOL, Balanz) tienen que existir; se crean una sola vez si faltan. */
+  const asegurarBrokersBase = async () => {
+    if (defaultBrokersEnsured) return;
+    defaultBrokersEnsured = true;
+    const faltan = DEFAULT_BROKERS.filter(
+      (name) => !get().brokers.some((b) => sameBroker(b.name, name)),
+    );
+    if (faltan.length === 0) return;
+    await Promise.all(
+      faltan.map((name) =>
+        apiAsesoramiento.crearBroker(brokerApi({ name })).catch((error) => {
+          console.error('No se pudo crear el broker base', name, error);
+        }),
+      ),
+    );
+    await refrescar();
+  };
+
+  /** Ids de los brokers por nombre; crea en la API los que todavía no existen. */
+  const idsDeBrokers = async (nombres: string[]): Promise<string[]> => {
+    const lista = normalizeBrokerList(
+      nombres,
+      get().brokers.map((b) => b.name),
+    );
+    const ids: string[] = [];
+    let creados = false;
+    for (const nombre of lista) {
+      const existente = get().brokers.find((b) => sameBroker(b.name, nombre));
+      if (existente) {
+        ids.push(existente.id);
+        continue;
+      }
+      const nuevo = await apiAsesoramiento.crearBroker(brokerApi({ name: nombre }));
+      set((state) => ({ brokers: [...state.brokers, nuevo] }));
+      ids.push(nuevo.id);
+      creados = true;
+    }
+    if (creados) void refrescar();
+    return ids;
+  };
+
   return {
     clients: [],
     brokers: [],
@@ -226,78 +276,21 @@ export const useDataStore = create<DataStore>((set, get) => {
     activities: [],
     notifications: [],
     isLoading: false,
+    errorAsesoramiento: null,
 
     startDataListeners: () => {
-      const shouldResetLoading =
-        !clientsUnsubscribe ||
-        !messagesUnsubscribe ||
-        !brokersUnsubscribe ||
-        !documentsUnsubscribe ||
-        !planesUnsubscribe ||
-        !serviciosUnsubscribe;
+      const shouldResetLoading = !activo || !messagesUnsubscribe || !documentsUnsubscribe;
 
       if (shouldResetLoading) {
         resetLoadingState();
       }
 
-      if (!clientsUnsubscribe) {
-        const clientsQuery = query(collection(db, 'clients'), orderBy('createdAt', 'desc'));
-
-        clientsUnsubscribe = onSnapshot(clientsQuery, (snapshot) => {
-          const clients = snapshot.docs.map((docSnapshot) => {
-            const data = docSnapshot.data();
-            const createdAt = toDate(data.createdAt);
-            const lastContact = data.lastContact ? toDate(data.lastContact) : createdAt;
-
-            return {
-              id: docSnapshot.id,
-              firstName: data.firstName ?? '',
-              lastName: data.lastName ?? '',
-              email: data.email ?? '',
-              phone: data.phone ?? '',
-              investorProfile: data.investorProfile ?? 'Moderado',
-              objectives: data.objectives ?? '',
-              investmentHorizon: data.investmentHorizon ?? '',
-              brokers: brokersFromClientData(data),
-              fiscal:
-                data.fiscal && typeof data.fiscal === 'object'
-                  ? (data.fiscal as Client['fiscal'])
-                  : undefined,
-              suscripcion: suscripcionDesdeDatos(data.suscripcion),
-              notes: normalizeNotes(data.notes),
-              lastContact,
-              createdAt,
-              deshabilitadoEn: data.deshabilitadoEn ? toDate(data.deshabilitadoEn) : null,
-              motivoDeshabilitacion:
-                typeof data.motivoDeshabilitacion === 'string'
-                  ? data.motivoDeshabilitacion
-                  : undefined,
-            } satisfies Client;
-          });
-
-          set({ clients });
-          markCollectionAsLoaded('clients');
-
-          // Migración única: clientes con `broker` como texto libre ("BMB y IOL") y sin `brokers`
-          // se reescriben con la lista normalizada. Idempotente: solo toca docs sin `brokers`.
-          snapshot.docs.forEach((docSnapshot) => {
-            if (migratedClientIds.has(docSnapshot.id)) return;
-            const data = docSnapshot.data();
-            if (Array.isArray(data.brokers)) return;
-            migratedClientIds.add(docSnapshot.id);
-            const brokers = brokersFromClientData(data);
-            updateDoc(docSnapshot.ref, { brokers, broker: formatBrokers(brokers) }).catch(
-              (error) => {
-                migratedClientIds.delete(docSnapshot.id);
-                console.error(
-                  'No se pudo normalizar los brokers del cliente',
-                  docSnapshot.id,
-                  error,
-                );
-              },
-            );
-          });
-        });
+      if (!activo) {
+        activo = true;
+        document.addEventListener('visibilitychange', alVolverALaPestana);
+        cargarAsesoramiento()
+          .then(asegurarBrokersBase)
+          .catch(() => undefined);
       }
 
       if (!messagesUnsubscribe) {
@@ -328,42 +321,6 @@ export const useDataStore = create<DataStore>((set, get) => {
 
           set({ messages });
           markCollectionAsLoaded('messages');
-        });
-      }
-
-      if (!brokersUnsubscribe) {
-        const brokersQuery = query(collection(db, 'brokers'), orderBy('name', 'asc'));
-
-        brokersUnsubscribe = onSnapshot(brokersQuery, (snapshot) => {
-          const brokers = snapshot.docs.map((docSnapshot) => {
-            const data = docSnapshot.data();
-            return {
-              id: docSnapshot.id,
-              name: data.name ?? '',
-              email: data.email ?? undefined,
-              phone: data.phone ?? undefined,
-              notes: data.notes ?? undefined,
-              fiscal:
-                data.fiscal && typeof data.fiscal === 'object'
-                  ? (data.fiscal as Broker['fiscal'])
-                  : undefined,
-            } satisfies Broker;
-          });
-
-          set({ brokers });
-          markCollectionAsLoaded('brokers');
-
-          // Asegurar que existan los brokers base (BMB, IOL, Balanz)
-          if (!defaultBrokersEnsured) {
-            defaultBrokersEnsured = true;
-            DEFAULT_BROKERS.forEach((name) => {
-              get()
-                .ensureBrokerExists(name)
-                .catch((error) => {
-                  console.error('No se pudo crear el broker base', name, error);
-                });
-            });
-          }
         });
       }
 
@@ -398,76 +355,20 @@ export const useDataStore = create<DataStore>((set, get) => {
           markCollectionAsLoaded('documents');
         });
       }
-
-      if (!planesUnsubscribe) {
-        planesUnsubscribe = onSnapshot(
-          query(collection(db, 'planes'), orderBy('precio', 'asc')),
-          (snapshot) => {
-            const planes = snapshot.docs.map((docSnapshot) => {
-              const data = docSnapshot.data();
-              return {
-                id: docSnapshot.id,
-                nombre: data.nombre ?? '',
-                precio: typeof data.precio === 'number' ? data.precio : 0,
-              } satisfies Plan;
-            });
-            set({ planes });
-            markCollectionAsLoaded('planes');
-          },
-          (error) => {
-            console.error('No se pudieron leer los planes', error);
-            markCollectionAsLoaded('planes');
-          },
-        );
-      }
-
-      if (!serviciosUnsubscribe) {
-        serviciosUnsubscribe = onSnapshot(
-          query(collection(db, 'servicios'), orderBy('nombre', 'asc')),
-          (snapshot) => {
-            const servicios = snapshot.docs.map((docSnapshot) => {
-              const data = docSnapshot.data();
-              return {
-                id: docSnapshot.id,
-                nombre: data.nombre ?? '',
-                precio: typeof data.precio === 'number' ? data.precio : 0,
-              } satisfies Servicio;
-            });
-            set({ servicios });
-            markCollectionAsLoaded('servicios');
-          },
-          (error) => {
-            console.error('No se pudieron leer los servicios', error);
-            markCollectionAsLoaded('servicios');
-          },
-        );
-      }
     },
 
     stopDataListeners: () => {
-      if (clientsUnsubscribe) {
-        clientsUnsubscribe();
-        clientsUnsubscribe = null;
+      if (activo) {
+        activo = false;
+        document.removeEventListener('visibilitychange', alVolverALaPestana);
       }
       if (messagesUnsubscribe) {
         messagesUnsubscribe();
         messagesUnsubscribe = null;
       }
-      if (brokersUnsubscribe) {
-        brokersUnsubscribe();
-        brokersUnsubscribe = null;
-      }
       if (documentsUnsubscribe) {
         documentsUnsubscribe();
         documentsUnsubscribe = null;
-      }
-      if (planesUnsubscribe) {
-        planesUnsubscribe();
-        planesUnsubscribe = null;
-      }
-      if (serviciosUnsubscribe) {
-        serviciosUnsubscribe();
-        serviciosUnsubscribe = null;
       }
 
       set({
@@ -480,34 +381,14 @@ export const useDataStore = create<DataStore>((set, get) => {
         activities: [],
         notifications: [],
         isLoading: false,
+        errorAsesoramiento: null,
       });
     },
 
+    recargarAsesoramiento: () => cargarAsesoramiento(),
+
     ensureBrokerExists: async (name: string) => {
-      const trimmedName = canonicalBrokerName(
-        name,
-        get().brokers.map((b) => b.name),
-      );
-      if (!trimmedName) {
-        return;
-      }
-
-      const existing = get().brokers.find((broker) => sameBroker(broker.name, trimmedName));
-
-      if (existing) {
-        return;
-      }
-
-      const brokersRef = collection(db, 'brokers');
-      const snapshot = await getDocs(query(brokersRef, where('name', '==', trimmedName)));
-
-      if (!snapshot.empty) {
-        return;
-      }
-
-      await addDoc(brokersRef, {
-        name: trimmedName,
-      });
+      if (canonicalBrokerName(name)) await idsDeBrokers([name]);
     },
 
     addBroker: async (broker) => {
@@ -519,7 +400,8 @@ export const useDataStore = create<DataStore>((set, get) => {
       if (get().brokers.some((b) => sameBroker(b.name, name))) {
         throw new Error('Ya existe un broker con ese nombre');
       }
-      await addDoc(collection(db, 'brokers'), sinIndefinidos({ ...broker, name }));
+      await apiAsesoramiento.crearBroker(brokerApi({ ...broker, name }));
+      await refrescar();
     },
 
     updateBroker: async (id, broker) => {
@@ -530,27 +412,9 @@ export const useDataStore = create<DataStore>((set, get) => {
       if (get().brokers.some((b) => b.id !== id && sameBroker(b.name, name))) {
         throw new Error('Ya existe un broker con ese nombre');
       }
-
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'brokers', id), {
-        name,
-        email: broker.email ?? null,
-        phone: broker.phone ?? null,
-        notes: broker.notes ?? null,
-        fiscal: broker.fiscal ?? null,
-      });
-      // Los clientes guardan el nombre del broker: si cambió, se reemplaza en cada uno
-      if (name !== actual.name) {
-        get()
-          .clients.filter((c) => c.brokers.some((b) => sameBroker(b, actual.name)))
-          .forEach((c) => {
-            const brokers = normalizeBrokerList(
-              c.brokers.map((b) => (sameBroker(b, actual.name) ? name : b)),
-            );
-            batch.update(doc(db, 'clients', c.id), { brokers, broker: formatBrokers(brokers) });
-          });
-      }
-      await batch.commit();
+      // Los clientes apuntan al broker por id: un cambio de nombre se ve en todos al releer.
+      await apiAsesoramiento.actualizarBroker(id, brokerApi({ ...broker, name }));
+      await refrescar();
     },
 
     deleteBroker: async (id) => {
@@ -564,15 +428,18 @@ export const useDataStore = create<DataStore>((set, get) => {
           `Lo ${enUso === 1 ? 'usa 1 cliente' : `usan ${enUso} clientes`}: quitalo de sus fichas antes de eliminarlo`,
         );
       }
-      await deleteDoc(doc(db, 'brokers', id));
+      await apiAsesoramiento.borrarBroker(id);
+      await refrescar();
     },
 
     addPlan: async ({ nombre, precio }) => {
-      await addDoc(collection(db, 'planes'), { nombre: nombre.trim(), precio });
+      await apiAsesoramiento.crearPlan(nombre, precio);
+      await refrescar();
     },
 
     renamePlan: async (id, nombre) => {
-      await updateDoc(doc(db, 'planes', id), { nombre: nombre.trim() });
+      await apiAsesoramiento.renombrarPlan(id, nombre);
+      await refrescar();
     },
 
     deletePlan: async (id) => {
@@ -582,72 +449,75 @@ export const useDataStore = create<DataStore>((set, get) => {
           `Lo ${enUso === 1 ? 'tiene 1 cliente' : `tienen ${enUso} clientes`}: cambiales el plan antes de eliminarlo`,
         );
       }
-      await deleteDoc(doc(db, 'planes', id));
+      await apiAsesoramiento.borrarPlan(id);
+      await refrescar();
     },
 
     actualizarPrecioPlan: async (planId, precio, clientIds) => {
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'planes', planId), { precio });
-      get()
+      // La API cambia el precio y, a los clientes indicados, les aplica el nuevo monto desde el mes en curso.
+      const ids = get()
         .clients.filter((c) => clientIds.includes(c.id) && c.suscripcion)
-        .forEach((c) => {
-          batch.update(doc(db, 'clients', c.id), {
-            'suscripcion.historial': conNuevoMonto(c.suscripcion!.historial, precio),
-          });
-        });
-      await batch.commit();
+        .map((c) => c.id);
+      await apiAsesoramiento.actualizarPrecioPlan(planId, precio, ids);
+      await refrescar();
     },
 
     guardarSuscripciones: async (cambios) => {
-      const batch = writeBatch(db);
-      cambios.forEach(({ clientId, suscripcion }) =>
-        batch.update(doc(db, 'clients', clientId), { suscripcion }),
+      const resultados = await Promise.allSettled(
+        cambios.map(({ clientId, suscripcion }) =>
+          apiAsesoramiento.guardarSuscripcion(clientId, suscripcion),
+        ),
       );
-      await batch.commit();
+      await refrescar();
+      const fallidos = resultados.filter((r) => r.status === 'rejected').length;
+      if (fallidos > 0) {
+        throw new Error(
+          fallidos === cambios.length
+            ? 'No se pudo guardar ninguna suscripción'
+            : `No se pudieron guardar ${fallidos} de ${cambios.length} suscripciones`,
+        );
+      }
     },
 
     addServicio: async ({ nombre, precio }) => {
-      await addDoc(collection(db, 'servicios'), { nombre: nombre.trim(), precio });
+      await apiAsesoramiento.crearServicio(nombre, precio);
+      await refrescar();
     },
 
     updateServicio: async (id, { nombre, precio }) => {
-      await updateDoc(doc(db, 'servicios', id), { nombre: nombre.trim(), precio });
+      await apiAsesoramiento.actualizarServicio(id, nombre, precio);
+      await refrescar();
     },
 
     deleteServicio: async (id) => {
-      await deleteDoc(doc(db, 'servicios', id));
+      await apiAsesoramiento.borrarServicio(id);
+      await refrescar();
     },
 
     addClient: async (clientData) => {
-      const brokers = normalizeBrokerList(
-        clientData.brokers,
-        get().brokers.map((b) => b.name),
-      );
-      await Promise.all(brokers.map((name) => get().ensureBrokerExists(name)));
-
-      const notes = Array.isArray(clientData.notes) ? clientData.notes : [];
-
-      const docRef = await addDoc(collection(db, 'clients'), {
-        firstName: clientData.firstName,
-        lastName: clientData.lastName,
-        email: clientData.email,
-        phone: clientData.phone,
-        investorProfile: clientData.investorProfile,
-        objectives: clientData.objectives,
-        investmentHorizon: clientData.investmentHorizon,
-        brokers,
-        broker: formatBrokers(brokers), // compatibilidad con el portal de clientes
-        ...(clientData.fiscal ? { fiscal: clientData.fiscal } : {}),
-        ...(clientData.suscripcion ? { suscripcion: clientData.suscripcion } : {}),
-        notes,
-        lastContact: clientData.lastContact
-          ? Timestamp.fromDate(new Date(clientData.lastContact))
-          : serverTimestamp(),
-        createdAt: serverTimestamp(),
+      const brokerIds = await idsDeBrokers(clientData.brokers);
+      const {
+        nombre = '',
+        apellido = '',
+        ...campos
+      } = camposClienteApi({
+        ...clientData,
+        notes: Array.isArray(clientData.notes) ? clientData.notes : [],
+        lastContact: clientData.lastContact ?? new Date(),
       });
+      const creado = await apiAsesoramiento.crearCliente({
+        nombre,
+        apellido,
+        ...campos,
+        brokerIds,
+      });
+      if (clientData.suscripcion) {
+        await apiAsesoramiento.guardarSuscripcion(creado.id, clientData.suscripcion);
+      }
+      await refrescar();
 
       get().addActivity({
-        clientId: docRef.id,
+        clientId: creado.id,
         type: 'nota',
         title: 'Cliente creado',
         description: `Nuevo cliente: ${clientData.firstName} ${clientData.lastName}`,
@@ -656,53 +526,38 @@ export const useDataStore = create<DataStore>((set, get) => {
     },
 
     updateClient: async (id, updates) => {
-      const brokers = Array.isArray(updates.brokers)
-        ? normalizeBrokerList(
-            updates.brokers,
-            get().brokers.map((b) => b.name),
-          )
-        : null;
-      if (brokers) {
-        await Promise.all(brokers.map((name) => get().ensureBrokerExists(name)));
-      }
+      const brokerIds = Array.isArray(updates.brokers)
+        ? await idsDeBrokers(updates.brokers)
+        : undefined;
+      const campos = {
+        ...camposClienteApi(updates),
+        ...(brokerIds ? { brokerIds } : {}),
+      };
+      // El formulario manda siempre `suscripcion`: si no tenía ni tiene, no hay nada que quitar.
+      const actual = get().clients.find((c) => c.id === id);
+      const cambiaSuscripcion =
+        'suscripcion' in updates && Boolean(updates.suscripcion || actual?.suscripcion);
 
-      const clientRef = doc(db, 'clients', id);
-      const payload: Record<string, unknown> = {};
-
-      if (typeof updates.firstName === 'string') payload.firstName = updates.firstName;
-      if (typeof updates.lastName === 'string') payload.lastName = updates.lastName;
-      if (typeof updates.email === 'string') payload.email = updates.email;
-      if (typeof updates.phone === 'string') payload.phone = updates.phone;
-      if (typeof updates.investorProfile === 'string')
-        payload.investorProfile = updates.investorProfile;
-      if (typeof updates.objectives === 'string') payload.objectives = updates.objectives;
-      if (typeof updates.investmentHorizon === 'string')
-        payload.investmentHorizon = updates.investmentHorizon;
-      if (brokers) {
-        payload.brokers = brokers;
-        payload.broker = formatBrokers(brokers); // compatibilidad con el portal de clientes
-      }
-      if (Array.isArray(updates.notes)) payload.notes = updates.notes;
-      if ('fiscal' in updates) payload.fiscal = updates.fiscal ?? null;
-      if ('suscripcion' in updates) payload.suscripcion = updates.suscripcion ?? null;
-      if (updates.lastContact) {
-        payload.lastContact = Timestamp.fromDate(new Date(updates.lastContact));
-      }
-
-      if (Object.keys(payload).length === 0) {
+      if (Object.keys(campos).length === 0 && !cambiaSuscripcion) {
         return;
       }
-
-      await updateDoc(clientRef, payload);
+      if (Object.keys(campos).length > 0) {
+        await apiAsesoramiento.actualizarCliente(id, campos);
+      }
+      if (cambiaSuscripcion) {
+        await apiAsesoramiento.guardarSuscripcion(id, updates.suscripcion);
+      }
+      await refrescar();
     },
 
     deshabilitarCliente: async (id, { motivo, suscripcionHasta }) => {
-      const motivoLimpio = motivo?.trim() || null;
-      await updateDoc(doc(db, 'clients', id), {
-        deshabilitadoEn: serverTimestamp(),
-        motivoDeshabilitacion: motivoLimpio,
-        ...(suscripcionHasta ? { 'suscripcion.hasta': suscripcionHasta } : {}),
+      const motivoLimpio = motivo?.trim() || undefined;
+      // La API da de baja la suscripción con el mismo último mes que muestra el diálogo (periodoBajaHoy).
+      await apiAsesoramiento.deshabilitarCliente(id, {
+        motivo: motivoLimpio,
+        darDeBajaSuscripcion: Boolean(suscripcionHasta),
       });
+      await refrescar();
       get().addActivity({
         clientId: id,
         type: 'nota',
@@ -713,10 +568,8 @@ export const useDataStore = create<DataStore>((set, get) => {
     },
 
     habilitarCliente: async (id) => {
-      await updateDoc(doc(db, 'clients', id), {
-        deshabilitadoEn: null,
-        motivoDeshabilitacion: null,
-      });
+      await apiAsesoramiento.habilitarCliente(id);
+      await refrescar();
       get().addActivity({
         clientId: id,
         type: 'nota',
@@ -762,7 +615,9 @@ export const useDataStore = create<DataStore>((set, get) => {
         archivosABorrar.map((path) => deleteObject(ref(storage, path)).catch(() => undefined)),
       );
 
-      await deleteDoc(doc(db, 'clients', id));
+      await apiAsesoramiento.eliminarCliente(id);
+      // Copia vieja del cliente en Firestore (de antes de la migración): se borra si existe.
+      await deleteDoc(doc(db, 'clients', id)).catch(() => undefined);
 
       set((state) => ({
         clients: state.clients.filter((c) => c.id !== id),
@@ -789,8 +644,10 @@ export const useDataStore = create<DataStore>((set, get) => {
         read: false,
       });
 
-      const clientRef = doc(db, 'clients', messageData.clientId);
-      await updateDoc(clientRef, { lastContact: serverTimestamp() });
+      await apiAsesoramiento
+        .actualizarCliente(messageData.clientId, { ultimoContacto: new Date().toISOString() })
+        .then(refrescar)
+        .catch((error) => console.error('No se pudo actualizar el último contacto', error));
 
       get().addActivity({
         clientId: messageData.clientId,
