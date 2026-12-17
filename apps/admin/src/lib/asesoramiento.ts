@@ -21,7 +21,7 @@ import type {
 import { apiEfe, query } from '@/lib/api-efe';
 import type { Broker, Client, Note, Plan, Servicio, Suscripcion } from '@/types';
 
-const BASE = '/api/v1/admin/asesoramiento';
+const BASE = '/admin/asesoramiento';
 
 // ── API → admin ─────────────────────────────────────────────────────────────
 

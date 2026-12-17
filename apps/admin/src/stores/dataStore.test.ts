@@ -93,7 +93,7 @@ vi.mock('@/lib/api-efe', () => ({
   query: (p: Record<string, string>) => `?${new URLSearchParams(p)}`,
   apiEfe: vi.fn(async (ruta: string, o: { method?: string; body?: unknown } = {}) => {
     const method = o.method ?? 'GET';
-    llamadas.push({ ruta: ruta.replace('/api/v1/admin/asesoramiento', ''), method, body: o.body });
+    llamadas.push({ ruta: ruta.replace('/admin/asesoramiento', ''), method, body: o.body });
     if (method === 'GET' && ruta.includes('/clientes')) return [clienteApi('fs1')];
     if (method === 'GET' && ruta.endsWith('/brokers')) return brokers;
     if (method === 'GET') return [];
