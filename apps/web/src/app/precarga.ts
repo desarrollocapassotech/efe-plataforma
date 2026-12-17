@@ -1,15 +1,20 @@
+import { hoy, periodoDe } from '@efe/shared/fechas';
 import type { QueryClient } from '@tanstack/react-query';
+import { obtenerResumenMensual } from '@/features/dashboard/api';
 import { obtenerIndicadores } from '@/features/indicadores/api';
+import { listarObjetivos } from '@/features/objetivos/api';
 import { obtenerMe } from '@/features/perfil/api';
+import { listarTarjetas, obtenerCompromisos } from '@/features/tarjetas/api';
 import { guardarMe, leerMe } from '@/lib/me-guardado';
 
 /**
- * Pide /me apenas Firebase confirma la sesión, sin esperar a que baje el JavaScript de la
- * primera pantalla. La clave y la función son las mismas que usa el hook: cuando la
- * pantalla monta, el dato ya está (o ya viene en camino).
- * El Inicio está en construcción: cuando se rehaga, sumar acá la precarga de sus datos.
+ * Pide en paralelo, apenas Firebase confirma la sesión, todo lo que necesita la primera
+ * pantalla: /me y los datos del Inicio. Así no se espera a /me para recién después pedir
+ * el resto, ni a que baje el JavaScript del Inicio. Las claves y funciones son las mismas
+ * que usan los hooks: cuando la pantalla monta, los datos ya están (o ya vienen en camino).
  */
 export function precargarSesion(queryClient: QueryClient, uid: string): void {
+  const opciones = { staleTime: 30_000 };
   // La copia de la última visita entra como dato viejo (updatedAt 0): se muestra ya y la
   // precarga igual pide /me porque está vencida.
   const guardado = leerMe(uid);
@@ -23,13 +28,33 @@ export function precargarSesion(queryClient: QueryClient, uid: string): void {
       guardarMe(uid, me);
       return me;
     },
-    staleTime: 30_000,
+    ...opciones,
+  });
+  if (window.location.pathname !== '/') return;
+  const periodo = periodoDe(hoy());
+  void queryClient.prefetchQuery({
+    queryKey: ['resumen', 'mensual', periodo],
+    queryFn: () => obtenerResumenMensual(periodo),
+    ...opciones,
+  });
+  void queryClient.prefetchQuery({ queryKey: ['tarjetas'], queryFn: listarTarjetas, ...opciones });
+  // El Inicio del mes en curso pide los compromisos de 2 meses.
+  void queryClient.prefetchQuery({
+    queryKey: ['tarjetas', 'compromisos', 2],
+    queryFn: () => obtenerCompromisos(2),
+    ...opciones,
+  });
+  void queryClient.prefetchQuery({
+    queryKey: ['objetivos'],
+    queryFn: listarObjetivos,
+    ...opciones,
   });
 }
 
 /** Los indicadores son públicos: se piden al abrir la app, sin esperar a la sesión. */
 export function precargarPublico(queryClient: QueryClient): void {
-  if (window.location.pathname !== '/indicadores') return;
+  const ruta = window.location.pathname;
+  if (ruta !== '/' && ruta !== '/indicadores') return;
   void queryClient.prefetchQuery({
     queryKey: ['indicadores'],
     queryFn: obtenerIndicadores,

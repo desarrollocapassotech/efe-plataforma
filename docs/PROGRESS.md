@@ -690,11 +690,6 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Problema**: turbo corría a la vez `@efe/shared#build` (por el `^build` de api y web) y `@efe/shared#dev` (`tsup --watch`); los dos limpiaban `dist/` y en Windows borrar archivos abiertos por el otro fallaba con `EPERM: unlink`.
 - **Arreglo**: `turbo.json` hace que `@efe/shared#dev` espere a su propio `build`, y `tsup.config.ts` no limpia `dist/` en `--watch` (la API y Vite lo están leyendo).
 
-### Web: Inicio en construcción (17/12/2026, pedido de Elías)
-
-- El Inicio se va a rehacer completo. Por ahora `InicioPage` muestra el saludo y un aviso de "Estamos rehaciendo el Inicio". Los bloques anteriores (`ResumenDelMes`, `GastosPorCategoria`, `TarjetasInicio`, `ObjetivosInicio`, `EsqueletoInicio`) quedan en `features/dashboard/components` para reusarlos.
-- `precarga.ts` ya no pide los datos del Inicio (resumen, tarjetas, compromisos, objetivos, indicadores en `/`): solo `/me`. Cuando se rehaga, sumar ahí la precarga de lo que use.
-
 ### Admin: el menú lateral no se contrae al hacer clic afuera (17/12/2026, pedido de Elías)
 
 - `Sidebar.tsx`: se sacó el cierre al hacer clic fuera del menú en desktop. Se contrae o expande solo con su botón y recuerda el estado en `localStorage` (`efe-admin-sidebar-collapsed`).
@@ -703,3 +698,7 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 
 - Se sacó el switch "En desarrollo" del menú lateral. Mensajes queda siempre oculto (constante `MOSTRAR_MENSAJES` en `stores/previewStore.ts`); Informes se muestra siempre, sin etiqueta "Beta", y sus rutas ya no redirigen.
 - El scroll del menú lateral es fino, del color del menú y aparece solo al pasar el mouse.
+
+### Admin: Dashboard en construcción (17/12/2026, pedido de Elías)
+
+- El Dashboard del admin se va a rehacer completo. Por ahora `pages/Index.tsx` muestra solo un aviso de "Estamos rehaciendo el Dashboard". La versión anterior queda en `git show e329335:apps/admin/src/pages/Index.tsx`.
