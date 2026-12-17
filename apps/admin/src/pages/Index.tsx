@@ -12,8 +12,8 @@ const ACCESOS: { titulo: string; texto: string; ruta: string; icono: LucideIcon 
   },
   {
     titulo: 'Crear informe',
-    texto: 'Subir un informe para tus clientes',
-    ruta: '/reports',
+    texto: 'Escribir un informe para la web',
+    ruta: '/reports/new',
     icono: FileText,
   },
   {

@@ -11,8 +11,8 @@ import ClientDetail from './pages/ClientDetail';
 import { ClientForm } from './pages/ClientForm';
 import { Messages } from './pages/Messages';
 import ClientChat from './pages/ClientChat';
-import { Reports } from './pages/Reports';
-import ReportsHistory from './pages/ReportsHistory';
+import { Informes } from './pages/Informes';
+import { InformeEditor } from './pages/InformeEditor';
 import NotFound from './pages/NotFound';
 import { Invoices } from './pages/Invoices';
 import { InvoiceForm } from './pages/InvoiceForm';
@@ -111,8 +111,12 @@ const App = () => {
                   </PreviewRoute>
                 }
               />
-              <Route path="reports" element={<Reports />} />
-              <Route path="reports/history" element={<ReportsHistory />} />
+              {/* Informes para la web (Etapa 2). La pantalla vieja de documentos para clientes
+                  de asesoramiento (Reports.tsx, ReportsHistory.tsx) queda sin ruta por ahora. */}
+              <Route path="reports" element={<Informes />} />
+              <Route path="reports/new" element={<InformeEditor />} />
+              <Route path="reports/:id/edit" element={<InformeEditor />} />
+              <Route path="reports/history" element={<Navigate to="/reports" replace />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
