@@ -157,7 +157,7 @@ export function errorSuscripcion(s: Suscripcion): string | null {
 
 // ── Clientes ───────────────────────────────────────────────────────────────────────────
 
-/** Baja lógica: los clientes nunca se borran, se deshabilitan. */
+/** Baja lógica: lo normal es deshabilitar (la eliminación definitiva es aparte). */
 export const clienteHabilitado = (c: { deshabilitadoEn: Date | string | null | undefined }) =>
   !c.deshabilitadoEn;
 

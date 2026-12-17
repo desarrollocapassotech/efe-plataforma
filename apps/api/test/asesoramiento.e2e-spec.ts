@@ -268,8 +268,6 @@ describe('Asesoramiento: clientes, brokers, planes y servicios (e2e)', () => {
     const hab = (await api().post(`/clientes/${ana.id}/habilitar`).expect(200)).body as ClienteRes;
     expect(hab.deshabilitadoEn).toBeNull();
     expect(hab.suscripcion?.hasta).toBe(periodoAFacturar(actual));
-    // Nunca se borra: no hay DELETE de clientes.
-    await api().delete(`/clientes/${ana.id}`).expect(404);
   });
 
   it('vincular con un usuario de la plataforma le pone plan ASESORAMIENTO (auditado)', async () => {
@@ -298,6 +296,52 @@ describe('Asesoramiento: clientes, brokers, planes y servicios (e2e)', () => {
     const dup = await api().put(`/clientes/${otro}/usuario`, { usuarioId: comun.id }).expect(409);
     expect(codigo(dup)).toBe('USUARIO_YA_VINCULADO');
     await api().put(`/clientes/${ana.id}/usuario`, { usuarioId: null }).expect(200);
+  });
+
+  it('quitar la suscripción y eliminación definitiva (auditada, con cascada)', async () => {
+    const broker = (
+      (await api().post('/brokers', { nombre: `Borrar ${sufijo}` }).expect(201)).body as {
+        id: string;
+      }
+    ).id;
+    const c = (
+      (
+        await api()
+          .post('/clientes', { nombre: 'Eli', apellido: `Borrado ${sufijo}`, brokerIds: [broker] })
+          .expect(201)
+      ).body as ClienteRes
+    ).id;
+    await api()
+      .put(`/clientes/${c}/suscripcion`, {
+        planId: null,
+        desde: actual,
+        hasta: null,
+        historial: [{ monto: '1000', desde: actual }],
+      })
+      .expect(200);
+    const sin = (await api().delete(`/clientes/${c}/suscripcion`).expect(200)).body as ClienteRes;
+    expect(sin.suscripcion).toBeNull();
+    await api()
+      .put(`/clientes/${c}/suscripcion`, {
+        planId: null,
+        desde: actual,
+        hasta: null,
+        historial: [{ monto: '1000', desde: actual }],
+      })
+      .expect(200);
+
+    await como(comun).delete(`/clientes/${c}`).expect(403);
+    await api().delete(`/clientes/${c}`).expect(204);
+    await api().get(`/clientes/${c}`).expect(404);
+    await api().delete(`/clientes/${c}`).expect(404);
+    expect(await t.prisma.suscripcionAsesoramiento.count({ where: { clienteId: c } })).toBe(0);
+    expect(await t.prisma.clienteBroker.count({ where: { clienteId: c } })).toBe(0);
+    // El broker queda y ya se puede borrar (no tiene clientes).
+    await api().delete(`/brokers/${broker}`).expect(204);
+    const audit = await t.prisma.auditoria.findFirst({
+      where: { actorId: admin.id, accion: 'admin.eliminar_cliente', entidadId: c },
+    });
+    expect(audit?.datos).toMatchObject({ nombre: `Eli Borrado ${sufijo}` });
   });
 
   it('servicios de pago único', async () => {

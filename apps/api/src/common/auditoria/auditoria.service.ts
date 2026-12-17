@@ -11,7 +11,9 @@ export type AccionAuditada =
   | 'usuario.aceptar_terminos'
   | 'admin.cambiar_plan'
   | 'admin.corregir_indicador'
-  | 'admin.vincular_cliente';
+  | 'admin.vincular_cliente'
+  | 'admin.eliminar_cliente'
+  | 'migracion.admin';
 
 export interface RegistroAuditoria {
   accion: AccionAuditada;

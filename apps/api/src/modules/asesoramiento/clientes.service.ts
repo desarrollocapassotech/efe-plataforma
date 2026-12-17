@@ -206,6 +206,40 @@ export class ClientesService {
     return this.obtener(id);
   }
 
+  /** Quita la suscripción (el cliente deja de facturarse; para una baja normal se usa `hasta`). */
+  async quitarSuscripcion(id: string): Promise<ClienteAsesoramiento> {
+    await this.cargar(this.prisma, id);
+    await this.prisma.suscripcionAsesoramiento.deleteMany({ where: { clienteId: id } });
+    return this.obtener(id);
+  }
+
+  /**
+   * Eliminación definitiva (pedido de Elías, 15/12/2026; lo normal es deshabilitar). Borra el
+   * cliente con sus brokers y su suscripción (cascada). Las facturas viven en Faktia/ARCA y no se
+   * tocan. Queda en auditoría con nombre y referencia de Faktia, sin otros datos personales.
+   */
+  async eliminar(actorId: string, id: string, ip?: string): Promise<void> {
+    const cliente = await this.cargar(this.prisma, id);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.clienteAsesoramiento.delete({ where: { id } });
+      await this.auditoria.registrar(
+        {
+          accion: 'admin.eliminar_cliente',
+          entidad: 'ClienteAsesoramiento',
+          entidadId: id,
+          usuarioId: cliente.usuarioId,
+          actorId,
+          datos: {
+            nombre: `${cliente.nombre} ${cliente.apellido}`.trim(),
+            faktiaReferencia: cliente.faktiaReferencia,
+          },
+          ip,
+        },
+        tx,
+      );
+    });
+  }
+
   /**
    * Vincula el cliente con un usuario de la plataforma y le pone plan ASESORAMIENTO
    * (auditado). Con null, desvincula (el plan del usuario no se toca).
