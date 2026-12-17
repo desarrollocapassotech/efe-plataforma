@@ -3,6 +3,7 @@ import {
   LineChart,
   LogOut,
   MessageSquareText,
+  Newspaper,
   Repeat,
   Tags,
   type LucideIcon,
@@ -18,6 +19,12 @@ import { useMe } from '../hooks';
 const NOMBRE_PLAN = { FREE: 'Gratis', PREMIUM: 'Premium', ASESORAMIENTO: 'Asesoramiento' } as const;
 
 const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIcon }[] = [
+  {
+    ruta: '/mas/informes',
+    titulo: 'Informes',
+    detalle: 'Análisis de EFE sobre economía y mercados',
+    icono: Newspaper,
+  },
   {
     ruta: '/mas/categorias',
     titulo: 'Categorías',

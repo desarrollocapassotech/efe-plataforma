@@ -104,7 +104,8 @@ src/
 │   ├── jobs/              # endpoints internos disparados por cron
 │   ├── perfil-inversor/   # L1.5
 │   ├── asesoramiento/     # Fase 11: clientes, brokers, planes (migrado del admin)
-│   ├── contenido/         # Etapa 2: informes, educación  (vacío hasta entonces)
+│   ├── informes/          # Etapa 2: informes de EFE (editor en el admin, lectura en la web)
+│   ├── contenido/         # Etapa 2: educación  (vacío hasta entonces)
 │   ├── suscripciones/     # Etapa 3: Mercado Pago          (vacío hasta entonces)
 │   └── inversiones/       # Etapa 3: carteras modelo, ON   (vacío hasta entonces)
 └── test/                  # e2e
@@ -151,7 +152,7 @@ El portal admin actual, con su `CLAUDE.md` y design system. Convive en dos fases
 1. **Hasta la Fase 11:** sigue leyendo/escribiendo Firestore para clientes/brokers/planes/servicios y facturando con Faktia. Los módulos nuevos (sección Plataforma: usuarios y comentarios) consumen la API. Las pantallas de métricas, auditoría e indicadores se sacaron del admin el 17/12/2026; sus endpoints siguen.
 2. **Fase 11:** clientes/brokers/planes/servicios pasan a Postgres y el admin deja de usar Firestore.
 
-Mensajes e Informes (beta) **se conservan** en el admin, leyendo Firestore como hasta ahora. Desde el 17/12/2026 Informes se muestra siempre y Mensajes queda oculto (se sacó el switch "En desarrollo"; flag `MOSTRAR_MENSAJES` en `previewStore`). Decisión de Elías al hacer el paso 1.7 (nov 2026): no se borran. Se rehacen contra la API en el Lanzamiento Asesoramiento.
+Mensajes **se conserva** en el admin, leyendo Firestore, siempre oculto (flag `MOSTRAR_MENSAJES` en `previewStore`). Se rehace contra la API en el Lanzamiento Asesoramiento. **Informes** (17/12/2026) es la sección de informes de EFE contra la API (`/admin/informes`); la pantalla vieja de documentos para clientes de asesoramiento (Firestore) quedó sin ruta, con su código y sus datos intactos.
 
 ### 3.4 `packages/shared`
 
@@ -790,7 +791,7 @@ model MontoSuscripcion {
 
 ### 5.4 Etapas futuras (sin schema todavía)
 
-- **Etapa 2 — Contenido:** `Informe` (título, slug, categoría, cuerpo en Markdown/JSON de editor, nivel de acceso por feature, publicado/borrador, fecha), `RecursoEducativo`, `ResumenMercado`. Editor en el admin. Informes públicos → evaluar SSR (Astro/Next) para SEO.
+- **Etapa 2 — Contenido:** `Informe` ya existe (17/12/2026: Markdown, 8 categorías, acceso TODOS/PREMIUM, `publicadoEn` null = borrador; ver `schema.prisma`). Faltan `RecursoEducativo`, `ResumenMercado`. Informes públicos → evaluar SSR (Astro/Next) para SEO.
 - **Etapa 3 — Inversiones:** `CarteraModelo` + `VersionCartera` + `ComponenteCartera` (instrumento, %), `Emisor`, `ObligacionNegociable`, `FlujoON` (fecha, interés, amortización), `PrecioInstrumento` (serie temporal), `CalificacionCrediticia`, `ClasificacionEmisor` (verde/amarillo/rojo + criterio + fecha), `PosicionUsuario`, `Alerta`. Cálculos (TIR, duration, paridad) en `packages/shared`.
   - **Requisito definido por Flor (nov 2026): avisos de vencimientos de ON en el admin.**
     - **Qué se avisa:** cada pago de la ON (renta y amortización), es decir, cada fila de `FlujoON`.
@@ -862,6 +863,8 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | * | `/admin/asesoramiento/clientes` | ADMIN. Listar (filtros), ver, crear, editar, `POST :id/deshabilitar` / `:id/habilitar` (baja lógica, nunca DELETE), `PUT :id/suscripcion`, `PUT :id/usuario` (vincula con un usuario de la plataforma y le pone plan ASESORAMIENTO, auditado) |
 | * | `/admin/asesoramiento/{brokers,planes,servicios}` | ADMIN. CRUD; broker con clientes → 409; `POST planes/:id/asignar` y `POST planes/:id/precio` (a los clientes tildados) |
 | GET/PUT | `/admin/indicadores` | ADMIN. Ver y corregir manualmente un valor |
+| GET | `/informes`, `/informes/:slug` | Feature `informes`. Solo publicados; `?categoria` y cursor. Premium sin el plan → `bloqueado: true`, `cuerpo: null` |
+| * | `/admin/informes` | ADMIN. Listar (borradores primero), ver, crear (borrador), editar, `PUT :id/publicacion` `{ publicado }`, `DELETE :id` |
 
 Paginación por cursor: `{ items, nextCursor }`. Swagger en `/api/docs` (solo fuera de producción o con auth básica).
 

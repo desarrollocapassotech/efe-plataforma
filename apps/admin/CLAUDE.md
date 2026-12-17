@@ -21,7 +21,7 @@ pnpm --filter @efe/admin lint
 
 ## Navegación
 
-La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`). Se está rehaciendo (17/12/2026, pedido de Elías): por ahora solo tiene tres accesos grandes: **Facturar** (`/invoices/monthly`), **Crear informe** (`/reports`) y **Plataforma** (`/platform`). La versión anterior está en `git show e329335:apps/admin/src/pages/Index.tsx`. Era un resumen completo con el recordatorio de facturación pendiente del mes vencido, el estado de suscripciones y comisiones (facturadas sobre el total), los servicios de pago único facturados en el período (facturas emitidas con alguna línea cuyo texto coincide con el nombre de un servicio; suma solo esas líneas, `serviciosFacturados` del hook), y la cartera (clientes e ingreso mensual), más la lista de pendientes. Usa `useFacturacionPeriodo` (`src/hooks/`), el mismo hook que Facturación mensual. No muestra nada de Mensajes ni Informes.
+La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`). Se está rehaciendo (17/12/2026, pedido de Elías): por ahora solo tiene tres accesos grandes: **Facturar** (`/invoices/monthly`), **Crear informe** (`/reports/new`) y **Plataforma** (`/platform`). La versión anterior está en `git show e329335:apps/admin/src/pages/Index.tsx`. Era un resumen completo con el recordatorio de facturación pendiente del mes vencido, el estado de suscripciones y comisiones (facturadas sobre el total), los servicios de pago único facturados en el período (facturas emitidas con alguna línea cuyo texto coincide con el nombre de un servicio; suma solo esas líneas, `serviciosFacturados` del hook), y la cartera (clientes e ingreso mensual), más la lista de pendientes. Usa `useFacturacionPeriodo` (`src/hooks/`), el mismo hook que Facturación mensual. No muestra nada de Mensajes ni Informes.
 
 ## Facturas (Faktia)
 
@@ -80,7 +80,7 @@ Métricas, Indicadores y Auditoría se sacaron del admin el 17/12/2026 (pedido d
 
 ## Mensajes (oculto) e Informes
 
-El foco actual es el **facturador**. **Mensajes** todavía no se usa y está **siempre oculto** (17/12/2026, pedido de Elías: se sacó el switch "En desarrollo" del menú). El flag es la constante `MOSTRAR_MENSAJES` de `src/stores/previewStore.ts`, leída con `useShowPreviewModules`. **Informes** se muestra siempre, como un módulo más (sin etiqueta "Beta").
+El foco actual es el **facturador**. **Mensajes** todavía no se usa y está **siempre oculto** (17/12/2026, pedido de Elías: se sacó el switch "En desarrollo" del menú). El flag es la constante `MOSTRAR_MENSAJES` de `src/stores/previewStore.ts`, leída con `useShowPreviewModules`. **Informes** se muestra siempre, como un módulo más (sin etiqueta "Beta"). Desde el 17/12/2026 es la sección de informes de EFE contra la API (`pages/Informes.tsx`, `pages/InformeEditor.tsx`, `lib/informes.ts`); el cuerpo se muestra con `components/informes/MarkdownInforme.tsx`, que tiene una copia en la web (`apps/web/src/features/informes/MarkdownInforme.tsx`): si cambia una, cambiar la otra. La pantalla vieja de documentos para clientes (`Reports.tsx`, `ReportsHistory.tsx`, Firestore) quedó sin ruta, sin borrar.
 
 Lo que respeta ese flag: ítems del menú (`preview: true` en `Sidebar.tsx`), ícono de mensajes de la barra móvil, botones "Chat" en Clientes y Detalle de cliente, rutas `/messages*` (`PreviewRoute` en `App.tsx`, redirige a `/clients`) y notificaciones push de mensajes. Cualquier entrada nueva a Mensajes tiene que pasar por el mismo flag.
 

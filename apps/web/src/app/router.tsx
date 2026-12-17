@@ -41,6 +41,8 @@ const cargadores = {
   recurrentes: () => import('@/features/recurrencias/pages/RecurrentesPage'),
   perfil: () => import('@/features/perfil/pages/PerfilPage'),
   indicadores: () => import('@/features/indicadores/pages/IndicadoresPage'),
+  informes: () => import('@/features/informes/pages/InformesPage'),
+  informe: () => import('@/features/informes/pages/InformePage'),
   legal: () => import('@/features/legal/pages/LegalPage'),
 };
 
@@ -112,6 +114,8 @@ export const router = createBrowserRouter([
               { path: '/mas/categorias', ...pagina(cargadores.categorias, 'CategoriasPage') },
               { path: '/mas/recurrentes', ...pagina(cargadores.recurrentes, 'RecurrentesPage') },
               { path: '/mas/perfil', ...pagina(cargadores.perfil, 'PerfilPage') },
+              { path: '/mas/informes', ...pagina(cargadores.informes, 'InformesPage') },
+              { path: '/mas/informes/:slug', ...pagina(cargadores.informe, 'InformePage') },
             ],
           },
         ],
