@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
-  FlaskConical,
   Receipt,
   Building2,
   Package,
@@ -19,12 +18,11 @@ import {
 } from 'lucide-react';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { useDataStore } from '@/stores/dataStore';
-import { usePreviewStore } from '@/stores/previewStore';
+import { useShowPreviewModules } from '@/stores/previewStore';
 import { UserMenu } from '@/components/UserMenu';
-import { Switch } from '@/components/ui/switch';
 import { useState, useEffect } from 'react';
 
-// `preview: true` = módulo en desarrollo, oculto salvo que el usuario active "Módulos en desarrollo"
+// `preview: true` = módulo oculto (Mensajes, ver stores/previewStore.ts)
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
   { name: 'Clientes', href: '/clients', icon: Users },
@@ -39,7 +37,7 @@ const navigation = [
   { name: 'Auditoría', href: '/audit', icon: ShieldCheck },
   { name: 'Comentarios', href: '/comments', icon: MessageSquareText },
   { name: 'Mensajes', href: '/messages', icon: MessageCircle, preview: true },
-  { name: 'Informes', href: '/reports', icon: FileText, preview: true },
+  { name: 'Informes', href: '/reports', icon: FileText },
 ];
 
 const COLLAPSE_KEY = 'efe-admin-sidebar-collapsed';
@@ -79,33 +77,10 @@ const CountBadge = ({ value }: { value: number | string }) => (
   </span>
 );
 
-const PreviewToggleRow = ({
-  checked,
-  onToggle,
-  className = '',
-}: {
-  checked: boolean;
-  onToggle: () => void;
-  className?: string;
-}) => (
-  <label
-    className={`flex cursor-pointer items-center gap-3 border-t border-sidebar-border px-6 py-3 text-xs font-medium uppercase tracking-wider text-sidebar-foreground/70 transition-colors hover:text-white ${className}`}
-  >
-    <FlaskConical className={`h-4 w-4 shrink-0 ${checked ? 'text-gold-light' : ''}`} />
-    <span className="flex-1 whitespace-nowrap">En desarrollo</span>
-    <Switch
-      checked={checked}
-      onCheckedChange={onToggle}
-      aria-label="Ver módulos en desarrollo"
-      className="data-[state=checked]:bg-gold data-[state=unchecked]:bg-sidebar-accent"
-    />
-  </label>
-);
-
 export const Sidebar = () => {
   const location = useLocation();
   const { messages } = useDataStore();
-  const { showPreviewModules, togglePreviewModules } = usePreviewStore();
+  const showPreviewModules = useShowPreviewModules();
   const visibleNavigation = navigation.filter((item) => !item.preview || showPreviewModules);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -253,38 +228,6 @@ export const Sidebar = () => {
               );
             })}
           </nav>
-
-          {/* Mostrar / ocultar módulos en desarrollo (Mensajes, Informes) */}
-          {collapsed ? (
-            <>
-              {/* Desktop contraído: solo ícono */}
-              <button
-                onClick={togglePreviewModules}
-                title={
-                  showPreviewModules ? 'Ocultar módulos en desarrollo' : 'Ver módulos en desarrollo'
-                }
-                aria-label={
-                  showPreviewModules ? 'Ocultar módulos en desarrollo' : 'Ver módulos en desarrollo'
-                }
-                aria-pressed={showPreviewModules}
-                className={`hidden lg:flex justify-center border-t border-sidebar-border py-3 transition-colors hover:bg-sidebar-accent/60 ${
-                  showPreviewModules
-                    ? 'text-gold-light'
-                    : 'text-sidebar-foreground/70 hover:text-white'
-                }`}
-              >
-                <FlaskConical className="h-4 w-4" />
-              </button>
-              {/* Móvil (el menú nunca está contraído ahí) */}
-              <PreviewToggleRow
-                className="lg:hidden"
-                checked={showPreviewModules}
-                onToggle={togglePreviewModules}
-              />
-            </>
-          ) : (
-            <PreviewToggleRow checked={showPreviewModules} onToggle={togglePreviewModules} />
-          )}
 
           {/* Contraer / expandir (solo desktop) */}
           <button

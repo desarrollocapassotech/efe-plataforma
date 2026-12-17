@@ -72,11 +72,11 @@ Un cliente puede tener varios brokers. Lógica en `src/lib/brokers.ts`.
 - Ya no se escribe el `broker: string` viejo en Firestore (lo leía el portal de clientes viejo). El texto libre de datos viejos ("BMB y IOL") lo normalizó la migración (`apps/api/src/migracion-admin`).
 - Los brokers base se crean en la API si faltan. En el alta/edición (`BrokerPicker`) se eligen varios o se agrega uno nuevo, que se crea al guardar.
 
-## Módulos en desarrollo
+## Mensajes (oculto) e Informes
 
-El foco actual es el **facturador**. **Mensajes** e **Informes** todavía no se usan: están ocultos por defecto detrás de `usePreviewStore` / `useShowPreviewModules` (`src/stores/previewStore.ts`, guardado en localStorage). El usuario los puede mostrar con el switch "En desarrollo" del menú lateral, y ahí aparecen con la etiqueta "Beta".
+El foco actual es el **facturador**. **Mensajes** todavía no se usa y está **siempre oculto** (17/12/2026, pedido de Elías: se sacó el switch "En desarrollo" del menú). El flag es la constante `MOSTRAR_MENSAJES` de `src/stores/previewStore.ts`, leída con `useShowPreviewModules`. **Informes** se muestra siempre, como un módulo más (sin etiqueta "Beta").
 
-Lo que respeta ese flag: ítems del menú (`preview: true` en `Sidebar.tsx`), ícono de mensajes de la barra móvil, botones "Chat" en Clientes y Detalle de cliente, rutas `/messages*` y `/reports*` (`PreviewRoute` en `App.tsx`, redirige a `/clients`) y notificaciones push de mensajes. Cualquier entrada nueva a estos módulos tiene que pasar por el mismo flag.
+Lo que respeta ese flag: ítems del menú (`preview: true` en `Sidebar.tsx`), ícono de mensajes de la barra móvil, botones "Chat" en Clientes y Detalle de cliente, rutas `/messages*` (`PreviewRoute` en `App.tsx`, redirige a `/clients`) y notificaciones push de mensajes. Cualquier entrada nueva a Mensajes tiene que pasar por el mismo flag.
 
 ## Estilo visual
 

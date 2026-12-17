@@ -698,3 +698,8 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 ### Admin: el menú lateral no se contrae al hacer clic afuera (17/12/2026, pedido de Elías)
 
 - `Sidebar.tsx`: se sacó el cierre al hacer clic fuera del menú en desktop. Se contrae o expande solo con su botón y recuerda el estado en `localStorage` (`efe-admin-sidebar-collapsed`).
+
+### Admin: menú sin "En desarrollo", Mensajes oculto e Informes siempre visible (17/12/2026, pedido de Elías)
+
+- Se sacó el switch "En desarrollo" del menú lateral. Mensajes queda siempre oculto (constante `MOSTRAR_MENSAJES` en `stores/previewStore.ts`); Informes se muestra siempre, sin etiqueta "Beta", y sus rutas ya no redirigen.
+- El scroll del menú lateral es fino, del color del menú y aparece solo al pasar el mouse.

@@ -111,22 +111,8 @@ const App = () => {
                   </PreviewRoute>
                 }
               />
-              <Route
-                path="reports"
-                element={
-                  <PreviewRoute>
-                    <Reports />
-                  </PreviewRoute>
-                }
-              />
-              <Route
-                path="reports/history"
-                element={
-                  <PreviewRoute>
-                    <ReportsHistory />
-                  </PreviewRoute>
-                }
-              />
+              <Route path="reports" element={<Reports />} />
+              <Route path="reports/history" element={<ReportsHistory />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
