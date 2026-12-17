@@ -3,6 +3,7 @@ import { Client, Message, Document, Activity, Notification } from '@/types';
 export const mockClients: Client[] = [
   {
     id: '1',
+    faktiaReferencia: '1',
     firstName: 'María',
     lastName: 'González',
     email: 'maria.gonzalez@email.com',
@@ -22,6 +23,7 @@ export const mockClients: Client[] = [
   },
   {
     id: '2',
+    faktiaReferencia: '2',
     firstName: 'Carlos',
     lastName: 'Rodríguez',
     email: 'carlos.rodriguez@email.com',
@@ -41,6 +43,7 @@ export const mockClients: Client[] = [
   },
   {
     id: '3',
+    faktiaReferencia: '3',
     firstName: 'Ana',
     lastName: 'Martínez',
     email: 'ana.martinez@email.com',
@@ -60,6 +63,7 @@ export const mockClients: Client[] = [
   },
   {
     id: '4',
+    faktiaReferencia: '4',
     firstName: 'Roberto',
     lastName: 'Silva',
     email: 'roberto.silva@email.com',
@@ -79,6 +83,7 @@ export const mockClients: Client[] = [
   },
   {
     id: '5',
+    faktiaReferencia: '5',
     firstName: 'Laura',
     lastName: 'Fernández',
     email: 'laura.fernandez@email.com',

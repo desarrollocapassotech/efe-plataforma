@@ -1,13 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useDataStore } from '@/stores/dataStore';
-import {
-  faktia,
-  faktiaConfigurado,
-  referenciaBroker,
-  reintentarFaktia,
-  type FaktiaComprobante,
-} from '@/lib/faktia';
+import { faktia, faktiaConfigurado, reintentarFaktia, type FaktiaComprobante } from '@/lib/faktia';
 import { facturableEn } from '@/lib/suscripciones';
 import type { Periodo } from '@/types';
 
@@ -29,7 +23,7 @@ const normalizar = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export const netoDe = (c: FaktiaComprobante) =>
   c.lineas.reduce((acc, l) => acc + (Number(l.importeNeto) || 0), 0);
 
-/** Facturas agrupadas por referencia de EFE (cliente o broker:<id>), quedándose con la más relevante. */
+/** Facturas agrupadas por faktiaReferencia (cliente o broker), quedándose con la más relevante. */
 export const facturasPorReferencia = (
   comprobantes: FaktiaComprobante[] | undefined,
   refs: Map<string, string> | undefined,
@@ -59,7 +53,11 @@ export const useFacturacionPeriodo = (periodo: Periodo) => {
     [clients, periodo],
   );
   const referencias = useMemo(
-    () => [...suscriptos.map((c) => c.id), ...brokers.map((b) => referenciaBroker(b.id))].sort(),
+    () =>
+      [
+        ...suscriptos.map((c) => c.faktiaReferencia),
+        ...brokers.map((b) => b.faktiaReferencia),
+      ].sort(),
     [suscriptos, brokers],
   );
 
@@ -71,7 +69,7 @@ export const useFacturacionPeriodo = (periodo: Periodo) => {
     retry: reintentarFaktia,
   });
 
-  /** faktiaClienteId → referencia (id de cliente o broker:<id>) */
+  /** faktiaClienteId → faktiaReferencia (de cliente o broker) */
   const refsQuery = useQuery({
     queryKey: ['faktia', 'referencias', referencias.join(',')],
     queryFn: async () => {

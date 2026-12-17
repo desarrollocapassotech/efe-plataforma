@@ -1,5 +1,10 @@
 export interface Client {
   id: string;
+  /**
+   * Lo que Faktia usa como referenciaExterna del receptor. En los clientes migrados de Firestore
+   * es igual al id; en los nuevos lo genera la API. Para facturar se usa esto, nunca el id.
+   */
+  faktiaReferencia: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -72,6 +77,8 @@ export interface ClientFiscal {
 
 export interface Broker {
   id: string;
+  /** referenciaExterna en Faktia ("broker:<id>" en los migrados). */
+  faktiaReferencia: string;
   name: string;
   email?: string;
   phone?: string;

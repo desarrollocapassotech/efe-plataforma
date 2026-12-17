@@ -300,7 +300,11 @@ describe('Asesoramiento: clientes, brokers, planes y servicios (e2e)', () => {
 
   it('quitar la suscripción y eliminación definitiva (auditada, con cascada)', async () => {
     const broker = (
-      (await api().post('/brokers', { nombre: `Borrar ${sufijo}` }).expect(201)).body as {
+      (
+        await api()
+          .post('/brokers', { nombre: `Borrar ${sufijo}` })
+          .expect(201)
+      ).body as {
         id: string;
       }
     ).id;

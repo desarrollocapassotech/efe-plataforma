@@ -294,24 +294,22 @@ const claveIdempotencia = () => crypto.randomUUID();
 
 /** A quién se le factura: cliente o broker de EFE Capital, con su referencia en Faktia. */
 export interface Receptor {
-  /** referenciaExterna en Faktia: id del cliente, o `broker:<id>` para brokers */
+  /** referenciaExterna en Faktia: `faktiaReferencia` del cliente o del broker (nunca su id) */
   referencia: string;
   nombre: string;
   email?: string;
   fiscal?: DatosFiscales;
 }
 
-export const referenciaBroker = (brokerId: string) => `broker:${brokerId}`;
-
 export const receptorDeCliente = (c: Client): Receptor => ({
-  referencia: c.id,
+  referencia: c.faktiaReferencia,
   nombre: `${c.firstName} ${c.lastName}`.trim(),
   email: c.email,
   fiscal: c.fiscal,
 });
 
 export const receptorDeBroker = (b: Broker): Receptor => ({
-  referencia: referenciaBroker(b.id),
+  referencia: b.faktiaReferencia,
   nombre: b.name,
   email: b.email,
   fiscal: b.fiscal,
@@ -434,7 +432,7 @@ export const faktia = {
     );
   },
 
-  /** Cliente de Faktia asociado a un cliente de EFE Capital (referencia = id de Firestore). */
+  /** Cliente de Faktia asociado a un cliente de EFE Capital (por su faktiaReferencia). */
   asegurarCliente: (cliente: Client): Promise<FaktiaCliente> =>
     faktia.asegurarReceptor(receptorDeCliente(cliente)),
 

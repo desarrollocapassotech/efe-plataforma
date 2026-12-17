@@ -161,12 +161,17 @@ export const Invoices = () => {
 
   // Vincula cada comprobante con el cliente de EFE Capital (por la referencia guardada en Faktia)
   const { data: referencias = new Map<string, string>() } = useQuery({
-    queryKey: ['faktia', 'referencias', clients.map((c) => c.id).join(',')],
+    queryKey: ['faktia', 'referencias', clients.map((c) => c.faktiaReferencia).join(',')],
     queryFn: async () => {
       const mapa = new Map<string, string>(); // faktiaClienteId → efeClientId
-      for (let i = 0; i < clients.length; i += 200) {
-        const r = await faktia.clientesPorReferencia(clients.slice(i, i + 200).map((c) => c.id));
-        r.forEach((v) => mapa.set(v.cliente.id, v.referenciaExterna));
+      const idPorReferencia = new Map(clients.map((c) => [c.faktiaReferencia, c.id]));
+      const refs = clients.map((c) => c.faktiaReferencia);
+      for (let i = 0; i < refs.length; i += 200) {
+        const r = await faktia.clientesPorReferencia(refs.slice(i, i + 200));
+        r.forEach((v) => {
+          const efeId = idPorReferencia.get(v.referenciaExterna);
+          if (efeId) mapa.set(v.cliente.id, efeId);
+        });
       }
       return mapa;
     },
