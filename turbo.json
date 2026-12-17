@@ -15,6 +15,11 @@
       "persistent": true,
       "cache": false
     },
+    "@efe/shared#dev": {
+      "dependsOn": ["build"],
+      "persistent": true,
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^build"]
     },

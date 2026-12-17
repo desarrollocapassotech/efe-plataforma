@@ -676,3 +676,8 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Arreglo**: `src/lib/firebase.ts` usa como `authDomain` el propio `app.efecapital.com.ar` cuando la web se abre desde ahí (Firebase Hosting sirve `/__/auth/` en ese dominio; el service worker ya excluye `/__/`). En localhost y otros dominios sigue `VITE_FIREBASE_AUTH_DOMAIN`. CSP (report-only): `frame-src` suma `'self'`.
 - **Requisitos en consola**: URI de redirección `https://app.efecapital.com.ar/__/auth/handler` en el cliente OAuth web de Google Cloud, y el dominio en Firebase Auth → Dominios autorizados. La API necesita `https://app.efecapital.com.ar` en `CORS_ORIGINS` (Render).
 
+
+### `pnpm dev` fallaba con EPERM en Windows (17/12/2026)
+
+- **Problema**: turbo corría a la vez `@efe/shared#build` (por el `^build` de api y web) y `@efe/shared#dev` (`tsup --watch`); los dos limpiaban `dist/` y en Windows borrar archivos abiertos por el otro fallaba con `EPERM: unlink`.
+- **Arreglo**: `turbo.json` hace que `@efe/shared#dev` espere a su propio `build`, y `tsup.config.ts` no limpia `dist/` en `--watch` (la API y Vite lo están leyendo).

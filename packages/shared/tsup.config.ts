@@ -2,7 +2,9 @@ import { defineConfig } from 'tsup';
 
 // ESM para los front (Vite) y CJS para la API (Nest compila a CommonJS y Jest no
 // carga ESM sin configuración extra). Un entry por subpath exportado.
-export default defineConfig({
+// En --watch no se limpia dist: la API y Vite lo están leyendo y en Windows
+// borrar archivos abiertos falla con EPERM.
+export default defineConfig((options) => ({
   entry: {
     index: 'src/index.ts',
     'asesoramiento/index': 'src/asesoramiento/index.ts',
@@ -20,8 +22,8 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   sourcemap: true,
-  clean: true,
+  clean: !options.watch,
   target: 'es2022',
   splitting: true,
   treeshake: true,
-});
+}));
