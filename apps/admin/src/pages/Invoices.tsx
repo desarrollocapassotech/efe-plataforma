@@ -24,11 +24,12 @@ import {
 import { toast } from 'sonner';
 import { useDataStore } from '@/stores/dataStore';
 import { PageHeader } from '@/components/PageHeader';
+import { PantallaVacia } from '@/components/PantallaVacia';
 import { InvoiceDetailSheet } from '@/components/InvoiceDetailSheet';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -334,423 +335,444 @@ export const Invoices = () => {
     }
   };
 
+  // Faktia respondió y no hay ningún comprobante: solo el aviso centrado con su botón.
+  const sinNada = faktiaConfigurado && !isLoading && !error && comprobantes.length === 0;
+
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader
-        breadcrumbs={[{ label: 'Facturas' }]}
-        title="Gestión de Facturas"
-        actions={
-          <>
-            {FAKTIA_APP_URL && (
-              <Button variant="outline" asChild className="w-full sm:w-auto">
-                <a
-                  href={`${FAKTIA_APP_URL}/comprobantes`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  Abrir Faktia
-                </a>
-              </Button>
-            )}
-            {faktiaConfigurado && (
-              <Button
-                variant="outline"
-                onClick={() => refetch()}
-                disabled={isFetching}
-                className="w-full sm:w-auto"
-              >
-                <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-                Actualizar
-              </Button>
-            )}
-            <Button variant="outline" asChild className="w-full sm:w-auto">
-              <Link to="/invoices/monthly">
-                <CalendarCheck className="h-4 w-4" />
-                Facturación mensual
-              </Link>
-            </Button>
-            <Button asChild className="w-full sm:w-auto" disabled={!faktiaConfigurado}>
+      <PageHeader breadcrumbs={[{ label: 'Facturas' }]} title="Gestión de Facturas" />
+
+      {sinNada ? (
+        <PantallaVacia
+          icono={Receipt}
+          titulo="Todavía no hay facturas"
+          accion={
+            <Button asChild>
               <Link to="/invoices/new">
                 <Plus className="h-4 w-4" />
-                Nueva factura
+                Crear la primera factura
               </Link>
             </Button>
-          </>
-        }
-      />
-
-      {/* Filtros */}
-      <Card>
-        <CardContent className="pt-4 sm:pt-6">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setAppliedFilters(draftFilters);
-            }}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
-          >
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-              <Label htmlFor="filter-client" className="eyebrow">
-                Cliente
-              </Label>
-              <ClientCombobox
-                id="filter-client"
-                clients={clients}
-                value={draftFilters.clientId}
-                onChange={(clientId) => setDraftFilters((p) => ({ ...p, clientId }))}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-estado" className="eyebrow">
-                Estado
-              </Label>
-              <Select
-                value={draftFilters.estado}
-                onValueChange={(estado) => setDraftFilters((p) => ({ ...p, estado }))}
+          }
+        />
+      ) : (
+        <>
+          {/* Filtros */}
+          <Card>
+            <CardContent className="pt-4 sm:pt-6">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setAppliedFilters(draftFilters);
+                }}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
               >
-                <SelectTrigger id="filter-estado" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {(Object.keys(ESTADOS) as EstadoComprobante[]).map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {ESTADOS[s].label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-letra" className="eyebrow">
-                Tipo
-              </Label>
-              <Select
-                value={draftFilters.letra}
-                onValueChange={(letra) => setDraftFilters((p) => ({ ...p, letra }))}
-              >
-                <SelectTrigger id="filter-letra" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {['A', 'B', 'C'].map((l) => (
-                    <SelectItem key={l} value={l}>
-                      Letra {l}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
-              <Search className="h-4 w-4" />
-              Buscar
-            </Button>
-          </form>
-
-          {activeFilters.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              {activeFilters.map((f) => (
-                <span
-                  key={f.key}
-                  className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs"
-                >
-                  <span className="text-muted-foreground">{f.label}:</span>
-                  <span className="font-medium">{f.value}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeFilter(f.key)}
-                    className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                    aria-label={`Quitar filtro ${f.label}`}
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+                  <Label htmlFor="filter-client" className="eyebrow">
+                    Cliente
+                  </Label>
+                  <ClientCombobox
+                    id="filter-client"
+                    clients={clients}
+                    value={draftFilters.clientId}
+                    onChange={(clientId) => setDraftFilters((p) => ({ ...p, clientId }))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-estado" className="eyebrow">
+                    Estado
+                  </Label>
+                  <Select
+                    value={draftFilters.estado}
+                    onValueChange={(estado) => setDraftFilters((p) => ({ ...p, estado }))}
                   >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-              {activeFilters.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAppliedFilters(EMPTY_FILTERS);
-                    setDraftFilters(EMPTY_FILTERS);
-                  }}
-                  className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                >
-                  Limpiar todo
-                </button>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Listado */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Comprobantes ({ordenados.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!faktiaConfigurado ? (
-            <Aviso icon={AlertTriangle} title="La integración con Faktia no está configurada">
-              Falta definir <code className="bg-muted px-1">VITE_FAKTIA_API_URL</code> en el entorno
-              del panel.
-            </Aviso>
-          ) : isLoading ? (
-            <Aviso icon={Loader2} spin title="Cargando comprobantes desde Faktia…">
-              La primera carga puede tardar unos segundos.
-            </Aviso>
-          ) : error ? (
-            <Aviso icon={AlertTriangle} title="No se pudieron cargar las facturas">
-              <p>{error instanceof FaktiaError ? error.message : 'Error inesperado.'}</p>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => refetch()}>
-                  Reintentar
+                    <SelectTrigger id="filter-estado" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Todos</SelectItem>
+                      {(Object.keys(ESTADOS) as EstadoComprobante[]).map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {ESTADOS[s].label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-letra" className="eyebrow">
+                    Tipo
+                  </Label>
+                  <Select
+                    value={draftFilters.letra}
+                    onValueChange={(letra) => setDraftFilters((p) => ({ ...p, letra }))}
+                  >
+                    <SelectTrigger id="filter-letra" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Todos</SelectItem>
+                      {['A', 'B', 'C'].map((l) => (
+                        <SelectItem key={l} value={l}>
+                          Letra {l}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
+                  <Search className="h-4 w-4" />
+                  Buscar
                 </Button>
+              </form>
+
+              {activeFilters.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                  {activeFilters.map((f) => (
+                    <span
+                      key={f.key}
+                      className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs"
+                    >
+                      <span className="text-muted-foreground">{f.label}:</span>
+                      <span className="font-medium">{f.value}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFilter(f.key)}
+                        className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                        aria-label={`Quitar filtro ${f.label}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                  {activeFilters.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedFilters(EMPTY_FILTERS);
+                        setDraftFilters(EMPTY_FILTERS);
+                      }}
+                      className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      Limpiar todo
+                    </button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Listado */}
+          <Card>
+            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
+              <>
                 {FAKTIA_APP_URL && (
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" asChild className="w-full sm:w-auto">
                     <a
                       href={`${FAKTIA_APP_URL}/comprobantes`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      Ir al panel de Faktia
+                      Abrir Faktia
                     </a>
                   </Button>
                 )}
-              </div>
-            </Aviso>
-          ) : ordenados.length === 0 ? (
-            <Aviso
-              icon={Receipt}
-              title={
-                activeFilters.length
-                  ? 'No hay comprobantes con estos filtros'
-                  : 'Todavía no hay facturas'
-              }
-            >
-              {!activeFilters.length && (
-                <Button asChild variant="outline" size="sm" className="mt-1">
+                {faktiaConfigurado && (
+                  <Button
+                    variant="outline"
+                    onClick={() => refetch()}
+                    disabled={isFetching}
+                    className="w-full sm:w-auto"
+                  >
+                    <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+                    Actualizar
+                  </Button>
+                )}
+                <Button variant="outline" asChild className="w-full sm:w-auto">
+                  <Link to="/invoices/monthly">
+                    <CalendarCheck className="h-4 w-4" />
+                    Facturación mensual
+                  </Link>
+                </Button>
+                <Button asChild className="w-full sm:w-auto" disabled={!faktiaConfigurado}>
                   <Link to="/invoices/new">
                     <Plus className="h-4 w-4" />
                     Nueva factura
                   </Link>
                 </Button>
-              )}
-            </Aviso>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <SortableHead
-                      label="Fecha"
-                      sortKey="fecha"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Comprobante"
-                      sortKey="numero"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Cliente"
-                      sortKey="cliente"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <TableHead>CUIT</TableHead>
-                    <TableHead>Detalle</TableHead>
-                    <SortableHead
-                      label="Total"
-                      sortKey="total"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                      className="text-right"
-                    />
-                    <SortableHead
-                      label="Estado"
-                      sortKey="estado"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <TableHead className="text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {ordenados.map((c) => {
-                    const efe = clienteEfe(c);
-                    const ocupado = accion === c.id;
-                    const editable = c.estado === 'BORRADOR' || c.estado === 'RECHAZADO';
-                    // Notas de crédito emitidas que anulan este comprobante (para descargarlas desde la fila)
-                    const notasCredito = notasCreditoDe(c);
-                    return (
-                      <TableRow key={c.id}>
-                        <TableCell className="whitespace-nowrap text-sm tabular-nums">
-                          {formatoFecha(c.fechaEmision)}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap font-mono text-sm tabular-nums">
-                          {numeroComprobante(c)}
-                        </TableCell>
-                        <TableCell className="text-sm font-medium">
-                          {efe ? (
-                            <Link
-                              to={`/clients/${efe.id}`}
-                              className="hover:text-primary hover:underline"
-                            >
-                              {c.cliente.razonSocial}
-                            </Link>
-                          ) : (
-                            c.cliente.razonSocial
-                          )}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-                          {c.cliente.tipoDocumento === 'CUIT' ? '' : `${c.cliente.tipoDocumento} `}
-                          {c.cliente.numeroDocumento}
-                        </TableCell>
-                        <TableCell className="max-w-[16rem] text-sm text-muted-foreground">
-                          <p
-                            className="truncate"
-                            title={c.lineas.map((l) => l.descripcion).join(' · ')}
-                          >
-                            {c.lineas[0]?.descripcion ?? '—'}
-                            {c.lineas.length > 1 && ` (+${c.lineas.length - 1})`}
-                          </p>
-                          {c.estado === 'RECHAZADO' && c.error && (
-                            <p
-                              className="truncate text-xs text-destructive"
-                              title={c.error.detalle ?? c.error.mensaje}
-                            >
-                              {c.error.mensaje}
-                            </p>
-                          )}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-right text-sm font-medium tabular-nums">
-                          {formatoMoneda(c.importes.total, c.moneda)}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1 whitespace-nowrap">
-                            {/* Ancho fijo para que todos los estados queden alineados ("Verificando" es el más largo) */}
-                            <Badge
-                              variant="outline"
-                              className={`w-[6.5rem] justify-center ${ESTADOS[c.estado].className}`}
-                            >
-                              {ESTADOS[c.estado].label}
-                            </Badge>
-                            {c.ambiente && c.ambiente !== 'PRODUCCION' && (
-                              <span
-                                className="bg-gold-light/30 px-1 py-px text-[9px] font-semibold uppercase leading-tight tracking-wider text-gold"
-                                title="Emitido en el ambiente de prueba de ARCA (homologación): sin validez fiscal"
-                              >
-                                Prueba
-                              </span>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {/* Acciones como botones de ícono, mismo estilo que la tabla de clientes */}
-                          <div className="flex items-center justify-end gap-2">
-                            {ocupado ? (
-                              <Button variant="outline" size="sm" disabled aria-label="Procesando">
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              </Button>
-                            ) : (
-                              <>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setDetalle(c)}
-                                  title="Ver detalle"
-                                  aria-label={`Ver detalle de ${numeroComprobante(c)}`}
-                                >
-                                  <Eye className="h-4 w-4" />
-                                </Button>
-                                {c.cae && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => ejecutar(c, 'pdf')}
-                                    title={`Ver ${claseDe(c.tipo).toLowerCase()}`}
-                                    aria-label={`Ver ${claseDe(c.tipo).toLowerCase()} ${numeroComprobante(c)}`}
-                                  >
-                                    {c.tipo.startsWith('NOTA_CREDITO') ? (
-                                      <FileMinus className="h-4 w-4" />
-                                    ) : (
-                                      <FileText className="h-4 w-4" />
-                                    )}
-                                  </Button>
-                                )}
-                                {notasCredito.map((nc) => (
-                                  <Button
-                                    key={nc.id}
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => ejecutar(nc, 'pdf', c.id)}
-                                    title={`Ver nota de crédito ${numeroComprobante(nc)}`}
-                                    aria-label={`Ver nota de crédito ${numeroComprobante(nc)}`}
-                                  >
-                                    <FileMinus className="h-4 w-4" />
-                                  </Button>
-                                ))}
-                                {editable && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setAEmitir(c)}
-                                    title="Emitir en ARCA"
-                                    aria-label={`Emitir ${numeroComprobante(c)} en ARCA`}
-                                  >
-                                    <Send className="h-4 w-4" />
-                                  </Button>
-                                )}
-                                {c.estado === 'BORRADOR' && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-destructive hover:text-destructive"
-                                    onClick={() => ejecutar(c, 'eliminar')}
-                                    title="Eliminar borrador"
-                                    aria-label="Eliminar borrador"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                )}
-                                {c.estado === 'EMITIDO' && c.tipo.startsWith('FACTURA') && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="text-destructive hover:text-destructive"
-                                    onClick={() => {
-                                      setMotivo('');
-                                      setAAnular(c);
-                                    }}
-                                    title="Anular (emite una nota de crédito)"
-                                    aria-label={`Anular ${numeroComprobante(c)}`}
-                                  >
-                                    <Ban className="h-4 w-4" />
-                                  </Button>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </TableCell>
+              </>
+            </CardHeader>
+            <CardContent>
+              {!faktiaConfigurado ? (
+                <Aviso icon={AlertTriangle} title="La integración con Faktia no está configurada">
+                  Falta definir <code className="bg-muted px-1">VITE_FAKTIA_API_URL</code> en el
+                  entorno del panel.
+                </Aviso>
+              ) : isLoading ? (
+                <Aviso icon={Loader2} spin title="Cargando comprobantes desde Faktia…">
+                  La primera carga puede tardar unos segundos.
+                </Aviso>
+              ) : error ? (
+                <Aviso icon={AlertTriangle} title="No se pudieron cargar las facturas">
+                  <p>{error instanceof FaktiaError ? error.message : 'Error inesperado.'}</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => refetch()}>
+                      Reintentar
+                    </Button>
+                    {FAKTIA_APP_URL && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a
+                          href={`${FAKTIA_APP_URL}/comprobantes`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          Ir al panel de Faktia
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                </Aviso>
+              ) : ordenados.length === 0 ? (
+                <Aviso
+                  icon={Receipt}
+                  title={
+                    activeFilters.length
+                      ? 'No hay comprobantes con estos filtros'
+                      : 'Todavía no hay facturas'
+                  }
+                >
+                  {!activeFilters.length && (
+                    <Button asChild variant="outline" size="sm" className="mt-1">
+                      <Link to="/invoices/new">
+                        <Plus className="h-4 w-4" />
+                        Nueva factura
+                      </Link>
+                    </Button>
+                  )}
+                </Aviso>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <SortableHead
+                          label="Fecha"
+                          sortKey="fecha"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Comprobante"
+                          sortKey="numero"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Cliente"
+                          sortKey="cliente"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <TableHead>CUIT</TableHead>
+                        <TableHead>Detalle</TableHead>
+                        <SortableHead
+                          label="Total"
+                          sortKey="total"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                          className="text-right"
+                        />
+                        <SortableHead
+                          label="Estado"
+                          sortKey="estado"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <TableHead className="text-right">Acciones</TableHead>
                       </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                    </TableHeader>
+                    <TableBody>
+                      {ordenados.map((c) => {
+                        const efe = clienteEfe(c);
+                        const ocupado = accion === c.id;
+                        const editable = c.estado === 'BORRADOR' || c.estado === 'RECHAZADO';
+                        // Notas de crédito emitidas que anulan este comprobante (para descargarlas desde la fila)
+                        const notasCredito = notasCreditoDe(c);
+                        return (
+                          <TableRow key={c.id}>
+                            <TableCell className="whitespace-nowrap text-sm tabular-nums">
+                              {formatoFecha(c.fechaEmision)}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap font-mono text-sm tabular-nums">
+                              {numeroComprobante(c)}
+                            </TableCell>
+                            <TableCell className="text-sm font-medium">
+                              {efe ? (
+                                <Link
+                                  to={`/clients/${efe.id}`}
+                                  className="hover:text-primary hover:underline"
+                                >
+                                  {c.cliente.razonSocial}
+                                </Link>
+                              ) : (
+                                c.cliente.razonSocial
+                              )}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+                              {c.cliente.tipoDocumento === 'CUIT'
+                                ? ''
+                                : `${c.cliente.tipoDocumento} `}
+                              {c.cliente.numeroDocumento}
+                            </TableCell>
+                            <TableCell className="max-w-[16rem] text-sm text-muted-foreground">
+                              <p
+                                className="truncate"
+                                title={c.lineas.map((l) => l.descripcion).join(' · ')}
+                              >
+                                {c.lineas[0]?.descripcion ?? '—'}
+                                {c.lineas.length > 1 && ` (+${c.lineas.length - 1})`}
+                              </p>
+                              {c.estado === 'RECHAZADO' && c.error && (
+                                <p
+                                  className="truncate text-xs text-destructive"
+                                  title={c.error.detalle ?? c.error.mensaje}
+                                >
+                                  {c.error.mensaje}
+                                </p>
+                              )}
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap text-right text-sm font-medium tabular-nums">
+                              {formatoMoneda(c.importes.total, c.moneda)}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1 whitespace-nowrap">
+                                {/* Ancho fijo para que todos los estados queden alineados ("Verificando" es el más largo) */}
+                                <Badge
+                                  variant="outline"
+                                  className={`w-[6.5rem] justify-center ${ESTADOS[c.estado].className}`}
+                                >
+                                  {ESTADOS[c.estado].label}
+                                </Badge>
+                                {c.ambiente && c.ambiente !== 'PRODUCCION' && (
+                                  <span
+                                    className="bg-gold-light/30 px-1 py-px text-[9px] font-semibold uppercase leading-tight tracking-wider text-gold"
+                                    title="Emitido en el ambiente de prueba de ARCA (homologación): sin validez fiscal"
+                                  >
+                                    Prueba
+                                  </span>
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {/* Acciones como botones de ícono, mismo estilo que la tabla de clientes */}
+                              <div className="flex items-center justify-end gap-2">
+                                {ocupado ? (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled
+                                    aria-label="Procesando"
+                                  >
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  </Button>
+                                ) : (
+                                  <>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => setDetalle(c)}
+                                      title="Ver detalle"
+                                      aria-label={`Ver detalle de ${numeroComprobante(c)}`}
+                                    >
+                                      <Eye className="h-4 w-4" />
+                                    </Button>
+                                    {c.cae && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => ejecutar(c, 'pdf')}
+                                        title={`Ver ${claseDe(c.tipo).toLowerCase()}`}
+                                        aria-label={`Ver ${claseDe(c.tipo).toLowerCase()} ${numeroComprobante(c)}`}
+                                      >
+                                        {c.tipo.startsWith('NOTA_CREDITO') ? (
+                                          <FileMinus className="h-4 w-4" />
+                                        ) : (
+                                          <FileText className="h-4 w-4" />
+                                        )}
+                                      </Button>
+                                    )}
+                                    {notasCredito.map((nc) => (
+                                      <Button
+                                        key={nc.id}
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => ejecutar(nc, 'pdf', c.id)}
+                                        title={`Ver nota de crédito ${numeroComprobante(nc)}`}
+                                        aria-label={`Ver nota de crédito ${numeroComprobante(nc)}`}
+                                      >
+                                        <FileMinus className="h-4 w-4" />
+                                      </Button>
+                                    ))}
+                                    {editable && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setAEmitir(c)}
+                                        title="Emitir en ARCA"
+                                        aria-label={`Emitir ${numeroComprobante(c)} en ARCA`}
+                                      >
+                                        <Send className="h-4 w-4" />
+                                      </Button>
+                                    )}
+                                    {c.estado === 'BORRADOR' && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="text-destructive hover:text-destructive"
+                                        onClick={() => ejecutar(c, 'eliminar')}
+                                        title="Eliminar borrador"
+                                        aria-label="Eliminar borrador"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    )}
+                                    {c.estado === 'EMITIDO' && c.tipo.startsWith('FACTURA') && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="text-destructive hover:text-destructive"
+                                        onClick={() => {
+                                          setMotivo('');
+                                          setAAnular(c);
+                                        }}
+                                        title="Anular (emite una nota de crédito)"
+                                        aria-label={`Anular ${numeroComprobante(c)}`}
+                                      >
+                                        <Ban className="h-4 w-4" />
+                                      </Button>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       <InvoiceDetailSheet
         comprobante={detalle}

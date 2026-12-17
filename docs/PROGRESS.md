@@ -709,3 +709,10 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - Nueva sección **Plataforma** (`/platform`) con submenú lateral propio: Usuarios y Comentarios de la app web. `/platform-users` y `/comments` redirigen.
 - El menú lateral va por grupos con título (Cartera, Facturación, Contenido, App) en lugar del rótulo "Menú".
 - Dashboard: tres accesos grandes (Facturar → Facturación mensual, Crear informe → Informes, Plataforma), sin el aviso de construcción.
+
+### Admin: encabezados en la barra superior, acciones en la tarjeta y pantallas vacías (17/12/2026, pedido de Elías)
+
+- Sin títulos grandes: el breadcrumb va en letra normal en la barra superior (en móvil, arriba del contenido). Sin descripciones de pantalla (queda la del emisor en Facturación mensual).
+- Los botones de crear y demás acciones del listado van adentro de la tarjeta; se sacaron los títulos de tarjeta que repetían la pantalla ("Brokers (3)"). Informes: "Ver historial" en la tarjeta del formulario.
+- `PantallaVacia`: sin registros, solo el aviso centrado con su botón en Clientes, Brokers, Planes, Servicios y Facturas.
+- Web: `testTimeout` de 15 s (en CI el test de registro pasaba los 5 s y fallaba de a ratos).

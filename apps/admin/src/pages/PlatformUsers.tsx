@@ -7,7 +7,7 @@ import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { PageHeader } from '@/components/PageHeader';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -191,7 +191,6 @@ export const PlatformUsers = () => {
       <PageHeader
         breadcrumbs={[{ label: 'Plataforma', to: '/platform' }, { label: 'Usuarios' }]}
         title="Usuarios"
-        description="Quienes usan la app web de EFE. Los clientes de asesoramiento están en Clientes."
       />
 
       <Card>
@@ -311,10 +310,7 @@ export const PlatformUsers = () => {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Usuarios ({datos?.total ?? 0})</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <EstadoListado
             cargando={usuarios.isPending}
             error={usuarios.error}

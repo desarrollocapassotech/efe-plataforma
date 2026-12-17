@@ -218,18 +218,7 @@ export const Reports = () => {
   return (
     <div className="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-6 pt-16 lg:pt-6">
       {/* Header */}
-      <PageHeader
-        breadcrumbs={[{ label: 'Informes' }]}
-        title="Gestión de Informes"
-        actions={
-          <Button variant="outline" asChild className="w-full sm:w-auto">
-            <Link to="/reports/history">
-              <BarChart3 className="mr-2 h-4 w-4" />
-              Ver Historial
-            </Link>
-          </Button>
-        }
-      />
+      <PageHeader breadcrumbs={[{ label: 'Informes' }]} title="Gestión de Informes" />
 
       {/* Formulario de subida mejorado */}
       <Card id="upload-form">
@@ -240,9 +229,12 @@ export const Reports = () => {
               Nuevo informe
             </CardTitle>
           </div>
-          <div className="bg-primary/10 p-2 text-primary">
-            <FileText className="h-5 w-5" />
-          </div>
+          <Button variant="outline" asChild className="w-full sm:w-auto">
+            <Link to="/reports/history">
+              <BarChart3 className="h-4 w-4" />
+              Ver historial
+            </Link>
+          </Button>
         </CardHeader>
         <CardContent>
           <form className="space-y-6" onSubmit={handleSubmit}>

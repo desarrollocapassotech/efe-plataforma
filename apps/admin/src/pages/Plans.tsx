@@ -19,6 +19,7 @@ import type { Client, Plan } from '@/types';
 import { useDataStore } from '@/stores/dataStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
+import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { ClientDetailSheet } from '@/components/ClientDetailSheet';
@@ -780,47 +781,38 @@ export const Plans = () => {
   };
 
   // Sin planes ni suscripciones: solo el aviso centrado con su botón (sin filtros ni tablas vacías).
-  const sinNada = planes.length === 0 && suscriptos.length === 0;
+  const datosListos = useDataStore((s) => !s.isLoading && !s.errorAsesoramiento);
+  const sinNada = datosListos && planes.length === 0 && suscriptos.length === 0;
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader
-        breadcrumbs={[{ label: 'Planes' }]}
-        title="Planes y suscripciones"
-        actions={
-          !sinNada && (
-            <Button
-              className="w-full sm:w-auto"
-              onClick={() => setPlanDialog({ open: true, plan: null })}
-            >
-              <Plus className="h-4 w-4" />
-              Nuevo plan
-            </Button>
-          )
-        }
-      />
+      <PageHeader breadcrumbs={[{ label: 'Planes' }]} title="Planes y suscripciones" />
 
       {sinNada ? (
-        <Card className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-          <SuscripcionIcon className="h-10 w-10 text-muted-foreground" />
-          <div className="space-y-1">
-            <p className="font-medium">Todavía no hay planes</p>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Sirven para actualizar el precio de varios clientes a la vez. La suscripción de cada
-              cliente se configura en su ficha.
-            </p>
-          </div>
-          <Button onClick={() => setPlanDialog({ open: true, plan: null })}>
-            <Plus className="h-4 w-4" />
-            Crear el primer plan
-          </Button>
-        </Card>
+        <PantallaVacia
+          icono={SuscripcionIcon}
+          titulo="Todavía no hay planes"
+          texto="Sirven para actualizar el precio de varios clientes a la vez. La suscripción de cada cliente se configura en su ficha."
+          accion={
+            <Button onClick={() => setPlanDialog({ open: true, plan: null })}>
+              <Plus className="h-4 w-4" />
+              Crear el primer plan
+            </Button>
+          }
+        />
       ) : (
         <>
           {/* Planes */}
           <Card>
-            <CardHeader>
-              <CardTitle>Planes ({planes.length})</CardTitle>
+            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
+              <CardTitle>Planes</CardTitle>
+              <Button
+                className="w-full sm:w-auto"
+                onClick={() => setPlanDialog({ open: true, plan: null })}
+              >
+                <Plus className="h-4 w-4" />
+                Nuevo plan
+              </Button>
             </CardHeader>
             <CardContent>
               {planes.length === 0 ? (
@@ -1011,7 +1003,7 @@ export const Plans = () => {
           {/* Suscripciones */}
           <Card>
             <CardHeader>
-              <CardTitle>Suscripciones ({filtradas.length})</CardTitle>
+              <CardTitle>Suscripciones</CardTitle>
             </CardHeader>
             <CardContent>
               {filtradas.length === 0 ? (

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
+import { DestinoMigasContext } from '@/components/barra-superior';
 import { useAuthStore } from '@/stores/authStore';
 import { Sidebar } from '@/components/Sidebar';
 import { UserMenu } from '@/components/UserMenu';
@@ -11,6 +13,8 @@ export const Layout = () => {
   const isDataLoading = useDataStore((state) => state.isLoading);
   const errorAsesoramiento = useDataStore((state) => state.errorAsesoramiento);
   const recargar = useDataStore((state) => state.recargarAsesoramiento);
+  // Donde PageHeader pone el breadcrumb de cada pantalla (barra superior, desktop).
+  const [destinoMigas, setDestinoMigas] = useState<HTMLElement | null>(null);
 
   if (authLoading) {
     return (
@@ -31,8 +35,9 @@ export const Layout = () => {
     <div className="relative flex h-screen overflow-hidden bg-background">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Barra superior (desktop): usuario y cerrar sesión */}
-        <header className="hidden h-14 shrink-0 items-center justify-end border-b border-border bg-card px-6 lg:flex">
+        {/* Barra superior (desktop): breadcrumb de la pantalla, usuario y cerrar sesión */}
+        <header className="hidden h-14 shrink-0 items-center justify-between gap-6 border-b border-border bg-card px-6 lg:flex">
+          <div ref={setDestinoMigas} className="min-w-0 flex-1" />
           <UserMenu />
         </header>
         {errorAsesoramiento ? (
@@ -52,7 +57,9 @@ export const Layout = () => {
           </div>
         ) : null}
         <main className="relative flex-1 overflow-y-auto">
-          <Outlet />
+          <DestinoMigasContext.Provider value={destinoMigas}>
+            <Outlet />
+          </DestinoMigasContext.Provider>
         </main>
       </div>
       {isDataLoading ? <LoadingOverlay /> : null}

@@ -3,13 +3,14 @@ import { ArrowDown, ArrowUp, Edit, Loader2, Package, Plus, Trash2 } from 'lucide
 import { toast } from 'sonner';
 import type { Servicio } from '@/types';
 import { useDataStore } from '@/stores/dataStore';
+import { PantallaVacia } from '@/components/PantallaVacia';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -151,6 +152,7 @@ const ServicioDialog = ({
 export const Services = () => {
   const isMobile = useIsMobile();
   const { servicios, deleteServicio } = useDataStore();
+  const datosListos = useDataStore((s) => !s.isLoading && !s.errorAsesoramiento);
   const [dialog, setDialog] = useState<{ open: boolean; servicio: Servicio | null }>({
     open: false,
     servicio: null,
@@ -230,116 +232,126 @@ export const Services = () => {
     </div>
   );
 
+  // Sin registros (y con los datos cargados bien): solo el aviso centrado con su botón.
+  const sinNada = datosListos && servicios.length === 0;
+
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader
-        breadcrumbs={[{ label: 'Servicios' }]}
-        title="Gestión de Servicios"
-        description="Servicios de pago único. Se eligen al crear una factura y no entran en la facturación mensual."
-        actions={
-          <Button
-            className="w-full sm:w-auto"
-            onClick={() => setDialog({ open: true, servicio: null })}
-          >
-            <Plus className="h-4 w-4" />
-            Nuevo servicio
-          </Button>
-        }
-      />
+      <PageHeader breadcrumbs={[{ label: 'Servicios' }]} title="Gestión de Servicios" />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Servicios ({servicios.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {servicios.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
-              <Package className="h-8 w-8 opacity-50" />
-              <p>Todavía no hay servicios cargados.</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDialog({ open: true, servicio: null })}
-              >
-                Crear el primero
-              </Button>
-            </div>
-          ) : isMobile ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Select value={sortKey} onValueChange={(v) => handleSort(v as SortKey)}>
-                  <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
-                    <span className="mr-1 text-muted-foreground">Ordenar por:</span>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
-                      <SelectItem key={k} value={k}>
-                        {SORT_LABELS[k]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+      {sinNada ? (
+        <PantallaVacia
+          icono={Package}
+          titulo="Todavía no hay servicios"
+          texto="Son los de pago único: se eligen al crear una factura y no entran en la facturación mensual."
+          accion={
+            <Button onClick={() => setDialog({ open: true, servicio: null })}>
+              <Plus className="h-4 w-4" />
+              Crear el primer servicio
+            </Button>
+          }
+        />
+      ) : (
+        <Card>
+          <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              className="w-full sm:w-auto"
+              onClick={() => setDialog({ open: true, servicio: null })}
+            >
+              <Plus className="h-4 w-4" />
+              Nuevo servicio
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {servicios.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
+                <Package className="h-8 w-8 opacity-50" />
+                <p>Todavía no hay servicios cargados.</p>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 w-9 p-0"
-                  onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-                  aria-label={sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
+                  onClick={() => setDialog({ open: true, servicio: null })}
                 >
-                  {sortDirection === 'asc' ? (
-                    <ArrowUp className="h-4 w-4" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4" />
-                  )}
+                  Crear el primero
                 </Button>
               </div>
-              {ordenados.map((s) => (
-                <Card key={s.id}>
-                  <CardContent className="space-y-3 pt-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">{s.nombre}</span>
-                      <span className="tabular-nums">{formatoMoneda(s.precio)}</span>
-                    </div>
-                    {acciones(s)}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <SortableHead
-                    label="Servicio"
-                    sortKey="nombre"
-                    activeKey={sortKey}
-                    direction={sortDirection}
-                    onSort={handleSort}
-                  />
-                  <SortableHead
-                    label="Precio"
-                    sortKey="precio"
-                    activeKey={sortKey}
-                    direction={sortDirection}
-                    onSort={handleSort}
-                  />
-                  <TableHead className="text-center">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            ) : isMobile ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Select value={sortKey} onValueChange={(v) => handleSort(v as SortKey)}>
+                    <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
+                      <span className="mr-1 text-muted-foreground">Ordenar por:</span>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                        <SelectItem key={k} value={k}>
+                          {SORT_LABELS[k]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 w-9 p-0"
+                    onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                    aria-label={sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
+                  >
+                    {sortDirection === 'asc' ? (
+                      <ArrowUp className="h-4 w-4" />
+                    ) : (
+                      <ArrowDown className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
                 {ordenados.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="font-medium">{s.nombre}</TableCell>
-                    <TableCell className="tabular-nums">{formatoMoneda(s.precio)}</TableCell>
-                    <TableCell>{acciones(s)}</TableCell>
-                  </TableRow>
+                  <Card key={s.id}>
+                    <CardContent className="space-y-3 pt-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium">{s.nombre}</span>
+                        <span className="tabular-nums">{formatoMoneda(s.precio)}</span>
+                      </div>
+                      {acciones(s)}
+                    </CardContent>
+                  </Card>
                 ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <SortableHead
+                      label="Servicio"
+                      sortKey="nombre"
+                      activeKey={sortKey}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                    <SortableHead
+                      label="Precio"
+                      sortKey="precio"
+                      activeKey={sortKey}
+                      direction={sortDirection}
+                      onSort={handleSort}
+                    />
+                    <TableHead className="text-center">Acciones</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {ordenados.map((s) => (
+                    <TableRow key={s.id}>
+                      <TableCell className="font-medium">{s.nombre}</TableCell>
+                      <TableCell className="tabular-nums">{formatoMoneda(s.precio)}</TableCell>
+                      <TableCell>{acciones(s)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <ServicioDialog
         servicio={dialog.servicio}

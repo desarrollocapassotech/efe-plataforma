@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Building2, Edit, Eye, Plus, Trash2 } from 'lucide-r
 import { toast } from 'sonner';
 import type { Broker } from '@/types';
 import { useDataStore } from '@/stores/dataStore';
+import { PantallaVacia } from '@/components/PantallaVacia';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
@@ -11,7 +12,7 @@ import { BrokerDetailSheet } from '@/components/BrokerDetailSheet';
 import { EmailLink, WhatsAppLink } from '@/components/ContactLinks';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
@@ -56,6 +57,7 @@ export const Brokers = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { brokers, clients, deleteBroker } = useDataStore();
+  const datosListos = useDataStore((s) => !s.isLoading && !s.errorAsesoramiento);
   const [detalle, setDetalle] = useState<Broker | null>(null);
 
   const clientesPorBroker = useMemo(() => {
@@ -168,145 +170,159 @@ export const Brokers = () => {
     </Badge>
   );
 
+  // Sin registros (y con los datos cargados bien): solo el aviso centrado con su botón.
+  const sinNada = datosListos && brokers.length === 0;
+
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader
-        breadcrumbs={[{ label: 'Brokers' }]}
-        title="Gestión de Brokers"
-        actions={
-          <Button asChild className="w-full sm:w-auto">
-            <Link to="/brokers/new">
-              <Plus className="h-4 w-4" />
-              Nuevo broker
-            </Link>
-          </Button>
-        }
-      />
+      <PageHeader breadcrumbs={[{ label: 'Brokers' }]} title="Gestión de Brokers" />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Brokers ({brokers.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {brokers.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
-              <Building2 className="h-8 w-8 opacity-50" />
-              <p>Todavía no hay brokers cargados</p>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/brokers/new">Agregar el primero</Link>
-              </Button>
-            </div>
-          ) : isMobile ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Select value={sortKey} onValueChange={(v) => handleSort(v as SortKey)}>
-                  <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
-                    <span className="mr-1 text-muted-foreground">Ordenar por:</span>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
-                      <SelectItem key={k} value={k}>
-                        {SORT_LABELS[k]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 w-9 p-0"
-                  onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-                  aria-label={sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
-                  title={sortDirection === 'asc' ? 'Ascendente' : 'Descendente'}
-                >
-                  {sortDirection === 'asc' ? (
-                    <ArrowUp className="h-4 w-4" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4" />
-                  )}
+      {sinNada ? (
+        <PantallaVacia
+          icono={Building2}
+          titulo="Todavía no hay brokers"
+          accion={
+            <Button asChild>
+              <Link to="/brokers/new">
+                <Plus className="h-4 w-4" />
+                Crear el primer broker
+              </Link>
+            </Button>
+          }
+        />
+      ) : (
+        <Card>
+          <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
+            <Button asChild className="w-full sm:w-auto">
+              <Link to="/brokers/new">
+                <Plus className="h-4 w-4" />
+                Nuevo broker
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {brokers.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
+                <Building2 className="h-8 w-8 opacity-50" />
+                <p>Todavía no hay brokers cargados</p>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/brokers/new">Agregar el primero</Link>
                 </Button>
               </div>
-              {ordenados.map((b) => (
-                <Card key={b.id}>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">{b.name}</span>
-                      {fiscalBadge(b)}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2 text-sm">
-                    <div>
-                      <strong>CUIT:</strong>{' '}
-                      <span className="tabular-nums">{b.fiscal?.numeroDocumento ?? '—'}</span>
-                    </div>
-                    <div>
-                      <strong>Condición IVA:</strong> {condicionIva(b) ?? '—'}
-                    </div>
-                    <div>
-                      <strong>Clientes:</strong> {clientesPorBroker.get(b.id) ?? 0}
-                    </div>
-                    <div className="pt-3">{acciones(b)}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <SortableHead
-                      label="Broker"
-                      sortKey="name"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <TableHead>CUIT</TableHead>
-                    <TableHead>Condición IVA</TableHead>
-                    <TableHead>Contacto</TableHead>
-                    <SortableHead
-                      label="Clientes"
-                      sortKey="clientes"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <TableHead className="text-center">Datos fiscales</TableHead>
-                    <TableHead className="text-center">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {ordenados.map((b) => (
-                    <TableRow key={b.id}>
-                      <TableCell className="font-medium">{b.name}</TableCell>
-                      <TableCell className="whitespace-nowrap text-sm tabular-nums">
-                        {b.fiscal?.numeroDocumento ?? '—'}
-                      </TableCell>
-                      <TableCell className="text-sm">{condicionIva(b) ?? '—'}</TableCell>
-                      <TableCell>
-                        <div className="flex flex-col text-sm">
-                          {b.email ? <EmailLink email={b.email} /> : null}
-                          {b.phone ? (
-                            <WhatsAppLink telefono={b.phone} className="text-muted-foreground" />
-                          ) : null}
-                          {!b.email && !b.phone && <span className="text-muted-foreground">—</span>}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm tabular-nums">
-                        {clientesPorBroker.get(b.id) ?? 0}
-                      </TableCell>
-                      <TableCell className="text-center">{fiscalBadge(b)}</TableCell>
-                      <TableCell>{acciones(b)}</TableCell>
+            ) : isMobile ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Select value={sortKey} onValueChange={(v) => handleSort(v as SortKey)}>
+                    <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
+                      <span className="mr-1 text-muted-foreground">Ordenar por:</span>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                        <SelectItem key={k} value={k}>
+                          {SORT_LABELS[k]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 w-9 p-0"
+                    onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                    aria-label={sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
+                    title={sortDirection === 'asc' ? 'Ascendente' : 'Descendente'}
+                  >
+                    {sortDirection === 'asc' ? (
+                      <ArrowUp className="h-4 w-4" />
+                    ) : (
+                      <ArrowDown className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
+                {ordenados.map((b) => (
+                  <Card key={b.id}>
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium">{b.name}</span>
+                        {fiscalBadge(b)}
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      <div>
+                        <strong>CUIT:</strong>{' '}
+                        <span className="tabular-nums">{b.fiscal?.numeroDocumento ?? '—'}</span>
+                      </div>
+                      <div>
+                        <strong>Condición IVA:</strong> {condicionIva(b) ?? '—'}
+                      </div>
+                      <div>
+                        <strong>Clientes:</strong> {clientesPorBroker.get(b.id) ?? 0}
+                      </div>
+                      <div className="pt-3">{acciones(b)}</div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <SortableHead
+                        label="Broker"
+                        sortKey="name"
+                        activeKey={sortKey}
+                        direction={sortDirection}
+                        onSort={handleSort}
+                      />
+                      <TableHead>CUIT</TableHead>
+                      <TableHead>Condición IVA</TableHead>
+                      <TableHead>Contacto</TableHead>
+                      <SortableHead
+                        label="Clientes"
+                        sortKey="clientes"
+                        activeKey={sortKey}
+                        direction={sortDirection}
+                        onSort={handleSort}
+                      />
+                      <TableHead className="text-center">Datos fiscales</TableHead>
+                      <TableHead className="text-center">Acciones</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                  </TableHeader>
+                  <TableBody>
+                    {ordenados.map((b) => (
+                      <TableRow key={b.id}>
+                        <TableCell className="font-medium">{b.name}</TableCell>
+                        <TableCell className="whitespace-nowrap text-sm tabular-nums">
+                          {b.fiscal?.numeroDocumento ?? '—'}
+                        </TableCell>
+                        <TableCell className="text-sm">{condicionIva(b) ?? '—'}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-col text-sm">
+                            {b.email ? <EmailLink email={b.email} /> : null}
+                            {b.phone ? (
+                              <WhatsAppLink telefono={b.phone} className="text-muted-foreground" />
+                            ) : null}
+                            {!b.email && !b.phone && (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm tabular-nums">
+                          {clientesPorBroker.get(b.id) ?? 0}
+                        </TableCell>
+                        <TableCell className="text-center">{fiscalBadge(b)}</TableCell>
+                        <TableCell>{acciones(b)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <BrokerDetailSheet
         broker={detalle}

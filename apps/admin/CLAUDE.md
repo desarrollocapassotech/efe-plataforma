@@ -117,18 +117,18 @@ Todos están definidos como tokens HSL en el preset compartido `packages/config/
 
 ### Layout
 - **Menú lateral** (`src/components/Sidebar.tsx`): fondo `bg-sidebar`, logo blanco (`public/logo-white.png`) + "EFE CAPITAL" en Montserrat espaciada, `.brand-bar` debajo. Ítem activo: `bg-sidebar-accent`, texto blanco, barra dorada de 3px a la izquierda e ícono `text-gold-light`. Agrupado con títulos (`grupos` en `Sidebar.tsx`: Dashboard suelto, Cartera, Facturación, Contenido, App; contraído, el título se vuelve una línea). Contraíble en desktop solo con su botón (`w-64` ↔ `lg:w-16`, se guarda en `localStorage`; no se contrae al hacer clic afuera); en móvil es un panel deslizable.
-- **Barra superior** (`src/components/Layout.tsx` + `UserMenu.tsx`): en desktop, barra blanca `h-14` con el usuario (iniciales cuadradas + nombre/email) y un botón **"Cerrar sesión" separado, visible, no dentro de un desplegable**. En móvil, la barra azul incluye mensajes, iniciales y botón de salir.
-- **Encabezado de página**: siempre `PageHeader` (`src/components/PageHeader.tsx`) con breadcrumb + título + acciones. **No usar botones "Volver"**; la navegación hacia atrás es el breadcrumb (ej. `Clientes › Juan Pérez › Editar`). En páginas de primer nivel (un solo nivel) el breadcrumb no se muestra porque repetiría el título.
+- **Barra superior** (`src/components/Layout.tsx` + `UserMenu.tsx`): en desktop, barra blanca `h-14` con el breadcrumb de la pantalla a la izquierda y el usuario (iniciales cuadradas + nombre/email) y un botón **"Cerrar sesión" separado, visible, no dentro de un desplegable**. En móvil, la barra azul incluye mensajes, iniciales y botón de salir.
+- **Encabezado de página**: siempre `PageHeader` (`src/components/PageHeader.tsx`). **Sin título grande** (17/12/2026, pedido de Elías): el breadcrumb, en letra normal, va en la barra superior (portal al lugar que deja `Layout`, `DestinoMigasContext` de `barra-superior.ts`); en móvil queda arriba del contenido. Se muestra aunque tenga un solo nivel. El `title` queda como `h1` solo para lectores de pantalla. **No usar botones "Volver"**; la navegación hacia atrás es el breadcrumb (ej. `Clientes › Juan Pérez › Editar`). Sin descripciones que expliquen la pantalla.
 - Las páginas dejan espacio para la barra móvil (`pt-16`/`pt-20` en móvil, `lg:pt-*` en desktop).
 - Iconos: `lucide-react`, tamaño `h-4 w-4` en navegación y tarjetas.
 
 ### Pantallas de listado (patrón general)
 Referencias: `src/pages/Clients.tsx` y `src/pages/Invoices.tsx`. Toda pantalla nueva de listado sigue este esquema:
 
-1. **`PageHeader`** con la acción principal a la derecha (ej. "Nueva factura"). Sin tarjetas de totales/KPI arriba del listado.
+1. **`PageHeader`** solo con el breadcrumb. **Los botones de crear (y demás acciones del listado) van adentro de la tarjeta del listado**, en su encabezado a la derecha, no sueltos arriba. Sin tarjetas de totales/KPI arriba del listado.
 2. **Barra de filtros** en una `Card`: rótulos con `.eyebrow`, un campo por criterio (selects; para elegir un cliente, `ClientCombobox` con buscador) y botón **Buscar**. El listado **solo se filtra al tocar Buscar o Enter** (estado `draft` vs. `applied`).
 3. **Filtros aplicados como badges removibles** debajo de la barra (`Etiqueta: valor ×`), y "Limpiar todo" si hay más de uno. Quitar un badge limpia también el campo.
-4. **Tabla** en una `Card` con título y contador (`Clientes (4)`):
+4. **Tabla** en una `Card` **sin título** que repita la pantalla (nada de `Clientes (4)`; solo lleva título si la pantalla tiene más de una sección, ej. Planes y Suscripciones):
    - Encabezados ordenables (`SortableHead`): clic ordena, segundo clic invierte; flecha en la columna activa. Definir un orden por defecto con sentido (ej. fecha más reciente primero) y desempatar siempre por nombre.
    - Un dato por columna (ej. CUIT en su propia columna, no debajo del nombre). Sin avatares ni iniciales.
    - Estados como `Badge` de **ancho fijo** y centrados para que queden alineados; marcas secundarias (ej. "Prueba") como etiqueta chica y sutil en la misma línea, no en otra fila.
@@ -137,7 +137,7 @@ Referencias: `src/pages/Clients.tsx` y `src/pages/Invoices.tsx`. Toda pantalla n
 6. **Botón ver (ojo) → panel lateral** (`Sheet` desde la derecha, `sm:max-w-2xl`), nunca navegar a otra página. Ver `ClientDetailSheet.tsx` / `InvoiceDetailSheet.tsx`: encabezado con badge de estado + título + subtítulo, secciones separadas por borde con rótulo `.eyebrow`, filas `rótulo | valor`, y acciones al pie (ej. "Editar", "Ver ficha completa", "Ver PDF").
 7. **Móvil**: la tabla se vuelve tarjetas apiladas con las mismas acciones; el orden se elige con un select.
 8. **Estados vacíos / error / carga** dentro de la tarjeta, centrados con ícono (spinner que gira mientras carga) y una acción (Reintentar, crear el primero).
-9. **Pantalla sin ningún registro** (sin filtros aplicados): no se muestran filtros, tablas vacías ni el botón de alta del encabezado; solo una tarjeta con el aviso centrado y el botón para crear el primero (ej. Planes). Pedido de Elías, 17/12/2026.
+9. **Pantalla sin ningún registro** (sin filtros aplicados): no se muestran filtros, tablas vacías ni el botón de alta del encabezado; solo `PantallaVacia` (`src/components/PantallaVacia.tsx`) con el aviso centrado y el botón para crear el primero. Se usa en Clientes, Brokers, Planes, Servicios y Facturas, y solo si los datos cargaron bien (si la API o Faktia fallaron se ve la pantalla normal con el error). Pedido de Elías, 17/12/2026.
 
 ### Datos de contacto y documentos
 - Email → ícono de sobre que abre `mailto:`; teléfono → ícono de WhatsApp que abre `wa.me` en pestaña nueva (`EmailLink` / `WhatsAppLink` en `src/components/ContactLinks.tsx`; normaliza números argentinos a `549…`).

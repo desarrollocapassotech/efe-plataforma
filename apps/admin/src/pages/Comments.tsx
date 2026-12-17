@@ -5,7 +5,7 @@ import type { ComentarioAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -68,7 +68,6 @@ export const Comments = () => {
       <PageHeader
         breadcrumbs={[{ label: 'Plataforma', to: '/platform' }, { label: 'Comentarios' }]}
         title="Comentarios"
-        description="Dudas y sugerencias que dejan los usuarios desde la app."
       />
 
       <Card>
@@ -114,10 +113,7 @@ export const Comments = () => {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Comentarios ({lista.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <EstadoListado
             cargando={comentarios.isPending}
             error={comentarios.error}

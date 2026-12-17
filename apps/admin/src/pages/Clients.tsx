@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
+  Users,
   Edit,
   MessageCircle,
   Eye,
@@ -20,8 +21,9 @@ import { formatoMoneda } from '@/lib/faktia';
 import { PerfilBadge } from '@/components/PerfilBadge';
 import { estaAtrasado, montoActual, suscripcionActiva } from '@/lib/suscripciones';
 import { useDataStore } from '@/stores/dataStore';
+import { PantallaVacia } from '@/components/PantallaVacia';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -240,6 +242,7 @@ const SortableHead = ({
 export const Clients = () => {
   const navigate = useNavigate();
   const { clients, brokers, planes, messages, documents } = useDataStore();
+  const datosListos = useDataStore((s) => !s.isLoading && !s.errorAsesoramiento);
   const showPreviewModules = useShowPreviewModules();
   // Cliente abierto en el panel de detalle
   const [detalle, setDetalle] = useState<Client | null>(null);
@@ -420,363 +423,264 @@ export const Clients = () => {
     };
   };
 
+  // Sin registros (y con los datos cargados bien): solo el aviso centrado con su botón.
+  const sinNada = datosListos && clients.length === 0;
+
   return (
     <div className="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-6 pt-16 lg:pt-6">
       {/* Header */}
-      <PageHeader
-        breadcrumbs={[{ label: 'Clientes' }]}
-        title="Gestión de Clientes"
-        actions={
-          <Button asChild className="w-full sm:w-auto">
-            <Link to="/clients/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Nuevo Cliente
-            </Link>
-          </Button>
-        }
-      />
+      <PageHeader breadcrumbs={[{ label: 'Clientes' }]} title="Gestión de Clientes" />
 
-      {/* Filtros */}
-      <Card>
-        <CardContent className="pt-4 sm:pt-6">
-          <form
-            onSubmit={handleSearch}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
-          >
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-              <Label htmlFor="filter-client" className="eyebrow">
-                Cliente
-              </Label>
-              <ClientCombobox
-                id="filter-client"
-                clients={clients}
-                value={draftFilters.clientId}
-                onChange={(clientId) => setDraftFilters((prev) => ({ ...prev, clientId }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-profile" className="eyebrow">
-                Perfil
-              </Label>
-              <Select
-                value={draftFilters.profile}
-                onValueChange={(value) => setDraftFilters((prev) => ({ ...prev, profile: value }))}
-              >
-                <SelectTrigger id="filter-profile" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {PROFILE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-broker" className="eyebrow">
-                Broker
-              </Label>
-              <Select
-                value={draftFilters.broker}
-                onValueChange={(value) => setDraftFilters((prev) => ({ ...prev, broker: value }))}
-              >
-                <SelectTrigger id="filter-broker" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {brokerOptions.map((broker) => (
-                    <SelectItem key={broker} value={broker}>
-                      {broker}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-estado" className="eyebrow">
-                Estado
-              </Label>
-              <Select
-                value={draftFilters.estado}
-                onValueChange={(value) => setDraftFilters((prev) => ({ ...prev, estado: value }))}
-              >
-                <SelectTrigger id="filter-estado" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ESTADO_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
-              <Search className="h-4 w-4" />
-              Buscar
+      {sinNada ? (
+        <PantallaVacia
+          icono={Users}
+          titulo="Todavía no hay clientes"
+          accion={
+            <Button asChild>
+              <Link to="/clients/new">
+                <Plus className="h-4 w-4" />
+                Crear el primer cliente
+              </Link>
             </Button>
-          </form>
+          }
+        />
+      ) : (
+        <>
+          {/* Filtros */}
+          <Card>
+            <CardContent className="pt-4 sm:pt-6">
+              <form
+                onSubmit={handleSearch}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
+              >
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+                  <Label htmlFor="filter-client" className="eyebrow">
+                    Cliente
+                  </Label>
+                  <ClientCombobox
+                    id="filter-client"
+                    clients={clients}
+                    value={draftFilters.clientId}
+                    onChange={(clientId) => setDraftFilters((prev) => ({ ...prev, clientId }))}
+                  />
+                </div>
 
-          {/* Filtros aplicados */}
-          {activeFilters.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              {activeFilters.map((filter) => (
-                <span
-                  key={filter.key}
-                  className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs text-foreground"
-                >
-                  <span className="text-muted-foreground">{filter.label}:</span>
-                  <span className="font-medium">{filter.value}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeFilter(filter.key)}
-                    className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                    aria-label={`Quitar filtro ${filter.label}`}
-                    title="Quitar filtro"
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-profile" className="eyebrow">
+                    Perfil
+                  </Label>
+                  <Select
+                    value={draftFilters.profile}
+                    onValueChange={(value) =>
+                      setDraftFilters((prev) => ({ ...prev, profile: value }))
+                    }
                   >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-              {activeFilters.length > 1 && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                >
-                  Limpiar todo
-                </button>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                    <SelectTrigger id="filter-profile" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Todos</SelectItem>
+                      {PROFILE_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-      {/* Clients List (Responsive: Cards on mobile, Table on desktop) */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Clientes ({filteredClients.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {filteredClients.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              {activeFilters.length > 0
-                ? 'No se encontraron clientes con estos filtros'
-                : clients.length > 0
-                  ? 'No hay clientes habilitados'
-                  : 'No hay clientes registrados'}
-            </div>
-          ) : isMobile ? (
-            // Vista en tarjetas para móviles
-            <div className="space-y-4">
-              {/* Orden en móvil */}
-              <div className="flex items-center gap-2">
-                <Select value={sortKey} onValueChange={(value) => handleSort(value as SortKey)}>
-                  <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
-                    <span className="mr-1 text-muted-foreground">Ordenar por:</span>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
-                      <SelectItem key={key} value={key}>
-                        {SORT_LABELS[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 w-9 p-0"
-                  onClick={() => setSortDirection((dir) => (dir === 'asc' ? 'desc' : 'asc'))}
-                  aria-label={sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
-                  title={sortDirection === 'asc' ? 'Ascendente' : 'Descendente'}
-                >
-                  {sortDirection === 'asc' ? (
-                    <ArrowUp className="h-4 w-4" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4" />
-                  )}
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-broker" className="eyebrow">
+                    Broker
+                  </Label>
+                  <Select
+                    value={draftFilters.broker}
+                    onValueChange={(value) =>
+                      setDraftFilters((prev) => ({ ...prev, broker: value }))
+                    }
+                  >
+                    <SelectTrigger id="filter-broker" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Todos</SelectItem>
+                      {brokerOptions.map((broker) => (
+                        <SelectItem key={broker} value={broker}>
+                          {broker}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-estado" className="eyebrow">
+                    Estado
+                  </Label>
+                  <Select
+                    value={draftFilters.estado}
+                    onValueChange={(value) =>
+                      setDraftFilters((prev) => ({ ...prev, estado: value }))
+                    }
+                  >
+                    <SelectTrigger id="filter-estado" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ESTADO_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
+                  <Search className="h-4 w-4" />
+                  Buscar
                 </Button>
-              </div>
+              </form>
 
-              {sortedClients.map((client) => {
-                const stats = getClientStats(client.id);
-                return (
-                  <Card key={client.id} className="overflow-hidden shadow-sm">
-                    <CardHeader className="pb-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2 font-medium">
-                          {client.firstName} {client.lastName}
-                          {marcaDeshabilitado(client)}
-                        </div>
-                        <PerfilBadge perfil={client.investorProfile} />
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2">
-                        <strong>Contacto:</strong>
-                        <ContactButtons
-                          email={client.email}
-                          telefono={client.phone}
-                          nombre={`${client.firstName} ${client.lastName}`}
-                        />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <strong>{client.brokers.length > 1 ? 'Brokers:' : 'Broker:'}</strong>
-                        <BrokerTags brokers={client.brokers} />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <strong>Plan:</strong>{' '}
-                        <PlanCell
-                          client={client}
-                          planes={planes}
-                          onClick={() => setSuscripcionDe(client)}
-                        />
-                      </div>
-                      <div>
-                        <strong>Alta:</strong> {formatCreatedAt(client.createdAt)}
-                      </div>
+              {/* Filtros aplicados */}
+              {activeFilters.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                  {activeFilters.map((filter) => (
+                    <span
+                      key={filter.key}
+                      className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs text-foreground"
+                    >
+                      <span className="text-muted-foreground">{filter.label}:</span>
+                      <span className="font-medium">{filter.value}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFilter(filter.key)}
+                        className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                        aria-label={`Quitar filtro ${filter.label}`}
+                        title="Quitar filtro"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  ))}
+                  {activeFilters.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      Limpiar todo
+                    </button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-                      {/* Acciones */}
-                      <div className="flex flex-wrap justify-end gap-2 pt-3">
-                        {showPreviewModules && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => navigate(`/messages/${client.id}`)}
-                            className="gap-1 text-xs sm:text-sm"
-                          >
-                            <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-                            <span className="hidden xs:inline">Chat</span>
-                          </Button>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setDetalle(client)}
-                          title="Ver detalle"
-                          aria-label={`Ver detalle de ${client.firstName} ${client.lastName}`}
-                          className="text-xs sm:text-sm"
-                        >
-                          <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => navigate(`/clients/${client.id}/edit`)}
-                          className="text-xs sm:text-sm"
-                        >
-                          <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
-                        </Button>
-                        {botonEstado(client)}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            // Vista en tabla para desktop
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <SortableHead
-                      label="Fecha de alta"
-                      sortKey="createdAt"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Cliente"
-                      sortKey="name"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Perfil"
-                      sortKey="profile"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Broker"
-                      sortKey="broker"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Plan"
-                      sortKey="plan"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <TableHead>Contacto</TableHead>
-                    <TableHead className="text-center">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+          {/* Clients List (Responsive: Cards on mobile, Table on desktop) */}
+          <Card>
+            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
+              <Button asChild className="w-full sm:w-auto">
+                <Link to="/clients/new">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nuevo Cliente
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {filteredClients.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  {activeFilters.length > 0
+                    ? 'No se encontraron clientes con estos filtros'
+                    : clients.length > 0
+                      ? 'No hay clientes habilitados'
+                      : 'No hay clientes registrados'}
+                </div>
+              ) : isMobile ? (
+                // Vista en tarjetas para móviles
+                <div className="space-y-4">
+                  {/* Orden en móvil */}
+                  <div className="flex items-center gap-2">
+                    <Select value={sortKey} onValueChange={(value) => handleSort(value as SortKey)}>
+                      <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
+                        <span className="mr-1 text-muted-foreground">Ordenar por:</span>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {SORT_LABELS[key]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 w-9 p-0"
+                      onClick={() => setSortDirection((dir) => (dir === 'asc' ? 'desc' : 'asc'))}
+                      aria-label={
+                        sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'
+                      }
+                      title={sortDirection === 'asc' ? 'Ascendente' : 'Descendente'}
+                    >
+                      {sortDirection === 'asc' ? (
+                        <ArrowUp className="h-4 w-4" />
+                      ) : (
+                        <ArrowDown className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+
                   {sortedClients.map((client) => {
                     const stats = getClientStats(client.id);
-
                     return (
-                      <TableRow key={client.id}>
-                        <TableCell className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-                          {formatCreatedAt(client.createdAt)}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2 font-medium">
-                            {client.firstName} {client.lastName}
-                            {marcaDeshabilitado(client)}
+                      <Card key={client.id} className="overflow-hidden shadow-sm">
+                        <CardHeader className="pb-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2 font-medium">
+                              {client.firstName} {client.lastName}
+                              {marcaDeshabilitado(client)}
+                            </div>
+                            <PerfilBadge perfil={client.investorProfile} />
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <PerfilBadge perfil={client.investorProfile} />
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          <BrokerTags brokers={client.brokers} />
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          <PlanCell
-                            client={client}
-                            planes={planes}
-                            onClick={() => setSuscripcionDe(client)}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <ContactButtons
-                            email={client.email}
-                            telefono={client.phone}
-                            nombre={`${client.firstName} ${client.lastName}`}
-                          />
-                        </TableCell>
+                        </CardHeader>
+                        <CardContent className="space-y-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <strong>Contacto:</strong>
+                            <ContactButtons
+                              email={client.email}
+                              telefono={client.phone}
+                              nombre={`${client.firstName} ${client.lastName}`}
+                            />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1">
+                            <strong>{client.brokers.length > 1 ? 'Brokers:' : 'Broker:'}</strong>
+                            <BrokerTags brokers={client.brokers} />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1">
+                            <strong>Plan:</strong>{' '}
+                            <PlanCell
+                              client={client}
+                              planes={planes}
+                              onClick={() => setSuscripcionDe(client)}
+                            />
+                          </div>
+                          <div>
+                            <strong>Alta:</strong> {formatCreatedAt(client.createdAt)}
+                          </div>
 
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end space-x-2">
+                          {/* Acciones */}
+                          <div className="flex flex-wrap justify-end gap-2 pt-3">
                             {showPreviewModules && (
                               <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => navigate(`/messages/${client.id}`)}
-                                className="gap-1"
+                                className="gap-1 text-xs sm:text-sm"
                               >
-                                <MessageCircle className="h-4 w-4" />
-                                Chat
+                                <MessageCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                                <span className="hidden xs:inline">Chat</span>
                               </Button>
                             )}
                             <Button
@@ -785,28 +689,149 @@ export const Clients = () => {
                               onClick={() => setDetalle(client)}
                               title="Ver detalle"
                               aria-label={`Ver detalle de ${client.firstName} ${client.lastName}`}
+                              className="text-xs sm:text-sm"
                             >
-                              <Eye className="h-4 w-4" />
+                              <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => navigate(`/clients/${client.id}/edit`)}
+                              className="text-xs sm:text-sm"
                             >
-                              <Edit className="h-4 w-4" />
+                              <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
                             </Button>
                             {botonEstado(client)}
                           </div>
-                        </TableCell>
-                      </TableRow>
+                        </CardContent>
+                      </Card>
                     );
                   })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                </div>
+              ) : (
+                // Vista en tabla para desktop
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <SortableHead
+                          label="Fecha de alta"
+                          sortKey="createdAt"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Cliente"
+                          sortKey="name"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Perfil"
+                          sortKey="profile"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Broker"
+                          sortKey="broker"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Plan"
+                          sortKey="plan"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <TableHead>Contacto</TableHead>
+                        <TableHead className="text-center">Acciones</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sortedClients.map((client) => {
+                        const stats = getClientStats(client.id);
+
+                        return (
+                          <TableRow key={client.id}>
+                            <TableCell className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+                              {formatCreatedAt(client.createdAt)}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2 font-medium">
+                                {client.firstName} {client.lastName}
+                                {marcaDeshabilitado(client)}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <PerfilBadge perfil={client.investorProfile} />
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              <BrokerTags brokers={client.brokers} />
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              <PlanCell
+                                client={client}
+                                planes={planes}
+                                onClick={() => setSuscripcionDe(client)}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <ContactButtons
+                                email={client.email}
+                                telefono={client.phone}
+                                nombre={`${client.firstName} ${client.lastName}`}
+                              />
+                            </TableCell>
+
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end space-x-2">
+                                {showPreviewModules && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => navigate(`/messages/${client.id}`)}
+                                    className="gap-1"
+                                  >
+                                    <MessageCircle className="h-4 w-4" />
+                                    Chat
+                                  </Button>
+                                )}
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setDetalle(client)}
+                                  title="Ver detalle"
+                                  aria-label={`Ver detalle de ${client.firstName} ${client.lastName}`}
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => navigate(`/clients/${client.id}/edit`)}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                {botonEstado(client)}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
       <ClientDetailSheet client={detalle} onOpenChange={(open) => !open && setDetalle(null)} />
       <SuscripcionDialog
         client={suscripcionDe}
