@@ -12,3 +12,15 @@
     --radius: 0.125rem;
   }
 }
+
+/* Scroll del menú lateral: fino, del color del menú y solo visible al pasar el mouse
+   (en lugar de la barra gris nativa con flechas). */
+@layer components {
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .sidebar-scroll:hover {
+    scrollbar-color: hsl(var(--sidebar-foreground) / 0.3) transparent;
+  }
+}

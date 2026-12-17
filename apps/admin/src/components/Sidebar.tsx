@@ -202,7 +202,7 @@ export const Sidebar = () => {
           </div>
 
           {/* Navegación */}
-          <nav className="flex-1 overflow-y-auto overflow-x-hidden py-6">
+          <nav className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden py-6">
             <p
               className={`${collapsed ? 'lg:invisible' : ''} px-6 pb-3 font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50`}
             >
