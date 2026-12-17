@@ -40,6 +40,9 @@ export async function apiEfe<T>(
   if (!apiEfeConfigurada) {
     throw new ApiEfeError(0, 'NO_CONFIGURADA', 'Falta configurar VITE_API_URL en el admin.');
   }
+  // Al recargar, el admin ya se cree logueado (authStore persiste la sesión) antes de que
+  // Firebase restaure al usuario: sin esperar, currentUser es null y el pedido sale sin token.
+  await auth.authStateReady();
   const pedir = async (forzar: boolean) => {
     const token = await auth.currentUser?.getIdToken(forzar);
     return fetch(`${API_EFE_URL}${ruta}`, {
