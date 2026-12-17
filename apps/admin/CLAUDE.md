@@ -14,14 +14,14 @@ pnpm --filter @efe/admin lint
 
 - **Clientes, brokers, planes y servicios van contra la API** (Postgres, Fase 11.3): `src/lib/asesoramiento.ts` traduce entre la API (`@efe/shared/schemas`: montos string, perfil en mayúsculas, notas `{texto, fecha}`) y los tipos del admin (`src/types`, montos number). `src/stores/dataStore.ts` sigue siendo la fachada de las pantallas: carga todo al entrar, al volver a la pestaña y después de cada cambio (ya no es tiempo real). Si la API falla, `Layout` muestra un aviso con "Reintentar" (sin eso la lista de clientes quedaría vacía como si no hubiera ninguno).
 - **Mensajes y documentos (módulos en vista previa) siguen en Firestore**, con el mismo id de cliente (los clientes migrados conservan el id del doc de Firestore). Por eso el admin todavía usa Firestore.
-- **Los módulos nuevos van contra la API** (`@efe/api`, `apps/api`), no contra Firestore: usuarios de la plataforma, métricas, auditoría e indicadores (Fase 6). Se autentican con el mismo ID token de Firebase (proyecto `efecapitaladmin`).
+- **Los módulos nuevos van contra la API** (`@efe/api`, `apps/api`), no contra Firestore: la sección Plataforma (usuarios y comentarios de la app web). Se autentican con el mismo ID token de Firebase (proyecto `efecapitaladmin`).
 - La facturación sigue igual: Faktia con el ID token de Firebase. **La `referenciaExterna` de Faktia es `faktiaReferencia`** del cliente o del broker, nunca su `id`: en los migrados coincide con el id de Firestore (`broker:<id>` en brokers), en los nuevos la genera la API. Usar siempre `receptorDeCliente` / `receptorDeBroker` o `faktiaReferencia`.
 - El deploy sigue saliendo del repo viejo `efecapital-portal-admin` hasta la Fase 8.
 - Código heredado: TypeScript sin modo estricto y algunas reglas de lint en aviso (ver `tsconfig.json` y `eslint.config.js`). Lo nuevo se escribe estricto igual.
 
 ## Navegación
 
-La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`). **Está en construcción** (17/12/2026, pedido de Elías): se rehace completo y por ahora solo muestra un aviso. La versión anterior está en `git show e329335:apps/admin/src/pages/Index.tsx`. Era un resumen completo con el recordatorio de facturación pendiente del mes vencido, el estado de suscripciones y comisiones (facturadas sobre el total), los servicios de pago único facturados en el período (facturas emitidas con alguna línea cuyo texto coincide con el nombre de un servicio; suma solo esas líneas, `serviciosFacturados` del hook), y la cartera (clientes e ingreso mensual), más la lista de pendientes. Usa `useFacturacionPeriodo` (`src/hooks/`), el mismo hook que Facturación mensual. No muestra nada de Mensajes ni Informes.
+La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`). Se está rehaciendo (17/12/2026, pedido de Elías): por ahora solo tiene tres accesos grandes: **Facturar** (`/invoices/monthly`), **Crear informe** (`/reports`) y **Plataforma** (`/platform`). La versión anterior está en `git show e329335:apps/admin/src/pages/Index.tsx`. Era un resumen completo con el recordatorio de facturación pendiente del mes vencido, el estado de suscripciones y comisiones (facturadas sobre el total), los servicios de pago único facturados en el período (facturas emitidas con alguna línea cuyo texto coincide con el nombre de un servicio; suma solo esas líneas, `serviciosFacturados` del hook), y la cartera (clientes e ingreso mensual), más la lista de pendientes. Usa `useFacturacionPeriodo` (`src/hooks/`), el mismo hook que Facturación mensual. No muestra nada de Mensajes ni Informes.
 
 ## Facturas (Faktia)
 
@@ -72,6 +72,12 @@ Un cliente puede tener varios brokers. Lógica en `src/lib/brokers.ts`.
 - Ya no se escribe el `broker: string` viejo en Firestore (lo leía el portal de clientes viejo). El texto libre de datos viejos ("BMB y IOL") lo normalizó la migración (`apps/api/src/migracion-admin`).
 - Los brokers base se crean en la API si faltan. En el alta/edición (`BrokerPicker`) se eligen varios o se agrega uno nuevo, que se crea al guardar.
 
+## Plataforma (app web)
+
+Todo lo de la app web de EFE va en un solo ítem del menú, **Plataforma** (`/platform`), con su propio submenú lateral (`src/components/plataforma/PlataformaLayout.tsx`; en móvil son pestañas arriba): **Usuarios** (`/platform/users`) y **Comentarios** (`/platform/comments`). Lo nuevo de la app se suma como otra entrada de ese submenú, no en el menú principal. Las rutas viejas `/platform-users` y `/comments` redirigen.
+
+Métricas, Indicadores y Auditoría se sacaron del admin el 17/12/2026 (pedido de Elías: "no suman nada"). Los endpoints de la API siguen (`/admin/metricas`, `/admin/indicadores`, `/admin/auditoria`), sin pantalla.
+
 ## Mensajes (oculto) e Informes
 
 El foco actual es el **facturador**. **Mensajes** todavía no se usa y está **siempre oculto** (17/12/2026, pedido de Elías: se sacó el switch "En desarrollo" del menú). El flag es la constante `MOSTRAR_MENSAJES` de `src/stores/previewStore.ts`, leída con `useShowPreviewModules`. **Informes** se muestra siempre, como un módulo más (sin etiqueta "Beta").
@@ -110,7 +116,7 @@ Todos están definidos como tokens HSL en el preset compartido `packages/config/
 - Cifras grandes: `font-display text-4xl font-semibold tabular-nums text-primary`.
 
 ### Layout
-- **Menú lateral** (`src/components/Sidebar.tsx`): fondo `bg-sidebar`, logo blanco (`public/logo-white.png`) + "EFE CAPITAL" en Montserrat espaciada, `.brand-bar` debajo. Ítem activo: `bg-sidebar-accent`, texto blanco, barra dorada de 3px a la izquierda e ícono `text-gold-light`. Contraíble en desktop solo con su botón (`w-64` ↔ `lg:w-16`, se guarda en `localStorage`; no se contrae al hacer clic afuera); en móvil es un panel deslizable.
+- **Menú lateral** (`src/components/Sidebar.tsx`): fondo `bg-sidebar`, logo blanco (`public/logo-white.png`) + "EFE CAPITAL" en Montserrat espaciada, `.brand-bar` debajo. Ítem activo: `bg-sidebar-accent`, texto blanco, barra dorada de 3px a la izquierda e ícono `text-gold-light`. Agrupado con títulos (`grupos` en `Sidebar.tsx`: Dashboard suelto, Cartera, Facturación, Contenido, App; contraído, el título se vuelve una línea). Contraíble en desktop solo con su botón (`w-64` ↔ `lg:w-16`, se guarda en `localStorage`; no se contrae al hacer clic afuera); en móvil es un panel deslizable.
 - **Barra superior** (`src/components/Layout.tsx` + `UserMenu.tsx`): en desktop, barra blanca `h-14` con el usuario (iniciales cuadradas + nombre/email) y un botón **"Cerrar sesión" separado, visible, no dentro de un desplegable**. En móvil, la barra azul incluye mensajes, iniciales y botón de salir.
 - **Encabezado de página**: siempre `PageHeader` (`src/components/PageHeader.tsx`) con breadcrumb + título + acciones. **No usar botones "Volver"**; la navegación hacia atrás es el breadcrumb (ej. `Clientes › Juan Pérez › Editar`). En páginas de primer nivel (un solo nivel) el breadcrumb no se muestra porque repetiría el título.
 - Las páginas dejan espacio para la barra móvil (`pt-16`/`pt-20` en móvil, `lg:pt-*` en desktop).

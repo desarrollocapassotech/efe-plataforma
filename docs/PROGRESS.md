@@ -702,3 +702,10 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 ### Admin: Dashboard en construcción (17/12/2026, pedido de Elías)
 
 - El Dashboard del admin se va a rehacer completo. Por ahora `pages/Index.tsx` muestra solo un aviso de "Estamos rehaciendo el Dashboard". La versión anterior queda en `git show e329335:apps/admin/src/pages/Index.tsx`.
+
+### Admin: sección Plataforma, menú por grupos y accesos en el Dashboard (17/12/2026, pedido de Elías)
+
+- Se borraron las pantallas Métricas, Indicadores y Auditoría ("no suman nada"). Los endpoints de la API quedan.
+- Nueva sección **Plataforma** (`/platform`) con submenú lateral propio: Usuarios y Comentarios de la app web. `/platform-users` y `/comments` redirigen.
+- El menú lateral va por grupos con título (Cartera, Facturación, Contenido, App) en lugar del rótulo "Menú".
+- Dashboard: tres accesos grandes (Facturar → Facturación mensual, Crear informe → Informes, Plataforma), sin el aviso de construcción.

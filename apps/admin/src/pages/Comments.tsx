@@ -64,9 +64,9 @@ export const Comments = () => {
   const lista = comentarios.data ?? [];
 
   return (
-    <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
+    <div className="flex-1 space-y-4 p-3 sm:space-y-6 sm:p-6">
       <PageHeader
-        breadcrumbs={[{ label: 'Comentarios' }]}
+        breadcrumbs={[{ label: 'Plataforma', to: '/platform' }, { label: 'Comentarios' }]}
         title="Comentarios"
         description="Dudas y sugerencias que dejan los usuarios desde la app."
       />

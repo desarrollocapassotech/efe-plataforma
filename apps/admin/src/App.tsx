@@ -23,16 +23,14 @@ import { Services } from './pages/Services';
 import { Billing } from './pages/Billing';
 import Index from './pages/Index';
 import { PlatformUsers } from './pages/PlatformUsers';
-import { Metrics } from './pages/Metrics';
-import { Indicators } from './pages/Indicators';
-import { Audit } from './pages/Audit';
 import { Comments } from './pages/Comments';
+import { PlataformaLayout } from './components/plataforma/PlataformaLayout';
 import { useAuthStore } from '@/stores/authStore';
 import { useDataStore } from '@/stores/dataStore';
 import { useNotificationSetup } from '@/hooks/useNotificationSetup';
 import { useShowPreviewModules } from '@/stores/previewStore';
 
-/** Dashboard, Mensajes e Informes: si los módulos en desarrollo están ocultos, redirige a Clientes. */
+/** Mensajes: mientras esté oculto (previewStore), redirige a Clientes. */
 const PreviewRoute = ({ children }: { children: JSX.Element }) =>
   useShowPreviewModules() ? children : <Navigate to="/clients" replace />;
 
@@ -87,11 +85,13 @@ const App = () => {
               <Route path="plans" element={<Plans />} />
               <Route path="services" element={<Services />} />
               <Route path="invoices" element={<Invoices />} />
-              <Route path="platform-users" element={<PlatformUsers />} />
-              <Route path="metrics" element={<Metrics />} />
-              <Route path="indicators" element={<Indicators />} />
-              <Route path="audit" element={<Audit />} />
-              <Route path="comments" element={<Comments />} />
+              <Route path="platform" element={<PlataformaLayout />}>
+                <Route index element={<Navigate to="users" replace />} />
+                <Route path="users" element={<PlatformUsers />} />
+                <Route path="comments" element={<Comments />} />
+              </Route>
+              <Route path="platform-users" element={<Navigate to="/platform/users" replace />} />
+              <Route path="comments" element={<Navigate to="/platform/comments" replace />} />
               <Route path="invoices/new" element={<InvoiceForm />} />
               <Route path="invoices/monthly" element={<Billing />} />
               <Route path="billing" element={<Navigate to="/invoices/monthly" replace />} />

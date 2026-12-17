@@ -148,7 +148,7 @@ UX: mobile-first, barra de navegación inferior en móvil, sidebar en desktop. B
 ### 3.3 `apps/admin`
 
 El portal admin actual, con su `CLAUDE.md` y design system. Convive en dos fases:
-1. **Hasta la Fase 11:** sigue leyendo/escribiendo Firestore para clientes/brokers/planes/servicios y facturando con Faktia. Los módulos nuevos (usuarios de la plataforma, métricas, auditoría, indicadores) consumen la API.
+1. **Hasta la Fase 11:** sigue leyendo/escribiendo Firestore para clientes/brokers/planes/servicios y facturando con Faktia. Los módulos nuevos (sección Plataforma: usuarios y comentarios) consumen la API. Las pantallas de métricas, auditoría e indicadores se sacaron del admin el 17/12/2026; sus endpoints siguen.
 2. **Fase 11:** clientes/brokers/planes/servicios pasan a Postgres y el admin deja de usar Firestore.
 
 Mensajes e Informes (beta) **se conservan** en el admin, leyendo Firestore como hasta ahora. Desde el 17/12/2026 Informes se muestra siempre y Mensajes queda oculto (se sacó el switch "En desarrollo"; flag `MOSTRAR_MENSAJES` en `previewStore`). Decisión de Elías al hacer el paso 1.7 (nov 2026): no se borran. Se rehacen contra la API en el Lanzamiento Asesoramiento.
@@ -803,7 +803,7 @@ model MontoSuscripcion {
 
 ### Comentarios de usuarios
 
-`Comentario` (`comentarios`): `usuarioId`, `texto` (hasta 2000), `pantalla` (ruta desde la que se mandó), `leidoEn`, `creadoEn`. Lo crea cualquier usuario con sesión (`POST /comentarios`, sin feature: no depende del plan; límite de 5 por minuto). Los admins los listan y marcan como leídos (`GET /admin/comentarios`, `PATCH /admin/comentarios/:id`) en la pantalla Comentarios del admin.
+`Comentario` (`comentarios`): `usuarioId`, `texto` (hasta 2000), `pantalla` (ruta desde la que se mandó), `leidoEn`, `creadoEn`. Lo crea cualquier usuario con sesión (`POST /comentarios`, sin feature: no depende del plan; límite de 5 por minuto). Los admins los listan y marcan como leídos (`GET /admin/comentarios`, `PATCH /admin/comentarios/:id`) en Plataforma → Comentarios del admin.
 
 ---
 

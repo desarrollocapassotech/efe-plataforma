@@ -187,10 +187,10 @@ export const PlatformUsers = () => {
   );
 
   return (
-    <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
+    <div className="flex-1 space-y-4 p-3 sm:space-y-6 sm:p-6">
       <PageHeader
-        breadcrumbs={[{ label: 'Usuarios plataforma' }]}
-        title="Usuarios de la plataforma"
+        breadcrumbs={[{ label: 'Plataforma', to: '/platform' }, { label: 'Usuarios' }]}
+        title="Usuarios"
         description="Quienes usan la app web de EFE. Los clientes de asesoramiento están en Clientes."
       />
 

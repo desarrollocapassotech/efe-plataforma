@@ -10,34 +10,52 @@ import {
   Receipt,
   Building2,
   Package,
-  UserRound,
-  BarChart3,
-  LineChart,
-  ShieldCheck,
-  MessageSquareText,
+  Smartphone,
 } from 'lucide-react';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { useDataStore } from '@/stores/dataStore';
 import { useShowPreviewModules } from '@/stores/previewStore';
 import { UserMenu } from '@/components/UserMenu';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ComponentType } from 'react';
 
-// `preview: true` = módulo oculto (Mensajes, ver stores/previewStore.ts)
-const navigation = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Clientes', href: '/clients', icon: Users },
-  { name: 'Brokers', href: '/brokers', icon: Building2 },
-  { name: 'Planes', href: '/plans', icon: SuscripcionIcon },
-  { name: 'Servicios', href: '/services', icon: Package },
-  { name: 'Facturas', href: '/invoices', icon: Receipt },
-  // Plataforma (app web): contra la API, no Firestore.
-  { name: 'Usuarios plataforma', href: '/platform-users', icon: UserRound },
-  { name: 'Métricas', href: '/metrics', icon: BarChart3 },
-  { name: 'Indicadores', href: '/indicators', icon: LineChart },
-  { name: 'Auditoría', href: '/audit', icon: ShieldCheck },
-  { name: 'Comentarios', href: '/comments', icon: MessageSquareText },
-  { name: 'Mensajes', href: '/messages', icon: MessageCircle, preview: true },
-  { name: 'Informes', href: '/reports', icon: FileText },
+type ItemMenu = {
+  name: string;
+  href: string;
+  icon: ComponentType<{ className?: string }>;
+  /** Módulo oculto (Mensajes, ver stores/previewStore.ts). */
+  preview?: boolean;
+};
+
+/** El menú va por grupos con título; el primero (Dashboard) no lleva. */
+const grupos: { titulo?: string; items: ItemMenu[] }[] = [
+  { items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }] },
+  {
+    titulo: 'Cartera',
+    items: [
+      { name: 'Clientes', href: '/clients', icon: Users },
+      { name: 'Brokers', href: '/brokers', icon: Building2 },
+    ],
+  },
+  {
+    titulo: 'Facturación',
+    items: [
+      { name: 'Facturas', href: '/invoices', icon: Receipt },
+      { name: 'Planes', href: '/plans', icon: SuscripcionIcon },
+      { name: 'Servicios', href: '/services', icon: Package },
+    ],
+  },
+  {
+    titulo: 'Contenido',
+    items: [
+      { name: 'Informes', href: '/reports', icon: FileText },
+      { name: 'Mensajes', href: '/messages', icon: MessageCircle, preview: true },
+    ],
+  },
+  {
+    // Plataforma (app web, contra la API): usuarios, comentarios y lo que se sume, con submenú propio.
+    titulo: 'App',
+    items: [{ name: 'Plataforma', href: '/platform', icon: Smartphone }],
+  },
 ];
 
 const COLLAPSE_KEY = 'efe-admin-sidebar-collapsed';
@@ -81,7 +99,9 @@ export const Sidebar = () => {
   const location = useLocation();
   const { messages } = useDataStore();
   const showPreviewModules = useShowPreviewModules();
-  const visibleNavigation = navigation.filter((item) => !item.preview || showPreviewModules);
+  const gruposVisibles = grupos
+    .map((g) => ({ ...g, items: g.items.filter((item) => !item.preview || showPreviewModules) }))
+    .filter((g) => g.items.length > 0);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   // "Contraído" solo aplica en desktop (lg+); en móvil el menú es un panel deslizable
@@ -178,55 +198,68 @@ export const Sidebar = () => {
 
           {/* Navegación */}
           <nav className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden py-6">
-            <p
-              className={`${collapsed ? 'lg:invisible' : ''} px-6 pb-3 font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50`}
-            >
-              Menú
-            </p>
-            {visibleNavigation.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.href);
-              const showBadge = item.name === 'Mensajes' && hasNewMessages;
-
-              return (
-                <NavLink
-                  key={item.name}
-                  to={item.href}
-                  title={collapsed ? item.name : undefined}
-                  className={`
-                    relative flex items-center gap-3 px-6 py-2.5 text-sm font-medium transition-colors
-                    ${collapsed ? 'lg:justify-center lg:px-0' : ''}
-                    ${
-                      active
-                        ? 'bg-sidebar-accent text-white'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white'
-                    }
-                  `}
-                  onClick={() => setIsSidebarOpen(false)}
-                >
-                  {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-gold-light" />}
-                  <span className="relative shrink-0">
-                    <Icon className={`h-4 w-4 ${active ? 'text-gold-light' : ''}`} />
-                    {collapsed && showBadge && (
-                      <span className="absolute -right-1.5 -top-1.5 hidden h-2 w-2 bg-gold-light lg:block" />
-                    )}
-                  </span>
-                  <span className={`whitespace-nowrap ${hideWhenCollapsed}`}>{item.name}</span>
-                  {item.preview && !showBadge && (
-                    <span
-                      className={`ml-auto border border-sidebar-foreground/30 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-sidebar-foreground/60 ${hideWhenCollapsed}`}
+            {gruposVisibles.map((grupo, i) => (
+              <div key={grupo.titulo ?? 'inicio'} className={i > 0 ? 'mt-5' : ''}>
+                {grupo.titulo && (
+                  <>
+                    <p
+                      className={`${hideWhenCollapsed} px-6 pb-2 font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50`}
                     >
-                      Beta
-                    </span>
-                  )}
-                  {showBadge && (
-                    <span className={`ml-auto ${hideWhenCollapsed}`}>
-                      <CountBadge value={displayNewMessagesCount} />
-                    </span>
-                  )}
-                </NavLink>
-              );
-            })}
+                      {grupo.titulo}
+                    </p>
+                    {collapsed && (
+                      <div className="mx-4 mb-2 hidden border-t border-sidebar-border lg:block" />
+                    )}
+                  </>
+                )}
+                {grupo.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
+                  const showBadge = item.name === 'Mensajes' && hasNewMessages;
+
+                  return (
+                    <NavLink
+                      key={item.name}
+                      to={item.href}
+                      title={collapsed ? item.name : undefined}
+                      className={`
+                        relative flex items-center gap-3 px-6 py-2.5 text-sm font-medium transition-colors
+                        ${collapsed ? 'lg:justify-center lg:px-0' : ''}
+                        ${
+                          active
+                            ? 'bg-sidebar-accent text-white'
+                            : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white'
+                        }
+                      `}
+                      onClick={() => setIsSidebarOpen(false)}
+                    >
+                      {active && (
+                        <span className="absolute inset-y-0 left-0 w-[3px] bg-gold-light" />
+                      )}
+                      <span className="relative shrink-0">
+                        <Icon className={`h-4 w-4 ${active ? 'text-gold-light' : ''}`} />
+                        {collapsed && showBadge && (
+                          <span className="absolute -right-1.5 -top-1.5 hidden h-2 w-2 bg-gold-light lg:block" />
+                        )}
+                      </span>
+                      <span className={`whitespace-nowrap ${hideWhenCollapsed}`}>{item.name}</span>
+                      {item.preview && !showBadge && (
+                        <span
+                          className={`ml-auto border border-sidebar-foreground/30 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-sidebar-foreground/60 ${hideWhenCollapsed}`}
+                        >
+                          Beta
+                        </span>
+                      )}
+                      {showBadge && (
+                        <span className={`ml-auto ${hideWhenCollapsed}`}>
+                          <CountBadge value={displayNewMessagesCount} />
+                        </span>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           {/* Contraer / expandir (solo desktop) */}
