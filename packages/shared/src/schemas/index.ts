@@ -5,6 +5,7 @@ export * from './categorias';
 export * from './comentarios';
 export * from './cuentas';
 export * from './indicadores';
+export * from './informes';
 export * from './movimientos';
 export * from './objetivos';
 export * from './paginacion';

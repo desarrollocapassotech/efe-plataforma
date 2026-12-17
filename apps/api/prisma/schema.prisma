@@ -585,3 +585,40 @@ model DispositivoPush {
   @@index([usuarioId])
   @@map("dispositivos_push")
 }
+
+enum CategoriaInforme {
+  ECONOMIA_ARGENTINA
+  ECONOMIA_INTERNACIONAL
+  MERCADO_DE_CAPITALES
+  RENTA_FIJA
+  RENTA_VARIABLE
+  DOLAR_E_INFLACION
+  POLITICA_MONETARIA
+  EMPRESAS_Y_SECTORES
+}
+
+/// TODOS = feature `informes` (todos los planes); PREMIUM = feature `informes_exclusivos`.
+enum AccesoInforme {
+  TODOS
+  PREMIUM
+}
+
+/// Informes y análisis de EFE (Etapa 2). Los escribe Flor en el admin y se leen en la web.
+/// `cuerpo` en Markdown. `publicadoEn` null = borrador. El slug se arma con el título al crearlo
+/// y no cambia (los enlaces siguen andando aunque se edite el título).
+model Informe {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  titulo        String
+  resumen       String
+  cuerpo        String
+  categoria     CategoriaInforme
+  acceso        AccesoInforme    @default(TODOS)
+  publicadoEn   DateTime?
+  creadoEn      DateTime         @default(now())
+  actualizadoEn DateTime         @updatedAt
+
+  @@index([publicadoEn(sort: Desc), id(sort: Desc)])
+  @@index([categoria, publicadoEn(sort: Desc)])
+  @@map("informes")
+}
