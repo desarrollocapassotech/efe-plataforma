@@ -78,5 +78,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Los tests de formularios escriben letra por letra (userEvent): en el runner de GitHub
+    // varios tardan 2-5 s y el límite por defecto (5 s) los hacía fallar de a ratos.
+    testTimeout: 15_000,
   },
 });
