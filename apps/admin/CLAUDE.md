@@ -21,7 +21,7 @@ pnpm --filter @efe/admin lint
 
 ## Navegación
 
-La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`): un resumen completo con el recordatorio de facturación pendiente del mes vencido, el estado de suscripciones y comisiones (facturadas sobre el total), los servicios de pago único facturados en el período (facturas emitidas con alguna línea cuyo texto coincide con el nombre de un servicio; suma solo esas líneas, `serviciosFacturados` del hook), y la cartera (clientes e ingreso mensual), más la lista de pendientes. Usa `useFacturacionPeriodo` (`src/hooks/`), el mismo hook que Facturación mensual. No muestra nada de Mensajes ni Informes.
+La pantalla de inicio es el **Dashboard** (`/`, `src/pages/Index.tsx`). **Está en construcción** (17/12/2026, pedido de Elías): se rehace completo y por ahora solo muestra un aviso. La versión anterior está en `git show e329335:apps/admin/src/pages/Index.tsx`. Era un resumen completo con el recordatorio de facturación pendiente del mes vencido, el estado de suscripciones y comisiones (facturadas sobre el total), los servicios de pago único facturados en el período (facturas emitidas con alguna línea cuyo texto coincide con el nombre de un servicio; suma solo esas líneas, `serviciosFacturados` del hook), y la cartera (clientes e ingreso mensual), más la lista de pendientes. Usa `useFacturacionPeriodo` (`src/hooks/`), el mismo hook que Facturación mensual. No muestra nada de Mensajes ni Informes.
 
 ## Facturas (Faktia)
 
