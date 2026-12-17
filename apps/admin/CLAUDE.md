@@ -137,6 +137,7 @@ Referencias: `src/pages/Clients.tsx` y `src/pages/Invoices.tsx`. Toda pantalla n
 6. **Botón ver (ojo) → panel lateral** (`Sheet` desde la derecha, `sm:max-w-2xl`), nunca navegar a otra página. Ver `ClientDetailSheet.tsx` / `InvoiceDetailSheet.tsx`: encabezado con badge de estado + título + subtítulo, secciones separadas por borde con rótulo `.eyebrow`, filas `rótulo | valor`, y acciones al pie (ej. "Editar", "Ver ficha completa", "Ver PDF").
 7. **Móvil**: la tabla se vuelve tarjetas apiladas con las mismas acciones; el orden se elige con un select.
 8. **Estados vacíos / error / carga** dentro de la tarjeta, centrados con ícono (spinner que gira mientras carga) y una acción (Reintentar, crear el primero).
+9. **Pantalla sin ningún registro** (sin filtros aplicados): no se muestran filtros, tablas vacías ni el botón de alta del encabezado; solo una tarjeta con el aviso centrado y el botón para crear el primero (ej. Planes). Pedido de Elías, 17/12/2026.
 
 ### Datos de contacto y documentos
 - Email → ícono de sobre que abre `mailto:`; teléfono → ícono de WhatsApp que abre `wa.me` en pestaña nueva (`EmailLink` / `WhatsAppLink` en `src/components/ContactLinks.tsx`; normaliza números argentinos a `549…`).

@@ -779,344 +779,373 @@ export const Plans = () => {
     );
   };
 
+  // Sin planes ni suscripciones: solo el aviso centrado con su botón (sin filtros ni tablas vacías).
+  const sinNada = planes.length === 0 && suscriptos.length === 0;
+
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
       <PageHeader
         breadcrumbs={[{ label: 'Planes' }]}
         title="Planes y suscripciones"
         actions={
-          <Button
-            className="w-full sm:w-auto"
-            onClick={() => setPlanDialog({ open: true, plan: null })}
-          >
-            <Plus className="h-4 w-4" />
-            Nuevo plan
-          </Button>
+          !sinNada && (
+            <Button
+              className="w-full sm:w-auto"
+              onClick={() => setPlanDialog({ open: true, plan: null })}
+            >
+              <Plus className="h-4 w-4" />
+              Nuevo plan
+            </Button>
+          )
         }
       />
 
-      {/* Planes */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Planes ({planes.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {planes.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
-              <SuscripcionIcon className="h-8 w-8 opacity-50" />
-              <p>
-                Todavía no hay planes. Sirven para actualizar el precio de varios clientes a la vez.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPlanDialog({ open: true, plan: null })}
-              >
-                Crear el primero
-              </Button>
-            </div>
-          ) : isMobile ? (
-            <div className="space-y-4">
-              {planes.map((p) => {
-                const r = resumenPlan(p);
-                return (
-                  <Card key={p.id}>
-                    <CardHeader className="pb-2">
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium">{p.nombre}</span>
-                        <span className="font-display font-semibold tabular-nums text-primary">
-                          {formatoMoneda(p.precio)}
-                        </span>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      <div>
-                        <strong>Clientes:</strong> {r.total}
-                        {r.atrasados > 0 && (
-                          <span className="text-gold"> · {r.atrasados} atrasados</span>
-                        )}
-                      </div>
-                      <div className="pt-2">{accionesPlan(p)}</div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Plan</TableHead>
-                  <TableHead className="text-right">Precio vigente</TableHead>
-                  <TableHead className="text-right">Clientes</TableHead>
-                  <TableHead className="text-right">Atrasados</TableHead>
-                  <TableHead className="text-center">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {planes.map((p) => {
-                  const r = resumenPlan(p);
-                  return (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-medium">{p.nombre}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatoMoneda(p.precio)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{r.total}</TableCell>
-                      <TableCell
-                        className={`text-right tabular-nums ${r.atrasados > 0 ? 'text-gold' : 'text-muted-foreground'}`}
-                      >
-                        {r.atrasados}
-                      </TableCell>
-                      <TableCell>{accionesPlan(p)}</TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Filtros de suscripciones */}
-      <Card>
-        <CardContent className="pt-4 sm:pt-6">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setApplied(draft);
-            }}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
-          >
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-              <Label htmlFor="filter-client" className="eyebrow">
-                Cliente
-              </Label>
-              <ClientCombobox
-                id="filter-client"
-                clients={suscriptos}
-                value={draft.clientId}
-                onChange={(clientId) => setDraft((p) => ({ ...p, clientId }))}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-plan" className="eyebrow">
-                Plan
-              </Label>
-              <Select
-                value={draft.planId}
-                onValueChange={(v) => setDraft((p) => ({ ...p, planId: v }))}
-              >
-                <SelectTrigger id="filter-plan" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {planes.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.nombre}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value={SIN_PLAN}>Sin plan</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-estado" className="eyebrow">
-                Estado
-              </Label>
-              <Select
-                value={draft.estado}
-                onValueChange={(v) => setDraft((p) => ({ ...p, estado: v }))}
-              >
-                <SelectTrigger id="filter-estado" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {(Object.keys(ESTADOS) as Estado[]).map((e) => (
-                    <SelectItem key={e} value={e}>
-                      {ESTADOS[e].label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
-              <Search className="h-4 w-4" />
-              Buscar
-            </Button>
-          </form>
-
-          {activeFilters.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              {activeFilters.map((f) => (
-                <span
-                  key={f.key}
-                  className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs text-foreground"
-                >
-                  <span className="text-muted-foreground">{f.label}:</span>
-                  <span className="font-medium">{f.value}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeFilter(f.key)}
-                    className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                    aria-label={`Quitar filtro ${f.label}`}
-                    title="Quitar filtro"
+      {sinNada ? (
+        <Card className="flex flex-col items-center gap-4 px-6 py-16 text-center">
+          <SuscripcionIcon className="h-10 w-10 text-muted-foreground" />
+          <div className="space-y-1">
+            <p className="font-medium">Todavía no hay planes</p>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Sirven para actualizar el precio de varios clientes a la vez. La suscripción de cada
+              cliente se configura en su ficha.
+            </p>
+          </div>
+          <Button onClick={() => setPlanDialog({ open: true, plan: null })}>
+            <Plus className="h-4 w-4" />
+            Crear el primer plan
+          </Button>
+        </Card>
+      ) : (
+        <>
+          {/* Planes */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Planes ({planes.length})</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {planes.length === 0 ? (
+                <div className="flex flex-col items-center gap-3 py-10 text-center text-muted-foreground">
+                  <SuscripcionIcon className="h-8 w-8 opacity-50" />
+                  <p>
+                    Todavía no hay planes. Sirven para actualizar el precio de varios clientes a la
+                    vez.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPlanDialog({ open: true, plan: null })}
                   >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-              {activeFilters.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setApplied(EMPTY_FILTERS);
-                    setDraft(EMPTY_FILTERS);
-                  }}
-                  className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                >
-                  Limpiar todo
-                </button>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Suscripciones */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Suscripciones ({filtradas.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {filtradas.length === 0 ? (
-            <div className="py-8 text-center text-muted-foreground">
-              {activeFilters.length > 0
-                ? 'No hay suscripciones con estos filtros'
-                : 'Ningún cliente tiene suscripción. Se configura en la ficha de cada cliente.'}
-            </div>
-          ) : isMobile ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Select value={sortKey} onValueChange={(v) => handleSort(v as SortKey)}>
-                  <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
-                    <span className="mr-1 text-muted-foreground">Ordenar por:</span>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
-                      <SelectItem key={k} value={k}>
-                        {SORT_LABELS[k]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-9 w-9 p-0"
-                  onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-                  aria-label={sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'}
-                >
-                  {sortDirection === 'asc' ? (
-                    <ArrowUp className="h-4 w-4" />
-                  ) : (
-                    <ArrowDown className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-              {ordenadas.map((c) => (
-                <Card key={c.id}>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">{fullName(c)}</span>
-                      <EstadoBadge estado={estadoDe(c, planes)} />
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2 text-sm">
-                    <div>
-                      <strong>Plan:</strong> {nombrePlan(c.suscripcion!.planId)}
-                    </div>
-                    <div>
-                      <strong>Monto:</strong>{' '}
-                      <span className="tabular-nums">
-                        {formatoMoneda(montoActual(c.suscripcion!) ?? 0)}
-                      </span>
-                    </div>
-                    <div>
-                      <strong>Desde:</strong> {etiquetaPeriodo(c.suscripcion!.desde)}
-                    </div>
-                    <div className="pt-2">{accionesSuscripcion(c)}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <SortableHead
-                      label="Cliente"
-                      sortKey="name"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Plan"
-                      sortKey="plan"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Monto"
-                      sortKey="monto"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <SortableHead
-                      label="Desde"
-                      sortKey="desde"
-                      activeKey={sortKey}
-                      direction={sortDirection}
-                      onSort={handleSort}
-                    />
-                    <TableHead>Baja</TableHead>
-                    <TableHead className="text-center">Estado</TableHead>
-                    <TableHead className="text-center">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {ordenadas.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="font-medium">{fullName(c)}</TableCell>
-                      <TableCell className="text-sm">{nombrePlan(c.suscripcion!.planId)}</TableCell>
-                      <TableCell className="text-sm tabular-nums">
-                        {formatoMoneda(montoActual(c.suscripcion!) ?? 0)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-sm">
-                        {etiquetaPeriodo(c.suscripcion!.desde)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                        {c.suscripcion!.hasta ? etiquetaPeriodo(c.suscripcion!.hasta) : '—'}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <EstadoBadge estado={estadoDe(c, planes)} />
-                      </TableCell>
-                      <TableCell>{accionesSuscripcion(c)}</TableCell>
+                    Crear el primero
+                  </Button>
+                </div>
+              ) : isMobile ? (
+                <div className="space-y-4">
+                  {planes.map((p) => {
+                    const r = resumenPlan(p);
+                    return (
+                      <Card key={p.id}>
+                        <CardHeader className="pb-2">
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{p.nombre}</span>
+                            <span className="font-display font-semibold tabular-nums text-primary">
+                              {formatoMoneda(p.precio)}
+                            </span>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-2 text-sm">
+                          <div>
+                            <strong>Clientes:</strong> {r.total}
+                            {r.atrasados > 0 && (
+                              <span className="text-gold"> · {r.atrasados} atrasados</span>
+                            )}
+                          </div>
+                          <div className="pt-2">{accionesPlan(p)}</div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Plan</TableHead>
+                      <TableHead className="text-right">Precio vigente</TableHead>
+                      <TableHead className="text-right">Clientes</TableHead>
+                      <TableHead className="text-right">Atrasados</TableHead>
+                      <TableHead className="text-center">Acciones</TableHead>
                     </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {planes.map((p) => {
+                      const r = resumenPlan(p);
+                      return (
+                        <TableRow key={p.id}>
+                          <TableCell className="font-medium">{p.nombre}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatoMoneda(p.precio)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">{r.total}</TableCell>
+                          <TableCell
+                            className={`text-right tabular-nums ${r.atrasados > 0 ? 'text-gold' : 'text-muted-foreground'}`}
+                          >
+                            {r.atrasados}
+                          </TableCell>
+                          <TableCell>{accionesPlan(p)}</TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Filtros de suscripciones */}
+          <Card>
+            <CardContent className="pt-4 sm:pt-6">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setApplied(draft);
+                }}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
+              >
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+                  <Label htmlFor="filter-client" className="eyebrow">
+                    Cliente
+                  </Label>
+                  <ClientCombobox
+                    id="filter-client"
+                    clients={suscriptos}
+                    value={draft.clientId}
+                    onChange={(clientId) => setDraft((p) => ({ ...p, clientId }))}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-plan" className="eyebrow">
+                    Plan
+                  </Label>
+                  <Select
+                    value={draft.planId}
+                    onValueChange={(v) => setDraft((p) => ({ ...p, planId: v }))}
+                  >
+                    <SelectTrigger id="filter-plan" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Todos</SelectItem>
+                      {planes.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.nombre}
+                        </SelectItem>
+                      ))}
+                      <SelectItem value={SIN_PLAN}>Sin plan</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="filter-estado" className="eyebrow">
+                    Estado
+                  </Label>
+                  <Select
+                    value={draft.estado}
+                    onValueChange={(v) => setDraft((p) => ({ ...p, estado: v }))}
+                  >
+                    <SelectTrigger id="filter-estado" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={ALL}>Todos</SelectItem>
+                      {(Object.keys(ESTADOS) as Estado[]).map((e) => (
+                        <SelectItem key={e} value={e}>
+                          {ESTADOS[e].label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
+                  <Search className="h-4 w-4" />
+                  Buscar
+                </Button>
+              </form>
+
+              {activeFilters.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                  {activeFilters.map((f) => (
+                    <span
+                      key={f.key}
+                      className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs text-foreground"
+                    >
+                      <span className="text-muted-foreground">{f.label}:</span>
+                      <span className="font-medium">{f.value}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFilter(f.key)}
+                        className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                        aria-label={`Quitar filtro ${f.label}`}
+                        title="Quitar filtro"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
                   ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                  {activeFilters.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setApplied(EMPTY_FILTERS);
+                        setDraft(EMPTY_FILTERS);
+                      }}
+                      className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
+                      Limpiar todo
+                    </button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Suscripciones */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Suscripciones ({filtradas.length})</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {filtradas.length === 0 ? (
+                <div className="py-8 text-center text-muted-foreground">
+                  {activeFilters.length > 0
+                    ? 'No hay suscripciones con estos filtros'
+                    : 'Ningún cliente tiene suscripción. Se configura en la ficha de cada cliente.'}
+                </div>
+              ) : isMobile ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Select value={sortKey} onValueChange={(v) => handleSort(v as SortKey)}>
+                      <SelectTrigger className="h-9 flex-1 text-sm" aria-label="Ordenar por">
+                        <span className="mr-1 text-muted-foreground">Ordenar por:</span>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                          <SelectItem key={k} value={k}>
+                            {SORT_LABELS[k]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 w-9 p-0"
+                      onClick={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                      aria-label={
+                        sortDirection === 'asc' ? 'Orden ascendente' : 'Orden descendente'
+                      }
+                    >
+                      {sortDirection === 'asc' ? (
+                        <ArrowUp className="h-4 w-4" />
+                      ) : (
+                        <ArrowDown className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                  {ordenadas.map((c) => (
+                    <Card key={c.id}>
+                      <CardHeader className="pb-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium">{fullName(c)}</span>
+                          <EstadoBadge estado={estadoDe(c, planes)} />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-2 text-sm">
+                        <div>
+                          <strong>Plan:</strong> {nombrePlan(c.suscripcion!.planId)}
+                        </div>
+                        <div>
+                          <strong>Monto:</strong>{' '}
+                          <span className="tabular-nums">
+                            {formatoMoneda(montoActual(c.suscripcion!) ?? 0)}
+                          </span>
+                        </div>
+                        <div>
+                          <strong>Desde:</strong> {etiquetaPeriodo(c.suscripcion!.desde)}
+                        </div>
+                        <div className="pt-2">{accionesSuscripcion(c)}</div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <SortableHead
+                          label="Cliente"
+                          sortKey="name"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Plan"
+                          sortKey="plan"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Monto"
+                          sortKey="monto"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Desde"
+                          sortKey="desde"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <TableHead>Baja</TableHead>
+                        <TableHead className="text-center">Estado</TableHead>
+                        <TableHead className="text-center">Acciones</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {ordenadas.map((c) => (
+                        <TableRow key={c.id}>
+                          <TableCell className="font-medium">{fullName(c)}</TableCell>
+                          <TableCell className="text-sm">
+                            {nombrePlan(c.suscripcion!.planId)}
+                          </TableCell>
+                          <TableCell className="text-sm tabular-nums">
+                            {formatoMoneda(montoActual(c.suscripcion!) ?? 0)}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-sm">
+                            {etiquetaPeriodo(c.suscripcion!.desde)}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                            {c.suscripcion!.hasta ? etiquetaPeriodo(c.suscripcion!.hasta) : '—'}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <EstadoBadge estado={estadoDe(c, planes)} />
+                          </TableCell>
+                          <TableCell>{accionesSuscripcion(c)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       <PlanDialog
         plan={planDialog.plan}
