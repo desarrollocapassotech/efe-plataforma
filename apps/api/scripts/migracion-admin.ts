@@ -1,7 +1,7 @@
 // Migración del admin de Firestore (proyecto efecapitaladmin) a Postgres. PLAN 11.2.
 // La lógica del mapeo (con tests) está en src/migracion-admin/plan.ts.
 //
-// Uso (desde apps/api, con el .env de la base destino):
+// Uso (desde apps/api; base destino = DATABASE_URL del entorno o, si no está, la del .env):
 //   pnpm migrar:admin                # dry-run: lee Firestore e imprime el reporte, no escribe
 //   pnpm migrar:admin --detalle      # además lista cada cliente (nombre, brokers, monto)
 //   pnpm migrar:admin --ejecutar     # escribe en la base de DATABASE_URL
@@ -32,7 +32,9 @@ const PROYECTO = 'efecapitaladmin';
 const log = (...partes: unknown[]) => console.log(...partes); // eslint-disable-line no-console
 const flag = (nombre: string) => process.argv.includes(`--${nombre}`);
 
-if (!process.env.DATABASE_URL && existsSync('.env')) process.loadEnvFile('.env');
+// loadEnvFile no pisa lo que ya está en el entorno: con `DATABASE_URL=… pnpm migrar:admin` se
+// usa esa base (la de producción) y las credenciales de Firestore salen igual del .env.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 function credencial(): ServiceAccount {
   const ruta = process.env.ADMIN_SERVICE_ACCOUNT;
