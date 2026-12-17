@@ -686,3 +686,7 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 
 - El Inicio se va a rehacer completo. Por ahora `InicioPage` muestra el saludo y un aviso de "Estamos rehaciendo el Inicio". Los bloques anteriores (`ResumenDelMes`, `GastosPorCategoria`, `TarjetasInicio`, `ObjetivosInicio`, `EsqueletoInicio`) quedan en `features/dashboard/components` para reusarlos.
 - `precarga.ts` ya no pide los datos del Inicio (resumen, tarjetas, compromisos, objetivos, indicadores en `/`): solo `/me`. Cuando se rehaga, sumar ahí la precarga de lo que use.
+
+### Admin: el menú lateral no se contrae al hacer clic afuera (17/12/2026, pedido de Elías)
+
+- `Sidebar.tsx`: se sacó el cierre al hacer clic fuera del menú en desktop. Se contrae o expande solo con su botón y recuerda el estado en `localStorage` (`efe-admin-sidebar-collapsed`).

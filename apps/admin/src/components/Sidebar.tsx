@@ -22,7 +22,7 @@ import { useDataStore } from '@/stores/dataStore';
 import { usePreviewStore } from '@/stores/previewStore';
 import { UserMenu } from '@/components/UserMenu';
 import { Switch } from '@/components/ui/switch';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 // `preview: true` = módulo en desarrollo, oculto salvo que el usuario active "Módulos en desarrollo"
 const navigation = [
@@ -112,8 +112,6 @@ export const Sidebar = () => {
   // "Contraído" solo aplica en desktop (lg+); en móvil el menú es un panel deslizable
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
-  const asideRef = useRef<HTMLElement>(null);
-
   const setCollapsedPersisted = (next: boolean) => {
     setCollapsed(next);
     try {
@@ -124,20 +122,6 @@ export const Sidebar = () => {
   };
 
   const toggleCollapsed = () => setCollapsedPersisted(!collapsed);
-
-  // Desktop: si el menú está expandido, se contrae al hacer clic fuera de él
-  useEffect(() => {
-    if (collapsed) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!window.matchMedia('(min-width: 1024px)').matches) return; // en móvil lo maneja el overlay
-      if (asideRef.current?.contains(event.target as Node)) return;
-      setCollapsedPersisted(true);
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [collapsed]);
 
   // Oculta un elemento solo en desktop cuando el menú está contraído
   const hideWhenCollapsed = collapsed ? 'lg:hidden' : '';
@@ -196,7 +180,6 @@ export const Sidebar = () => {
 
       {/* === SIDEBAR (deslizable en móvil, fijo y contraíble en desktop) === */}
       <aside
-        ref={asideRef}
         className={`
           fixed lg:static left-0 bottom-0 z-40 shrink-0 overflow-hidden
           w-64 ${collapsed ? 'lg:w-16' : ''} bg-sidebar text-sidebar-foreground
