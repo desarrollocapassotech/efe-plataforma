@@ -66,9 +66,20 @@ describe('InformesPage', () => {
     expect(screen.getAllByText('Premium')).toHaveLength(1);
     expect(screen.getAllByText(/Renta fija · 17 de diciembre de 2026/)).toHaveLength(2);
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Dólar e inflación' }));
+    await userEvent.click(screen.getByRole('button', { name: /Todos los temas/ }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Dólar e inflación' }));
     expect(await screen.findByText('No hay informes de esta categoría')).toBeInTheDocument();
     expect(api).toHaveBeenLastCalledWith('/informes?limit=20&categoria=DOLAR_E_INFLACION');
+    // El botón muestra el tema elegido, así se sabe qué se está viendo.
+    expect(screen.getByRole('button', { name: /Dólar e inflación/ })).toBeInTheDocument();
+  });
+
+  it('sin informes publicados no muestra el filtro de temas', async () => {
+    api.mockResolvedValue({ items: [], nextCursor: null });
+    montar('/mas/informes');
+
+    expect(await screen.findByText('Todavía no hay informes')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Todos los temas/ })).not.toBeInTheDocument();
   });
 });
 
