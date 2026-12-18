@@ -115,7 +115,8 @@ describe('analizador de ONs', () => {
       '/mas/ons/BBBBO',
       '/mas/ons/AAAAO',
     ]);
-    expect(screen.getByText('Curva con 2 puntos')).toBeInTheDocument();
+    // La curva es lazy: en un runner lento puede aparecer después que la lista.
+    expect(await screen.findByText('Curva con 2 puntos')).toBeInTheDocument();
     expect(screen.getByText('11,40%')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Vencen antes' }));
