@@ -718,6 +718,7 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - Web: `testTimeout` de 15 s (en CI el test de registro pasaba los 5 s y fallaba de a ratos).
 
 ### Informes (Etapa 2, primera versión, 17/12/2026, pedido de Elías)
+- 18/12/2026, pedido de Elías ("más intuitivo y fácil para cualquier persona de cualquier edad"): el filtro de la web dejó de ser chips con scroll horizontal. Ahora es un botón grande con el tema elegido que abre un Panel con todos los temas (uno por renglón, con ícono). Si no hay informes publicados, el filtro no se muestra.
 
 - **Una sola sección Informes** ("unificar todo"): Flor escribe los informes en el admin y los usuarios los leen en la web. La pantalla vieja de documentos PDF para clientes de asesoramiento (`pages/Reports.tsx`, `pages/ReportsHistory.tsx`, Firestore) **queda sin ruta y fuera del menú por ahora** ("lo de clientes de asesoramiento lo vamos a omitir por ahora"). No se borró su código ni sus datos; `/reports/history` redirige a `/reports`.
 - **Base:** tabla nueva `informes` (migración `20261217192016_informes`, solo agrega: dos enums y una tabla). `publicadoEn` vacío = borrador. 8 categorías fijas (`CATEGORIAS_INFORME` en `@efe/shared/schemas`). Acceso `TODOS` (feature `informes`, plan Gratis) o `PREMIUM` (feature `informes_exclusivos`).
