@@ -128,6 +128,16 @@
         "types": "./dist/asesoramiento/index.d.cts",
         "default": "./dist/asesoramiento/index.cjs"
       }
+    },
+    "./renta-fija": {
+      "import": {
+        "types": "./dist/renta-fija/index.d.ts",
+        "default": "./dist/renta-fija/index.js"
+      },
+      "require": {
+        "types": "./dist/renta-fija/index.d.cts",
+        "default": "./dist/renta-fija/index.cjs"
+      }
     }
   },
   "files": [

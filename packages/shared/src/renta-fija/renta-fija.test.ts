@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import {
+  analizarON,
+  armarCronograma,
+  calcularInversion,
+  diasEntre,
+  duration,
+  interesesCorridos,
+  paridad,
+  sumarMeses,
+  tir,
+  valorResidual,
+  type FlujoBono,
+} from './index';
+
+const bullet1Anio: FlujoBono[] = [{ fecha: '2027-01-01', interes: '10', amortizacion: '100' }];
+const dosAnios: FlujoBono[] = [
+  { fecha: '2027-01-01', interes: '10', amortizacion: '0' },
+  { fecha: '2028-01-01', interes: '10', amortizacion: '100' },
+];
+
+describe('fechas', () => {
+  it('diasEntre cuenta días reales', () => {
+    expect(diasEntre('2026-01-01', '2027-01-01')).toBe(365);
+    expect(diasEntre('2028-01-01', '2028-03-01')).toBe(60);
+    expect(diasEntre('2026-03-01', '2026-02-01')).toBe(-28);
+  });
+  it('sumarMeses respeta fin de mes', () => {
+    expect(sumarMeses('2026-08-31', -6)).toBe('2026-02-28');
+    expect(sumarMeses('2026-02-28', 6, 31)).toBe('2026-08-31');
+    expect(sumarMeses('2026-01-15', 12)).toBe('2027-01-15');
+  });
+});
+
+describe('tir', () => {
+  it('a la par con un solo pago a un año rinde la tasa del cupón', () => {
+    expect(tir('100', '2026-01-01', bullet1Anio)).toBe('10.00');
+  });
+  it('bajo la par rinde más que el cupón', () => {
+    expect(tir((110 / 1.08).toFixed(6), '2026-01-01', bullet1Anio)).toBe('8.00');
+    expect(Number(tir('95', '2026-01-01', bullet1Anio))).toBeCloseTo(15.79, 2);
+  });
+  it('dos pagos anuales a la par: 10 %', () => {
+    expect(tir('100', '2026-01-01', dosAnios)).toBe('10.00');
+  });
+  it('sin pagos pendientes, precio 0 o negativo → null', () => {
+    expect(tir('100', '2027-01-01', bullet1Anio)).toBeNull();
+    expect(tir('0', '2026-01-01', bullet1Anio)).toBeNull();
+    expect(tir('-5', '2026-01-01', bullet1Anio)).toBeNull();
+  });
+  it('el pago del día de compra no se cobra', () => {
+    expect(tir('100', '2027-01-01', dosAnios)).toBe('10.00');
+  });
+});
+
+describe('duration', () => {
+  it('Macaulay y modificada de un bono a 2 años con cupón 10 % a la par', () => {
+    expect(duration('100', '2026-01-01', dosAnios)).toEqual({ macaulay: '1.91', modificada: '1.74' });
+  });
+  it('un solo pago: la duration es el plazo', () => {
+    expect(duration('100', '2026-01-01', bullet1Anio)?.macaulay).toBe('1.00');
+  });
+});
+
+describe('valor técnico y paridad', () => {
+  const flujos: FlujoBono[] = [
+    { fecha: '2026-07-01', interes: '5', amortizacion: '50' },
+    { fecha: '2027-01-01', interes: '2.5', amortizacion: '50' },
+  ];
+  it('valor residual descuenta lo amortizado hasta la fecha', () => {
+    expect(valorResidual(flujos, '2026-06-30')).toBe('100.0000');
+    expect(valorResidual(flujos, '2026-07-01')).toBe('50.0000');
+    expect(valorResidual(flujos, '2027-01-02')).toBe('0.0000');
+  });
+  it('intereses corridos en proporción a los días del período', () => {
+    // 90 de 181 días del primer período
+    expect(interesesCorridos(flujos, '2026-01-01', '2026-04-01')).toBe('2.4862');
+    expect(interesesCorridos(flujos, '2026-01-01', '2026-01-01')).toBe('0.0000');
+    expect(interesesCorridos(flujos, '2026-01-01', '2027-02-01')).toBe('0.0000');
+  });
+  it('paridad = precio / valor técnico', () => {
+    expect(paridad('98', '100')).toBe('98.00');
+    expect(paridad('98', '0')).toBeNull();
+  });
+  it('analizarON junta todo', () => {
+    const a = analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2026-04-01', precio: '100' });
+    expect(a.valorTecnico).toBe('102.4862');
+    expect(a.paridad).toBe('97.57');
+    expect(a.proximoPago?.fecha).toBe('2026-07-01');
+    expect(a.vencida).toBe(false);
+    expect(a.tir).not.toBeNull();
+    const sinPrecio = analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2026-04-01', precio: null });
+    expect(sinPrecio.tir).toBeNull();
+    expect(sinPrecio.paridad).toBeNull();
+    expect(analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2027-01-01', precio: null }).vencida).toBe(true);
+  });
+});
+
+describe('calcularInversion', () => {
+  it('escala los flujos al valor nominal comprado', () => {
+    const r = calcularInversion({
+      precio: '95',
+      fechaCompra: '2026-01-01',
+      valorNominal: '1000',
+      flujos: dosAnios,
+    });
+    expect(r.costo).toBe('950.00');
+    expect(r.cobros).toEqual([
+      { fecha: '2027-01-01', interes: '100.00', amortizacion: '0.00', total: '100.00' },
+      { fecha: '2028-01-01', interes: '100.00', amortizacion: '1000.00', total: '1100.00' },
+    ]);
+    expect(r.totalACobrar).toBe('1200.00');
+    expect(r.totalIntereses).toBe('200.00');
+    expect(r.diferencia).toBe('250.00');
+    expect(Number(r.tir)).toBeGreaterThan(10);
+  });
+});
+
+describe('armarCronograma', () => {
+  it('semestral con amortización al vencimiento', () => {
+    const c = armarCronograma({
+      fechaEmision: '2026-01-15',
+      fechaVencimiento: '2028-01-15',
+      tasaAnual: '8',
+      frecuencia: 'SEMESTRAL',
+      cuotasAmortizacion: 1,
+    });
+    expect(c.map((f) => f.fecha)).toEqual(['2026-07-15', '2027-01-15', '2027-07-15', '2028-01-15']);
+    expect(c.map((f) => f.amortizacion)).toEqual(['0.0000', '0.0000', '0.0000', '100.0000']);
+    // 181 días × 8 % / 365
+    expect(c[0]!.interes).toBe('3.9671');
+  });
+  it('amortiza en cuotas iguales al final y los intereses bajan con el residual', () => {
+    const c = armarCronograma({
+      fechaEmision: '2026-01-01',
+      fechaVencimiento: '2028-01-01',
+      tasaAnual: '10',
+      frecuencia: 'ANUAL',
+      cuotasAmortizacion: 2,
+    });
+    expect(c).toEqual([
+      { fecha: '2027-01-01', interes: '10.0000', amortizacion: '50.0000' },
+      { fecha: '2028-01-01', interes: '5.0000', amortizacion: '50.0000' },
+    ]);
+  });
+  it('al vencimiento: un solo pago', () => {
+    const c = armarCronograma({
+      fechaEmision: '2026-01-01',
+      fechaVencimiento: '2027-01-01',
+      tasaAnual: '0',
+      frecuencia: 'AL_VENCIMIENTO',
+      cuotasAmortizacion: 1,
+    });
+    expect(c).toEqual([{ fecha: '2027-01-01', interes: '0.0000', amortizacion: '100.0000' }]);
+  });
+  it('rechaza vencimiento anterior a la emisión', () => {
+    expect(() =>
+      armarCronograma({
+        fechaEmision: '2027-01-01',
+        fechaVencimiento: '2026-01-01',
+        tasaAnual: '5',
+        frecuencia: 'ANUAL',
+        cuotasAmortizacion: 1,
+      }),
+    ).toThrow(RangeError);
+  });
+});

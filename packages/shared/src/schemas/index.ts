@@ -8,6 +8,7 @@ export * from './indicadores';
 export * from './informes';
 export * from './movimientos';
 export * from './objetivos';
+export * from './obligaciones';
 export * from './paginacion';
 export * from './recurrencias';
 export * from './resumen';

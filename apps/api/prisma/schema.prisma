@@ -622,3 +622,119 @@ model Informe {
   @@index([categoria, publicadoEn(sort: Desc)])
   @@map("informes")
 }
+
+// --- Etapa 3: analizador de obligaciones negociables (18/12/2026) ------------------------
+// Flor carga emisores, ON, su cronograma de pagos y el precio desde el admin. Flujos y
+// precios van por cada 100 de valor nominal original. Los cálculos (TIR, duration,
+// paridad) están en @efe/shared/renta-fija.
+
+enum ClasificacionEmisor {
+  VERDE
+  AMARILLO
+  ROJO
+}
+
+enum MonedaEmisionON {
+  USD
+  DOLAR_LINKED
+  ARS
+}
+
+enum LeyON {
+  ARGENTINA
+  NUEVA_YORK
+  OTRA
+}
+
+enum TipoTasaON {
+  FIJA
+  VARIABLE
+  CERO_CUPON
+}
+
+enum FrecuenciaPagoON {
+  MENSUAL
+  TRIMESTRAL
+  SEMESTRAL
+  ANUAL
+  AL_VENCIMIENTO
+}
+
+model Emisor {
+  id            String               @id @default(cuid())
+  nombre        String               @unique
+  sector        String?
+  clasificacion ClasificacionEmisor?
+  /// Criterio documentado de la clasificación (calificaciones, análisis del emisor).
+  criterio      String?
+  clasificadoEn DateTime?            @db.Date
+  creadoEn      DateTime             @default(now())
+  actualizadoEn DateTime             @updatedAt
+
+  ons ObligacionNegociable[]
+
+  @@map("emisores")
+}
+
+model ObligacionNegociable {
+  id               String           @id @default(cuid())
+  ticker           String           @unique
+  nombre           String
+  emisorId         String
+  monedaEmision    MonedaEmisionON
+  ley              LeyON
+  fechaEmision     DateTime         @db.Date
+  fechaVencimiento DateTime         @db.Date
+  /// Tasa nominal anual en % (en las variables, la vigente o la supuesta).
+  tasaAnual        Decimal          @db.Decimal(9, 4)
+  tipoTasa         TipoTasaON
+  descripcionTasa  String?
+  frecuencia       FrecuenciaPagoON
+  amortizacion     String
+  calificacion     String?
+  calificadora     String?
+  laminaMinima     Decimal?         @db.Decimal(18, 2)
+  notas            String?
+  publicada        Boolean          @default(false)
+  creadoEn         DateTime         @default(now())
+  actualizadoEn    DateTime         @updatedAt
+
+  emisor  Emisor     @relation(fields: [emisorId], references: [id], onDelete: Restrict)
+  flujos  FlujoON[]
+  precios PrecioON[]
+
+  @@index([emisorId])
+  @@index([publicada, fechaVencimiento])
+  @@map("obligaciones_negociables")
+}
+
+/// Pago de una ON por cada 100 VN original.
+model FlujoON {
+  id           String   @id @default(cuid())
+  onId         String
+  fecha        DateTime @db.Date
+  interes      Decimal  @db.Decimal(18, 6)
+  amortizacion Decimal  @db.Decimal(18, 6)
+
+  on ObligacionNegociable @relation(fields: [onId], references: [id], onDelete: Cascade)
+
+  @@unique([onId, fecha])
+  @@map("flujos_on")
+}
+
+/// Precio por cada 100 VN original en la moneda de cálculo de la ON. Uno por día y fuente.
+model PrecioON {
+  id       String   @id @default(cuid())
+  onId     String
+  fecha    DateTime @db.Date
+  precio   Decimal  @db.Decimal(18, 6)
+  moneda   Moneda
+  fuente   String
+  creadoEn DateTime @default(now())
+
+  on ObligacionNegociable @relation(fields: [onId], references: [id], onDelete: Cascade)
+
+  @@unique([onId, fecha, fuente])
+  @@index([onId, fecha(sort: Desc)])
+  @@map("precios_on")
+}

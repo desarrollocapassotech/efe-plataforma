@@ -7,5 +7,6 @@ export * from './indicadores';
 export * from './objetivos';
 export * from './privacidad';
 export * from './recurrencias';
+export * from './renta-fija';
 export * from './schemas';
 export * from './tarjetas';

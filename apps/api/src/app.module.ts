@@ -20,6 +20,7 @@ import { CuentasModule } from './modules/cuentas/cuentas.module';
 import { HealthModule } from './modules/health/health.module';
 import { IndicadoresModule } from './modules/indicadores/indicadores.module';
 import { InformesModule } from './modules/informes/informes.module';
+import { ObligacionesModule } from './modules/obligaciones/obligaciones.module';
 import { JobsModule } from './modules/jobs/jobs.module';
 import { MovimientosModule } from './modules/movimientos/movimientos.module';
 import { ObjetivosModule } from './modules/objetivos/objetivos.module';
@@ -74,6 +75,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ObjetivosModule,
     IndicadoresModule,
     InformesModule,
+    ObligacionesModule,
     AdminModule,
     AsesoramientoModule,
     ComentariosModule,

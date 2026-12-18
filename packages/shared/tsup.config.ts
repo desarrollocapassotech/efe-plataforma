@@ -16,6 +16,7 @@ export default defineConfig((options) => ({
     'objetivos/index': 'src/objetivos/index.ts',
     'privacidad/index': 'src/privacidad/index.ts',
     'recurrencias/index': 'src/recurrencias/index.ts',
+    'renta-fija/index': 'src/renta-fija/index.ts',
     'schemas/index': 'src/schemas/index.ts',
     'tarjetas/index': 'src/tarjetas/index.ts',
   },

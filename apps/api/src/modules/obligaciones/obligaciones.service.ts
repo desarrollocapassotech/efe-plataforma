@@ -1,0 +1,311 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { hoy } from '@efe/shared/fechas';
+import { analizarON } from '@efe/shared/renta-fija';
+import type {
+  AnalisisONApi,
+  CargarPrecioON,
+  Emisor,
+  EmisorAdmin,
+  FlujoON,
+  GuardarEmisor,
+  GuardarON,
+  ONAdmin,
+  ONDetalle,
+  ONResumida,
+  PrecioON,
+} from '@efe/shared/schemas';
+import {
+  CargarPrecioONSchema,
+  GuardarEmisorSchema,
+  GuardarONSchema,
+  monedaDeCalculo,
+} from '@efe/shared/schemas';
+import type { Prisma } from '@prisma/client';
+import { AppException } from '../../common/errors/app.exception';
+import { fechaADb, fechaDeDb } from '../../common/fechas';
+import { decimalAString } from '../../common/money/serializar-decimales';
+import { PrismaService } from '../../prisma/prisma.service';
+
+/** Fuente de los precios que carga Flor en el admin. Una ingesta automática usará otra. */
+export const FUENTE_CARGA_MANUAL = 'Carga manual EFE';
+
+const onNoEncontrada = () =>
+  new AppException('ON_NO_ENCONTRADA', 'Obligación negociable no encontrada', HttpStatus.NOT_FOUND);
+const emisorNoEncontrado = () =>
+  new AppException('EMISOR_NO_ENCONTRADO', 'Emisor no encontrado', HttpStatus.NOT_FOUND);
+
+const incluirON = {
+  emisor: true,
+  flujos: { orderBy: { fecha: 'asc' } },
+  precios: { orderBy: [{ fecha: 'desc' }, { creadoEn: 'desc' }], take: 30 },
+} satisfies Prisma.ObligacionNegociableInclude;
+
+type ONDb = Prisma.ObligacionNegociableGetPayload<{ include: typeof incluirON }>;
+type EmisorDb = ONDb['emisor'];
+
+const aEmisor = (e: EmisorDb): Emisor => ({
+  id: e.id,
+  nombre: e.nombre,
+  sector: e.sector,
+  clasificacion: e.clasificacion,
+  criterio: e.criterio,
+  clasificadoEn: e.clasificadoEn ? fechaDeDb(e.clasificadoEn) : null,
+});
+
+const aFlujo = (f: ONDb['flujos'][number]): FlujoON => ({
+  fecha: fechaDeDb(f.fecha),
+  interes: decimalAString(f.interes),
+  amortizacion: decimalAString(f.amortizacion),
+});
+
+const aPrecio = (p: ONDb['precios'][number]): PrecioON => ({
+  precio: decimalAString(p.precio),
+  moneda: p.moneda,
+  fecha: fechaDeDb(p.fecha),
+  fuente: p.fuente,
+});
+
+function base(o: ONDb) {
+  const ultimo = o.precios[0];
+  return {
+    ticker: o.ticker,
+    nombre: o.nombre,
+    monedaEmision: o.monedaEmision,
+    ley: o.ley,
+    fechaEmision: fechaDeDb(o.fechaEmision),
+    fechaVencimiento: fechaDeDb(o.fechaVencimiento),
+    tasaAnual: decimalAString(o.tasaAnual),
+    tipoTasa: o.tipoTasa,
+    descripcionTasa: o.descripcionTasa,
+    frecuencia: o.frecuencia,
+    amortizacion: o.amortizacion,
+    calificacion: o.calificacion,
+    calificadora: o.calificadora,
+    laminaMinima: o.laminaMinima ? decimalAString(o.laminaMinima) : null,
+    precio: ultimo ? aPrecio(ultimo) : null,
+  };
+}
+
+/** Análisis a la fecha con el último precio cargado. */
+export function analisisDe(o: ONDb, fecha: string): AnalisisONApi {
+  const ultimo = o.precios[0];
+  const a = analizarON({
+    flujos: o.flujos.map(aFlujo),
+    fechaEmision: fechaDeDb(o.fechaEmision),
+    fecha,
+    precio: ultimo ? decimalAString(ultimo.precio) : null,
+  });
+  return { fecha, ...a };
+}
+
+const aAdmin = (o: ONDb): ONAdmin => ({
+  ...base(o),
+  id: o.id,
+  emisor: aEmisor(o.emisor),
+  notas: o.notas,
+  publicada: o.publicada,
+  flujos: o.flujos.map(aFlujo),
+  precios: o.precios.map(aPrecio),
+  actualizadoEn: o.actualizadoEn.toISOString(),
+});
+
+function datosON(d: ReturnType<typeof GuardarONSchema.parse>) {
+  return {
+    ticker: d.ticker,
+    nombre: d.nombre,
+    emisorId: d.emisorId,
+    monedaEmision: d.monedaEmision,
+    ley: d.ley,
+    fechaEmision: fechaADb(d.fechaEmision),
+    fechaVencimiento: fechaADb(d.fechaVencimiento),
+    tasaAnual: d.tasaAnual,
+    tipoTasa: d.tipoTasa,
+    descripcionTasa: d.descripcionTasa,
+    frecuencia: d.frecuencia,
+    amortizacion: d.amortizacion,
+    calificacion: d.calificacion,
+    calificadora: d.calificadora,
+    laminaMinima: d.laminaMinima,
+    notas: d.notas,
+    publicada: d.publicada,
+  };
+}
+
+const flujosACrear = (flujos: FlujoON[]) =>
+  flujos.map((f) => ({
+    fecha: fechaADb(f.fecha),
+    interes: f.interes,
+    amortizacion: f.amortizacion,
+  }));
+
+function esCodigo(e: unknown, codigo: string): boolean {
+  return typeof e === 'object' && e !== null && 'code' in e && e.code === codigo;
+}
+
+@Injectable()
+export class ObligacionesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // --- Emisores (admin) ------------------------------------------------------------------
+
+  async listarEmisores(): Promise<EmisorAdmin[]> {
+    const filas = await this.prisma.emisor.findMany({
+      orderBy: { nombre: 'asc' },
+      include: { _count: { select: { ons: true } } },
+    });
+    return filas.map((e) => ({ ...aEmisor(e), cantidadOns: e._count.ons }));
+  }
+
+  async crearEmisor(entrada: GuardarEmisor): Promise<EmisorAdmin> {
+    const d = GuardarEmisorSchema.parse(entrada);
+    const e = await this.prisma.emisor.create({
+      data: { ...d, clasificadoEn: d.clasificadoEn ? fechaADb(d.clasificadoEn) : null },
+    });
+    return { ...aEmisor(e), cantidadOns: 0 };
+  }
+
+  async editarEmisor(id: string, entrada: GuardarEmisor): Promise<EmisorAdmin> {
+    const d = GuardarEmisorSchema.parse(entrada);
+    try {
+      const e = await this.prisma.emisor.update({
+        where: { id },
+        data: { ...d, clasificadoEn: d.clasificadoEn ? fechaADb(d.clasificadoEn) : null },
+        include: { _count: { select: { ons: true } } },
+      });
+      return { ...aEmisor(e), cantidadOns: e._count.ons };
+    } catch (e) {
+      throw esCodigo(e, 'P2025') ? emisorNoEncontrado() : e;
+    }
+  }
+
+  async eliminarEmisor(id: string): Promise<void> {
+    const cantidad = await this.prisma.obligacionNegociable.count({ where: { emisorId: id } });
+    if (cantidad > 0) {
+      throw new AppException(
+        'EMISOR_CON_ONS',
+        'El emisor tiene obligaciones negociables cargadas. Borralas o pasalas a otro emisor primero.',
+        HttpStatus.CONFLICT,
+      );
+    }
+    const r = await this.prisma.emisor.deleteMany({ where: { id } });
+    if (r.count === 0) throw emisorNoEncontrado();
+  }
+
+  // --- ON (admin) ------------------------------------------------------------------------
+
+  async listarAdmin(): Promise<ONAdmin[]> {
+    const filas = await this.prisma.obligacionNegociable.findMany({
+      include: incluirON,
+      orderBy: [{ fechaVencimiento: 'asc' }, { ticker: 'asc' }],
+      take: 1000,
+    });
+    return filas.map(aAdmin);
+  }
+
+  async obtenerAdmin(id: string): Promise<ONAdmin> {
+    const o = await this.prisma.obligacionNegociable.findUnique({ where: { id }, include: incluirON });
+    if (!o) throw onNoEncontrada();
+    return aAdmin(o);
+  }
+
+  private async validarEmisor(emisorId: string): Promise<void> {
+    const existe = await this.prisma.emisor.count({ where: { id: emisorId } });
+    if (!existe) throw emisorNoEncontrado();
+  }
+
+  async crear(entrada: GuardarON): Promise<ONAdmin> {
+    const d = GuardarONSchema.parse(entrada);
+    await this.validarEmisor(d.emisorId);
+    const o = await this.prisma.obligacionNegociable.create({
+      data: { ...datosON(d), flujos: { create: flujosACrear(d.flujos) } },
+      include: incluirON,
+    });
+    return aAdmin(o);
+  }
+
+  /** Reemplaza la ficha y el cronograma completo. Los precios quedan. */
+  async editar(id: string, entrada: GuardarON): Promise<ONAdmin> {
+    const d = GuardarONSchema.parse(entrada);
+    await this.validarEmisor(d.emisorId);
+    const o = await this.prisma.$transaction(async (tx) => {
+      const existe = await tx.obligacionNegociable.count({ where: { id } });
+      if (!existe) throw onNoEncontrada();
+      await tx.flujoON.deleteMany({ where: { onId: id } });
+      return tx.obligacionNegociable.update({
+        where: { id },
+        data: { ...datosON(d), flujos: { create: flujosACrear(d.flujos) } },
+        include: incluirON,
+      });
+    });
+    return aAdmin(o);
+  }
+
+  async eliminar(id: string): Promise<void> {
+    const r = await this.prisma.obligacionNegociable.deleteMany({ where: { id } });
+    if (r.count === 0) throw onNoEncontrada();
+  }
+
+  /** Guarda el precio del día (si ya había uno cargado a mano ese día, lo reemplaza). */
+  async cargarPrecio(id: string, entrada: CargarPrecioON): Promise<ONAdmin> {
+    const d = CargarPrecioONSchema.parse(entrada);
+    const o = await this.prisma.obligacionNegociable.findUnique({
+      where: { id },
+      select: { monedaEmision: true },
+    });
+    if (!o) throw onNoEncontrada();
+    const fecha = fechaADb(d.fecha);
+    await this.prisma.precioON.upsert({
+      where: { onId_fecha_fuente: { onId: id, fecha, fuente: FUENTE_CARGA_MANUAL } },
+      create: {
+        onId: id,
+        fecha,
+        precio: d.precio,
+        moneda: monedaDeCalculo(o.monedaEmision),
+        fuente: FUENTE_CARGA_MANUAL,
+      },
+      update: { precio: d.precio },
+    });
+    return this.obtenerAdmin(id);
+  }
+
+  async eliminarPrecio(id: string, fecha: string): Promise<ONAdmin> {
+    await this.prisma.precioON.deleteMany({
+      where: { onId: id, fecha: fechaADb(fecha), fuente: FUENTE_CARGA_MANUAL },
+    });
+    return this.obtenerAdmin(id);
+  }
+
+  // --- Usuarios --------------------------------------------------------------------------
+
+  /** Publicadas y sin vencer, de la que vence antes a la que vence después. */
+  async listar(): Promise<ONResumida[]> {
+    const fecha = hoy();
+    const filas = await this.prisma.obligacionNegociable.findMany({
+      where: { publicada: true, fechaVencimiento: { gt: fechaADb(fecha) } },
+      include: { ...incluirON, precios: { ...incluirON.precios, take: 1 } },
+      orderBy: [{ fechaVencimiento: 'asc' }, { ticker: 'asc' }],
+      take: 500,
+    });
+    return filas.map((o) => ({
+      ...base(o),
+      emisor: { nombre: o.emisor.nombre, clasificacion: o.emisor.clasificacion },
+      analisis: analisisDe(o, fecha),
+    }));
+  }
+
+  async obtener(ticker: string): Promise<ONDetalle> {
+    const o = await this.prisma.obligacionNegociable.findUnique({
+      where: { ticker: ticker.toUpperCase() },
+      include: { ...incluirON, precios: { ...incluirON.precios, take: 1 } },
+    });
+    if (!o?.publicada) throw onNoEncontrada();
+    const { id: _id, ...emisor } = aEmisor(o.emisor);
+    return {
+      ...base(o),
+      emisor,
+      notas: o.notas,
+      flujos: o.flujos.map(aFlujo),
+      analisis: analisisDe(o, hoy()),
+    };
+  }
+}
