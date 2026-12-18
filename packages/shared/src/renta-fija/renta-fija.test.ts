@@ -10,6 +10,7 @@ import {
   paridad,
   sumarMeses,
   tir,
+  totalFlujo,
   valorResidual,
   type FlujoBono,
 } from './index';
@@ -188,5 +189,12 @@ describe('formatearDecimal', () => {
     expect(formatearDecimal('8.456', 1)).toBe('8,5');
     expect(formatearDecimal('-0.004')).toBe('0,00');
     expect(formatearDecimal('-12.5', 0)).toBe('-13');
+  });
+});
+
+describe('totalFlujo', () => {
+  it('suma interés y amortización sin errores de coma flotante', () => {
+    expect(totalFlujo({ interes: '0.1', amortizacion: '0.2' })).toBe('0.3000');
+    expect(totalFlujo({ interes: '4.25', amortizacion: '50' })).toBe('54.2500');
   });
 });

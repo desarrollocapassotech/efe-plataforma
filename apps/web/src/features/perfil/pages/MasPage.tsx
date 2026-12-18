@@ -1,5 +1,6 @@
 import {
   ChevronRight,
+  Landmark,
   LineChart,
   LogOut,
   MessageSquareText,
@@ -24,6 +25,12 @@ const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIc
     titulo: 'Informes',
     detalle: 'Análisis de EFE sobre economía y mercados',
     icono: Newspaper,
+  },
+  {
+    ruta: '/mas/ons',
+    titulo: 'Obligaciones negociables',
+    detalle: 'Rendimiento, pagos y comparación de bonos de empresas',
+    icono: Landmark,
   },
   {
     ruta: '/mas/categorias',

@@ -43,6 +43,9 @@ const cargadores = {
   indicadores: () => import('@/features/indicadores/pages/IndicadoresPage'),
   informes: () => import('@/features/informes/pages/InformesPage'),
   informe: () => import('@/features/informes/pages/InformePage'),
+  ons: () => import('@/features/obligaciones/pages/ObligacionesPage'),
+  on: () => import('@/features/obligaciones/pages/ObligacionPage'),
+  compararOns: () => import('@/features/obligaciones/pages/CompararPage'),
   legal: () => import('@/features/legal/pages/LegalPage'),
 };
 
@@ -116,6 +119,9 @@ export const router = createBrowserRouter([
               { path: '/mas/perfil', ...pagina(cargadores.perfil, 'PerfilPage') },
               { path: '/mas/informes', ...pagina(cargadores.informes, 'InformesPage') },
               { path: '/mas/informes/:slug', ...pagina(cargadores.informe, 'InformePage') },
+              { path: '/mas/ons', ...pagina(cargadores.ons, 'ObligacionesPage') },
+              { path: '/mas/ons/comparar', ...pagina(cargadores.compararOns, 'CompararPage') },
+              { path: '/mas/ons/:ticker', ...pagina(cargadores.on, 'ObligacionPage') },
             ],
           },
         ],

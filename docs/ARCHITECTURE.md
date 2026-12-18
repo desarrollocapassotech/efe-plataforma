@@ -105,9 +105,10 @@ src/
 │   ├── perfil-inversor/   # L1.5
 │   ├── asesoramiento/     # Fase 11: clientes, brokers, planes (migrado del admin)
 │   ├── informes/          # Etapa 2: informes de EFE (editor en el admin, lectura en la web)
+│   ├── obligaciones/      # Etapa 3: analizador de ON (emisores, ON, cronograma, precios)
 │   ├── contenido/         # Etapa 2: educación  (vacío hasta entonces)
 │   ├── suscripciones/     # Etapa 3: Mercado Pago          (vacío hasta entonces)
-│   └── inversiones/       # Etapa 3: carteras modelo, ON   (vacío hasta entonces)
+│   └── inversiones/       # Etapa 3: carteras modelo       (vacío hasta entonces)
 └── test/                  # e2e
 ```
 
@@ -792,7 +793,7 @@ model MontoSuscripcion {
 ### 5.4 Etapas futuras (sin schema todavía)
 
 - **Etapa 2 — Contenido:** `Informe` ya existe (17/12/2026: Markdown, 8 categorías, acceso TODOS/PREMIUM, `publicadoEn` null = borrador; ver `schema.prisma`). Faltan `RecursoEducativo`, `ResumenMercado`. Informes públicos → evaluar SSR (Astro/Next) para SEO.
-- **Etapa 3 — Inversiones:** `CarteraModelo` + `VersionCartera` + `ComponenteCartera` (instrumento, %), `Emisor`, `ObligacionNegociable`, `FlujoON` (fecha, interés, amortización), `PrecioInstrumento` (serie temporal), `CalificacionCrediticia`, `ClasificacionEmisor` (verde/amarillo/rojo + criterio + fecha), `PosicionUsuario`, `Alerta`. Cálculos (TIR, duration, paridad) en `packages/shared`.
+- **Etapa 3 — Inversiones:** ya existen (18/12/2026, migración `20261218120000_obligaciones_negociables`) `Emisor` (con la clasificación verde/amarillo/rojo, su criterio y su fecha), `ObligacionNegociable`, `FlujoON` (fecha, interés y amortización cada 100 de VN original) y `PrecioON` (serie por ON, fecha y fuente; un precio por ON, día y fuente). Cálculos (TIR efectiva anual act/365, duration, paridad, valor técnico, intereses corridos, calculadora y lector de la tabla pegada) en `@efe/shared/renta-fija`. Faltan `CarteraModelo` + `VersionCartera` + `ComponenteCartera` (instrumento, %), `PosicionUsuario` (Mi cartera de ON), `Alerta` y un historial de calificaciones.
   - **Requisito definido por Flor (nov 2026): avisos de vencimientos de ON en el admin.**
     - **Qué se avisa:** cada pago de la ON (renta y amortización), es decir, cada fila de `FlujoON`.
     - **Cuándo:** el mismo día del pago. Un job diario `vencimientos-on` (§8) genera las `Alerta` del día.
@@ -865,6 +866,9 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET/PUT | `/admin/indicadores` | ADMIN. Ver y corregir manualmente un valor |
 | GET | `/informes`, `/informes/:slug` | Feature `informes`. Solo publicados; `?categoria` y cursor. Premium sin el plan → `bloqueado: true`, `cuerpo: null` |
 | * | `/admin/informes` | ADMIN. Listar (borradores primero), ver, crear (borrador), editar, `PUT :id/publicacion` `{ publicado }`, `DELETE :id` |
+| GET | `/ons`, `/ons/:ticker` | Feature `analizador_on` (Premium). Publicadas y no vencidas, con el análisis al último precio; la ficha trae el cronograma y el semáforo del emisor con su criterio |
+| * | `/admin/emisores` | ADMIN. CRUD; emisor con ONs → 409 |
+| * | `/admin/ons` | ADMIN. CRUD (con el cronograma completo), `POST :id/precios` (un precio), `DELETE :id/precios/:fecha`, `POST precios` (varios del mismo día, todos o ninguno: los de la tabla pegada) |
 
 Paginación por cursor: `{ items, nextCursor }`. Swagger en `/api/docs` (solo fuera de producción o con auth básica).
 
@@ -896,7 +900,11 @@ Implementación (`apps/api/src/modules/indicadores`):
 - `ingestar()` corre los proveedores con `Promise.allSettled`, guarda por `(codigo, fecha)`, loguea el resultado y reporta las fallas al logger (Sentry cuando se configure en la Fase 8). Si una fuente falla, se mantiene el último valor.
 - `GET /indicadores` y `GET /indicadores/:codigo/historico` son públicos, con cache en memoria de 5 minutos que se invalida en cada ingesta o corrección.
 
-Etapas 3/4 (ON, precios, acciones): a investigar costos y licencias (BYMA, APIs de brokers, proveedores internacionales, TradingView). Es la decisión que más afecta el costo del producto.
+**Precios de ON (18/12/2026, decisión de Elías):** Flor copia la tabla de ONs de IOL o PPI con su cuenta y la pega en el admin (Obligaciones → "Pegar precios"). `leerPreciosPegados()` de `@efe/shared/renta-fija` reconoce ticker y precio en los dos formatos (columnas separadas por tabs o espacios, separadores argentinos, columnas de más, filas partidas en varias líneas) y solo toma las ONs de la lista de EFE: las en dólares por su especie MEP (la que termina en D, ej. YMCXD), las dólar linked se cargan a mano. Antes de guardar muestra qué se actualiza, qué no estaba y qué no tuvo operaciones; se guarda con la fecha elegida y la fuente "Carga manual EFE". Sigue la carga de a una como respaldo. Sin robots ni scraping: los términos de IOL piden permiso para republicar y prohíben redistribuir datos de BYMA.
+- Investigado (18/12/2026): la API de IOL es personal y pide cuenta; BYMA Market Data es paga y solo para personas jurídicas (cierre del día USD 50/mes, 20 minutos de demora USD 500/mes). Para enchufar BYMA después: un proveedor que devuelva `{ ticker, precio, fecha }` y reuse `cargarPrecios` (misma tabla, otra fuente).
+- Los cronogramas de pago se cargan a mano en el admin (con "Armar cronograma" para los casos simples); no hay fuente gratuita.
+
+Etapa 4 (acciones): a investigar costos y licencias (proveedores internacionales, TradingView).
 
 ---
 
@@ -1016,4 +1024,4 @@ VITE_SENTRY_DSN
 | 6 | Acuerdo de socios (porcentajes, propiedad del código y la marca) | Ambos + abogado |
 | 7 | Dominio | Ambos |
 | 8 | Proveedor de IA para L1.5 | Elías |
-| 9 | Fuentes de datos de ON y su costo (antes de la Etapa 3) | Elías |
+| 9 | Fuentes de datos de ON: por ahora se pega la tabla de IOL o PPI en el admin (18/12/2026). Pendiente: si se contrata BYMA Market Data y cuándo | Elías |

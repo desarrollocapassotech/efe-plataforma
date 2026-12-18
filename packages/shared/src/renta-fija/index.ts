@@ -209,6 +209,11 @@ export function duration(
   };
 }
 
+/** Interés + amortización de un pago (cada 100 de VN original). */
+export function totalFlujo(flujo: Pick<FlujoBono, 'interes' | 'amortizacion'>): string {
+  return new D(flujo.interes).plus(flujo.amortizacion).toFixed(4);
+}
+
 export interface AnalisisON {
   valorResidual: string;
   interesesCorridos: string;
