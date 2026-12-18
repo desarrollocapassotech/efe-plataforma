@@ -1,4 +1,6 @@
 import {
+  CalendarioONsQuerySchema,
+  CalendarioONsSchema,
   CargarPrecioONSchema,
   CargarPreciosONSchema,
   EmisorAdminSchema,
@@ -20,3 +22,5 @@ export class ONResumidaDto extends createZodDto(ONResumidaSchema) {}
 export class ONDetalleDto extends createZodDto(ONDetalleSchema) {}
 export class CargarPreciosONDto extends createZodDto(CargarPreciosONSchema) {}
 export class ResultadoCargaPreciosDto extends createZodDto(ResultadoCargaPreciosSchema) {}
+export class CalendarioONsQueryDto extends createZodDto(CalendarioONsQuerySchema) {}
+export class CalendarioONsDto extends createZodDto(CalendarioONsSchema) {}

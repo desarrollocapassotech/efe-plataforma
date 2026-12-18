@@ -793,7 +793,7 @@ model MontoSuscripcion {
 ### 5.4 Etapas futuras (sin schema todavía)
 
 - **Etapa 2 — Contenido:** `Informe` ya existe (17/12/2026: Markdown, 8 categorías, acceso TODOS/PREMIUM, `publicadoEn` null = borrador; ver `schema.prisma`). Faltan `RecursoEducativo`, `ResumenMercado`. Informes públicos → evaluar SSR (Astro/Next) para SEO.
-- **Etapa 3 — Inversiones:** ya existen (18/12/2026, migración `20261218120000_obligaciones_negociables`) `Emisor` (con la clasificación verde/amarillo/rojo, su criterio y su fecha), `ObligacionNegociable`, `FlujoON` (fecha, interés y amortización cada 100 de VN original) y `PrecioON` (serie por ON, fecha y fuente; un precio por ON, día y fuente). Cálculos (TIR efectiva anual act/365, duration, paridad, valor técnico, intereses corridos, calculadora y lector de la tabla pegada) en `@efe/shared/renta-fija`. Faltan `CarteraModelo` + `VersionCartera` + `ComponenteCartera` (instrumento, %), `PosicionUsuario` (Mi cartera de ON), `Alerta` y un historial de calificaciones.
+- **Etapa 3 — Inversiones:** ya existen (18/12/2026, migración `20261218120000_obligaciones_negociables`) `Emisor` (con la clasificación verde/amarillo/rojo, su criterio y su fecha), `ObligacionNegociable`, `FlujoON` (fecha, interés y amortización cada 100 de VN original) y `PrecioON` (serie por ON, fecha y fuente; un precio por ON, día y fuente). Cálculos (TIR efectiva anual act/365, duration, paridad, valor técnico, intereses corridos, calculadora y lector de la tabla pegada) en `@efe/shared/renta-fija`. Desde la migración `20261218160000_ons_precargadas` la ON tiene `monedaPago` (MEP/CCL), `enMonitor`, `revisar` y `origenDatos` (los dos últimos, solo admin), y `fechaEmision` es opcional; la carga inicial está en `apps/api/prisma/datos/ons-usd.json` (`pnpm cargar:ons`). Faltan `CarteraModelo` + `VersionCartera` + `ComponenteCartera` (instrumento, %), `PosicionUsuario` (Mi cartera de ON), `Alerta` y un historial de calificaciones.
   - **Requisito definido por Flor (nov 2026): avisos de vencimientos de ON en el admin.**
     - **Qué se avisa:** cada pago de la ON (renta y amortización), es decir, cada fila de `FlujoON`.
     - **Cuándo:** el mismo día del pago. Un job diario `vencimientos-on` (§8) genera las `Alerta` del día.
@@ -866,6 +866,7 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET/PUT | `/admin/indicadores` | ADMIN. Ver y corregir manualmente un valor |
 | GET | `/informes`, `/informes/:slug` | Feature `informes`. Solo publicados; `?categoria` y cursor. Premium sin el plan → `bloqueado: true`, `cuerpo: null` |
 | * | `/admin/informes` | ADMIN. Listar (borradores primero), ver, crear (borrador), editar, `PUT :id/publicacion` `{ publicado }`, `DELETE :id` |
+| GET | `/ons/calendario` | Feature `analizador_on`. Pagos de los próximos 12 meses por mes (cada 100 VN); `?monitor=true` solo las del monitor de EFE |
 | GET | `/ons`, `/ons/:ticker` | Feature `analizador_on` (Premium). Publicadas y no vencidas, con el análisis al último precio; la ficha trae el cronograma y el semáforo del emisor con su criterio |
 | * | `/admin/emisores` | ADMIN. CRUD; emisor con ONs → 409 |
 | * | `/admin/ons` | ADMIN. CRUD (con el cronograma completo), `POST :id/precios` (un precio), `DELETE :id/precios/:fecha`, `POST precios` (varios del mismo día, todos o ninguno: los de la tabla pegada) |

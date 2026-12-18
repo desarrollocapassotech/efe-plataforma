@@ -209,4 +209,84 @@ describe('Obligaciones negociables (e2e)', () => {
       .set('Authorization', admin.auth)
       .expect(204);
   });
+
+  it('ON precargada: sin fecha de emisión, con moneda de pago, monitor y calendario', async () => {
+    const e = (await adminPost('emisores', { nombre: `${marca} Pre SA` }).expect(201))
+      .body as EmisorRes;
+    emisores.push(e.id);
+    const anterior = sumarDias(hoyAr, -90);
+    const proximo = sumarDias(hoyAr, 92);
+    const vence = sumarDias(hoyAr, 274);
+    const creada = (
+      await adminPost(
+        'ons',
+        on(`${marca}P`, e.id, {
+          fechaEmision: null,
+          fechaVencimiento: vence,
+          monedaPago: 'CCL',
+          frecuencia: 'SEMESTRAL',
+          publicada: true,
+          enMonitor: true,
+          revisar: true,
+          origenDatos: 'Excel de Flor',
+          flujos: [
+            { fecha: anterior, interes: '4', amortizacion: '0' },
+            { fecha: proximo, interes: '4', amortizacion: '0' },
+            { fecha: vence, interes: '4', amortizacion: '100' },
+          ],
+        }),
+      ).expect(201)
+    ).body as ONAdminRes & { revisar: boolean; origenDatos: string; fechaEmision: null };
+    expect(creada).toMatchObject({
+      revisar: true,
+      origenDatos: 'Excel de Flor',
+      fechaEmision: null,
+    });
+
+    const lista = (
+      await request(t.server).get('/api/v1/ons').set('Authorization', premium.auth).expect(200)
+    ).body as (ONRes & {
+      monedaPago: string;
+      enMonitor: boolean;
+      mesesPago: number[];
+      fechaEmision: null;
+    })[];
+    const mia = lista.find((o) => o.ticker === `${marca}P`);
+    expect(mia).toMatchObject({ monedaPago: 'CCL', enMonitor: true, fechaEmision: null });
+    expect(mia?.mesesPago).toEqual(
+      [...new Set([Number(proximo.slice(5, 7)), Number(vence.slice(5, 7))])].sort((a, b) => a - b),
+    );
+    // Lo interno del admin no sale a los usuarios.
+    expect(mia).not.toHaveProperty('revisar');
+    expect(mia).not.toHaveProperty('origenDatos');
+
+    await request(t.server)
+      .get('/api/v1/ons/calendario')
+      .set('Authorization', free.auth)
+      .expect(403);
+    await request(t.server)
+      .get('/api/v1/ons/calendario?monitor=quizas')
+      .set('Authorization', premium.auth)
+      .expect(400);
+    const cal = (
+      await request(t.server)
+        .get('/api/v1/ons/calendario?monitor=true')
+        .set('Authorization', premium.auth)
+        .expect(200)
+    ).body as {
+      desde: string;
+      meses: { mes: string; pagos: { ticker: string; total: string; monedaPago: string }[] }[];
+    };
+    expect(cal.desde).toBe(hoyAr);
+    expect(cal.meses).toHaveLength(12);
+    const pagos = cal.meses.flatMap((m) => m.pagos).filter((p) => p.ticker === `${marca}P`);
+    // El pago anterior no cuenta; el próximo y el vencimiento sí.
+    expect(pagos.map((p) => p.total)).toEqual(['4.0000', '104.0000']);
+    expect(pagos[0]?.monedaPago).toBe('CCL');
+
+    await request(t.server)
+      .delete(`/api/v1/admin/ons/${creada.id}`)
+      .set('Authorization', admin.auth)
+      .expect(204);
+  });
 });

@@ -90,11 +90,12 @@ export function valorResidual(flujos: readonly FlujoBono[], fecha: Fecha): strin
 
 /**
  * Intereses devengados desde el último pago (o la emisión) hasta la fecha, en proporción
- * a los días del período del próximo pago.
+ * a los días del período del próximo pago. Sin pago anterior ni fecha de emisión conocida
+ * no se puede calcular y da 0.
  */
 export function interesesCorridos(
   flujos: readonly FlujoBono[],
-  fechaEmision: Fecha,
+  fechaEmision: Fecha | null,
   fecha: Fecha,
 ): string {
   const ordenados = ordenarFlujos(flujos);
@@ -102,6 +103,7 @@ export function interesesCorridos(
   if (idx === -1) return '0.0000';
   const proximo = ordenados[idx]!;
   const inicio = idx > 0 ? ordenados[idx - 1]!.fecha : fechaEmision;
+  if (!inicio) return '0.0000';
   const diasPeriodo = diasEntre(inicio, proximo.fecha);
   const diasCorridos = diasEntre(inicio, fecha);
   if (diasPeriodo <= 0 || diasCorridos <= 0) return '0.0000';
@@ -111,7 +113,7 @@ export function interesesCorridos(
 /** Valor residual + intereses corridos: lo que "vale" la ON según sus condiciones. */
 export function valorTecnico(
   flujos: readonly FlujoBono[],
-  fechaEmision: Fecha,
+  fechaEmision: Fecha | null,
   fecha: Fecha,
 ): string {
   return new D(valorResidual(flujos, fecha))
@@ -231,7 +233,7 @@ export interface AnalisisON {
 /** Todo lo que muestra la ficha de una ON a una fecha, con el precio (o sin él). */
 export function analizarON(params: {
   flujos: readonly FlujoBono[];
-  fechaEmision: Fecha;
+  fechaEmision: Fecha | null;
   fecha: Fecha;
   precio: string | null;
 }): AnalisisON {
@@ -370,4 +372,5 @@ export function formatearDecimal(valor: string, decimales = 2): string {
   const signo = redondeado.isNegative() && !redondeado.isZero() ? '-' : '';
   return `${signo}${fraccion ? `${enteraAgrupada},${fraccion}` : enteraAgrupada}`;
 }
+export * from './cartera';
 export * from './pegado';

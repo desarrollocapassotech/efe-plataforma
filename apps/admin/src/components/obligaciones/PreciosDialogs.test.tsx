@@ -31,6 +31,10 @@ const on = (id: string, ticker: string, monedaEmision: ONAdmin['monedaEmision'])
   calificacion: null,
   calificadora: null,
   laminaMinima: null,
+  monedaPago: null,
+  enMonitor: false,
+  revisar: false,
+  origenDatos: null,
   precio: null,
   emisor: {
     id: 'e',

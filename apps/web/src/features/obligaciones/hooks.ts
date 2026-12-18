@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMe } from '@/features/perfil/hooks';
-import { listarONs, obtenerON } from './api';
+import { calendarioONs, listarONs, obtenerON } from './api';
 
 export const claveONs = ['ons'] as const;
 
@@ -32,5 +32,13 @@ export function useON(ticker: string, habilitado: boolean) {
     queryKey: [...claveONs, 'detalle', ticker.toUpperCase()],
     queryFn: () => obtenerON(ticker),
     enabled: habilitado && ticker !== '',
+  });
+}
+
+export function useCalendarioONs(monitor: boolean, habilitado: boolean) {
+  return useQuery({
+    queryKey: [...claveONs, 'calendario', monitor],
+    queryFn: () => calendarioONs(monitor),
+    enabled: habilitado,
   });
 }

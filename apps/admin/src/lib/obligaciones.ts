@@ -18,10 +18,12 @@ export {
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
   ETIQUETAS_MONEDA_EMISION_ON,
+  ETIQUETAS_MONEDA_PAGO_ON,
   ETIQUETAS_TIPO_TASA_ON,
   LEYES_ON,
   LIMITES_ON,
   MONEDAS_EMISION_ON,
+  MONEDAS_PAGO_ON,
   TIPOS_TASA_ON,
 } from '@efe/shared/schemas';
 
@@ -71,6 +73,10 @@ export const guardarDesdeON = (on: ONAdmin, cambios: Partial<GuardarON> = {}): G
   laminaMinima: on.laminaMinima,
   notas: on.notas,
   publicada: on.publicada,
+  monedaPago: on.monedaPago,
+  enMonitor: on.enMonitor,
+  revisar: on.revisar,
+  origenDatos: on.origenDatos,
   flujos: on.flujos,
   ...cambios,
 });

@@ -8,6 +8,7 @@ import {
   type GuardarON,
   type LeyON,
   type MonedaEmisionON,
+  type MonedaPagoON,
   type ONAdmin,
   type TipoTasaON,
 } from '@efe/shared/schemas';
@@ -50,10 +51,12 @@ import {
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
   ETIQUETAS_MONEDA_EMISION_ON,
+  ETIQUETAS_MONEDA_PAGO_ON,
   ETIQUETAS_TIPO_TASA_ON,
   LEYES_ON,
   LIMITES_ON,
   MONEDAS_EMISION_ON,
+  MONEDAS_PAGO_ON,
   TIPOS_TASA_ON,
   emisoresApi,
   guardarDesdeON,
@@ -81,6 +84,10 @@ type Form = {
   laminaMinima: string;
   notas: string;
   publicada: boolean;
+  monedaPago: MonedaPagoON | 'SIN_DATO';
+  enMonitor: boolean;
+  revisar: boolean;
+  origenDatos: string;
   flujos: Flujo[];
 };
 type Campo = Exclude<keyof Form, 'flujos'>;
@@ -103,6 +110,10 @@ const VACIO: Form = {
   laminaMinima: '',
   notas: '',
   publicada: false,
+  monedaPago: 'SIN_DATO',
+  enMonitor: false,
+  revisar: false,
+  origenDatos: '',
   flujos: [],
 };
 
@@ -111,6 +122,9 @@ const desdeON = (on: ONAdmin): Form => {
   return {
     ...VACIO,
     ...g,
+    fechaEmision: g.fechaEmision ?? '',
+    monedaPago: g.monedaPago ?? 'SIN_DATO',
+    origenDatos: g.origenDatos ?? '',
     descripcionTasa: g.descripcionTasa ?? '',
     calificacion: g.calificacion ?? '',
     calificadora: g.calificadora ?? '',
@@ -237,6 +251,9 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
   const validar = (): GuardarON | null => {
     const r = GuardarONSchema.safeParse({
       ...form,
+      fechaEmision: form.fechaEmision || null,
+      monedaPago: form.monedaPago === 'SIN_DATO' ? null : form.monedaPago,
+      origenDatos: form.origenDatos.trim() || null,
       tasaAnual: punto(form.tasaAnual),
       laminaMinima: form.laminaMinima.trim() ? punto(form.laminaMinima) : null,
       flujos: form.flujos.map((f) => ({
@@ -426,7 +443,10 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {campoTexto('fechaEmision', 'Emisión', { tipo: 'date' })}
+              {campoTexto('fechaEmision', 'Emisión (opcional)', {
+                tipo: 'date',
+                ayuda: 'Solo hace falta para armar el cronograma automático.',
+              })}
               {campoTexto('fechaVencimiento', 'Vencimiento', { tipo: 'date' })}
               {campoTexto('laminaMinima', 'Lámina mínima (VN)', {
                 tipo: 'decimal',
@@ -476,6 +496,27 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                 </Select>
               </div>
             </div>
+            <div className="space-y-1.5 sm:max-w-xs">
+              <Label htmlFor="on-monedaPago" className="eyebrow">
+                Se cobra en
+              </Label>
+              <Select
+                value={form.monedaPago}
+                onValueChange={(v) => set('monedaPago', v as Form['monedaPago'])}
+              >
+                <SelectTrigger id="on-monedaPago" className="text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="SIN_DATO">Sin dato</SelectItem>
+                  {MONEDAS_PAGO_ON.map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {ETIQUETAS_MONEDA_PAGO_ON[m]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             {form.tipoTasa === 'VARIABLE' &&
               campoTexto('descripcionTasa', 'Cómo se calcula la tasa', {
                 placeholder: 'Ej.: Badlar privada + 3 %. La TIR usa la tasa cargada arriba.',
@@ -515,6 +556,33 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               />
               Publicada: se ve en el analizador de la web
             </label>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={form.enMonitor}
+                onCheckedChange={(v) => set('enMonitor', v === true)}
+              />
+              En el monitor de EFE: aparece en la vista Monitor y en su calendario de cobros
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={form.revisar}
+                onCheckedChange={(v) => set('revisar', v === true)}
+              />
+              Para revisar: falta confirmar algún dato contra el prospecto (es una marca interna)
+            </label>
+            <div className="space-y-1.5">
+              <Label htmlFor="on-origenDatos" className="eyebrow">
+                De dónde salen los datos (interno)
+              </Label>
+              <Textarea
+                id="on-origenDatos"
+                rows={3}
+                value={form.origenDatos}
+                maxLength={LIMITES_ON.notas}
+                onChange={(e) => set('origenDatos', e.target.value)}
+                placeholder="Ej.: prospecto de la clase, aviso de resultados del 12/03/2026."
+              />
+            </div>
           </CardContent>
         </Card>
 

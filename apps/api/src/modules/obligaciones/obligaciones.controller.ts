@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -18,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type {
+  CalendarioONs,
   EmisorAdmin,
   ONAdmin,
   ONDetalle,
@@ -27,6 +29,8 @@ import type {
 import { RequiresFeature, Roles } from '../../common/auth/decoradores';
 import { LIMITE_ADMIN } from '../../common/auth/limites';
 import {
+  CalendarioONsDto,
+  CalendarioONsQueryDto,
   CargarPrecioONDto,
   CargarPreciosONDto,
   EmisorAdminDto,
@@ -51,6 +55,13 @@ export class ObligacionesController {
   @ApiOkResponse({ type: [ONResumidaDto] })
   listar(): Promise<ONResumida[]> {
     return this.ons.listar();
+  }
+
+  /** Antes que `:ticker` para que "calendario" no se lea como un ticker. */
+  @Get('calendario')
+  @ApiOkResponse({ type: CalendarioONsDto })
+  calendario(@Query() query: CalendarioONsQueryDto): Promise<CalendarioONs> {
+    return this.ons.calendario(query.monitor === 'true');
   }
 
   @Get(':ticker')

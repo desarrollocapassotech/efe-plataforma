@@ -1,5 +1,5 @@
 import { compararFechas, type Fecha } from '@efe/shared/fechas';
-import { formatearDecimal } from '@efe/shared/renta-fija';
+import { formatearDecimal, minimaInversion } from '@efe/shared/renta-fija';
 import {
   monedaDeCalculo,
   type ClasificacionEmisor,
@@ -115,4 +115,36 @@ export function supuestosDe(on: Pick<ONDetalle, 'monedaEmision' | 'tipoTasa'>): 
     );
   }
   return lista;
+}
+
+const MESES_CORTOS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/** "ene, abr, jul y oct" (meses 1..12), o "" si no hay. */
+export function mesesTexto(meses: readonly number[]): string {
+  const nombres = [...new Set(meses)].sort((a, b) => a - b).map((m) => MESES_CORTOS[m - 1]!);
+  if (nombres.length <= 1) return nombres.join('');
+  return `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`;
+}
+
+/** "US$ 98,50" para comprar la lámina mínima al precio dado, o null si falta un dato. */
+export function minimaTexto(
+  on: Pick<ONResumida, 'laminaMinima' | 'monedaEmision'>,
+  precio: string | null | undefined,
+): string | null {
+  if (!on.laminaMinima || !precio) return null;
+  const monto = minimaInversion(on.laminaMinima, precio);
+  return monto === null ? null : conSimbolo(monto, on.monedaEmision);
 }

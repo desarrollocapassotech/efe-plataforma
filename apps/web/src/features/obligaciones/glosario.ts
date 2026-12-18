@@ -82,6 +82,34 @@ export const TERMINOS = {
       'Una ON muy arriba de las demás con un plazo parecido puede estar reflejando más riesgo de la empresa o menos liquidez, no necesariamente una oportunidad.',
     ],
   },
+  monedaPago: {
+    titulo: 'Dólar MEP o dólar cable',
+    texto: [
+      'Es el tipo de dólar en el que llegan los pagos. Con dólar MEP la plata se cobra en una cuenta en Argentina; con dólar cable (CCL), la empresa paga en el exterior y tu broker te lo acredita como dólar cable.',
+      'Para cobrar en tu cuenta local, un pago en cable se puede pasar a MEP, y esa operación tiene un costo. Conviene mirar en qué dólar paga antes de comprar.',
+    ],
+  },
+  minimaInversion: {
+    titulo: 'Mínima inversión',
+    texto: [
+      'Es lo que cuesta comprar la cantidad mínima que se puede operar (la lámina mínima) al precio indicado.',
+      'Es una referencia: tu broker puede pedir un monto mayor o cobrar comisiones aparte.',
+    ],
+  },
+  monitor: {
+    titulo: 'Monitor de EFE',
+    texto: [
+      'Es una selección de ONs que el equipo de EFE sigue de cerca.',
+      'Que una ON esté en el monitor no quiere decir que sea para vos: no es una recomendación de inversión ni tiene en cuenta tu perfil.',
+    ],
+  },
+  calendario: {
+    titulo: 'Calendario de cobros',
+    texto: [
+      'Muestra, mes por mes, cuánto paga cada ON cada 100 de valor nominal, entre intereses y devolución de capital.',
+      'Sirve para ver en qué meses llegan los pagos. Son los pagos del contrato: si la empresa no paga o vendés antes, no se cumplen.',
+    ],
+  },
 } as const satisfies Record<string, { titulo: string; texto: readonly string[] }>;
 
 export type TerminoId = keyof typeof TERMINOS;

@@ -652,6 +652,12 @@ enum TipoTasaON {
   CERO_CUPON
 }
 
+/// Dólar con el que paga en la práctica una ON en dólares.
+enum MonedaPagoON {
+  MEP
+  CCL
+}
+
 enum FrecuenciaPagoON {
   MENSUAL
   TRIMESTRAL
@@ -683,7 +689,9 @@ model ObligacionNegociable {
   emisorId         String
   monedaEmision    MonedaEmisionON
   ley              LeyON
-  fechaEmision     DateTime         @db.Date
+  monedaPago       MonedaPagoON?
+  /// Puede faltar en las ON precargadas: los intereses corridos salen del pago anterior.
+  fechaEmision     DateTime?        @db.Date
   fechaVencimiento DateTime         @db.Date
   /// Tasa nominal anual en % (en las variables, la vigente o la supuesta).
   tasaAnual        Decimal          @db.Decimal(9, 4)
@@ -696,6 +704,12 @@ model ObligacionNegociable {
   laminaMinima     Decimal?         @db.Decimal(18, 2)
   notas            String?
   publicada        Boolean          @default(false)
+  /// Está en el monitor de EFE (la selección que Flor sigue y comparte).
+  enMonitor        Boolean          @default(false)
+  /// Solo admin: datos que faltan confirmar contra el prospecto.
+  revisar          Boolean          @default(false)
+  /// Solo admin: de dónde salieron la ficha y el cronograma.
+  origenDatos      String?
   creadoEn         DateTime         @default(now())
   actualizadoEn    DateTime         @updatedAt
 

@@ -1,8 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { hoy } from '@efe/shared/fechas';
-import { analizarON } from '@efe/shared/renta-fija';
+import { analizarON, calendarioCobros, mesesDePago } from '@efe/shared/renta-fija';
 import type {
   AnalisisONApi,
+  CalendarioONs,
   CargarPrecioON,
   CargarPreciosON,
   Emisor,
@@ -75,7 +76,8 @@ function base(o: ONDb) {
     nombre: o.nombre,
     monedaEmision: o.monedaEmision,
     ley: o.ley,
-    fechaEmision: fechaDeDb(o.fechaEmision),
+    monedaPago: o.monedaPago,
+    fechaEmision: o.fechaEmision ? fechaDeDb(o.fechaEmision) : null,
     fechaVencimiento: fechaDeDb(o.fechaVencimiento),
     tasaAnual: decimalAString(o.tasaAnual),
     tipoTasa: o.tipoTasa,
@@ -85,6 +87,7 @@ function base(o: ONDb) {
     calificacion: o.calificacion,
     calificadora: o.calificadora,
     laminaMinima: o.laminaMinima ? decimalAString(o.laminaMinima) : null,
+    enMonitor: o.enMonitor,
     precio: ultimo ? aPrecio(ultimo) : null,
   };
 }
@@ -94,7 +97,7 @@ export function analisisDe(o: ONDb, fecha: string): AnalisisONApi {
   const ultimo = o.precios[0];
   const a = analizarON({
     flujos: o.flujos.map(aFlujo),
-    fechaEmision: fechaDeDb(o.fechaEmision),
+    fechaEmision: o.fechaEmision ? fechaDeDb(o.fechaEmision) : null,
     fecha,
     precio: ultimo ? decimalAString(ultimo.precio) : null,
   });
@@ -107,6 +110,8 @@ const aAdmin = (o: ONDb): ONAdmin => ({
   emisor: aEmisor(o.emisor),
   notas: o.notas,
   publicada: o.publicada,
+  revisar: o.revisar,
+  origenDatos: o.origenDatos,
   flujos: o.flujos.map(aFlujo),
   precios: o.precios.map(aPrecio),
   actualizadoEn: o.actualizadoEn.toISOString(),
@@ -119,7 +124,8 @@ function datosON(d: ReturnType<typeof GuardarONSchema.parse>) {
     emisorId: d.emisorId,
     monedaEmision: d.monedaEmision,
     ley: d.ley,
-    fechaEmision: fechaADb(d.fechaEmision),
+    monedaPago: d.monedaPago,
+    fechaEmision: d.fechaEmision ? fechaADb(d.fechaEmision) : null,
     fechaVencimiento: fechaADb(d.fechaVencimiento),
     tasaAnual: d.tasaAnual,
     tipoTasa: d.tipoTasa,
@@ -131,6 +137,9 @@ function datosON(d: ReturnType<typeof GuardarONSchema.parse>) {
     laminaMinima: d.laminaMinima,
     notas: d.notas,
     publicada: d.publicada,
+    enMonitor: d.enMonitor,
+    revisar: d.revisar,
+    origenDatos: d.origenDatos,
   };
 }
 
@@ -325,7 +334,46 @@ export class ObligacionesService {
       ...base(o),
       emisor: { nombre: o.emisor.nombre, clasificacion: o.emisor.clasificacion },
       analisis: analisisDe(o, fecha),
+      mesesPago: mesesDePago(o.flujos.map(aFlujo), fecha),
     }));
+  }
+
+  /**
+   * Calendario de cobros de los próximos 12 meses de las ON publicadas (o solo las del
+   * monitor), por cada 100 VN original.
+   */
+  async calendario(soloMonitor: boolean): Promise<CalendarioONs> {
+    const desde = hoy();
+    const filas = await this.prisma.obligacionNegociable.findMany({
+      where: {
+        publicada: true,
+        fechaVencimiento: { gt: fechaADb(desde) },
+        ...(soloMonitor ? { enMonitor: true } : {}),
+      },
+      select: {
+        ticker: true,
+        monedaPago: true,
+        emisor: { select: { nombre: true } },
+        flujos: { where: { fecha: { gt: fechaADb(desde) } }, orderBy: { fecha: 'asc' } },
+      },
+      orderBy: { ticker: 'asc' },
+      take: 500,
+    });
+    const datos = new Map(filas.map((o) => [o.ticker, o]));
+    const meses = calendarioCobros(
+      filas.map((o) => ({ ticker: o.ticker, flujos: o.flujos.map(aFlujo) })),
+      desde,
+    );
+    return {
+      desde,
+      meses: meses.map((m) => ({
+        mes: m.mes,
+        pagos: m.pagos.map((p) => {
+          const o = datos.get(p.ticker)!;
+          return { ...p, emisor: o.emisor.nombre, monedaPago: o.monedaPago };
+        }),
+      })),
+    };
   }
 
   async obtener(ticker: string): Promise<ONDetalle> {

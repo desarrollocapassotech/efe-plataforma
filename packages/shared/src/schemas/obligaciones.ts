@@ -37,6 +37,18 @@ export const ETIQUETAS_LEY_ON: Readonly<Record<LeyON, string>> = Object.freeze({
   OTRA: 'Otra',
 });
 
+/**
+ * Cómo paga en la práctica una ON en dólares: dólar MEP (cuenta local) o cable (CCL, cuenta
+ * en el exterior). En general las de ley Nueva York pagan en cable.
+ */
+export const MONEDAS_PAGO_ON = ['MEP', 'CCL'] as const;
+export type MonedaPagoON = (typeof MONEDAS_PAGO_ON)[number];
+export const MonedaPagoONSchema = z.enum(MONEDAS_PAGO_ON);
+export const ETIQUETAS_MONEDA_PAGO_ON: Readonly<Record<MonedaPagoON, string>> = Object.freeze({
+  MEP: 'Dólar MEP',
+  CCL: 'Dólar cable (CCL)',
+});
+
 export const TIPOS_TASA_ON = ['FIJA', 'VARIABLE', 'CERO_CUPON'] as const;
 export type TipoTasaON = (typeof TIPOS_TASA_ON)[number];
 export const TipoTasaONSchema = z.enum(TIPOS_TASA_ON);
@@ -165,7 +177,9 @@ export const GuardarONSchema = z
     emisorId: z.string().min(1, { message: 'Elegí el emisor' }),
     monedaEmision: MonedaEmisionONSchema,
     ley: LeyONSchema,
-    fechaEmision: FechaSchema,
+    monedaPago: MonedaPagoONSchema.nullish().transform((v) => v ?? null),
+    /** Puede faltar en las ON precargadas: los intereses corridos salen del pago anterior. */
+    fechaEmision: FechaSchema.nullish().transform((v) => v ?? null),
     fechaVencimiento: FechaSchema,
     /** Tasa nominal anual en % ("8.5"). En las variables, la vigente o la supuesta. */
     tasaAnual: DecimalONSchema,
@@ -182,13 +196,19 @@ export const GuardarONSchema = z
     laminaMinima: PositivoONSchema.nullish().transform((v) => v ?? null),
     notas: textoOpcional(LIMITES_ON.notas),
     publicada: z.boolean().default(false),
+    /** Está en el monitor de EFE (la selección que Flor sigue y comparte). */
+    enMonitor: z.boolean().default(false),
+    /** Solo admin: datos que faltan confirmar contra el prospecto. */
+    revisar: z.boolean().default(false),
+    /** Solo admin: de dónde salieron la ficha y el cronograma. */
+    origenDatos: textoOpcional(LIMITES_ON.notas),
     flujos: z
       .array(FlujoONSchema)
       .min(1, { message: 'Cargá al menos un pago' })
       .max(LIMITES_ON.flujos),
   })
   .superRefine((on, ctx) => {
-    if (compararFechas(on.fechaEmision, on.fechaVencimiento) >= 0) {
+    if (on.fechaEmision && compararFechas(on.fechaEmision, on.fechaVencimiento) >= 0) {
       ctx.addIssue({
         code: 'custom',
         path: ['fechaVencimiento'],
@@ -204,7 +224,7 @@ export const GuardarONSchema = z
       }
       vistas.add(f.fecha);
       if (
-        compararFechas(f.fecha, on.fechaEmision) <= 0 ||
+        (on.fechaEmision && compararFechas(f.fecha, on.fechaEmision) <= 0) ||
         compararFechas(f.fecha, on.fechaVencimiento) > 0
       ) {
         ctx.addIssue({
@@ -281,7 +301,8 @@ const ONBaseSchema = z.object({
   nombre: z.string(),
   monedaEmision: MonedaEmisionONSchema,
   ley: LeyONSchema,
-  fechaEmision: FechaSchema,
+  monedaPago: MonedaPagoONSchema.nullable(),
+  fechaEmision: FechaSchema.nullable(),
   fechaVencimiento: FechaSchema,
   tasaAnual: z.string(),
   tipoTasa: TipoTasaONSchema,
@@ -291,6 +312,7 @@ const ONBaseSchema = z.object({
   calificacion: z.string().nullable(),
   calificadora: z.string().nullable(),
   laminaMinima: z.string().nullable(),
+  enMonitor: z.boolean(),
   precio: PrecioONSchema.nullable(),
 });
 
@@ -299,6 +321,8 @@ export const ONAdminSchema = ONBaseSchema.extend({
   emisor: EmisorSchema,
   notas: z.string().nullable(),
   publicada: z.boolean(),
+  revisar: z.boolean(),
+  origenDatos: z.string().nullable(),
   flujos: z.array(FlujoONSchema),
   precios: z.array(PrecioONSchema),
   actualizadoEn: z.iso.datetime(),
@@ -309,6 +333,8 @@ export type ONAdmin = z.infer<typeof ONAdminSchema>;
 export const ONResumidaSchema = ONBaseSchema.extend({
   emisor: EmisorSchema.pick({ nombre: true, clasificacion: true }),
   analisis: AnalisisONSchema,
+  /** Meses (1 a 12) en los que paga en los próximos 12 meses. */
+  mesesPago: z.array(z.number().int().min(1).max(12)),
 });
 export type ONResumida = z.infer<typeof ONResumidaSchema>;
 
@@ -320,3 +346,31 @@ export const ONDetalleSchema = ONBaseSchema.extend({
   analisis: AnalisisONSchema,
 });
 export type ONDetalle = z.infer<typeof ONDetalleSchema>;
+
+/** GET /ons/calendario: qué ON pagan cada mes y cuánto, por cada 100 VN original. */
+export const CalendarioONsQuerySchema = z.strictObject({
+  /** "true": solo las del monitor de EFE. */
+  monitor: z.enum(['true', 'false']).optional(),
+});
+export type CalendarioONsQuery = z.infer<typeof CalendarioONsQuerySchema>;
+
+export const CalendarioONsSchema = z.object({
+  desde: FechaSchema,
+  meses: z.array(
+    z.object({
+      mes: z.string().regex(/^\d{4}-\d{2}$/),
+      pagos: z.array(
+        z.object({
+          ticker: z.string(),
+          emisor: z.string(),
+          monedaPago: MonedaPagoONSchema.nullable(),
+          fecha: FechaSchema,
+          interes: z.string(),
+          amortizacion: z.string(),
+          total: z.string(),
+        }),
+      ),
+    }),
+  ),
+});
+export type CalendarioONs = z.infer<typeof CalendarioONsSchema>;

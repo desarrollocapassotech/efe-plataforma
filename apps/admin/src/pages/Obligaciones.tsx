@@ -73,19 +73,23 @@ import {
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
   ETIQUETAS_MONEDA_EMISION_ON,
+  ETIQUETAS_MONEDA_PAGO_ON,
   guardarDesdeON,
   numero,
   onsApi,
   simboloMoneda,
 } from '@/lib/obligaciones';
 
-type Estado = 'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio';
+type Estado =
+  'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio' | 'monitor' | 'revisar';
 const NOMBRE_ESTADO: Record<Estado, string> = {
   todas: 'Todas',
   publicadas: 'Publicadas',
   borradores: 'Borradores',
   vencidas: 'Vencidas',
   sinPrecio: 'Sin precio de hoy',
+  monitor: 'En el monitor',
+  revisar: 'Para revisar',
 };
 type Filtros = { texto: string; estado: Estado };
 const SIN_FILTROS: Filtros = { texto: '', estado: 'todas' };
@@ -107,6 +111,23 @@ export const EstadoONBadge = ({ on }: { on: ONAdmin }) => (
     {on.publicada ? 'Publicada' : 'Borrador'}
   </Badge>
 );
+
+/** Marcas chicas junto al ticker: si está en el monitor y si falta revisar algún dato. */
+export const MarcasON = ({ on }: { on: ONAdmin }) =>
+  on.enMonitor || on.revisar ? (
+    <span className="ml-2 inline-flex gap-1 align-middle">
+      {on.enMonitor && (
+        <Badge variant="outline" className="border-primary/30 bg-primary/10 px-1.5 text-[10px]">
+          Monitor
+        </Badge>
+      )}
+      {on.revisar && (
+        <Badge variant="outline" className="border-warning/40 bg-warning/10 px-1.5 text-[10px]">
+          Revisar
+        </Badge>
+      )}
+    </span>
+  ) : null;
 
 const PrecioCelda = ({ on, fecha }: { on: ONAdmin; fecha: string }) =>
   on.precio ? (
@@ -157,7 +178,10 @@ const ONSheet = ({
             <Seccion titulo="Ficha">
               <Dato label="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[on.monedaEmision]}</Dato>
               <Dato label="Ley">{ETIQUETAS_LEY_ON[on.ley]}</Dato>
-              <Dato label="Emisión">{fechaCorta(on.fechaEmision)}</Dato>
+              <Dato label="Se cobra en">
+                {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : '—'}
+              </Dato>
+              <Dato label="Emisión">{on.fechaEmision ? fechaCorta(on.fechaEmision) : '—'}</Dato>
               <Dato label="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Dato>
               <Dato label="Tasa">
                 {numero(on.tasaAnual)} % anual{on.descripcionTasa ? ` · ${on.descripcionTasa}` : ''}
@@ -172,7 +196,15 @@ const ONSheet = ({
               <Dato label="Lámina mínima">
                 {on.laminaMinima ? numero(on.laminaMinima, 0) : '—'}
               </Dato>
+              <Dato label="Monitor de EFE">{on.enMonitor ? 'Sí' : 'No'}</Dato>
             </Seccion>
+            {(on.revisar || on.origenDatos) && (
+              <Seccion titulo={on.revisar ? 'Para revisar' : 'De dónde salen los datos'}>
+                <p className="whitespace-pre-line text-sm text-muted-foreground">
+                  {on.origenDatos ?? 'Falta confirmar algún dato contra el prospecto.'}
+                </p>
+              </Seccion>
+            )}
             <Seccion titulo="Con el último precio">
               <Dato label="Precio">
                 <PrecioCelda on={on} fecha={fecha} />
@@ -283,6 +315,10 @@ export const Obligaciones = () => {
             return vencida(o, fechaHoy);
           case 'sinPrecio':
             return !vencida(o, fechaHoy) && o.precio?.fecha !== fechaHoy;
+          case 'monitor':
+            return o.enMonitor;
+          case 'revisar':
+            return o.revisar;
           default:
             return true;
         }
@@ -505,7 +541,10 @@ export const Obligaciones = () => {
                         <CardContent className="space-y-3 pt-4">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 space-y-1">
-                              <p className="font-medium">{o.ticker}</p>
+                              <p className="font-medium">
+                                {o.ticker}
+                                <MarcasON on={o} />
+                              </p>
                               <p className="text-xs text-muted-foreground">
                                 <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
                                 {o.emisor.nombre} · vence {fechaCorta(o.fechaVencimiento)}
@@ -562,6 +601,7 @@ export const Obligaciones = () => {
                         <TableRow key={o.id}>
                           <TableCell>
                             <span className="font-medium">{o.ticker}</span>
+                            <MarcasON on={o} />
                             <span className="block text-xs text-muted-foreground">
                               {ETIQUETAS_MONEDA_EMISION_ON[o.monedaEmision].split(' (')[0]}
                             </span>

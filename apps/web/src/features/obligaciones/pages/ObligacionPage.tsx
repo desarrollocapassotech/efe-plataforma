@@ -1,9 +1,10 @@
 import { compararFechas, hoy } from '@efe/shared/fechas';
-import { totalFlujo } from '@efe/shared/renta-fija';
+import { mesesDePago, totalFlujo } from '@efe/shared/renta-fija';
 import {
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
   ETIQUETAS_MONEDA_EMISION_ON,
+  ETIQUETAS_MONEDA_PAGO_ON,
   ETIQUETAS_TIPO_TASA_ON,
   type ONDetalle,
 } from '@efe/shared/schemas';
@@ -25,6 +26,8 @@ import {
   aniosHasta,
   conSimbolo,
   enAnios,
+  mesesTexto,
+  minimaTexto,
   numero,
   PLAZO_LARGO_ANIOS,
   plazoTexto,
@@ -118,6 +121,8 @@ function Ficha({ on }: { on: ONDetalle }) {
   const enDolares = m !== 'ARS';
   const tirAlta = enDolares && analisis.tir !== null && Number(analisis.tir) >= TIR_ALTA_USD;
   const plazo = aniosHasta(hoyAR, on.fechaVencimiento);
+  const meses = mesesTexto(mesesDePago(on.flujos, hoyAR));
+  const minima = minimaTexto(on, precio?.precio);
 
   return (
     <Aparecer>
@@ -125,6 +130,7 @@ function Ficha({ on }: { on: ONDetalle }) {
         <p className="eyebrow">
           {ETIQUETAS_MONEDA_EMISION_ON[m]} · {plazoTexto(hoyAR, on.fechaVencimiento)}
         </p>
+        {on.enMonitor && <p className="text-xs font-medium text-primary">En el monitor de EFE</p>}
         <p className="text-base font-medium leading-snug">{on.nombre}</p>
       </div>
 
@@ -205,8 +211,15 @@ function Ficha({ on }: { on: ONDetalle }) {
         <h2 className="py-2 font-semibold">Ficha</h2>
         <dl className="divide-y">
           <Fila etiqueta="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[m]}</Fila>
+          {on.monedaPago && (
+            <Fila etiqueta={<Termino id="monedaPago">Se cobra en</Termino>}>
+              {ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago]}
+            </Fila>
+          )}
           <Fila etiqueta={<Termino id="ley">Ley</Termino>}>{ETIQUETAS_LEY_ON[on.ley]}</Fila>
-          <Fila etiqueta="Emisión">{fechaCorta(on.fechaEmision)}</Fila>
+          <Fila etiqueta="Emisión">
+            {on.fechaEmision ? fechaCorta(on.fechaEmision) : 'Sin dato'}
+          </Fila>
           <Fila etiqueta="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Fila>
           <Fila etiqueta="Tasa">
             {on.tipoTasa === 'CERO_CUPON'
@@ -215,6 +228,7 @@ function Ficha({ on }: { on: ONDetalle }) {
           </Fila>
           {on.descripcionTasa && <Fila etiqueta="Cómo se calcula">{on.descripcionTasa}</Fila>}
           <Fila etiqueta="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</Fila>
+          {meses && <Fila etiqueta="Paga en">{meses}</Fila>}
           <Fila etiqueta={<Termino id="amortizacion">Amortización</Termino>}>
             {on.amortizacion}
           </Fila>
@@ -224,6 +238,11 @@ function Ficha({ on }: { on: ONDetalle }) {
               : 'Sin dato'}
           </Fila>
           {on.laminaMinima && <Fila etiqueta="Lámina mínima">{numero(on.laminaMinima, 0)} VN</Fila>}
+          {minima && (
+            <Fila etiqueta={<Termino id="minimaInversion">Mínima inversión</Termino>}>
+              {minima}
+            </Fila>
+          )}
         </dl>
       </section>
 

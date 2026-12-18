@@ -46,6 +46,7 @@ const cargadores = {
   ons: () => import('@/features/obligaciones/pages/ObligacionesPage'),
   on: () => import('@/features/obligaciones/pages/ObligacionPage'),
   compararOns: () => import('@/features/obligaciones/pages/CompararPage'),
+  calendarioOns: () => import('@/features/obligaciones/pages/CalendarioPage'),
   legal: () => import('@/features/legal/pages/LegalPage'),
 };
 
@@ -121,6 +122,10 @@ export const router = createBrowserRouter([
               { path: '/mas/informes/:slug', ...pagina(cargadores.informe, 'InformePage') },
               { path: '/mas/ons', ...pagina(cargadores.ons, 'ObligacionesPage') },
               { path: '/mas/ons/comparar', ...pagina(cargadores.compararOns, 'CompararPage') },
+              {
+                path: '/mas/ons/calendario',
+                ...pagina(cargadores.calendarioOns, 'CalendarioPage'),
+              },
               { path: '/mas/ons/:ticker', ...pagina(cargadores.on, 'ObligacionPage') },
             ],
           },

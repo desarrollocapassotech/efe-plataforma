@@ -26,7 +26,9 @@ export function Calculadora({ on }: { on: ONDetalle }) {
   const [fecha, setFecha] = useState<string>(hoyAR);
   const [todos, setTodos] = useState(false);
 
-  const fechaOk = FECHA_VALIDA.test(fecha) && compararFechas(fecha as Fecha, on.fechaEmision) >= 0;
+  const fechaOk =
+    FECHA_VALIDA.test(fecha) &&
+    (on.fechaEmision === null || compararFechas(fecha as Fecha, on.fechaEmision) >= 0);
   const resultado = useMemo(() => {
     if (!fechaOk || !precio.valor || !vn.valor) return null;
     if (Number(precio.valor) <= 0 || Number(vn.valor) <= 0) return null;
@@ -86,7 +88,7 @@ export function Calculadora({ on }: { on: ONDetalle }) {
             id="calc-fecha"
             type="date"
             value={fecha}
-            min={on.fechaEmision}
+            min={on.fechaEmision ?? undefined}
             onChange={(e) => setFecha(e.target.value)}
           />
         </div>
@@ -94,7 +96,9 @@ export function Calculadora({ on }: { on: ONDetalle }) {
 
       {!fechaOk ? (
         <p className="text-sm text-warning">
-          La fecha de compra no puede ser anterior a la emisión ({fechaCorta(on.fechaEmision)}).
+          {on.fechaEmision
+            ? `La fecha de compra no puede ser anterior a la emisión (${fechaCorta(on.fechaEmision)}).`
+            : 'Revisá la fecha de compra.'}
         </p>
       ) : !resultado ? (
         <p className="text-sm text-muted-foreground">Completá el precio y el valor nominal.</p>
