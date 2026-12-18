@@ -17,17 +17,25 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { EmisorAdmin, ONAdmin, ONDetalle, ONResumida } from '@efe/shared/schemas';
+import type {
+  EmisorAdmin,
+  ONAdmin,
+  ONDetalle,
+  ONResumida,
+  ResultadoCargaPrecios,
+} from '@efe/shared/schemas';
 import { RequiresFeature, Roles } from '../../common/auth/decoradores';
 import { LIMITE_ADMIN } from '../../common/auth/limites';
 import {
   CargarPrecioONDto,
+  CargarPreciosONDto,
   EmisorAdminDto,
   GuardarEmisorDto,
   GuardarONDto,
   ONAdminDto,
   ONDetalleDto,
   ONResumidaDto,
+  ResultadoCargaPreciosDto,
 } from './dto/obligaciones.dto';
 import { ObligacionesService } from './obligaciones.service';
 
@@ -123,6 +131,13 @@ export class ObligacionesAdminController {
   @ApiNoContentResponse()
   eliminar(@Param('id') id: string): Promise<void> {
     return this.ons.eliminar(id);
+  }
+
+  /** Varios precios del mismo día, leídos de la tabla de cotizaciones pegada en el admin. */
+  @Post('precios')
+  @ApiCreatedResponse({ type: ResultadoCargaPreciosDto })
+  cargarPrecios(@Body() datos: CargarPreciosONDto): Promise<ResultadoCargaPrecios> {
+    return this.ons.cargarPrecios(datos);
   }
 
   @Post(':id/precios')

@@ -46,7 +46,8 @@ const MESES_POR_FRECUENCIA: Readonly<Record<FrecuenciaPagoON, number | null>> = 
 const MS_DIA = 86_400_000;
 
 function aUtc(fecha: Fecha): number {
-  if (!esFechaValida(fecha)) throw new RangeError(`Fecha inválida (se espera YYYY-MM-DD): ${fecha}`);
+  if (!esFechaValida(fecha))
+    throw new RangeError(`Fecha inválida (se espera YYYY-MM-DD): ${fecha}`);
   const [a, m, d] = fecha.split('-').map(Number) as [number, number, number];
   return Date.UTC(a, m - 1, d);
 }
@@ -108,7 +109,11 @@ export function interesesCorridos(
 }
 
 /** Valor residual + intereses corridos: lo que "vale" la ON según sus condiciones. */
-export function valorTecnico(flujos: readonly FlujoBono[], fechaEmision: Fecha, fecha: Fecha): string {
+export function valorTecnico(
+  flujos: readonly FlujoBono[],
+  fechaEmision: Fecha,
+  fecha: Fecha,
+): string {
   return new D(valorResidual(flujos, fecha))
     .plus(interesesCorridos(flujos, fechaEmision, fecha))
     .toFixed(4);
@@ -144,7 +149,11 @@ function valorPresente(flujos: readonly FlujoNumerico[], tasa: number): number {
  * flujos pendientes. null si no hay flujos, el precio no es positivo o no hay solución entre
  * −99 % y 10.000 % anual.
  */
-export function tirNumerica(precio: string, fecha: Fecha, flujos: readonly FlujoBono[]): number | null {
+export function tirNumerica(
+  precio: string,
+  fecha: Fecha,
+  flujos: readonly FlujoBono[],
+): number | null {
   const p = new D(precio);
   if (!p.isFinite() || p.lte(0)) return null;
   const numericos = aNumericos(flujos, fecha);
@@ -344,3 +353,16 @@ export function armarCronograma(params: {
     return { fecha, interes: interes.toFixed(4), amortizacion: amortizacion.toFixed(4) };
   });
 }
+
+/**
+ * Número en formato es-AR sin símbolo, determinístico: formatearDecimal('1234.5') → "1.234,50".
+ * Para precios, tasas, TIR y duration en pantalla.
+ */
+export function formatearDecimal(valor: string, decimales = 2): string {
+  const redondeado = new Decimal(valor).toDecimalPlaces(decimales, Decimal.ROUND_HALF_UP);
+  const [entera = '0', fraccion] = redondeado.abs().toFixed(decimales).split('.');
+  const enteraAgrupada = entera.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const signo = redondeado.isNegative() && !redondeado.isZero() ? '-' : '';
+  return `${signo}${fraccion ? `${enteraAgrupada},${fraccion}` : enteraAgrupada}`;
+}
+export * from './pegado';

@@ -55,7 +55,10 @@ describe('Obligaciones negociables (e2e)', () => {
   });
 
   const adminPost = (url: string, body: unknown) =>
-    request(t.server).post(`/api/v1/admin/${url}`).set('Authorization', admin.auth).send(body as object);
+    request(t.server)
+      .post(`/api/v1/admin/${url}`)
+      .set('Authorization', admin.auth)
+      .send(body as object);
 
   beforeAll(async () => {
     t = await crearAppDePrueba();
@@ -95,9 +98,12 @@ describe('Obligaciones negociables (e2e)', () => {
     emisores.push(e.id);
 
     // Amortizaciones que no suman 100 → 400.
-    await adminPost('ons', on(`${marca}X`, e.id, {
-      flujos: [{ fecha: vencimiento, interes: '8', amortizacion: '90' }],
-    })).expect(400);
+    await adminPost(
+      'ons',
+      on(`${marca}X`, e.id, {
+        flujos: [{ fecha: vencimiento, interes: '8', amortizacion: '90' }],
+      }),
+    ).expect(400);
 
     const creada = (await adminPost('ons', on(`${marca}o`, e.id)).expect(201)).body as ONAdminRes;
     expect(creada.ticker).toBe(`${marca}O`);
@@ -129,6 +135,41 @@ describe('Obligaciones negociables (e2e)', () => {
     ).body as ONAdminRes;
     expect(otra.precios).toHaveLength(1);
     expect(otra.precios[0]?.precio).toBe('98.50');
+
+    // Varios precios de una vez (tabla pegada en el admin): todos o ninguno.
+    const ayer = sumarDias(hoyAr, -1);
+    await adminPost('ons/precios', {
+      fecha: ayer,
+      precios: [
+        { onId: creada.id, precio: '97' },
+        { onId: 'no-existe', precio: '90' },
+      ],
+    }).expect(404);
+    await adminPost('ons/precios', {
+      fecha: ayer,
+      precios: [
+        { onId: creada.id, precio: '97' },
+        { onId: creada.id, precio: '96' },
+      ],
+    }).expect(400);
+    expect(
+      (
+        await adminPost('ons/precios', {
+          fecha: ayer,
+          precios: [{ onId: creada.id, precio: '97' }],
+        }).expect(201)
+      ).body,
+    ).toEqual({ actualizadas: 1 });
+    const conDos = (
+      await request(t.server)
+        .get(`/api/v1/admin/ons/${creada.id}`)
+        .set('Authorization', admin.auth)
+        .expect(200)
+    ).body as ONAdminRes;
+    expect(conDos.precios.map((p) => [p.fecha, p.precio])).toEqual([
+      [hoyAr, '98.50'],
+      [ayer, '97.00'],
+    ]);
 
     await request(t.server)
       .put(`/api/v1/admin/ons/${creada.id}`)

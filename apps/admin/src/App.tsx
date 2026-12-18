@@ -13,6 +13,10 @@ import { Messages } from './pages/Messages';
 import ClientChat from './pages/ClientChat';
 import { Informes } from './pages/Informes';
 import { InformeEditor } from './pages/InformeEditor';
+import { Obligaciones } from './pages/Obligaciones';
+import { ObligacionEditor } from './pages/ObligacionEditor';
+import { Emisores } from './pages/Emisores';
+import { EmisorEditor } from './pages/EmisorEditor';
 import NotFound from './pages/NotFound';
 import { Invoices } from './pages/Invoices';
 import { InvoiceForm } from './pages/InvoiceForm';
@@ -117,6 +121,13 @@ const App = () => {
               <Route path="reports/new" element={<InformeEditor />} />
               <Route path="reports/:id/edit" element={<InformeEditor />} />
               <Route path="reports/history" element={<Navigate to="/reports" replace />} />
+              {/* Renta fija: analizador de obligaciones negociables (Etapa 3). */}
+              <Route path="bonds" element={<Obligaciones />} />
+              <Route path="bonds/new" element={<ObligacionEditor />} />
+              <Route path="bonds/:id/edit" element={<ObligacionEditor />} />
+              <Route path="issuers" element={<Emisores />} />
+              <Route path="issuers/new" element={<EmisorEditor />} />
+              <Route path="issuers/:id/edit" element={<EmisorEditor />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

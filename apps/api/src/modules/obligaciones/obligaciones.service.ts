@@ -4,6 +4,7 @@ import { analizarON } from '@efe/shared/renta-fija';
 import type {
   AnalisisONApi,
   CargarPrecioON,
+  CargarPreciosON,
   Emisor,
   EmisorAdmin,
   FlujoON,
@@ -13,9 +14,11 @@ import type {
   ONDetalle,
   ONResumida,
   PrecioON,
+  ResultadoCargaPrecios,
 } from '@efe/shared/schemas';
 import {
   CargarPrecioONSchema,
+  CargarPreciosONSchema,
   GuardarEmisorSchema,
   GuardarONSchema,
   monedaDeCalculo,
@@ -203,7 +206,10 @@ export class ObligacionesService {
   }
 
   async obtenerAdmin(id: string): Promise<ONAdmin> {
-    const o = await this.prisma.obligacionNegociable.findUnique({ where: { id }, include: incluirON });
+    const o = await this.prisma.obligacionNegociable.findUnique({
+      where: { id },
+      include: incluirON,
+    });
     if (!o) throw onNoEncontrada();
     return aAdmin(o);
   }
@@ -266,6 +272,35 @@ export class ObligacionesService {
       update: { precio: d.precio },
     });
     return this.obtenerAdmin(id);
+  }
+
+  /** Precios de varias ON para una fecha (tabla pegada en el admin). Todos o ninguno. */
+  async cargarPrecios(entrada: CargarPreciosON): Promise<ResultadoCargaPrecios> {
+    const d = CargarPreciosONSchema.parse(entrada);
+    const ids = d.precios.map((p) => p.onId);
+    const ons = await this.prisma.obligacionNegociable.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, monedaEmision: true },
+    });
+    if (ons.length !== ids.length) throw onNoEncontrada();
+    const moneda = new Map(ons.map((o) => [o.id, monedaDeCalculo(o.monedaEmision)]));
+    const fecha = fechaADb(d.fecha);
+    await this.prisma.$transaction(
+      d.precios.map((p) =>
+        this.prisma.precioON.upsert({
+          where: { onId_fecha_fuente: { onId: p.onId, fecha, fuente: FUENTE_CARGA_MANUAL } },
+          create: {
+            onId: p.onId,
+            fecha,
+            precio: p.precio,
+            moneda: moneda.get(p.onId)!,
+            fuente: FUENTE_CARGA_MANUAL,
+          },
+          update: { precio: p.precio },
+        }),
+      ),
+    );
+    return { actualizadas: d.precios.length };
   }
 
   async eliminarPrecio(id: string, fecha: string): Promise<ONAdmin> {

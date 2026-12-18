@@ -15,11 +15,13 @@ import { FechaSchema, MonedaSchema } from './base';
 export const MONEDAS_EMISION_ON = ['USD', 'DOLAR_LINKED', 'ARS'] as const;
 export type MonedaEmisionON = (typeof MONEDAS_EMISION_ON)[number];
 export const MonedaEmisionONSchema = z.enum(MONEDAS_EMISION_ON);
-export const ETIQUETAS_MONEDA_EMISION_ON: Readonly<Record<MonedaEmisionON, string>> = Object.freeze({
-  USD: 'Dólares',
-  DOLAR_LINKED: 'Dólar linked (paga en pesos al dólar oficial)',
-  ARS: 'Pesos',
-});
+export const ETIQUETAS_MONEDA_EMISION_ON: Readonly<Record<MonedaEmisionON, string>> = Object.freeze(
+  {
+    USD: 'Dólares',
+    DOLAR_LINKED: 'Dólar linked (paga en pesos al dólar oficial)',
+    ARS: 'Pesos',
+  },
+);
 
 /** Moneda en que se calculan flujos y precio: las dólar linked se analizan en dólares. */
 export function monedaDeCalculo(moneda: MonedaEmisionON): 'ARS' | 'USD' {
@@ -45,14 +47,15 @@ export const ETIQUETAS_TIPO_TASA_ON: Readonly<Record<TipoTasaON, string>> = Obje
 });
 
 export const FrecuenciaPagoONSchema = z.enum(FRECUENCIAS_PAGO_ON);
-export const ETIQUETAS_FRECUENCIA_ON: Readonly<Record<(typeof FRECUENCIAS_PAGO_ON)[number], string>> =
-  Object.freeze({
-    MENSUAL: 'Mensual',
-    TRIMESTRAL: 'Trimestral',
-    SEMESTRAL: 'Semestral',
-    ANUAL: 'Anual',
-    AL_VENCIMIENTO: 'Al vencimiento',
-  });
+export const ETIQUETAS_FRECUENCIA_ON: Readonly<
+  Record<(typeof FRECUENCIAS_PAGO_ON)[number], string>
+> = Object.freeze({
+  MENSUAL: 'Mensual',
+  TRIMESTRAL: 'Trimestral',
+  SEMESTRAL: 'Semestral',
+  ANUAL: 'Anual',
+  AL_VENCIMIENTO: 'Al vencimiento',
+});
 
 export const CLASIFICACIONES_EMISOR = ['VERDE', 'AMARILLO', 'ROJO'] as const;
 export type ClasificacionEmisor = (typeof CLASIFICACIONES_EMISOR)[number];
@@ -115,7 +118,11 @@ export const GuardarEmisorSchema = z
       });
     }
     if (!e.clasificadoEn) {
-      ctx.addIssue({ code: 'custom', path: ['clasificadoEn'], message: 'Falta la fecha del análisis' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['clasificadoEn'],
+        message: 'Falta la fecha del análisis',
+      });
     }
   });
 export type GuardarEmisor = z.input<typeof GuardarEmisorSchema>;
@@ -224,6 +231,27 @@ export const CargarPrecioONSchema = z.strictObject({
   fecha: FechaSchema,
 });
 export type CargarPrecioON = z.infer<typeof CargarPrecioONSchema>;
+
+/**
+ * POST /admin/ons/precios: varios precios del mismo día de una vez (los que se leyeron de la
+ * tabla pegada en el admin). Se guardan todos o ninguno.
+ */
+export const CargarPreciosONSchema = z
+  .strictObject({
+    fecha: FechaSchema,
+    precios: z
+      .array(z.strictObject({ onId: z.string().min(1), precio: PositivoONSchema }))
+      .min(1, { message: 'No hay precios para guardar' })
+      .max(LIMITES_ON.flujos),
+  })
+  .refine((d) => new Set(d.precios.map((p) => p.onId)).size === d.precios.length, {
+    path: ['precios'],
+    message: 'Hay una ON repetida',
+  });
+export type CargarPreciosON = z.infer<typeof CargarPreciosONSchema>;
+
+export const ResultadoCargaPreciosSchema = z.object({ actualizadas: z.number().int() });
+export type ResultadoCargaPrecios = z.infer<typeof ResultadoCargaPreciosSchema>;
 
 export const PrecioONSchema = z.object({
   precio: z.string(),

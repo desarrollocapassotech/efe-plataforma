@@ -11,6 +11,8 @@ import {
   Building2,
   Package,
   Smartphone,
+  Landmark,
+  Building,
 } from 'lucide-react';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { useDataStore } from '@/stores/dataStore';
@@ -48,6 +50,8 @@ const grupos: { titulo?: string; items: ItemMenu[] }[] = [
     titulo: 'Contenido',
     items: [
       { name: 'Informes', href: '/reports', icon: FileText },
+      { name: 'Obligaciones', href: '/bonds', icon: Landmark },
+      { name: 'Emisores', href: '/issuers', icon: Building },
       { name: 'Mensajes', href: '/messages', icon: MessageCircle, preview: true },
     ],
   },

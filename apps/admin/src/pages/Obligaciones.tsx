@@ -1,0 +1,654 @@
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ClipboardPaste,
+  DollarSign,
+  Edit,
+  Eye,
+  EyeOff,
+  Landmark,
+  Plus,
+  Search,
+  Send,
+  Trash2,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import type { ONAdmin } from '@efe/shared/schemas';
+import { compararFechas, hoy } from '@efe/shared/fechas';
+import { analizarON } from '@efe/shared/renta-fija';
+import { PageHeader } from '@/components/PageHeader';
+import { PantallaVacia } from '@/components/PantallaVacia';
+import { SortableHead, type SortDirection } from '@/components/SortableHead';
+import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
+import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
+import {
+  Dato,
+  EstadoListado,
+  FiltrosAplicados,
+  Seccion,
+  fechaCorta,
+  type FiltroAplicado,
+} from '@/components/plataforma/comunes';
+import { useIsMobile } from '@/hooks/use-mobile';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  CLAVE_ONS,
+  ETIQUETAS_FRECUENCIA_ON,
+  ETIQUETAS_LEY_ON,
+  ETIQUETAS_MONEDA_EMISION_ON,
+  guardarDesdeON,
+  numero,
+  onsApi,
+  simboloMoneda,
+} from '@/lib/obligaciones';
+
+type Estado = 'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio';
+const NOMBRE_ESTADO: Record<Estado, string> = {
+  todas: 'Todas',
+  publicadas: 'Publicadas',
+  borradores: 'Borradores',
+  vencidas: 'Vencidas',
+  sinPrecio: 'Sin precio de hoy',
+};
+type Filtros = { texto: string; estado: Estado };
+const SIN_FILTROS: Filtros = { texto: '', estado: 'todas' };
+
+type SortKey = 'ticker' | 'emisor' | 'vencimiento' | 'precio';
+const collator = new Intl.Collator('es', { sensitivity: 'base' });
+
+const vencida = (on: ONAdmin, fecha: string) => compararFechas(on.fechaVencimiento, fecha) <= 0;
+
+export const EstadoONBadge = ({ on }: { on: ONAdmin }) => (
+  <Badge
+    variant="outline"
+    className={
+      on.publicada
+        ? 'w-24 justify-center border-success/30 bg-success/10 text-foreground'
+        : 'w-24 justify-center border-border bg-muted text-muted-foreground'
+    }
+  >
+    {on.publicada ? 'Publicada' : 'Borrador'}
+  </Badge>
+);
+
+const PrecioCelda = ({ on, fecha }: { on: ONAdmin; fecha: string }) =>
+  on.precio ? (
+    <span className="tabular-nums">
+      {simboloMoneda(on.monedaEmision)} {numero(on.precio.precio)}
+      <span
+        className={`ml-2 text-xs ${on.precio.fecha === fecha ? 'text-muted-foreground' : 'text-warning'}`}
+      >
+        {fechaCorta(on.precio.fecha)}
+      </span>
+    </span>
+  ) : (
+    <span className="text-muted-foreground">Sin precio</span>
+  );
+
+/** Panel con la ficha de la ON y lo que se ve en la web con el último precio. */
+const ONSheet = ({
+  on,
+  onOpenChange,
+}: {
+  on: ONAdmin | null;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  const fecha = hoy();
+  const analisis =
+    on?.precio && !vencida(on, fecha)
+      ? analizarON({
+          flujos: on.flujos,
+          fechaEmision: on.fechaEmision,
+          fecha,
+          precio: on.precio.precio,
+        })
+      : null;
+  return (
+    <Sheet open={Boolean(on)} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+        {on && (
+          <div className="space-y-5">
+            <SheetHeader className="space-y-2 text-left">
+              <EstadoONBadge on={on} />
+              <SheetTitle>
+                {on.ticker} · {on.nombre}
+              </SheetTitle>
+              <SheetDescription>
+                <ClasificacionMarca clasificacion={on.emisor.clasificacion} /> · {on.emisor.nombre}
+              </SheetDescription>
+            </SheetHeader>
+            <Seccion titulo="Ficha">
+              <Dato label="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[on.monedaEmision]}</Dato>
+              <Dato label="Ley">{ETIQUETAS_LEY_ON[on.ley]}</Dato>
+              <Dato label="Emisión">{fechaCorta(on.fechaEmision)}</Dato>
+              <Dato label="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Dato>
+              <Dato label="Tasa">
+                {numero(on.tasaAnual)} % anual{on.descripcionTasa ? ` · ${on.descripcionTasa}` : ''}
+              </Dato>
+              <Dato label="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</Dato>
+              <Dato label="Amortización">{on.amortizacion}</Dato>
+              <Dato label="Calificación">
+                {on.calificacion
+                  ? `${on.calificacion}${on.calificadora ? ` (${on.calificadora})` : ''}`
+                  : '—'}
+              </Dato>
+              <Dato label="Lámina mínima">
+                {on.laminaMinima ? numero(on.laminaMinima, 0) : '—'}
+              </Dato>
+            </Seccion>
+            <Seccion titulo="Con el último precio">
+              <Dato label="Precio">
+                <PrecioCelda on={on} fecha={fecha} />
+              </Dato>
+              {analisis ? (
+                <>
+                  <Dato label="TIR">{analisis.tir ? `${numero(analisis.tir)} %` : '—'}</Dato>
+                  <Dato label="Paridad">
+                    {analisis.paridad ? `${numero(analisis.paridad)} %` : '—'}
+                  </Dato>
+                  <Dato label="Duration modificada">
+                    {analisis.durationModificada ? numero(analisis.durationModificada) : '—'}
+                  </Dato>
+                  <Dato label="Próximo pago">
+                    {analisis.proximoPago
+                      ? `${fechaCorta(analisis.proximoPago.fecha)}: ${numero(analisis.proximoPago.interes, 4)} de interés y ${numero(analisis.proximoPago.amortizacion, 4)} de capital`
+                      : '—'}
+                  </Dato>
+                </>
+              ) : (
+                <Dato label="TIR">
+                  {vencida(on, fecha) ? 'Vencida' : 'Cargá un precio para calcularla'}
+                </Dato>
+              )}
+            </Seccion>
+            <section className="space-y-3 border-t border-border pt-5">
+              <h3 className="eyebrow">Cronograma ({on.flujos.length} pagos)</h3>
+              <ul className="space-y-1 text-sm tabular-nums">
+                {on.flujos.slice(0, 12).map((f) => (
+                  <li key={f.fecha} className="grid grid-cols-3 gap-2">
+                    <span>{fechaCorta(f.fecha)}</span>
+                    <span className="text-right">{numero(f.interes, 4)}</span>
+                    <span className="text-right">{numero(f.amortizacion, 4)}</span>
+                  </li>
+                ))}
+                {on.flujos.length > 12 && (
+                  <li className="text-xs text-muted-foreground">
+                    Y {on.flujos.length - 12} pagos más.
+                  </li>
+                )}
+              </ul>
+            </section>
+            {on.notas && (
+              <section className="space-y-3 border-t border-border pt-5">
+                <h3 className="eyebrow">Notas</h3>
+                <p className="whitespace-pre-wrap text-sm">{on.notas}</p>
+              </section>
+            )}
+            <div className="flex justify-end border-t border-border pt-5">
+              <Button asChild>
+                <Link to={`/bonds/${on.id}/edit`}>
+                  <Edit className="h-4 w-4" />
+                  Editar
+                </Link>
+              </Button>
+            </div>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+/** Obligaciones negociables que se analizan en la web (Etapa 3). */
+export const Obligaciones = () => {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const ons = useQuery({ queryKey: CLAVE_ONS, queryFn: onsApi.listar });
+  const fechaHoy = hoy();
+
+  const [borrador, setBorrador] = useState<Filtros>(SIN_FILTROS);
+  const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
+  const [sortKey, setSortKey] = useState<SortKey>('ticker');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [viendo, setViendo] = useState<ONAdmin | null>(null);
+  const [cargandoPrecio, setCargandoPrecio] = useState<ONAdmin | null>(null);
+  const [pegando, setPegando] = useState(false);
+  const [confirmar, setConfirmar] = useState<{
+    tipo: 'publicar' | 'ocultar' | 'eliminar';
+    on: ONAdmin;
+  } | null>(null);
+
+  const handleSort = (key: SortKey) => {
+    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else {
+      setSortKey(key);
+      setSortDirection('asc');
+    }
+  };
+
+  const todas = useMemo(() => ons.data ?? [], [ons.data]);
+  const vigentes = useMemo(() => todas.filter((o) => !vencida(o, fechaHoy)), [todas, fechaHoy]);
+  const lista = useMemo(() => {
+    const f = sortDirection === 'asc' ? 1 : -1;
+    const texto = aplicado.texto.trim().toLowerCase();
+    return todas
+      .filter(
+        (o) => !texto || `${o.ticker} ${o.nombre} ${o.emisor.nombre}`.toLowerCase().includes(texto),
+      )
+      .filter((o) => {
+        switch (aplicado.estado) {
+          case 'publicadas':
+            return o.publicada;
+          case 'borradores':
+            return !o.publicada;
+          case 'vencidas':
+            return vencida(o, fechaHoy);
+          case 'sinPrecio':
+            return !vencida(o, fechaHoy) && o.precio?.fecha !== fechaHoy;
+          default:
+            return true;
+        }
+      })
+      .sort((a, b) => {
+        const porClave =
+          sortKey === 'vencimiento'
+            ? a.fechaVencimiento.localeCompare(b.fechaVencimiento)
+            : sortKey === 'precio'
+              ? (a.precio?.fecha ?? '').localeCompare(b.precio?.fecha ?? '')
+              : sortKey === 'emisor'
+                ? collator.compare(a.emisor.nombre, b.emisor.nombre)
+                : collator.compare(a.ticker, b.ticker);
+        return porClave * f || collator.compare(a.ticker, b.ticker);
+      });
+  }, [todas, aplicado, sortKey, sortDirection, fechaHoy]);
+
+  const filtros = [
+    aplicado.texto.trim() && { key: 'texto', label: 'Buscar', value: aplicado.texto.trim() },
+    aplicado.estado !== 'todas' && {
+      key: 'estado',
+      label: 'Estado',
+      value: NOMBRE_ESTADO[aplicado.estado],
+    },
+  ].filter(Boolean) as FiltroAplicado[];
+
+  const quitarFiltro = (key: string) => {
+    const limpiar = (f: Filtros): Filtros =>
+      key === 'texto' ? { ...f, texto: '' } : { ...f, estado: 'todas' };
+    setAplicado(limpiar);
+    setBorrador(limpiar);
+  };
+
+  const accion = useMutation({
+    mutationFn: async ({ tipo, on }: NonNullable<typeof confirmar>) => {
+      if (tipo === 'eliminar') await onsApi.eliminar(on.id);
+      else await onsApi.editar(on.id, guardarDesdeON(on, { publicada: tipo === 'publicar' }));
+      return tipo;
+    },
+    onSuccess: (tipo) => {
+      toast.success(
+        tipo === 'eliminar'
+          ? 'ON eliminada'
+          : tipo === 'publicar'
+            ? 'ON publicada'
+            : 'La ON dejó de verse en la web',
+      );
+      void qc.invalidateQueries({ queryKey: CLAVE_ONS });
+    },
+    onError: (e: Error) => toast.error(e.message),
+    onSettled: () => setConfirmar(null),
+  });
+
+  const acciones = (o: ONAdmin) => (
+    <div className="flex items-center justify-end gap-2">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setViendo(o)}
+        title="Ver"
+        aria-label={`Ver ${o.ticker}`}
+      >
+        <Eye className="h-4 w-4" />
+      </Button>
+      <Button variant="outline" size="sm" asChild title="Editar">
+        <Link to={`/bonds/${o.id}/edit`} aria-label={`Editar ${o.ticker}`}>
+          <Edit className="h-4 w-4" />
+        </Link>
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setCargandoPrecio(o)}
+        title="Cargar precio"
+        aria-label={`Cargar precio de ${o.ticker}`}
+      >
+        <DollarSign className="h-4 w-4" />
+      </Button>
+      {o.publicada ? (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setConfirmar({ tipo: 'ocultar', on: o })}
+          title="Sacar de la web"
+          aria-label={`Sacar de la web ${o.ticker}`}
+        >
+          <EyeOff className="h-4 w-4" />
+        </Button>
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setConfirmar({ tipo: 'publicar', on: o })}
+          title="Publicar"
+          aria-label={`Publicar ${o.ticker}`}
+        >
+          <Send className="h-4 w-4" />
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        size="sm"
+        className="text-destructive hover:text-destructive"
+        onClick={() => setConfirmar({ tipo: 'eliminar', on: o })}
+        title="Eliminar"
+        aria-label={`Eliminar ${o.ticker}`}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+
+  const sinNada = ons.isSuccess && todas.length === 0;
+
+  return (
+    <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
+      <PageHeader
+        breadcrumbs={[{ label: 'Obligaciones negociables' }]}
+        title="Obligaciones negociables"
+      />
+
+      {sinNada ? (
+        <PantallaVacia
+          icono={Landmark}
+          titulo="Todavía no hay obligaciones negociables"
+          texto="Cargá cada ON con su ficha y su cronograma de pagos. Los usuarios Premium las ven en la web con su TIR al último precio."
+          accion={
+            <Button onClick={() => navigate('/bonds/new')}>
+              <Plus className="h-4 w-4" />
+              Cargar la primera ON
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <Card>
+            <CardContent className="pt-4 sm:pt-6">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setAplicado(borrador);
+                }}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+              >
+                <div className="space-y-1.5">
+                  <Label htmlFor="on-texto" className="eyebrow">
+                    Ticker, nombre o emisor
+                  </Label>
+                  <Input
+                    id="on-texto"
+                    value={borrador.texto}
+                    onChange={(e) => setBorrador((b) => ({ ...b, texto: e.target.value }))}
+                    placeholder="Ej.: YMCXO"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="on-estado" className="eyebrow">
+                    Estado
+                  </Label>
+                  <Select
+                    value={borrador.estado}
+                    onValueChange={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
+                  >
+                    <SelectTrigger id="on-estado" className="text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => (
+                        <SelectItem key={e} value={e}>
+                          {NOMBRE_ESTADO[e]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button type="submit" className="w-full sm:w-auto">
+                  <Search className="h-4 w-4" />
+                  Buscar
+                </Button>
+              </form>
+              <FiltrosAplicados
+                filtros={filtros}
+                onQuitar={quitarFiltro}
+                onLimpiar={() => {
+                  setAplicado(SIN_FILTROS);
+                  setBorrador(SIN_FILTROS);
+                }}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setPegando(true)}
+                disabled={vigentes.length === 0}
+                className="w-full sm:w-auto"
+              >
+                <ClipboardPaste className="h-4 w-4" />
+                Pegar precios
+              </Button>
+              <Button onClick={() => navigate('/bonds/new')} className="w-full sm:w-auto">
+                <Plus className="h-4 w-4" />
+                Nueva ON
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <EstadoListado
+                cargando={ons.isPending}
+                error={ons.error}
+                vacio={lista.length === 0}
+                textoVacio="No hay ONs con esos filtros"
+                onReintentar={() => void ons.refetch()}
+              >
+                {isMobile ? (
+                  <div className="space-y-4">
+                    {lista.map((o) => (
+                      <Card key={o.id}>
+                        <CardContent className="space-y-3 pt-4">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 space-y-1">
+                              <p className="font-medium">{o.ticker}</p>
+                              <p className="text-xs text-muted-foreground">
+                                <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
+                                {o.emisor.nombre} · vence {fechaCorta(o.fechaVencimiento)}
+                              </p>
+                              <p className="text-sm">
+                                <PrecioCelda on={o} fecha={fechaHoy} />
+                              </p>
+                            </div>
+                            <EstadoONBadge on={o} />
+                          </div>
+                          {acciones(o)}
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <SortableHead
+                          label="Ticker"
+                          sortKey="ticker"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Emisor"
+                          sortKey="emisor"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Vencimiento"
+                          sortKey="vencimiento"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <SortableHead
+                          label="Último precio"
+                          sortKey="precio"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                        />
+                        <TableHead className="text-center">Estado</TableHead>
+                        <TableHead className="text-center">Acciones</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {lista.map((o) => (
+                        <TableRow key={o.id}>
+                          <TableCell>
+                            <span className="font-medium">{o.ticker}</span>
+                            <span className="block text-xs text-muted-foreground">
+                              {ETIQUETAS_MONEDA_EMISION_ON[o.monedaEmision].split(' (')[0]}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <ClasificacionMarca clasificacion={o.emisor.clasificacion} />
+                            <span className="block text-xs text-muted-foreground">
+                              {o.emisor.nombre}
+                            </span>
+                          </TableCell>
+                          <TableCell className="tabular-nums">
+                            {fechaCorta(o.fechaVencimiento)}
+                          </TableCell>
+                          <TableCell>
+                            <PrecioCelda on={o} fecha={fechaHoy} />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <EstadoONBadge on={o} />
+                          </TableCell>
+                          <TableCell>{acciones(o)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </EstadoListado>
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <ONSheet on={viendo} onOpenChange={(open) => !open && setViendo(null)} />
+      <PrecioONDialog
+        on={cargandoPrecio}
+        onOpenChange={(open) => !open && setCargandoPrecio(null)}
+      />
+      <PegarPreciosDialog abierto={pegando} ons={vigentes} onOpenChange={setPegando} />
+
+      <AlertDialog open={Boolean(confirmar)} onOpenChange={(open) => !open && setConfirmar(null)}>
+        <AlertDialogContent>
+          {confirmar && (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {confirmar.tipo === 'publicar'
+                    ? `¿Publicar ${confirmar.on.ticker}?`
+                    : confirmar.tipo === 'ocultar'
+                      ? `¿Sacar ${confirmar.on.ticker} de la web?`
+                      : `¿Eliminar ${confirmar.on.ticker}?`}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {confirmar.tipo === 'publicar'
+                    ? confirmar.on.precio
+                      ? 'La van a ver en el analizador los usuarios Premium, con la TIR a su último precio.'
+                      : 'La van a ver en el analizador los usuarios Premium. Todavía no tiene precio, así que se ve sin TIR hasta que cargues uno.'
+                    : confirmar.tipo === 'ocultar'
+                      ? 'Deja de verse en el analizador. Sus datos y precios quedan guardados.'
+                      : 'Se borra para siempre, con su cronograma y sus precios. No se puede deshacer.'}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={accion.isPending}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={accion.isPending}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    accion.mutate(confirmar);
+                  }}
+                  className={
+                    confirmar.tipo === 'eliminar'
+                      ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                      : undefined
+                  }
+                >
+                  {confirmar.tipo === 'publicar'
+                    ? 'Publicar'
+                    : confirmar.tipo === 'ocultar'
+                      ? 'Sacar de la web'
+                      : 'Eliminar'}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </>
+          )}
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+};
+
+export default Obligaciones;

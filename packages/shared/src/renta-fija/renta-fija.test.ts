@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatearDecimal,
   analizarON,
   armarCronograma,
   calcularInversion,
@@ -55,7 +56,10 @@ describe('tir', () => {
 
 describe('duration', () => {
   it('Macaulay y modificada de un bono a 2 años con cupón 10 % a la par', () => {
-    expect(duration('100', '2026-01-01', dosAnios)).toEqual({ macaulay: '1.91', modificada: '1.74' });
+    expect(duration('100', '2026-01-01', dosAnios)).toEqual({
+      macaulay: '1.91',
+      modificada: '1.74',
+    });
   });
   it('un solo pago: la duration es el plazo', () => {
     expect(duration('100', '2026-01-01', bullet1Anio)?.macaulay).toBe('1.00');
@@ -83,16 +87,28 @@ describe('valor técnico y paridad', () => {
     expect(paridad('98', '0')).toBeNull();
   });
   it('analizarON junta todo', () => {
-    const a = analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2026-04-01', precio: '100' });
+    const a = analizarON({
+      flujos,
+      fechaEmision: '2026-01-01',
+      fecha: '2026-04-01',
+      precio: '100',
+    });
     expect(a.valorTecnico).toBe('102.4862');
     expect(a.paridad).toBe('97.57');
     expect(a.proximoPago?.fecha).toBe('2026-07-01');
     expect(a.vencida).toBe(false);
     expect(a.tir).not.toBeNull();
-    const sinPrecio = analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2026-04-01', precio: null });
+    const sinPrecio = analizarON({
+      flujos,
+      fechaEmision: '2026-01-01',
+      fecha: '2026-04-01',
+      precio: null,
+    });
     expect(sinPrecio.tir).toBeNull();
     expect(sinPrecio.paridad).toBeNull();
-    expect(analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2027-01-01', precio: null }).vencida).toBe(true);
+    expect(
+      analizarON({ flujos, fechaEmision: '2026-01-01', fecha: '2027-01-01', precio: null }).vencida,
+    ).toBe(true);
   });
 });
 
@@ -163,5 +179,14 @@ describe('armarCronograma', () => {
         cuotasAmortizacion: 1,
       }),
     ).toThrow(RangeError);
+  });
+});
+
+describe('formatearDecimal', () => {
+  it('agrupa miles con punto y usa coma decimal', () => {
+    expect(formatearDecimal('1234.5')).toBe('1.234,50');
+    expect(formatearDecimal('8.456', 1)).toBe('8,5');
+    expect(formatearDecimal('-0.004')).toBe('0,00');
+    expect(formatearDecimal('-12.5', 0)).toBe('-13');
   });
 });
