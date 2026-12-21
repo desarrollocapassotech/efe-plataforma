@@ -9,7 +9,6 @@ import {
   EyeOff,
   Landmark,
   Plus,
-  Search,
   Send,
   Trash2,
 } from 'lucide-react';
@@ -83,6 +82,7 @@ import {
   simboloMoneda,
 } from '@/lib/obligaciones';
 import { Ayuda } from '@/components/Ayuda';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 type Estado =
   'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio' | 'monitor' | 'revisar';
@@ -328,6 +328,8 @@ export const Obligaciones = () => {
 
   const [borrador, setBorrador] = useState<Filtros>(SIN_FILTROS);
   const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(borrador, aplicado, setAplicado, ['texto']);
   const [sortKey, setSortKey] = useState<SortKey>('ticker');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [viendo, setViendo] = useState<ONAdmin | null>(null);
@@ -512,7 +514,7 @@ export const Obligaciones = () => {
                   e.preventDefault();
                   setAplicado(borrador);
                 }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
               >
                 <div className="space-y-1.5">
                   <Label htmlFor="on-texto" className="eyebrow">
@@ -548,10 +550,6 @@ export const Obligaciones = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button type="submit" className="w-full sm:w-auto">
-                  <Search className="h-4 w-4" />
-                  Buscar
-                </Button>
               </form>
               <FiltrosAplicados
                 filtros={filtros}

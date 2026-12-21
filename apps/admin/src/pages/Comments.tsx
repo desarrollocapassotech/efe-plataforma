@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, RotateCcw, Search } from 'lucide-react';
+import { Check, RotateCcw } from 'lucide-react';
 import type { ComentarioAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
@@ -22,6 +22,7 @@ import {
   type FiltroAplicado,
 } from '@/components/plataforma/comunes';
 import { apiEfe, query } from '@/lib/api-efe';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 type Estado = 'todos' | 'noLeidos';
 const NOMBRE_ESTADO: Record<Estado, string> = { todos: 'Todos', noLeidos: 'Sin leer' };
@@ -44,6 +45,8 @@ export const Comments = () => {
   const qc = useQueryClient();
   const [borrador, setBorrador] = useState<Estado>('todos');
   const [aplicado, setAplicado] = useState<Estado>('todos');
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(borrador, aplicado, setAplicado);
 
   const comentarios = useQuery({
     queryKey: ['admin', 'comentarios', aplicado],
@@ -79,7 +82,7 @@ export const Comments = () => {
               e.preventDefault();
               setAplicado(borrador);
             }}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+            className="grid grid-cols-1 gap-3 sm:max-w-xs"
           >
             <div className="space-y-1.5">
               <Label htmlFor="com-estado" className="eyebrow">
@@ -95,10 +98,6 @@ export const Comments = () => {
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" className="w-full sm:w-auto">
-              <Search className="h-4 w-4" />
-              Buscar
-            </Button>
           </form>
           <FiltrosAplicados
             filtros={filtros}

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Panel, PieFijo } from '@/components/ui/panel';
+import { useAplicarSolo } from '@/lib/useAplicarSolo';
 import type { FiltrosLista, TipoFiltro } from '../filtros';
 import { GrillaCategorias, Segmentado } from './Selectores';
 
@@ -37,18 +38,18 @@ function Formulario({
   onCerrar,
 }: Omit<FiltrosPanelProps, 'abierto'>) {
   const [borrador, setBorrador] = useState(filtros);
+  // Se aplica solo mientras se elige (regla de todo EFE): la lista de atrás se
+  // actualiza al toque y el texto espera a que se deje de tipear.
+  useAplicarSolo(borrador, filtros, onAplicar, ['q']);
   const tipoCategorias = borrador.tipo === 'INGRESO' ? 'INGRESO' : 'GASTO';
-  const aplicar = (f: FiltrosLista) => {
-    onAplicar(f);
-    onCerrar();
-  };
 
   return (
     <form
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
-        aplicar(borrador);
+        onAplicar(borrador);
+        onCerrar();
       }}
     >
       <div className="space-y-2">
@@ -101,12 +102,12 @@ function Formulario({
           type="button"
           variant="outline"
           className="flex-1"
-          onClick={() => aplicar({ mes: filtros.mes })}
+          onClick={() => setBorrador({ mes: filtros.mes })}
         >
           Limpiar
         </Button>
         <Button type="submit" className="flex-1">
-          Ver resultados
+          Listo
         </Button>
       </PieFijo>
     </form>

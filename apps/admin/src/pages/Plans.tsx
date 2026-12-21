@@ -7,7 +7,6 @@ import {
   Eye,
   Loader2,
   Plus,
-  Search,
   Trash2,
   TrendingUp,
   UserPlus,
@@ -79,6 +78,7 @@ import {
   conPlan,
   puedeAsignarPlan,
 } from '@/lib/suscripciones';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 const fullName = (c: Client) => `${c.firstName} ${c.lastName}`.trim();
@@ -621,6 +621,8 @@ export const Plans = () => {
   // Filtros del listado de suscripciones
   const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS);
   const [applied, setApplied] = useState<Filters>(EMPTY_FILTERS);
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(draft, applied, setApplied);
   const activeFilters = (
     [
       applied.clientId && {
@@ -915,7 +917,7 @@ export const Plans = () => {
                   e.preventDefault();
                   setApplied(draft);
                 }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
               >
                 <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
                   <Label htmlFor="filter-client" className="eyebrow">
@@ -971,10 +973,6 @@ export const Plans = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
-                  <Search className="h-4 w-4" />
-                  Buscar
-                </Button>
               </form>
 
               {activeFilters.length > 0 && (

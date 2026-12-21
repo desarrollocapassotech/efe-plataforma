@@ -758,3 +758,10 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Modales y paneles (regla de Elías para todo EFE):** barra de arriba fija con título y X, barra de abajo fija con los botones y solo el medio con scroll. Admin: `DialogBody`/`DialogForm`, `SheetBody`/`SheetForm`, `AlertDialogBody` (las confirmaciones también tienen X), aplicados en todos los modales y paneles. Web: el `Panel` ya tenía la barra de arriba; los formularios llevan el botón principal en `PieFijo` y la `Confirmacion` suma la X.
 - **Aviso de pagos por mail:** job `avisos-ons` (días hábiles 9 h) con Resend. Cálculo en `@efe/shared/renta-fija` (`pagosProximos`, con tests) y e2e en `test/avisos-pagos.e2e-spec.ts`. Para que salgan los mails hace falta cargar `RESEND_API_KEY` en Render y verificar el dominio del remitente en Resend.
 
+
+
+### Filtros sin botón Buscar (21/12/2026, regla de Elías para todo EFE)
+
+- **Admin:** ONs, Emisores, Clientes, Planes, Facturas, Comentarios, Informes y Usuarios filtran solos con `hooks/useAplicarSolo` (listas al toque, texto a los 350 ms). Se sacó el botón y su columna de la grilla.
+- **Web:** el panel Filtrar de Movimientos aplica mientras está abierto; abajo quedan "Limpiar" y "Listo".
+- **Mail de pagos:** usa la cuenta de Resend de CapassoTech (solo variables en Render, sin cambio de código).

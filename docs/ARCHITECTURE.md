@@ -923,9 +923,13 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 | `recordatorios-matutinos` | Diario 10:00 ART (ingresos solo el día 5) |
 | `avisos-ons` | Días hábiles 09:00 ART: mail a cada admin con los pagos de las ONs publicadas de los próximos 7 días (no manda nada si no hay pagos) |
 
+### Filtros
+
+Regla de todo EFE (Elías, 21/12/2026): los filtros no tienen botón "Buscar", se aplican solos. Cada pantalla guarda su par borrador/aplicado y usa `useAplicarSolo` (`apps/admin/src/hooks`, `apps/web/src/lib`): lo que se elige de una lista se aplica al toque y el texto libre espera 350 ms desde la última tecla. Enter aplica enseguida. En la web, el panel de filtros de Movimientos aplica mientras sigue abierto, "Listo" solo lo cierra y, si se cierra con texto pendiente, lo aplica.
+
 ### Mails a los admins
 
-Con **Resend** por su API HTTP y el `fetch` de Node (sin librerías nuevas), en `common/mail`. Necesita `RESEND_API_KEY` y un remitente de un dominio verificado en Resend (`MAIL_REMITENTE`, por defecto `EFE Capital <avisos@efecapital.com.ar>`). Sin la clave, los mails solo quedan en el log; en los tests se guardan en memoria.
+Con **Resend** por su API HTTP y el `fetch` de Node (sin librerías nuevas), en `common/mail`. Necesita `RESEND_API_KEY` y un remitente de un dominio verificado en Resend (`MAIL_REMITENTE`, por defecto `EFE Capital <avisos@efecapital.com.ar>`). Sin la clave, los mails solo quedan en el log; en los tests se guardan en memoria. En producción se usa la cuenta de Resend de CapassoTech (decisión de Elías, 21/12/2026): en Render van su `RESEND_API_KEY` y `MAIL_REMITENTE=EFE Capital <notificaciones@capassotech.com>` (o el dominio que figure verificado en esa cuenta).
 
 ### Recordatorios push
 

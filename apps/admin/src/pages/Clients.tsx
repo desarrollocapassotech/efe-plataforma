@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
-  Search,
   Users,
   Edit,
   MessageCircle,
@@ -52,6 +51,7 @@ import {
 } from '@/components/ui/select';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 const BrokerTags = ({ brokers }: { brokers: string[] }) =>
   brokers.length === 0 ? (
@@ -252,9 +252,11 @@ export const Clients = () => {
   // Cliente con la confirmación de deshabilitar / habilitar abierta
   const [estadoDe, setEstadoDe] = useState<Client | null>(null);
 
-  // Filtros: `draft` es lo que se edita en el formulario; `applied` se usa al filtrar (se actualiza con "Buscar")
+  // Filtros: `draft` es lo que se edita en el formulario; `applied` se usa al filtrar
   const [draftFilters, setDraftFilters] = useState<Filters>(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState<Filters>(EMPTY_FILTERS);
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(draftFilters, appliedFilters, setAppliedFilters);
 
   const brokerOptions = useMemo(
     () =>
@@ -456,7 +458,7 @@ export const Clients = () => {
             <CardContent className="pt-4 sm:pt-6">
               <form
                 onSubmit={handleSearch}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
               >
                 <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
                   <Label htmlFor="filter-client" className="eyebrow">
@@ -540,11 +542,6 @@ export const Clients = () => {
                     </SelectContent>
                   </Select>
                 </div>
-
-                <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
-                  <Search className="h-4 w-4" />
-                  Buscar
-                </Button>
               </form>
 
               {/* Filtros aplicados */}

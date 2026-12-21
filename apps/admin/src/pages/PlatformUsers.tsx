@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Eye, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye } from 'lucide-react';
 import type { PaginaAdmin, UsuarioAdmin } from '@efe/shared/schemas';
 import type { Plan } from '@efe/shared/features';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
@@ -42,6 +42,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { apiEfe, query } from '@/lib/api-efe';
 import { Ayuda } from '@/components/Ayuda';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 const ALL = '__all__';
 type Filtros = {
@@ -77,6 +78,16 @@ export const PlatformUsers = () => {
   const [orden, setOrden] = useState<Orden>('creadoEn');
   const [dir, setDir] = useState<SortDirection>('desc');
   const [pagina, setPagina] = useState(1);
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(
+    borrador,
+    aplicados,
+    (f) => {
+      setAplicados(f);
+      setPagina(1);
+    },
+    ['q'],
+  );
   const [detalle, setDetalle] = useState<UsuarioAdmin | null>(null);
   const [cambiarPlan, setCambiarPlan] = useState<UsuarioAdmin | null>(null);
 
@@ -200,7 +211,7 @@ export const PlatformUsers = () => {
         <CardContent className="pt-4 sm:pt-6">
           <form
             onSubmit={buscar}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
           >
             <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
               <Label htmlFor="pu-q" className="eyebrow">
@@ -298,10 +309,6 @@ export const PlatformUsers = () => {
                 onChange={(e) => setBorrador((p) => ({ ...p, hasta: e.target.value }))}
               />
             </div>
-            <Button type="submit" className="w-full sm:col-span-2 lg:col-span-1 lg:w-auto">
-              <Search className="h-4 w-4" />
-              Buscar
-            </Button>
           </form>
           <FiltrosAplicados
             filtros={filtros}

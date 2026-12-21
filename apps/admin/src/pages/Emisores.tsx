@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Building, Edit, Eye, Plus, Search, Trash2 } from 'lucide-react';
+import { Building, Edit, Eye, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ClasificacionEmisor, EmisorAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
@@ -62,6 +62,7 @@ import {
   NOMBRE_CORTO_CLASIFICACION,
   emisoresApi,
 } from '@/lib/obligaciones';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 type FiltroClasificacion = ClasificacionEmisor | 'todas' | 'sin';
 type Filtros = { texto: string; clasificacion: FiltroClasificacion };
@@ -124,6 +125,8 @@ export const Emisores = () => {
 
   const [borrador, setBorrador] = useState<Filtros>(SIN_FILTROS);
   const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(borrador, aplicado, setAplicado, ['texto']);
   const [sortKey, setSortKey] = useState<SortKey>('nombre');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [viendo, setViendo] = useState<EmisorAdmin | null>(null);
@@ -251,7 +254,7 @@ export const Emisores = () => {
                   ev.preventDefault();
                   setAplicado(borrador);
                 }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
               >
                 <div className="space-y-1.5">
                   <Label htmlFor="emi-texto" className="eyebrow">
@@ -288,10 +291,6 @@ export const Emisores = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button type="submit" className="w-full sm:w-auto">
-                  <Search className="h-4 w-4" />
-                  Buscar
-                </Button>
               </form>
               <FiltrosAplicados
                 filtros={filtros}

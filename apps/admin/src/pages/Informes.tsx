@@ -1,18 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowDown,
-  ArrowUp,
-  Edit,
-  Eye,
-  EyeOff,
-  FileText,
-  Plus,
-  Search,
-  Send,
-  Trash2,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Edit, Eye, EyeOff, FileText, Plus, Send, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CategoriaInforme, InformeAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
@@ -73,6 +62,7 @@ import {
   fechaDeInforme,
   informesApi,
 } from '@/lib/informes';
+import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
 type Estado = 'todos' | 'borradores' | 'publicados';
 const NOMBRE_ESTADO: Record<Estado, string> = {
@@ -181,6 +171,8 @@ export const Informes = () => {
 
   const [borrador, setBorrador] = useState<Filtros>(SIN_FILTROS);
   const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
+  // Los filtros se aplican solos (sin botón Buscar).
+  useAplicarSolo(borrador, aplicado, setAplicado);
   const [sortKey, setSortKey] = useState<SortKey>('fecha');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [viendo, setViendo] = useState<InformeAdmin | null>(null);
@@ -350,7 +342,7 @@ export const Informes = () => {
                   e.preventDefault();
                   setAplicado(borrador);
                 }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
               >
                 <div className="space-y-1.5">
                   <Label htmlFor="inf-categoria" className="eyebrow">
@@ -395,10 +387,6 @@ export const Informes = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button type="submit" className="w-full sm:w-auto">
-                  <Search className="h-4 w-4" />
-                  Buscar
-                </Button>
               </form>
               <FiltrosAplicados
                 filtros={filtros}
