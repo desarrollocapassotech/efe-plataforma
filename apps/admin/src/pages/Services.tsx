@@ -6,6 +6,7 @@ import { useDataStore } from '@/stores/dataStore';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,9 +29,11 @@ import {
 } from '@/components/ui/table';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogForm,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -104,7 +107,7 @@ const ServicioDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form onSubmit={guardar} className="space-y-4">
+        <DialogForm onSubmit={guardar}>
           <DialogHeader>
             <DialogTitle>{servicio ? 'Editar servicio' : 'Nuevo servicio'}</DialogTitle>
             <DialogDescription>
@@ -112,27 +115,29 @@ const ServicioDialog = ({
               emitidas.
             </DialogDescription>
           </DialogHeader>
-          <div>
-            <Label htmlFor="servicio-nombre">Nombre</Label>
-            <Input
-              id="servicio-nombre"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              placeholder="Ej. Asesoramiento por única vez"
-              autoFocus
-            />
-          </div>
-          <div>
-            <Label htmlFor="servicio-precio">Precio (ARS)</Label>
-            <Input
-              id="servicio-precio"
-              inputMode="decimal"
-              value={precio}
-              onChange={(e) => setPrecio(e.target.value)}
-              placeholder="79900"
-            />
-          </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          <DialogBody className="space-y-4">
+            <div>
+              <Label htmlFor="servicio-nombre">Nombre</Label>
+              <Input
+                id="servicio-nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Ej. Asesoramiento por única vez"
+                autoFocus
+              />
+            </div>
+            <div>
+              <Label htmlFor="servicio-precio">Precio (ARS)</Label>
+              <Input
+                id="servicio-precio"
+                inputMode="decimal"
+                value={precio}
+                onChange={(e) => setPrecio(e.target.value)}
+                placeholder="79900"
+              />
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
@@ -142,7 +147,7 @@ const ServicioDialog = ({
               Guardar
             </Button>
           </DialogFooter>
-        </form>
+        </DialogForm>
       </DialogContent>
     </Dialog>
   );
@@ -237,7 +242,11 @@ export const Services = () => {
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader breadcrumbs={[{ label: 'Servicios' }]} title="Gestión de Servicios" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.servicios}
+        breadcrumbs={[{ label: 'Servicios' }]}
+        title="Gestión de Servicios"
+      />
 
       {sinNada ? (
         <PantallaVacia

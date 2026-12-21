@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import {
   Edit,
   MessageCircle,
@@ -68,6 +69,7 @@ const ClientDetail = () => {
     return (
       <div className="flex-1 p-6 space-y-6 pt-16 lg:pt-6">
         <PageHeader
+          ayuda={AYUDA_PANTALLA.fichaCliente}
           breadcrumbs={[{ label: 'Clientes', to: '/clients' }, { label: 'No encontrado' }]}
           title="Cliente no encontrado"
           description="Puede que haya sido eliminado o que el enlace no sea correcto."
@@ -149,6 +151,7 @@ const ClientDetail = () => {
     <div className="flex-1 p-6 space-y-6 pt-16 lg:pt-6">
       {/* Header */}
       <PageHeader
+        ayuda={AYUDA_PANTALLA.fichaCliente}
         breadcrumbs={[
           { label: 'Clientes', to: '/clients' },
           { label: `${client.firstName} ${client.lastName}` },

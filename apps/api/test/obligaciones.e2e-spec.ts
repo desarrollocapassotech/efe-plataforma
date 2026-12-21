@@ -229,6 +229,7 @@ describe('Obligaciones negociables (e2e)', () => {
           enMonitor: true,
           revisar: true,
           origenDatos: 'Excel de Flor',
+          motivoRevision: 'Confirmar la amortización',
           flujos: [
             { fecha: anterior, interes: '4', amortizacion: '0' },
             { fecha: proximo, interes: '4', amortizacion: '0' },
@@ -240,6 +241,7 @@ describe('Obligaciones negociables (e2e)', () => {
     expect(creada).toMatchObject({
       revisar: true,
       origenDatos: 'Excel de Flor',
+      motivoRevision: 'Confirmar la amortización',
       fechaEmision: null,
     });
 
@@ -259,6 +261,7 @@ describe('Obligaciones negociables (e2e)', () => {
     // Lo interno del admin no sale a los usuarios.
     expect(mia).not.toHaveProperty('revisar');
     expect(mia).not.toHaveProperty('origenDatos');
+    expect(mia).not.toHaveProperty('motivoRevision');
 
     await request(t.server)
       .get('/api/v1/ons/calendario')

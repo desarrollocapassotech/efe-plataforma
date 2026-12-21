@@ -18,6 +18,7 @@ import {
   type FrecuenciaPagoON,
 } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
 import { EstadoListado, fechaCorta } from '@/components/plataforma/comunes';
@@ -64,6 +65,7 @@ import {
   onsApi,
   simboloMoneda,
 } from '@/lib/obligaciones';
+import { Ayuda } from '@/components/Ayuda';
 
 type Flujo = { fecha: string; interes: string; amortizacion: string };
 type Form = {
@@ -88,6 +90,7 @@ type Form = {
   enMonitor: boolean;
   revisar: boolean;
   origenDatos: string;
+  motivoRevision: string;
   flujos: Flujo[];
 };
 type Campo = Exclude<keyof Form, 'flujos'>;
@@ -114,6 +117,7 @@ const VACIO: Form = {
   enMonitor: false,
   revisar: false,
   origenDatos: '',
+  motivoRevision: '',
   flujos: [],
 };
 
@@ -125,6 +129,7 @@ const desdeON = (on: ONAdmin): Form => {
     fechaEmision: g.fechaEmision ?? '',
     monedaPago: g.monedaPago ?? 'SIN_DATO',
     origenDatos: g.origenDatos ?? '',
+    motivoRevision: g.motivoRevision ?? '',
     descripcionTasa: g.descripcionTasa ?? '',
     calificacion: g.calificacion ?? '',
     calificadora: g.calificadora ?? '',
@@ -157,6 +162,7 @@ export const ObligacionEditor = () => {
     return (
       <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
         <PageHeader
+          ayuda={AYUDA_PANTALLA.editorObligacion}
           breadcrumbs={[{ label: 'Obligaciones negociables', to: '/bonds' }, { label: 'Editar' }]}
           title="Editar ON"
         />
@@ -254,6 +260,7 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
       fechaEmision: form.fechaEmision || null,
       monedaPago: form.monedaPago === 'SIN_DATO' ? null : form.monedaPago,
       origenDatos: form.origenDatos.trim() || null,
+      motivoRevision: form.motivoRevision.trim() || null,
       tasaAnual: punto(form.tasaAnual),
       laminaMinima: form.laminaMinima.trim() ? punto(form.laminaMinima) : null,
       flujos: form.flujos.map((f) => ({
@@ -343,6 +350,7 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.editorObligacion}
         breadcrumbs={[
           { label: 'Obligaciones negociables', to: '/bonds' },
           { label: inicial ? original.ticker : 'Nueva' },
@@ -405,9 +413,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                 <ErrorCampo texto={errores.emisorId} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="on-moneda" className="eyebrow">
-                  Moneda
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="on-moneda" className="eyebrow">
+                    Moneda
+                  </Label>
+                  <Ayuda etiqueta="Qué es la moneda">{AYUDA_CAMPO.onMoneda}</Ayuda>
+                </div>
                 <Select
                   value={form.monedaEmision}
                   onValueChange={(v) => set('monedaEmision', v as MonedaEmisionON)}
@@ -425,9 +436,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="on-ley" className="eyebrow">
-                  Ley
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="on-ley" className="eyebrow">
+                    Ley
+                  </Label>
+                  <Ayuda etiqueta="Qué es la ley">{AYUDA_CAMPO.onLey}</Ayuda>
+                </div>
                 <Select value={form.ley} onValueChange={(v) => set('ley', v as LeyON)}>
                   <SelectTrigger id="on-ley" className="text-sm">
                     <SelectValue />
@@ -456,9 +470,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {campoTexto('tasaAnual', 'Tasa anual (%)', { tipo: 'decimal', placeholder: '8,5' })}
               <div className="space-y-1.5">
-                <Label htmlFor="on-tipoTasa" className="eyebrow">
-                  Tipo de tasa
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="on-tipoTasa" className="eyebrow">
+                    Tipo de tasa
+                  </Label>
+                  <Ayuda etiqueta="Qué es el tipo de tasa">{AYUDA_CAMPO.onTipoTasa}</Ayuda>
+                </div>
                 <Select
                   value={form.tipoTasa}
                   onValueChange={(v) => set('tipoTasa', v as TipoTasaON)}
@@ -476,9 +493,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="on-frecuencia" className="eyebrow">
-                  Pagos
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="on-frecuencia" className="eyebrow">
+                    Pagos
+                  </Label>
+                  <Ayuda etiqueta="Qué son los pagos">{AYUDA_CAMPO.onPagos}</Ayuda>
+                </div>
                 <Select
                   value={form.frecuencia}
                   onValueChange={(v) => set('frecuencia', v as FrecuenciaPagoON)}
@@ -497,9 +517,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               </div>
             </div>
             <div className="space-y-1.5 sm:max-w-xs">
-              <Label htmlFor="on-monedaPago" className="eyebrow">
-                Se cobra en
-              </Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="on-monedaPago" className="eyebrow">
+                  Se cobra en
+                </Label>
+                <Ayuda etiqueta="Qué es dónde se cobra">{AYUDA_CAMPO.onSeCobraEn}</Ayuda>
+              </div>
               <Select
                 value={form.monedaPago}
                 onValueChange={(v) => set('monedaPago', v as Form['monedaPago'])}
@@ -537,9 +560,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               })}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="on-notas" className="eyebrow">
-                Notas para el usuario
-              </Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="on-notas" className="eyebrow">
+                  Notas para el usuario
+                </Label>
+                <Ayuda etiqueta="Quién ve las notas">{AYUDA_CAMPO.onNotas}</Ayuda>
+              </div>
               <Textarea
                 id="on-notas"
                 rows={3}
@@ -570,10 +596,33 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               />
               Para revisar: falta confirmar algún dato contra el prospecto (es una marca interna)
             </label>
+            {form.revisar && (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="on-motivoRevision" className="eyebrow">
+                    Qué hay que revisar
+                  </Label>
+                  <Ayuda etiqueta="Qué poner en qué hay que revisar">{AYUDA_CAMPO.onRevisar}</Ayuda>
+                </div>
+                <Textarea
+                  id="on-motivoRevision"
+                  rows={3}
+                  value={form.motivoRevision}
+                  maxLength={LIMITES_ON.notas}
+                  onChange={(e) => set('motivoRevision', e.target.value)}
+                  placeholder="Ej.: supusimos que devuelve todo el capital al vencimiento. Confirmá en el prospecto si amortiza antes."
+                />
+              </div>
+            )}
             <div className="space-y-1.5">
-              <Label htmlFor="on-origenDatos" className="eyebrow">
-                De dónde salen los datos (interno)
-              </Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="on-origenDatos" className="eyebrow">
+                  De dónde salen los datos (interno)
+                </Label>
+                <Ayuda etiqueta="Qué poner en de dónde salen los datos">
+                  {AYUDA_CAMPO.onOrigen}
+                </Ayuda>
+              </div>
               <Textarea
                 id="on-origenDatos"
                 rows={3}
@@ -589,7 +638,12 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
         <Card>
           <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1">
-              <CardTitle className="eyebrow">Cronograma de pagos</CardTitle>
+              <CardTitle className="eyebrow">
+                <span className="inline-flex items-center gap-1">
+                  Cronograma de pagos{' '}
+                  <Ayuda etiqueta="Cómo se carga el cronograma">{AYUDA_CAMPO.onCronograma}</Ayuda>
+                </span>
+              </CardTitle>
               <p className="text-xs text-muted-foreground">
                 Interés y amortización por cada 100 de valor nominal original, como figuran en el
                 prospecto.
@@ -722,7 +776,11 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
         <Card>
           <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <CardTitle className="eyebrow">Precios</CardTitle>
+              <CardTitle className="eyebrow">
+                <span className="inline-flex items-center gap-1">
+                  Precios <Ayuda etiqueta="Para qué es el precio">{AYUDA_CAMPO.onPrecios}</Ayuda>
+                </span>
+              </CardTitle>
               <p className="text-xs text-muted-foreground">
                 {AYUDA_PRECIO[guardada.monedaEmision]}
               </p>

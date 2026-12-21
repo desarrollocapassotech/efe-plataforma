@@ -1,6 +1,7 @@
 import { ArrowRight, FileText, Receipt, Smartphone, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 
 /** Accesos grandes a lo que más se usa. */
 const ACCESOS: { titulo: string; texto: string; ruta: string; icono: LucideIcon }[] = [
@@ -32,7 +33,11 @@ const ACCESOS: { titulo: string; texto: string; ruta: string; icono: LucideIcon 
 const Index = () => (
   <div className="flex-1 p-3 pt-16 sm:p-6 lg:pt-6">
     <div className="space-y-6">
-      <PageHeader breadcrumbs={[{ label: 'Dashboard' }]} title="Dashboard" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.dashboard}
+        breadcrumbs={[{ label: 'Dashboard' }]}
+        title="Dashboard"
+      />
 
       <div className="grid gap-px border border-border bg-border sm:grid-cols-3">
         {ACCESOS.map(({ titulo, texto, ruta, icono: Icono }) => (

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import {
   ErrorFormulario,
   GrillaCategorias,
@@ -246,11 +246,6 @@ function Formulario({
 
       <ErrorFormulario mensaje={error} />
 
-      <Button type="submit" size="lg" className="w-full" disabled={guardando}>
-        {guardando && <Loader2 className="animate-spin" />}
-        {recurrencia ? 'Guardar cambios' : 'Crear'}
-      </Button>
-
       {recurrencia && (
         <div className="flex flex-col gap-1 border-t pt-4">
           <Button
@@ -281,6 +276,13 @@ function Formulario({
           />
         </div>
       )}
+
+      <PieFijo>
+        <Button type="submit" size="lg" className="w-full" disabled={guardando}>
+          {guardando && <Loader2 className="animate-spin" />}
+          {recurrencia ? 'Guardar cambios' : 'Crear'}
+        </Button>
+      </PieFijo>
     </form>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { AyudaGlobal } from '@/components/AyudaGlobal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Login } from './pages/Login';
@@ -73,6 +74,7 @@ const App = () => {
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <AyudaGlobal />
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<Login />} />

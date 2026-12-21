@@ -6,6 +6,7 @@ import { useDataStore } from '@/stores/dataStore';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -65,9 +66,9 @@ export const SuscripcionDialog = ({
 
   return (
     <Dialog open={Boolean(client)} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         {client && (
-          <div className="space-y-4">
+          <>
             <DialogHeader>
               <DialogTitle>
                 Suscripción · {client.firstName} {client.lastName}
@@ -76,16 +77,18 @@ export const SuscripcionDialog = ({
                 Plan y monto mensual que se le factura (mes vencido).
               </DialogDescription>
             </DialogHeader>
-            <SuscripcionFields
-              value={draft}
-              onChange={(next) => {
-                setDraft(next);
-                if (error) setError(validarSuscripcion(next));
-              }}
-              planes={planes}
-              existente={client.suscripcion}
-              error={error}
-            />
+            <DialogBody>
+              <SuscripcionFields
+                value={draft}
+                onChange={(next) => {
+                  setDraft(next);
+                  if (error) setError(validarSuscripcion(next));
+                }}
+                planes={planes}
+                existente={client.suscripcion}
+                error={error}
+              />
+            </DialogBody>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
@@ -95,7 +98,7 @@ export const SuscripcionDialog = ({
                 Guardar
               </Button>
             </DialogFooter>
-          </div>
+          </>
         )}
       </DialogContent>
     </Dialog>

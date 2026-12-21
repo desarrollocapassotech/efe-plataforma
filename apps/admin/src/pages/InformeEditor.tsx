@@ -11,6 +11,7 @@ import {
   type InformeAdmin,
 } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { MarkdownInforme } from '@/components/informes/MarkdownInforme';
 import { EstadoListado } from '@/components/plataforma/comunes';
 import {
@@ -45,6 +46,7 @@ import {
   fechaCorta,
   informesApi,
 } from '@/lib/informes';
+import { Ayuda } from '@/components/Ayuda';
 
 type Form = {
   titulo: string;
@@ -85,6 +87,7 @@ export const InformeEditor = () => {
     return (
       <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
         <PageHeader
+          ayuda={AYUDA_PANTALLA.editorInforme}
           breadcrumbs={[{ label: 'Informes', to: '/reports' }, { label: 'Editar' }]}
           title="Editar informe"
         />
@@ -193,6 +196,7 @@ const FormularioInforme = ({ informe: inicial }: { informe: InformeAdmin | null 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.editorInforme}
         breadcrumbs={[{ label: 'Informes', to: '/reports' }, { label: esNuevo ? 'Nuevo' : titulo }]}
         title={titulo}
       />
@@ -249,9 +253,12 @@ const FormularioInforme = ({ informe: inicial }: { informe: InformeAdmin | null 
                 <ErrorCampo texto={errores.categoria} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="inf-acceso" className="eyebrow">
-                  Quién lo lee completo
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="inf-acceso" className="eyebrow">
+                    Quién lo lee completo
+                  </Label>
+                  <Ayuda etiqueta="Qué es el acceso">{AYUDA_CAMPO.infAcceso}</Ayuda>
+                </div>
                 <Select
                   value={form.acceso}
                   onValueChange={(v) => set('acceso', v as AccesoInforme)}
@@ -276,9 +283,12 @@ const FormularioInforme = ({ informe: inicial }: { informe: InformeAdmin | null 
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="inf-resumen" className="eyebrow">
-                  Resumen
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="inf-resumen" className="eyebrow">
+                    Resumen
+                  </Label>
+                  <Ayuda etiqueta="Para qué es el resumen">{AYUDA_CAMPO.infResumen}</Ayuda>
+                </div>
                 <span className="text-xs tabular-nums text-muted-foreground">
                   {form.resumen.length}/{LIMITES_INFORME.resumen}
                 </span>

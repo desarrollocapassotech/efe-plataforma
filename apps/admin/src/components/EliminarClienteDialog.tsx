@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   AlertDialog,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -93,7 +94,7 @@ export const EliminarClienteDialog = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="space-y-4 text-sm">
+        <AlertDialogBody className="space-y-4 text-sm">
           <div className="space-y-1.5">
             <p className="eyebrow">Se borra</p>
             <ul className="list-disc space-y-1 pl-5">
@@ -122,7 +123,7 @@ export const EliminarClienteDialog = ({
               disabled={eliminando}
             />
           </div>
-        </div>
+        </AlertDialogBody>
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={eliminando}>Cancelar</AlertDialogCancel>

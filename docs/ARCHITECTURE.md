@@ -855,7 +855,7 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/resumen/evolucion` | `?meses=12` → ingresos y gastos por mes y moneda |
 | GET | `/indicadores` | Público. Último valor de cada indicador + fecha + fuente + brecha calculada |
 | GET | `/indicadores/:codigo/historico` | Público. `?desde&hasta` |
-| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas`, `recordatorio-gastos`, `recordatorios-matutinos` |
+| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas`, `recordatorio-gastos`, `recordatorios-matutinos`, `avisos-ons` |
 | GET | `/admin/usuarios` | ADMIN. Filtros (`q`, plan, rol, `activoDias`, registro desde/hasta), orden por columna, paginado por página |
 | GET | `/admin/usuarios/:id` | ADMIN. Solo contadores (sin datos financieros) |
 | PATCH | `/admin/usuarios/:id/plan` | ADMIN. Cambio manual de plan (auditado) |
@@ -921,6 +921,11 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 | `purgar-cuentas` | Diario 04:00 ART |
 | `recordatorio-gastos` | Diario 21:00 ART |
 | `recordatorios-matutinos` | Diario 10:00 ART (ingresos solo el día 5) |
+| `avisos-ons` | Días hábiles 09:00 ART: mail a cada admin con los pagos de las ONs publicadas de los próximos 7 días (no manda nada si no hay pagos) |
+
+### Mails a los admins
+
+Con **Resend** por su API HTTP y el `fetch` de Node (sin librerías nuevas), en `common/mail`. Necesita `RESEND_API_KEY` y un remitente de un dominio verificado en Resend (`MAIL_REMITENTE`, por defecto `EFE Capital <avisos@efecapital.com.ar>`). Sin la clave, los mails solo quedan en el log; en los tests se guardan en memoria.
 
 ### Recordatorios push
 
@@ -983,6 +988,8 @@ FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY
 CORS_ORIGINS          # coma separada
 JOBS_SECRET
 SENTRY_DSN
+RESEND_API_KEY        # mails a los admins (sin clave, solo log)
+MAIL_REMITENTE        # dominio verificado en Resend
 ```
 
 **Web**

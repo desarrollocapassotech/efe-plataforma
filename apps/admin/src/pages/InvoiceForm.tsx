@@ -5,6 +5,7 @@ import { AlertTriangle, Loader2, Plus, Save, Send, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDataStore } from '@/stores/dataStore';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,6 +46,7 @@ import {
 import { INVOICES_QUERY_KEY } from '@/pages/Invoices';
 import { montoAInput } from '@/lib/suscripciones';
 import { clienteHabilitado } from '@/lib/clientes';
+import { Ayuda } from '@/components/Ayuda';
 
 type Linea = {
   descripcion: string;
@@ -268,6 +270,7 @@ export const InvoiceForm = () => {
     return (
       <div className="flex-1 space-y-6 p-3 pt-16 sm:p-6 lg:pt-6">
         <PageHeader
+          ayuda={AYUDA_PANTALLA.nuevaFactura}
           breadcrumbs={[{ label: 'Facturas', to: '/invoices' }, { label: 'Nueva factura' }]}
           title="Nueva factura"
         />
@@ -293,6 +296,7 @@ export const InvoiceForm = () => {
   return (
     <div className="flex-1 space-y-6 p-3 pt-16 sm:p-6 lg:pt-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.nuevaFactura}
         breadcrumbs={[{ label: 'Facturas', to: '/invoices' }, { label: 'Nueva factura' }]}
         title="Nueva factura"
       />
@@ -351,7 +355,10 @@ export const InvoiceForm = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <Label htmlFor="puntoVenta">Punto de venta</Label>
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="puntoVenta">Punto de venta</Label>
+                    <Ayuda etiqueta="Qué es el punto de venta">{AYUDA_CAMPO.facPuntoVenta}</Ayuda>
+                  </div>
                   <Select
                     value={puntoVenta}
                     onValueChange={setPuntoVentaId}
@@ -385,7 +392,10 @@ export const InvoiceForm = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="concepto">Concepto</Label>
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="concepto">Concepto</Label>
+                    <Ayuda etiqueta="Qué es el concepto">{AYUDA_CAMPO.facConcepto}</Ayuda>
+                  </div>
                   <Select value={concepto} onValueChange={(v) => setConcepto(v as ConceptoArca)}>
                     <SelectTrigger id="concepto">
                       <SelectValue />
@@ -402,7 +412,10 @@ export const InvoiceForm = () => {
               {esServicio && (
                 <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-3">
                   <div>
-                    <Label htmlFor="desde">Período desde</Label>
+                    <div className="flex items-center gap-1">
+                      <Label htmlFor="desde">Período desde</Label>
+                      <Ayuda etiqueta="Qué es el período">{AYUDA_CAMPO.facPeriodo}</Ayuda>
+                    </div>
                     <Input
                       id="desde"
                       type="date"
@@ -422,7 +435,12 @@ export const InvoiceForm = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="vtoPago">Vencimiento de pago</Label>
+                    <div className="flex items-center gap-1">
+                      <Label htmlFor="vtoPago">Vencimiento de pago</Label>
+                      <Ayuda etiqueta="Qué es el vencimiento de pago">
+                        {AYUDA_CAMPO.facVencimiento}
+                      </Ayuda>
+                    </div>
                     <Input
                       id="vtoPago"
                       type="date"

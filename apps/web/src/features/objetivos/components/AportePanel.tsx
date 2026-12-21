@@ -9,7 +9,7 @@ import { MoneyInput } from '@/components/MoneyInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import {
   ErrorFormulario,
   Segmentado,
@@ -144,10 +144,12 @@ function Formulario({ objetivo, onListo }: { objetivo: Objetivo; onListo: () => 
         />
       </div>
       <ErrorFormulario mensaje={error} />
-      <Button type="submit" size="lg" className="w-full" disabled={crear.isPending}>
-        {crear.isPending && <Loader2 className="animate-spin" />}
-        Guardar
-      </Button>
+      <PieFijo>
+        <Button type="submit" size="lg" className="w-full" disabled={crear.isPending}>
+          {crear.isPending && <Loader2 className="animate-spin" />}
+          Guardar
+        </Button>
+      </PieFijo>
     </form>
   );
 }

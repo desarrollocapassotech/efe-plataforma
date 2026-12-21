@@ -17,6 +17,7 @@ import {
 import { buildBrokerOptions } from '@/lib/brokers';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Save, Trash2 } from 'lucide-react';
 import { RichTextEditor, textoPlano } from '@/components/RichTextEditor';
 import { EliminarClienteDialog } from '@/components/EliminarClienteDialog';
@@ -36,6 +37,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { Ayuda } from '@/components/Ayuda';
 
 type FormState = {
   firstName: string;
@@ -317,6 +319,7 @@ export const ClientForm = () => {
     <div className="flex-1 p-6 space-y-6 pt-16 lg:pt-6">
       {/* Header */}
       <PageHeader
+        ayuda={AYUDA_PANTALLA.formCliente}
         breadcrumbs={
           isEditing && existingClient
             ? [
@@ -411,7 +414,10 @@ export const ClientForm = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label htmlFor="investorProfile">Perfil de Inversor *</Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="investorProfile">Perfil de Inversor *</Label>
+                  <Ayuda etiqueta="Qué es el perfil de inversor">{AYUDA_CAMPO.cliPerfil}</Ayuda>
+                </div>
                 <Select
                   value={formData.investorProfile}
                   onValueChange={(value) =>
@@ -464,7 +470,12 @@ export const ClientForm = () => {
         {/* Datos fiscales: opcionales al dar de alta, necesarios para facturar con Faktia */}
         <Card>
           <CardHeader>
-            <CardTitle>Datos fiscales</CardTitle>
+            <CardTitle>
+              <span className="inline-flex items-center gap-1">
+                Datos fiscales{' '}
+                <Ayuda etiqueta="Para qué son los datos fiscales">{AYUDA_CAMPO.cliFiscales}</Ayuda>
+              </span>
+            </CardTitle>
             <p className="text-sm text-muted-foreground">
               Necesarios para emitirle facturas. Podés completarlos ahora o antes de la primera
               factura.
@@ -484,7 +495,12 @@ export const ClientForm = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Suscripción</CardTitle>
+            <CardTitle>
+              <span className="inline-flex items-center gap-1">
+                Suscripción{' '}
+                <Ayuda etiqueta="Qué es la suscripción">{AYUDA_CAMPO.cliSuscripcion}</Ayuda>
+              </span>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <SuscripcionFields
@@ -520,7 +536,12 @@ export const ClientForm = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Notas Internas</CardTitle>
+            <CardTitle>
+              <span className="inline-flex items-center gap-1">
+                Notas Internas{' '}
+                <Ayuda etiqueta="Quién ve las notas internas">{AYUDA_CAMPO.cliNotas}</Ayuda>
+              </span>
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {existingClient && (

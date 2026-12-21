@@ -710,6 +710,8 @@ model ObligacionNegociable {
   revisar          Boolean          @default(false)
   /// Solo admin: de dónde salieron la ficha y el cronograma.
   origenDatos      String?
+  /// Solo admin: qué hay que chequear contra el prospecto, en palabras simples.
+  motivoRevision   String?
   creadoEn         DateTime         @default(now())
   actualizadoEn    DateTime         @updatedAt
 

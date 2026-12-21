@@ -11,6 +11,7 @@ on:
     - cron: '0 13,16,19,22 * * 1-5' # 10, 13, 16 y 19 h ART, días hábiles: indicadores
     - cron: '0 0 * * *' # 21:00 ART: recordatorio-gastos (push)
     - cron: '0 13 * * *' # 10:00 ART: recordatorios-matutinos (ingresos el 5, objetivos)
+    - cron: '0 12 * * 1-5' # 09:00 ART, días hábiles: avisos-ons (mail a los admins)
   workflow_dispatch:
     inputs:
       job:
@@ -25,6 +26,7 @@ on:
             indicadores-historico,
             recordatorio-gastos,
             recordatorios-matutinos,
+            avisos-ons,
           ]
 
 permissions:
@@ -45,6 +47,7 @@ jobs:
             '0 13,16,19,22 * * 1-5') echo "nombre=indicadores" >> "$GITHUB_OUTPUT" ;;
             '0 0 * * *') echo "nombre=recordatorio-gastos" >> "$GITHUB_OUTPUT" ;;
             '0 13 * * *') echo "nombre=recordatorios-matutinos" >> "$GITHUB_OUTPUT" ;;
+            '0 12 * * 1-5') echo "nombre=avisos-ons" >> "$GITHUB_OUTPUT" ;;
             *) echo "nombre=${{ inputs.job }}" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: Llamar a la API

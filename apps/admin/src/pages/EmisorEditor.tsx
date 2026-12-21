@@ -10,6 +10,7 @@ import {
 } from '@efe/shared/schemas';
 import { hoy } from '@efe/shared/fechas';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { EstadoListado } from '@/components/plataforma/comunes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -31,6 +32,7 @@ import {
   LIMITES_ON,
   emisoresApi,
 } from '@/lib/obligaciones';
+import { Ayuda } from '@/components/Ayuda';
 
 type Form = {
   nombre: string;
@@ -67,6 +69,7 @@ export const EmisorEditor = () => {
     return (
       <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
         <PageHeader
+          ayuda={AYUDA_PANTALLA.editorEmisor}
           breadcrumbs={[{ label: 'Emisores', to: '/issuers' }, { label: 'Editar' }]}
           title="Editar emisor"
         />
@@ -135,6 +138,7 @@ const FormularioEmisor = ({ emisor }: { emisor: EmisorAdmin | null }) => {
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.editorEmisor}
         breadcrumbs={[{ label: 'Emisores', to: '/issuers' }, { label: emisor ? titulo : 'Nuevo' }]}
         title={titulo}
       />
@@ -185,9 +189,12 @@ const FormularioEmisor = ({ emisor }: { emisor: EmisorAdmin | null }) => {
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="emi-clasificacion" className="eyebrow">
-                  Semáforo
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="emi-clasificacion" className="eyebrow">
+                    Semáforo
+                  </Label>
+                  <Ayuda etiqueta="Qué es el semáforo">{AYUDA_CAMPO.emiClasificacion}</Ayuda>
+                </div>
                 <Select
                   value={form.clasificacion}
                   onValueChange={(v) => {
@@ -210,9 +217,12 @@ const FormularioEmisor = ({ emisor }: { emisor: EmisorAdmin | null }) => {
               </div>
               {clasifica && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="emi-fecha" className="eyebrow">
-                    Fecha del análisis
-                  </Label>
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="emi-fecha" className="eyebrow">
+                      Fecha del análisis
+                    </Label>
+                    <Ayuda etiqueta="Qué es la fecha del análisis">{AYUDA_CAMPO.emiFecha}</Ayuda>
+                  </div>
                   <Input
                     id="emi-fecha"
                     type="date"
@@ -225,9 +235,12 @@ const FormularioEmisor = ({ emisor }: { emisor: EmisorAdmin | null }) => {
             </div>
             {clasifica && (
               <div className="space-y-1.5">
-                <Label htmlFor="emi-criterio" className="eyebrow">
-                  Criterio
-                </Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="emi-criterio" className="eyebrow">
+                    Criterio
+                  </Label>
+                  <Ayuda etiqueta="Qué poner en el criterio">{AYUDA_CAMPO.emiCriterio}</Ayuda>
+                </div>
                 <Textarea
                   id="emi-criterio"
                   rows={5}

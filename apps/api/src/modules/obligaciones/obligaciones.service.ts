@@ -112,6 +112,7 @@ const aAdmin = (o: ONDb): ONAdmin => ({
   publicada: o.publicada,
   revisar: o.revisar,
   origenDatos: o.origenDatos,
+  motivoRevision: o.motivoRevision,
   flujos: o.flujos.map(aFlujo),
   precios: o.precios.map(aPrecio),
   actualizadoEn: o.actualizadoEn.toISOString(),
@@ -140,6 +141,7 @@ function datosON(d: ReturnType<typeof GuardarONSchema.parse>) {
     enMonitor: d.enMonitor,
     revisar: d.revisar,
     origenDatos: d.origenDatos,
+    motivoRevision: d.motivoRevision,
   };
 }
 

@@ -202,6 +202,8 @@ export const GuardarONSchema = z
     revisar: z.boolean().default(false),
     /** Solo admin: de dónde salieron la ficha y el cronograma. */
     origenDatos: textoOpcional(LIMITES_ON.notas),
+    /** Solo admin: qué hay que chequear contra el prospecto. */
+    motivoRevision: textoOpcional(LIMITES_ON.notas),
     flujos: z
       .array(FlujoONSchema)
       .min(1, { message: 'Cargá al menos un pago' })
@@ -323,6 +325,7 @@ export const ONAdminSchema = ONBaseSchema.extend({
   publicada: z.boolean(),
   revisar: z.boolean(),
   origenDatos: z.string().nullable(),
+  motivoRevision: z.string().nullable(),
   flujos: z.array(FlujoONSchema),
   precios: z.array(PrecioONSchema),
   actualizadoEn: z.iso.datetime(),

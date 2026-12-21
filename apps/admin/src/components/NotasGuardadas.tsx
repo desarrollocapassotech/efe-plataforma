@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
   AlertDialog,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -164,9 +165,11 @@ export const NotasGuardadas = ({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {aBorrar !== null && notas[aBorrar] && (
-            <p className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">
-              {notas[aBorrar].text}
-            </p>
+            <AlertDialogBody>
+              <p className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">
+                {notas[aBorrar].text}
+              </p>
+            </AlertDialogBody>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={guardando}>Cancelar</AlertDialogCancel>

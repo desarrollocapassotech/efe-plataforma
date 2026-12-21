@@ -201,7 +201,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-08-21",
@@ -237,7 +238,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-11-22",
@@ -273,7 +275,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-27",
@@ -309,7 +312,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-08-28",
@@ -345,7 +349,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-09-11",
@@ -381,7 +386,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 2 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 50. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 2 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 50 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-06-21",
@@ -427,7 +433,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2025-04-30",
@@ -478,7 +485,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-07",
@@ -519,7 +527,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta; con el precio de PPI la TIR da 5.7 % y PPI informa 4.0 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 5,7 % y PPI mostraba 4,0 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-11-22",
@@ -555,7 +564,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-11-27",
@@ -591,7 +601,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-29",
@@ -632,7 +643,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-04",
@@ -673,7 +685,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-14",
@@ -714,7 +727,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-22",
@@ -760,7 +774,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-23",
@@ -801,7 +816,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-24",
@@ -842,7 +858,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-24",
@@ -883,7 +900,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-08-11",
@@ -924,7 +942,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-08-30",
@@ -965,7 +984,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-27",
@@ -1006,7 +1026,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-10-10",
@@ -1047,7 +1068,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-24",
@@ -1088,7 +1110,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-06",
@@ -1129,7 +1152,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-16",
@@ -1175,7 +1199,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta; con el precio de PPI la TIR da 5.4 % y PPI informa 4.1 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 5,4 % y PPI mostraba 4,1 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-07-17",
@@ -1221,7 +1246,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-24",
@@ -1267,7 +1293,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: PPI da el próximo cupón el 2027-04-27 y no cae en el cronograma; con el precio de PPI la TIR da 5.7 % y PPI informa 4.5 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "• PPI muestra el próximo pago el 27/04/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.\n• Con el precio de PPI del 18/12 la TIR nos dio 5,7 % y PPI mostraba 4,5 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-07-27",
@@ -1313,7 +1340,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-05",
@@ -1359,7 +1387,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-09",
@@ -1415,7 +1444,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: PPI da el próximo cupón el 2027-01-30 y no cae en el cronograma; con el precio de PPI la TIR da 4.2 % y PPI informa 5.5 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "• PPI muestra el próximo pago el 30/01/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.\n• Con el precio de PPI del 18/12 la TIR nos dio 4,2 % y PPI mostraba 5,5 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-10-30",
@@ -1461,7 +1491,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-05",
@@ -1507,7 +1538,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-05",
@@ -1553,7 +1585,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-12",
@@ -1599,7 +1632,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 3 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 47.5. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 3 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 47,5 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2024-06-22",
@@ -1670,7 +1704,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-22",
@@ -1736,7 +1771,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-24",
@@ -1787,7 +1823,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-08-05",
@@ -1838,7 +1875,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 4 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 50. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 4 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 50 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2025-02-25",
@@ -1904,7 +1942,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-04",
@@ -1955,7 +1994,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-10",
@@ -2006,7 +2046,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-10",
@@ -2077,7 +2118,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-10-10",
@@ -2128,7 +2170,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 4 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 66.68. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 4 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 66,68 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-01-12",
@@ -2214,7 +2257,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-17",
@@ -2265,7 +2309,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-13",
@@ -2316,7 +2361,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-28",
@@ -2367,7 +2413,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-08",
@@ -2418,7 +2465,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-06-20",
@@ -2474,7 +2522,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-23",
@@ -2530,7 +2579,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-02",
@@ -2586,7 +2636,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-05",
@@ -2642,7 +2693,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-09-10",
@@ -2698,7 +2750,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-01",
@@ -2754,7 +2807,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-10-16",
@@ -2810,7 +2864,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: con el precio de PPI la TIR da 6.6 % y PPI informa 4.2 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "Con el precio de PPI del 18/12 la TIR nos dio 6,6 % y PPI mostraba 4,2 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-11-03",
@@ -2866,7 +2921,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-21",
@@ -2922,7 +2978,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Informe de calificación de Scania Credit Clase 3 (publicado por BBVA). amortización: Informe de calificación de Scania Credit Clase 3 (publicado por BBVA). para revisar: con el precio de PPI la TIR da 5.9 % y PPI informa 7.3 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: informe de calificación de Scania Credit Clase 3, publicado por BBVA.",
+      "motivoRevision": "Con el precio de PPI del 18/12 la TIR nos dio 5,9 % y PPI mostraba 7,3 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-11-26",
@@ -3003,7 +3060,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-06-23",
@@ -3064,7 +3122,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-09-26",
@@ -3150,7 +3209,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 1 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 85.68. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; la cuota de capital que ya pagó la armamos nosotros para que hoy quede el 85,68 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-06-30",
@@ -3211,7 +3271,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-03",
@@ -3272,7 +3333,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta; con el precio de PPI la TIR da 18.7 % y PPI informa 20.2 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 18,7 % y PPI mostraba 20,2 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-07-14",
@@ -3333,7 +3395,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago: reporte de ONs de Criteria (2.º trimestre de 2026).\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "Supusimos que devuelve todo el capital al vencimiento. Confirmá en el prospecto si amortiza antes.",
       "flujos": [
         {
           "fecha": "2026-10-29",
@@ -3419,7 +3482,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-09-07",
@@ -3480,7 +3544,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-27",
@@ -3541,7 +3606,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: PPI da el próximo cupón el 2027-01-23 y no cae en el cronograma",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "PPI muestra el próximo pago el 23/01/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.",
       "flujos": [
         {
           "fecha": "2026-10-23",
@@ -3602,7 +3668,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-24",
@@ -3663,7 +3730,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-11-08",
@@ -3724,7 +3792,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-17",
@@ -3790,7 +3859,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026). para revisar: PPI da el próximo cupón el 2027-04-27 y no cae en el cronograma",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": "PPI muestra el próximo pago el 27/04/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.",
       "flujos": [
         {
           "fecha": "2026-07-27",
@@ -3856,7 +3926,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-07",
@@ -3922,7 +3993,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-14",
@@ -3988,7 +4060,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-11-11",
@@ -4054,7 +4127,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-29",
@@ -4120,7 +4194,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-22",
@@ -4191,7 +4266,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-09-22",
@@ -4262,7 +4338,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-24",
@@ -4333,7 +4410,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: con el precio de PPI la TIR da 6.4 % y PPI informa 5.4 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "Con el precio de PPI del 18/12 la TIR nos dio 6,4 % y PPI mostraba 5,4 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-11-03",
@@ -4404,7 +4482,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: el Excel vencía el 2030-12-01 y PPI dice 2030-12-05",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "El Excel decía que vence el 01/12/2030 y PPI dice el 05/12/2030. Usamos la fecha de PPI; confirmala en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-05",
@@ -4475,7 +4554,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: el Excel vencía el 2031-01-01 y PPI dice 2031-02-17",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "El Excel decía que vence el 01/01/2031 y PPI dice el 17/02/2031. Usamos la fecha de PPI; confirmala en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-08-17",
@@ -4551,7 +4631,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-18",
@@ -4627,7 +4708,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-18",
@@ -4708,7 +4790,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-24",
@@ -4789,7 +4872,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 4 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 82.64. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 4 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 82,64 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-02-01",
@@ -4930,7 +5014,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-10",
@@ -5011,7 +5096,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-11",
@@ -5092,7 +5178,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-10",
@@ -5173,7 +5260,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-13",
@@ -5254,7 +5342,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs); 1 cuota(s) ya pagada(s) reconstruida(s) para llegar al valor residual 99.99. para revisar: cuotas ya pagadas reconstruidas, no salen del prospecto",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "En el Excel solo estaban los pagos que faltan; la cuota de capital que ya pagó la armamos nosotros para que hoy quede el 99,99 % del capital. Confirmá esas fechas y montos en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-10-30",
@@ -5340,7 +5429,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-30",
@@ -5426,7 +5516,8 @@
       "publicada": false,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta; PPI da el próximo cupón el 2027-01-30 y no cae en el cronograma; Cotiza cerca de 52 con cupón de 3 %: casi seguro amortizó parte y no encontramos el cronograma.; con el precio de PPI la TIR da 16.1 % y PPI informa 23.0 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• PPI muestra el próximo pago el 30/01/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.\n• Cotiza cerca de 52 con un cupón de 3 %, así que seguramente ya devolvió parte del capital, pero no encontramos cuánto. Por eso está oculta en la web.\n• Con el precio de PPI del 18/12 la TIR nos dio 16,1 % y PPI mostraba 23,0 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-11-25",
@@ -5572,7 +5663,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-16",
@@ -5663,7 +5755,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-22",
@@ -5759,7 +5852,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-28",
@@ -5855,7 +5949,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-12-10",
@@ -5951,7 +6046,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-31",
@@ -6052,7 +6148,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-30",
@@ -6153,7 +6250,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-12-02",
@@ -6254,7 +6352,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-17",
@@ -6360,7 +6459,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-07-28",
@@ -6471,7 +6571,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-12-16",
@@ -6582,7 +6683,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-30",
@@ -6698,7 +6800,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-12-18",
@@ -6814,7 +6917,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización al vencimiento: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-20",
@@ -6935,7 +7039,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs). para revisar: el Excel trae 3 cuotas y el reporte de Criteria la muestra con pago total al vencimiento",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": "El Excel la trae con el capital en 3 cuotas y el reporte de Criteria con todo al vencimiento. Confirmá en el prospecto cuál es la correcta.",
       "flujos": [
         {
           "fecha": "2026-12-10",
@@ -7056,7 +7161,8 @@
       "publicada": true,
       "enMonitor": true,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-20",
@@ -7182,7 +7288,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
           "fecha": "2026-12-16",
@@ -7308,7 +7415,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": true,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). amortización al vencimiento supuesta (la duration de PPI coincide con un bono que paga todo al final). para revisar: frecuencia de pago supuesta a partir del próximo cupón de PPI; amortización al vencimiento supuesta; con el precio de PPI la TIR da 22.2 % y PPI informa 24.5 %",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
+      "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 22,2 % y PPI mostraba 24,5 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
           "fecha": "2026-06-30",
@@ -7439,7 +7547,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-07-15",
@@ -7575,7 +7684,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-09-30",
@@ -7716,7 +7826,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). cronograma: Excel de Flor (Calculo TIRs)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-11-14",
@@ -7857,7 +7968,8 @@
       "publicada": true,
       "enMonitor": false,
       "revisar": false,
-      "origenDatos": "ficha, calificación, ley, moneda de pago y lámina: Excel de Flor (hoja Dato PPI). frecuencia: Reporte de ON de Criteria (2T2026). amortización: Reporte de ON de Criteria (2T2026)",
+      "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
+      "motivoRevision": null,
       "flujos": [
         {
           "fecha": "2026-10-08",

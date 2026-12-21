@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { calendarioCobros, grupoCalificacion, mesesDePago, minimaInversion } from './cartera';
+import {
+  calendarioCobros,
+  grupoCalificacion,
+  mesesDePago,
+  minimaInversion,
+  pagosProximos,
+} from './cartera';
 import { interesesCorridos } from './index';
 
 describe('minimaInversion', () => {
@@ -112,5 +118,65 @@ describe('interesesCorridos sin fecha de emisión', () => {
 
   it('da 0 si no hay pago anterior ni emisión', () => {
     expect(interesesCorridos(flujos.slice(1), null, '2026-10-15')).toBe('0.0000');
+  });
+});
+
+describe('pagosProximos', () => {
+  const ons = [
+    {
+      ticker: 'BBB1O',
+      emisor: 'Beta',
+      flujos: [
+        { fecha: '2026-12-20', interes: '4', amortizacion: '0' },
+        { fecha: '2026-12-21', interes: '4', amortizacion: '0' },
+        { fecha: '2026-12-28', interes: '4', amortizacion: '50' },
+        { fecha: '2026-12-29', interes: '4', amortizacion: '50' },
+      ],
+    },
+    {
+      ticker: 'AAA1O',
+      emisor: 'Alfa',
+      flujos: [
+        { fecha: '2026-12-24', interes: '0', amortizacion: '0' },
+        { fecha: '2026-12-28', interes: '1.5', amortizacion: '0' },
+      ],
+    },
+  ];
+
+  it('toma los pagos de los próximos días, incluidos hoy y el último, ordenados', () => {
+    expect(pagosProximos(ons, '2026-12-21', 7)).toEqual([
+      {
+        ticker: 'BBB1O',
+        emisor: 'Beta',
+        fecha: '2026-12-21',
+        interes: '4.0000',
+        amortizacion: '0.0000',
+        total: '4.0000',
+      },
+      {
+        ticker: 'AAA1O',
+        emisor: 'Alfa',
+        fecha: '2026-12-28',
+        interes: '1.5000',
+        amortizacion: '0.0000',
+        total: '1.5000',
+      },
+      {
+        ticker: 'BBB1O',
+        emisor: 'Beta',
+        fecha: '2026-12-28',
+        interes: '4.0000',
+        amortizacion: '50.0000',
+        total: '54.0000',
+      },
+    ]);
+  });
+
+  it('sin pagos en el rango devuelve una lista vacía', () => {
+    expect(pagosProximos(ons, '2027-01-05', 7)).toEqual([]);
+  });
+
+  it('rechaza una cantidad de días inválida', () => {
+    expect(() => pagosProximos(ons, '2026-12-21', -1)).toThrow(RangeError);
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Edit, MessageCircle, Search } from 'lucide-react';
 import { useDataStore } from '@/stores/dataStore';
 import { useToast } from '@/hooks/use-toast';
@@ -159,6 +160,7 @@ export const Messages = () => {
     <div className="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-6 pt-16 lg:pt-6">
       {/* Header */}
       <PageHeader
+        ayuda={AYUDA_PANTALLA.mensajes}
         breadcrumbs={[{ label: 'Mensajes' }]}
         title="Mensajes"
         actions={

@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { ErrorFormulario, SelectorFecha } from '@/features/movimientos/components/Selectores';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { useCrearPago } from '../hooks';
@@ -93,10 +93,12 @@ function Formulario({
         <SelectorFecha valor={fecha} onChange={setFecha} />
       </section>
       <ErrorFormulario mensaje={error} />
-      <Button type="submit" size="lg" className="w-full" disabled={crear.isPending}>
-        {crear.isPending && <Loader2 className="animate-spin" />}
-        Registrar pago
-      </Button>
+      <PieFijo>
+        <Button type="submit" size="lg" className="w-full" disabled={crear.isPending}>
+          {crear.isPending && <Loader2 className="animate-spin" />}
+          Registrar pago
+        </Button>
+      </PieFijo>
     </form>
   );
 }

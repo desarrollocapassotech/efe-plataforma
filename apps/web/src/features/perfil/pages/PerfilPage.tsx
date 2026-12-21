@@ -7,7 +7,7 @@ import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { useAuth } from '@/features/auth/auth-context';
 import { SeccionRecordatorios } from '@/features/recordatorios/SeccionRecordatorios';
 import { fechaCorta } from '@/lib/fechas-ui';
@@ -160,7 +160,7 @@ function EliminarCuenta({ onCancelar }: { onCancelar: () => void }) {
           autoCapitalize="characters"
         />
       </div>
-      <div className="flex flex-col gap-2">
+      <PieFijo className="flex flex-col gap-2">
         <Button
           variant="destructive"
           disabled={!confirmado || enviando}
@@ -172,7 +172,7 @@ function EliminarCuenta({ onCancelar }: { onCancelar: () => void }) {
         <Button variant="outline" onClick={onCancelar}>
           Cancelar
         </Button>
-      </div>
+      </PieFijo>
     </div>
   );
 }

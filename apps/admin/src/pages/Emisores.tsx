@@ -5,6 +5,7 @@ import { Building, Edit, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ClasificacionEmisor, EmisorAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
@@ -40,8 +41,10 @@ import {
 } from '@/components/ui/select';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
@@ -76,35 +79,37 @@ const EmisorSheet = ({
   onOpenChange: (open: boolean) => void;
 }) => (
   <Sheet open={Boolean(emisor)} onOpenChange={onOpenChange}>
-    <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+    <SheetContent className="sm:max-w-xl">
       {emisor && (
-        <div className="space-y-5">
-          <SheetHeader className="space-y-2 text-left">
+        <>
+          <SheetHeader>
             <SheetTitle>{emisor.nombre}</SheetTitle>
             <SheetDescription>{emisor.sector ?? 'Sin sector cargado'}</SheetDescription>
           </SheetHeader>
-          <Seccion titulo="Clasificación">
-            <Dato label="Semáforo">
-              <ClasificacionMarca clasificacion={emisor.clasificacion} larga />
-            </Dato>
-            <Dato label="Fecha del análisis">{fechaCorta(emisor.clasificadoEn)}</Dato>
-            <Dato label="ONs cargadas">{emisor.cantidadOns}</Dato>
-          </Seccion>
-          {emisor.criterio && (
-            <section className="space-y-3 border-t border-border pt-5">
-              <h3 className="eyebrow">Criterio</h3>
-              <p className="whitespace-pre-wrap text-sm">{emisor.criterio}</p>
-            </section>
-          )}
-          <div className="flex justify-end border-t border-border pt-5">
+          <SheetBody className="space-y-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
+            <Seccion titulo="Clasificación">
+              <Dato label="Semáforo">
+                <ClasificacionMarca clasificacion={emisor.clasificacion} larga />
+              </Dato>
+              <Dato label="Fecha del análisis">{fechaCorta(emisor.clasificadoEn)}</Dato>
+              <Dato label="ONs cargadas">{emisor.cantidadOns}</Dato>
+            </Seccion>
+            {emisor.criterio && (
+              <section className="space-y-3 border-t border-border pt-5">
+                <h3 className="eyebrow">Criterio</h3>
+                <p className="whitespace-pre-wrap text-sm">{emisor.criterio}</p>
+              </section>
+            )}
+          </SheetBody>
+          <SheetFooter>
             <Button asChild>
               <Link to={`/issuers/${emisor.id}/edit`}>
                 <Edit className="h-4 w-4" />
                 Editar
               </Link>
             </Button>
-          </div>
-        </div>
+          </SheetFooter>
+        </>
       )}
     </SheetContent>
   </Sheet>
@@ -219,7 +224,11 @@ export const Emisores = () => {
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader breadcrumbs={[{ label: 'Emisores' }]} title="Emisores" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.emisores}
+        breadcrumbs={[{ label: 'Emisores' }]}
+        title="Emisores"
+      />
 
       {sinNada ? (
         <PantallaVacia

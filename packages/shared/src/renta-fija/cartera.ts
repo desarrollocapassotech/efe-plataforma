@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import { compararFechas, type Fecha } from '../fechas';
+import { compararFechas, type Fecha, sumarDias } from '../fechas';
 
 /**
  * Lo que Flor hacía a mano en su Excel de ONs y ahora calcula la plataforma: mínima inversión,
@@ -131,4 +131,40 @@ export function calendarioCobros(
     pagos.sort((x, y) => compararFechas(x.fecha, y.fecha) || x.ticker.localeCompare(y.ticker));
   }
   return lista;
+}
+
+export interface PagoProximo extends PagoCalendario {
+  emisor: string;
+}
+
+/**
+ * Pagos de renta o amortización entre `desde` y `desde + dias` (los dos días incluidos), por
+ * cada 100 VN original, ordenados por fecha. Es lo que se avisa por mail a los admins.
+ */
+export function pagosProximos(
+  ons: readonly { ticker: string; emisor: string; flujos: readonly Pago[] }[],
+  desde: Fecha,
+  dias = 7,
+): PagoProximo[] {
+  if (!Number.isInteger(dias) || dias < 0 || dias > 366) {
+    throw new RangeError(`Cantidad de días inválida: ${dias}`);
+  }
+  const hasta = sumarDias(desde, dias);
+  const pagos: PagoProximo[] = [];
+  for (const on of ons) {
+    for (const f of on.flujos) {
+      if (compararFechas(f.fecha, desde) < 0 || compararFechas(f.fecha, hasta) > 0) continue;
+      const total = new D(f.interes).plus(f.amortizacion);
+      if (total.isZero()) continue;
+      pagos.push({
+        ticker: on.ticker,
+        emisor: on.emisor,
+        fecha: f.fecha,
+        interes: new D(f.interes).toFixed(4),
+        amortizacion: new D(f.amortizacion).toFixed(4),
+        total: total.toFixed(4),
+      });
+    }
+  }
+  return pagos.sort((x, y) => compararFechas(x.fecha, y.fecha) || x.ticker.localeCompare(y.ticker));
 }

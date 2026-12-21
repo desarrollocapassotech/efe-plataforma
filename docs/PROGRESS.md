@@ -750,3 +750,11 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Admin:** editor con emisión opcional, "Se cobra en", "En el monitor", "Para revisar" y "De dónde salen los datos"; lista con marcas Monitor y Revisar y filtros por esas dos.
 - **Para después:** rescate anticipado, monto en circulación, ONs por emitir, ONs en pesos.
 
+### Ayudas, motivos de revisión, modales fijos y aviso de pagos por mail (21/12/2026, pedidos de Elías)
+
+- **Ayudas en todo el admin (como en Faktia):** `components/AyudaGlobal` (cartel único al pasar el mouse por cualquier elemento con `data-tooltip` o por un botón que es solo un ícono; en el celular, al tocar lo marcado con `data-tooltip-toque`) y `components/Ayuda` (el "?" que abre una explicación). Cada pantalla tiene su "?" al lado del breadcrumb (`PageHeader` con `ayuda`) y los campos que no se explican solos tienen el suyo. Textos en `lib/ayudas.ts`, pensados para Flor.
+- **Marcas Revisar y Monitor** del listado de ONs: explican qué significan al pasar el mouse o al tocarlas.
+- **Motivo de revisión separado del origen:** columna nueva `motivoRevision` (migración `20261221140000_ons_motivo_revision`, solo agrega). La ficha muestra "Para revisar" (qué confirmar, en palabras simples) y "De dónde salen los datos" por separado; el editor tiene el campo "Qué hay que revisar". Las 53 ONs marcadas tienen el texto reescrito en `ons-usd.json`.
+- **Modales y paneles (regla de Elías para todo EFE):** barra de arriba fija con título y X, barra de abajo fija con los botones y solo el medio con scroll. Admin: `DialogBody`/`DialogForm`, `SheetBody`/`SheetForm`, `AlertDialogBody` (las confirmaciones también tienen X), aplicados en todos los modales y paneles. Web: el `Panel` ya tenía la barra de arriba; los formularios llevan el botón principal en `PieFijo` y la `Confirmacion` suma la X.
+- **Aviso de pagos por mail:** job `avisos-ons` (días hábiles 9 h) con Resend. Cálculo en `@efe/shared/renta-fija` (`pagosProximos`, con tests) y e2e en `test/avisos-pagos.e2e-spec.ts`. Para que salgan los mails hace falta cargar `RESEND_API_KEY` en Render y verificar el dominio del remitente en Resend.
+

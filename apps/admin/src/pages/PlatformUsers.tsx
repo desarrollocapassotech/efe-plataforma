@@ -5,6 +5,7 @@ import type { PaginaAdmin, UsuarioAdmin } from '@efe/shared/schemas';
 import type { Plan } from '@efe/shared/features';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -40,6 +41,7 @@ import {
 } from '@/components/plataforma/UsuarioPlataformaSheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { apiEfe, query } from '@/lib/api-efe';
+import { Ayuda } from '@/components/Ayuda';
 
 const ALL = '__all__';
 type Filtros = {
@@ -189,6 +191,7 @@ export const PlatformUsers = () => {
   return (
     <div className="flex-1 space-y-4 p-3 sm:space-y-6 sm:p-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.usuariosPlataforma}
         breadcrumbs={[{ label: 'Plataforma', to: '/platform' }, { label: 'Usuarios' }]}
         title="Usuarios"
       />
@@ -250,9 +253,12 @@ export const PlatformUsers = () => {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="pu-actividad" className="eyebrow">
-                Activos
-              </Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="pu-actividad" className="eyebrow">
+                  Activos
+                </Label>
+                <Ayuda etiqueta="Qué es activos">{AYUDA_CAMPO.usuActividad}</Ayuda>
+              </div>
               <Select
                 value={borrador.actividad}
                 onValueChange={(v) => setBorrador((p) => ({ ...p, actividad: v }))}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import {
   ArrowLeft,
   MessageCircle,
@@ -113,6 +114,7 @@ const ClientChat = () => {
     return (
       <div className="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-6 pt-16 lg:pt-6">
         <PageHeader
+          ayuda={AYUDA_PANTALLA.mensajes}
           breadcrumbs={[{ label: 'Mensajes', to: '/messages' }, { label: 'No disponible' }]}
           title="Chat no disponible"
           description="No encontramos la información del cliente solicitada. Es posible que haya sido eliminado o que la dirección sea incorrecta."
@@ -124,6 +126,7 @@ const ClientChat = () => {
   return (
     <div className="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-6 pt-16 lg:pt-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.mensajes}
         breadcrumbs={[
           { label: 'Mensajes', to: '/messages' },
           { label: `${client.firstName} ${client.lastName}` },

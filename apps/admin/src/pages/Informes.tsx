@@ -16,6 +16,7 @@ import {
 import { toast } from 'sonner';
 import type { CategoriaInforme, InformeAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import {
@@ -48,8 +49,10 @@ import {
 } from '@/components/ui/select';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
@@ -124,10 +127,10 @@ const InformeSheet = ({
   onOpenChange: (open: boolean) => void;
 }) => (
   <Sheet open={Boolean(informe)} onOpenChange={onOpenChange}>
-    <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+    <SheetContent className="sm:max-w-2xl">
       {informe && (
-        <div className="space-y-5">
-          <SheetHeader className="space-y-2 text-left">
+        <>
+          <SheetHeader>
             <div className="flex flex-wrap items-center gap-2">
               <EstadoInformeBadge informe={informe} />
               <AccesoMarca informe={informe} />
@@ -135,33 +138,35 @@ const InformeSheet = ({
             <SheetTitle>{informe.titulo}</SheetTitle>
             <SheetDescription>{ETIQUETAS_CATEGORIA_INFORME[informe.categoria]}</SheetDescription>
           </SheetHeader>
-          <section className="space-y-3 border-t border-border pt-5">
-            <h3 className="eyebrow">Datos</h3>
-            <dl className="space-y-2">
-              <Fila label="Acceso">{ETIQUETAS_ACCESO[informe.acceso]}</Fila>
-              <Fila label="Publicado">
-                {informe.publicadoEn ? fechaCorta(informe.publicadoEn) : 'Todavía no'}
-              </Fila>
-              <Fila label="Última edición">{fechaCorta(informe.actualizadoEn)}</Fila>
-            </dl>
-          </section>
-          <section className="space-y-3 border-t border-border pt-5">
-            <h3 className="eyebrow">Resumen</h3>
-            <p className="whitespace-pre-wrap text-sm">{informe.resumen}</p>
-          </section>
-          <section className="space-y-3 border-t border-border pt-5">
-            <h3 className="eyebrow">Informe</h3>
-            <MarkdownInforme texto={informe.cuerpo} />
-          </section>
-          <div className="flex justify-end border-t border-border pt-5">
+          <SheetBody className="space-y-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
+            <section className="space-y-3 border-t border-border pt-5">
+              <h3 className="eyebrow">Datos</h3>
+              <dl className="space-y-2">
+                <Fila label="Acceso">{ETIQUETAS_ACCESO[informe.acceso]}</Fila>
+                <Fila label="Publicado">
+                  {informe.publicadoEn ? fechaCorta(informe.publicadoEn) : 'Todavía no'}
+                </Fila>
+                <Fila label="Última edición">{fechaCorta(informe.actualizadoEn)}</Fila>
+              </dl>
+            </section>
+            <section className="space-y-3 border-t border-border pt-5">
+              <h3 className="eyebrow">Resumen</h3>
+              <p className="whitespace-pre-wrap text-sm">{informe.resumen}</p>
+            </section>
+            <section className="space-y-3 border-t border-border pt-5">
+              <h3 className="eyebrow">Informe</h3>
+              <MarkdownInforme texto={informe.cuerpo} />
+            </section>
+          </SheetBody>
+          <SheetFooter>
             <Button asChild>
               <Link to={`/reports/${informe.id}/edit`}>
                 <Edit className="h-4 w-4" />
                 Editar
               </Link>
             </Button>
-          </div>
-        </div>
+          </SheetFooter>
+        </>
       )}
     </SheetContent>
   </Sheet>
@@ -318,7 +323,11 @@ export const Informes = () => {
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader breadcrumbs={[{ label: 'Informes' }]} title="Informes" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.informes}
+        breadcrumbs={[{ label: 'Informes' }]}
+        title="Informes"
+      />
 
       {sinNada ? (
         <PantallaVacia

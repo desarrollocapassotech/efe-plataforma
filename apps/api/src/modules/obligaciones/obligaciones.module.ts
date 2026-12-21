@@ -4,10 +4,12 @@ import {
   ObligacionesAdminController,
   ObligacionesController,
 } from './obligaciones.controller';
+import { AvisosPagosService } from './avisos-pagos.service';
 import { ObligacionesService } from './obligaciones.service';
 
 @Module({
   controllers: [ObligacionesController, EmisoresAdminController, ObligacionesAdminController],
-  providers: [ObligacionesService],
+  providers: [ObligacionesService, AvisosPagosService],
+  exports: [AvisosPagosService],
 })
 export class ObligacionesModule {}

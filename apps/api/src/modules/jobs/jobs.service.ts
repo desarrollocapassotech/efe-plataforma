@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { AppException } from '../../common/errors/app.exception';
 import { IndicadoresService } from '../indicadores/indicadores.service';
+import { AvisosPagosService } from '../obligaciones/avisos-pagos.service';
 import { RecordatoriosService } from '../recordatorios/recordatorios.service';
 import { RecurrenciasService } from '../recurrencias/recurrencias.service';
 import { UsuariosService } from '../usuarios/usuarios.service';
@@ -16,6 +17,7 @@ export interface ResultadoJob {
  * `indicadores-historico` es la carga inicial (se corre una vez a mano).
  * `purgar-cuentas` borra las cuentas dadas de baja hace más de 30 días.
  * `recordatorio-gastos` (21 h) y `recordatorios-matutinos` (10 h) mandan los push.
+ * `avisos-ons` (9 h, días hábiles) manda por mail a los admins los pagos de ONs de la semana.
  */
 @Injectable()
 export class JobsService {
@@ -30,6 +32,7 @@ export class JobsService {
     }),
     'recordatorio-gastos': async () => ({ ...(await this.recordatorios.gastos()) }),
     'recordatorios-matutinos': async () => ({ ...(await this.recordatorios.matutinos()) }),
+    'avisos-ons': async () => ({ ...(await this.avisosPagos.avisar()) }),
   };
 
   constructor(
@@ -37,6 +40,7 @@ export class JobsService {
     private readonly indicadores: IndicadoresService,
     private readonly usuarios: UsuariosService,
     private readonly recordatorios: RecordatoriosService,
+    private readonly avisosPagos: AvisosPagosService,
   ) {}
 
   async ejecutar(job: string): Promise<ResultadoJob> {

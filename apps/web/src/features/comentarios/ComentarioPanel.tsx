@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { ErrorFormulario } from '@/features/movimientos/components/Selectores';
 import { api } from '@/lib/api';
 
@@ -73,10 +73,12 @@ function Formulario({ onListo }: { onListo: () => void }) {
         className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
       />
       <ErrorFormulario mensaje={error} />
-      <Button type="submit" size="lg" className="w-full" disabled={enviar.isPending}>
-        {enviar.isPending ? <Loader2 className="animate-spin" /> : <Send />}
-        Enviar comentario
-      </Button>
+      <PieFijo>
+        <Button type="submit" size="lg" className="w-full" disabled={enviar.isPending}>
+          {enviar.isPending ? <Loader2 className="animate-spin" /> : <Send />}
+          Enviar comentario
+        </Button>
+      </PieFijo>
     </form>
   );
 }

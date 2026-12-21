@@ -24,6 +24,7 @@ import {
 import { toast } from 'sonner';
 import { useDataStore } from '@/stores/dataStore';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { InvoiceDetailSheet } from '@/components/InvoiceDetailSheet';
 import { ClientCombobox } from '@/components/ClientCombobox';
@@ -35,6 +36,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -340,7 +342,11 @@ export const Invoices = () => {
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader breadcrumbs={[{ label: 'Facturas' }]} title="Gestión de Facturas" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.facturas}
+        breadcrumbs={[{ label: 'Facturas' }]}
+        title="Gestión de Facturas"
+      />
 
       {sinNada ? (
         <PantallaVacia
@@ -838,7 +844,7 @@ export const Invoices = () => {
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-1.5">
+          <AlertDialogBody className="space-y-1.5">
             <Label htmlFor="motivo-anulacion">Motivo *</Label>
             <Textarea
               id="motivo-anulacion"
@@ -849,7 +855,7 @@ export const Invoices = () => {
               placeholder="Ej. Error en el importe facturado"
               autoFocus
             />
-          </div>
+          </AlertDialogBody>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction

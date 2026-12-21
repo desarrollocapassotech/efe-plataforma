@@ -4,6 +4,7 @@ import { Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDataStore } from '@/stores/dataStore';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import {
   FiscalFields,
   fiscalDraftFrom,
@@ -93,6 +94,7 @@ export const BrokerForm = () => {
   const titulo = editando ? 'Editar broker' : 'Nuevo broker';
   const header = (
     <PageHeader
+      ayuda={AYUDA_PANTALLA.formBroker}
       breadcrumbs={[
         { label: 'Brokers', to: '/brokers' },
         ...(existente ? [{ label: existente.name }] : []),

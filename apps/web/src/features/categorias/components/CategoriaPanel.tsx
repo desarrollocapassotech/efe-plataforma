@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { esApiError } from '@/lib/api-error';
 import { useActualizarCategoria, useBorrarCategoria, useCrearCategoria } from '../hooks';
 import { IconoCategoria } from './IconoCategoria';
@@ -172,11 +172,6 @@ function FormularioCategoria({
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={guardando}>
-        {guardando && <Loader2 className="animate-spin" />}
-        {categoria ? 'Guardar cambios' : 'Crear categoría'}
-      </Button>
-
       {categoria && (
         <div className="flex flex-col gap-1 border-t pt-4">
           {categoria.archivada ? (
@@ -217,6 +212,13 @@ function FormularioCategoria({
           />
         </div>
       )}
+
+      <PieFijo>
+        <Button type="submit" className="w-full" disabled={guardando}>
+          {guardando && <Loader2 className="animate-spin" />}
+          {categoria ? 'Guardar cambios' : 'Crear categoría'}
+        </Button>
+      </PieFijo>
     </form>
   );
 }

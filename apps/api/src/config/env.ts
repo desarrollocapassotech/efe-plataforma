@@ -37,6 +37,10 @@ export const EnvSchema = z
       .min(32, 'JOBS_SECRET tiene que tener al menos 32 caracteres')
       .optional(),
     SENTRY_DSN: z.url().optional(),
+    /** Resend (mails a los admins). Sin clave, los mails solo quedan en el log. */
+    RESEND_API_KEY: z.string().min(1).optional(),
+    /** Remitente de los mails: tiene que ser de un dominio verificado en Resend. */
+    MAIL_REMITENTE: z.string().min(3).default('EFE Capital <avisos@efecapital.com.ar>'),
   })
   .superRefine((env, ctx) => {
     const exigir = (clave: keyof typeof env, mensaje: string) => {

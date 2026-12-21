@@ -77,6 +77,7 @@ export const guardarDesdeON = (on: ONAdmin, cambios: Partial<GuardarON> = {}): G
   enMonitor: on.enMonitor,
   revisar: on.revisar,
   origenDatos: on.origenDatos,
+  motivoRevision: on.motivoRevision,
   flujos: on.flujos,
   ...cambios,
 });

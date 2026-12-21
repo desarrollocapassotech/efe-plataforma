@@ -41,6 +41,7 @@ import { ClientDetailSheet } from '@/components/ClientDetailSheet';
 import { SuscripcionDialog } from '@/components/SuscripcionDialog';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { buildBrokerOptions, formatBrokers, sameBroker } from '@/lib/brokers';
 import {
   Select,
@@ -429,7 +430,11 @@ export const Clients = () => {
   return (
     <div className="flex-1 p-3 sm:p-6 space-y-4 sm:space-y-6 pt-16 lg:pt-6">
       {/* Header */}
-      <PageHeader breadcrumbs={[{ label: 'Clientes' }]} title="Gestión de Clientes" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.clientes}
+        breadcrumbs={[{ label: 'Clientes' }]}
+        title="Gestión de Clientes"
+      />
 
       {sinNada ? (
         <PantallaVacia

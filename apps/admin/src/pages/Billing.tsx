@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { useDataStore } from '@/stores/dataStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -74,6 +75,7 @@ import {
   netoDe,
   useFacturacionPeriodo,
 } from '@/hooks/useFacturacionPeriodo';
+import { Ayuda } from '@/components/Ayuda';
 
 /** Días entre la emisión y el vencimiento de pago de cada factura. */
 const DIAS_VENCIMIENTO = 10;
@@ -380,6 +382,7 @@ export const Billing = () => {
 
   const header = (
     <PageHeader
+      ayuda={AYUDA_PANTALLA.facturacionMensual}
       breadcrumbs={[{ label: 'Facturas', to: '/invoices' }, { label: 'Facturación mensual' }]}
       title="Facturación mensual"
       description={
@@ -519,9 +522,12 @@ export const Billing = () => {
         <CardContent className="pt-4 sm:pt-6">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,14rem)_minmax(0,1fr)_auto] sm:items-end">
             <div className="space-y-1.5">
-              <Label htmlFor="periodo" className="eyebrow">
-                Período a facturar
-              </Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="periodo" className="eyebrow">
+                  Período a facturar
+                </Label>
+                <Ayuda etiqueta="Qué mes se factura">{AYUDA_CAMPO.facMes}</Ayuda>
+              </div>
               <Select value={periodo} onValueChange={setPeriodo} disabled={emitiendo}>
                 <SelectTrigger id="periodo">
                   <SelectValue />
@@ -678,7 +684,14 @@ export const Billing = () => {
           {/* Brokers */}
           <Card>
             <CardHeader>
-              <CardTitle>Comisiones de brokers ({filasBrokers.length})</CardTitle>
+              <CardTitle>
+                <span className="inline-flex items-center gap-1">
+                  Comisiones de brokers ({filasBrokers.length})
+                  <Ayuda etiqueta="Cómo se facturan las comisiones">
+                    {AYUDA_CAMPO.facComisiones}
+                  </Ayuda>
+                </span>
+              </CardTitle>
               <p className="text-sm text-muted-foreground">
                 Cargá el total del mes de cada broker. Los que quedan vacíos no se facturan.
               </p>

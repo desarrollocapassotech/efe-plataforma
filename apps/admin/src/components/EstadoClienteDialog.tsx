@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   AlertDialog,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -89,7 +90,7 @@ export const EstadoClienteDialog = ({
             </AlertDialogHeader>
 
             {habilitado && (
-              <div className="space-y-4">
+              <AlertDialogBody className="space-y-4">
                 {hasta && (
                   <label className="flex cursor-pointer items-start gap-2 border-l-2 border-gold bg-gold/10 p-3 text-sm">
                     <Checkbox
@@ -115,7 +116,7 @@ export const EstadoClienteDialog = ({
                     rows={3}
                   />
                 </div>
-              </div>
+              </AlertDialogBody>
             )}
 
             <AlertDialogFooter>

@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { ZodValidationPipe } from 'nestjs-zod';
 import { AuditoriaModule } from './common/auditoria/auditoria.module';
 import { AuthModule } from './common/auth/auth.module';
+import { MailModule } from './common/mail/mail.module';
 import { PushModule } from './common/push/push.module';
 import { FirebaseAuthGuard } from './common/auth/firebase-auth.guard';
 import { FeatureGuard, RolesGuard } from './common/auth/permisos.guard';
@@ -61,6 +62,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     AuthModule,
     PushModule,
+    MailModule,
     AuditoriaModule,
     HealthModule,
     UsuariosModule,

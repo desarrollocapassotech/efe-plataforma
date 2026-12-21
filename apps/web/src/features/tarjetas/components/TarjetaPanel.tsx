@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { ErrorFormulario } from '@/features/movimientos/components/Selectores';
 import { esApiError } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
@@ -195,11 +195,6 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
 
       <ErrorFormulario mensaje={error} />
 
-      <Button type="submit" size="lg" className="w-full" disabled={guardando}>
-        {guardando && <Loader2 className="animate-spin" />}
-        {tarjeta ? 'Guardar cambios' : 'Agregar tarjeta'}
-      </Button>
-
       {tarjeta && (
         <div className="flex flex-col gap-1 border-t pt-4">
           {tarjeta.archivada ? (
@@ -240,6 +235,13 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
           />
         </div>
       )}
+
+      <PieFijo>
+        <Button type="submit" size="lg" className="w-full" disabled={guardando}>
+          {guardando && <Loader2 className="animate-spin" />}
+          {tarjeta ? 'Guardar cambios' : 'Agregar tarjeta'}
+        </Button>
+      </PieFijo>
     </form>
   );
 }

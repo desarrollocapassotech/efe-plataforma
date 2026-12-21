@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { useEvolucion } from '@/features/dashboard/hooks';
 import { ErrorFormulario } from '@/features/movimientos/components/Selectores';
 import { cn } from '@/lib/utils';
@@ -412,11 +412,6 @@ function Formulario({
 
       <ErrorFormulario mensaje={error} />
 
-      <Button type="submit" size="lg" className="w-full" disabled={guardando}>
-        {guardando && <Loader2 className="animate-spin" />}
-        {objetivo ? 'Guardar cambios' : 'Crear objetivo'}
-      </Button>
-
       {objetivo && (
         <div className="flex flex-col gap-1 border-t pt-4">
           {objetivo.estado === 'ACTIVO' && (
@@ -453,6 +448,13 @@ function Formulario({
           />
         </div>
       )}
+
+      <PieFijo>
+        <Button type="submit" size="lg" className="w-full" disabled={guardando}>
+          {guardando && <Loader2 className="animate-spin" />}
+          {objetivo ? 'Guardar cambios' : 'Crear objetivo'}
+        </Button>
+      </PieFijo>
     </form>
   );
 }

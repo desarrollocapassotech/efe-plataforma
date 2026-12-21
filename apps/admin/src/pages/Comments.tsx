@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, RotateCcw, Search } from 'lucide-react';
 import type { ComentarioAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -66,6 +67,7 @@ export const Comments = () => {
   return (
     <div className="flex-1 space-y-4 p-3 sm:space-y-6 sm:p-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.comentarios}
         breadcrumbs={[{ label: 'Plataforma', to: '/platform' }, { label: 'Comentarios' }]}
         title="Comentarios"
       />

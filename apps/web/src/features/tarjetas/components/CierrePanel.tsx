@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Panel } from '@/components/ui/panel';
+import { Panel, PieFijo } from '@/components/ui/panel';
 import { ErrorFormulario } from '@/features/movimientos/components/Selectores';
 import { nombrePeriodo } from '@/lib/fechas-ui';
 import { useBorrarCierre, useGuardarCierre } from '../hooks';
@@ -98,21 +98,23 @@ function Formulario({ resumen, onListo }: { resumen: ResumenTarjeta; onListo: ()
         </div>
       </div>
       <ErrorFormulario mensaje={error} />
-      <Button type="submit" size="lg" className="w-full" disabled={guardar.isPending}>
-        {guardar.isPending && <Loader2 className="animate-spin" />}
-        Guardar fechas
-      </Button>
-      {resumen.fechasManuales && (
-        <Button
-          type="button"
-          variant="ghost"
-          className="w-full"
-          disabled={borrar.isPending}
-          onClick={() => void restaurar()}
-        >
-          <RotateCcw /> Volver a las fechas de siempre
+      <PieFijo className="space-y-2">
+        <Button type="submit" size="lg" className="w-full" disabled={guardar.isPending}>
+          {guardar.isPending && <Loader2 className="animate-spin" />}
+          Guardar fechas
         </Button>
-      )}
+        {resumen.fechasManuales && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            disabled={borrar.isPending}
+            onClick={() => void restaurar()}
+          >
+            <RotateCcw /> Volver a las fechas de siempre
+          </Button>
+        )}
+      </PieFijo>
     </form>
   );
 }

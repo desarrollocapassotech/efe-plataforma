@@ -5,14 +5,17 @@ import type { UsuarioAdmin, UsuarioAdminDetalle } from '@efe/shared/schemas';
 import type { Plan } from '@efe/shared/features';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
 import {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogBody,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -73,10 +76,10 @@ export const UsuarioPlataformaSheet = ({
 
   return (
     <Sheet open={Boolean(usuario)} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+      <SheetContent className="sm:max-w-2xl">
         {usuario && (
-          <div className="space-y-5">
-            <SheetHeader className="space-y-2 text-left">
+          <>
+            <SheetHeader>
               <div className="flex flex-wrap items-center gap-2">
                 <PlanBadge plan={usuario.plan} />
                 {usuario.rol === 'ADMIN' && (
@@ -100,47 +103,48 @@ export const UsuarioPlataformaSheet = ({
                 {usuario.nombre ? usuario.email : 'Sin nombre cargado'}
               </SheetDescription>
             </SheetHeader>
-
-            <Seccion titulo="Cuenta">
-              <Dato label="Registrado">{fechaHora(usuario.creadoEn)}</Dato>
-              <Dato label="Último acceso">{fechaHora(usuario.ultimoAccesoEn)}</Dato>
-              <Dato label="Onboarding">
-                {usuario.onboardingCompletado ? 'Completo' : 'Sin terminar'}
-              </Dato>
-              {d && (
-                <Dato label="Moneda principal">
-                  {d.monedaPrincipal === 'ARS' ? 'Pesos' : 'Dólares'}
+            <SheetBody className="space-y-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
+              <Seccion titulo="Cuenta">
+                <Dato label="Registrado">{fechaHora(usuario.creadoEn)}</Dato>
+                <Dato label="Último acceso">{fechaHora(usuario.ultimoAccesoEn)}</Dato>
+                <Dato label="Onboarding">
+                  {usuario.onboardingCompletado ? 'Completo' : 'Sin terminar'}
                 </Dato>
-              )}
-              {usuario.eliminadoEn && (
-                <Dato label="Baja solicitada">{fechaHora(usuario.eliminadoEn)}</Dato>
-              )}
-            </Seccion>
+                {d && (
+                  <Dato label="Moneda principal">
+                    {d.monedaPrincipal === 'ARS' ? 'Pesos' : 'Dólares'}
+                  </Dato>
+                )}
+                {usuario.eliminadoEn && (
+                  <Dato label="Baja solicitada">{fechaHora(usuario.eliminadoEn)}</Dato>
+                )}
+              </Seccion>
 
-            <Seccion titulo="Uso de la plataforma">
-              {detalle.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              ) : d ? (
-                <>
-                  <Dato label="Cuentas">{d.contadores.cuentas}</Dato>
-                  <Dato label="Movimientos">{d.contadores.movimientos}</Dato>
-                  <Dato label="Recurrentes">{d.contadores.recurrencias}</Dato>
-                  <Dato label="Tarjetas">{d.contadores.tarjetas}</Dato>
-                  <Dato label="Compras con tarjeta">{d.contadores.compras}</Dato>
-                  <Dato label="Objetivos">{d.contadores.objetivos}</Dato>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">{detalle.error?.message}</p>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Por privacidad, el admin solo ve cantidades: nunca montos ni detalle de movimientos.
-              </p>
-            </Seccion>
-
-            <div className="flex justify-end border-t border-border pt-5">
+              <Seccion titulo="Uso de la plataforma">
+                {detalle.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                ) : d ? (
+                  <>
+                    <Dato label="Cuentas">{d.contadores.cuentas}</Dato>
+                    <Dato label="Movimientos">{d.contadores.movimientos}</Dato>
+                    <Dato label="Recurrentes">{d.contadores.recurrencias}</Dato>
+                    <Dato label="Tarjetas">{d.contadores.tarjetas}</Dato>
+                    <Dato label="Compras con tarjeta">{d.contadores.compras}</Dato>
+                    <Dato label="Objetivos">{d.contadores.objetivos}</Dato>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{detalle.error?.message}</p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Por privacidad, el admin solo ve cantidades: nunca montos ni detalle de
+                  movimientos.
+                </p>
+              </Seccion>
+            </SheetBody>
+            <SheetFooter>
               <Button onClick={() => onCambiarPlan(usuario)}>Cambiar plan</Button>
-            </div>
-          </div>
+            </SheetFooter>
+          </>
         )}
       </SheetContent>
     </Sheet>
@@ -196,7 +200,7 @@ const FormularioPlan = ({ usuario, onListo }: { usuario: UsuarioAdmin; onListo: 
           registrado en la auditoría.
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <div className="space-y-4">
+      <AlertDialogBody className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="cambiar-plan" className="eyebrow">
             Plan
@@ -226,7 +230,7 @@ const FormularioPlan = ({ usuario, onListo }: { usuario: UsuarioAdmin; onListo: 
             maxLength={300}
           />
         </div>
-      </div>
+      </AlertDialogBody>
       <AlertDialogFooter>
         <AlertDialogCancel>Cancelar</AlertDialogCancel>
         <AlertDialogAction

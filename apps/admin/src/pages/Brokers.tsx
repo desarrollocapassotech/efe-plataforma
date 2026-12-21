@@ -7,6 +7,7 @@ import { useDataStore } from '@/stores/dataStore';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { BrokerDetailSheet } from '@/components/BrokerDetailSheet';
 import { EmailLink, WhatsAppLink } from '@/components/ContactLinks';
@@ -175,7 +176,11 @@ export const Brokers = () => {
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader breadcrumbs={[{ label: 'Brokers' }]} title="Gestión de Brokers" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.brokers}
+        breadcrumbs={[{ label: 'Brokers' }]}
+        title="Gestión de Brokers"
+      />
 
       {sinNada ? (
         <PantallaVacia

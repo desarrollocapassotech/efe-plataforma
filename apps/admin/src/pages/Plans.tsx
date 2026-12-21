@@ -19,6 +19,7 @@ import type { Client, Plan } from '@/types';
 import { useDataStore } from '@/stores/dataStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClientCombobox } from '@/components/ClientCombobox';
@@ -46,9 +47,11 @@ import {
 } from '@/components/ui/table';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogForm,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -152,36 +155,38 @@ const PlanDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form onSubmit={guardar} className="space-y-4">
+        <DialogForm onSubmit={guardar}>
           <DialogHeader>
             <DialogTitle>{plan ? 'Renombrar plan' : 'Nuevo plan'}</DialogTitle>
             {plan && (
               <DialogDescription>Para cambiar el precio usá “Actualizar precio”.</DialogDescription>
             )}
           </DialogHeader>
-          <div>
-            <Label htmlFor="plan-nombre">Nombre</Label>
-            <Input
-              id="plan-nombre"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              placeholder="Ej. Estándar"
-              autoFocus
-            />
-          </div>
-          {!plan && (
+          <DialogBody className="space-y-4">
             <div>
-              <Label htmlFor="plan-precio">Precio mensual (ARS)</Label>
+              <Label htmlFor="plan-nombre">Nombre</Label>
               <Input
-                id="plan-precio"
-                inputMode="decimal"
-                value={precio}
-                onChange={(e) => setPrecio(e.target.value)}
-                placeholder="60000"
+                id="plan-nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Ej. Estándar"
+                autoFocus
               />
             </div>
-          )}
-          {error && <p className="text-sm text-destructive">{error}</p>}
+            {!plan && (
+              <div>
+                <Label htmlFor="plan-precio">Precio mensual (ARS)</Label>
+                <Input
+                  id="plan-precio"
+                  inputMode="decimal"
+                  value={precio}
+                  onChange={(e) => setPrecio(e.target.value)}
+                  placeholder="60000"
+                />
+              </div>
+            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
@@ -191,7 +196,7 @@ const PlanDialog = ({
               Guardar
             </Button>
           </DialogFooter>
-        </form>
+        </DialogForm>
       </DialogContent>
     </Dialog>
   );
@@ -273,7 +278,7 @@ const PrecioDialog = ({
     <Dialog open={Boolean(plan)} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         {plan && (
-          <div className="space-y-4">
+          <>
             <DialogHeader>
               <DialogTitle>Actualizar precio · {plan.nombre}</DialogTitle>
               <DialogDescription>
@@ -282,78 +287,80 @@ const PrecioDialog = ({
                 viejo.
               </DialogDescription>
             </DialogHeader>
-            <div>
-              <Label htmlFor="nuevo-precio">Nuevo precio mensual (ARS)</Label>
-              <Input
-                id="nuevo-precio"
-                inputMode="decimal"
-                value={precio}
-                onChange={(e) => {
-                  setPrecio(e.target.value);
-                  setError('');
-                }}
-                placeholder={montoAInput(plan.precio)}
-                autoFocus
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="eyebrow">
-                  Aplicar a ({seleccion.size} de {delPlan.length})
-                </span>
-                {delPlan.length > 0 && (
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                    onClick={() =>
-                      setSeleccion(
-                        seleccion.size === delPlan.length
-                          ? new Set()
-                          : new Set(delPlan.map((c) => c.id)),
-                      )
-                    }
-                  >
-                    {seleccion.size === delPlan.length ? 'Ninguno' : 'Todos'}
-                  </button>
-                )}
+            <DialogBody className="space-y-4">
+              <div>
+                <Label htmlFor="nuevo-precio">Nuevo precio mensual (ARS)</Label>
+                <Input
+                  id="nuevo-precio"
+                  inputMode="decimal"
+                  value={precio}
+                  onChange={(e) => {
+                    setPrecio(e.target.value);
+                    setError('');
+                  }}
+                  placeholder={montoAInput(plan.precio)}
+                  autoFocus
+                />
               </div>
-              {delPlan.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No hay clientes activos en este plan.
-                </p>
-              ) : (
-                <ul className="max-h-72 divide-y divide-border overflow-y-auto border border-border">
-                  {delPlan.map((c) => {
-                    const monto = montoActual(c.suscripcion!) ?? 0;
-                    return (
-                      <li key={c.id}>
-                        <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-secondary">
-                          <Checkbox
-                            checked={seleccion.has(c.id)}
-                            onCheckedChange={(v) => alternar(c.id, v === true)}
-                          />
-                          <span className="flex-1">{fullName(c)}</span>
-                          <span className="tabular-nums text-muted-foreground">
-                            {formatoMoneda(monto)}
-                          </span>
-                          {monto < plan.precio && (
-                            <span className="border border-gold/30 bg-gold/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-gold">
-                              Atrasado
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="eyebrow">
+                    Aplicar a ({seleccion.size} de {delPlan.length})
+                  </span>
+                  {delPlan.length > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                      onClick={() =>
+                        setSeleccion(
+                          seleccion.size === delPlan.length
+                            ? new Set()
+                            : new Set(delPlan.map((c) => c.id)),
+                        )
+                      }
+                    >
+                      {seleccion.size === delPlan.length ? 'Ninguno' : 'Todos'}
+                    </button>
+                  )}
+                </div>
+                {delPlan.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No hay clientes activos en este plan.
+                  </p>
+                ) : (
+                  <ul className="max-h-72 divide-y divide-border overflow-y-auto border border-border">
+                    {delPlan.map((c) => {
+                      const monto = montoActual(c.suscripcion!) ?? 0;
+                      return (
+                        <li key={c.id}>
+                          <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-secondary">
+                            <Checkbox
+                              checked={seleccion.has(c.id)}
+                              onCheckedChange={(v) => alternar(c.id, v === true)}
+                            />
+                            <span className="flex-1">{fullName(c)}</span>
+                            <span className="tabular-nums text-muted-foreground">
+                              {formatoMoneda(monto)}
                             </span>
-                          )}
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Vienen tildados los que pagan el precio vigente. Los atrasados quedan con su monto
-                salvo que los tildes.
-              </p>
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+                            {monto < plan.precio && (
+                              <span className="border border-gold/30 bg-gold/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-gold">
+                                Atrasado
+                              </span>
+                            )}
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Vienen tildados los que pagan el precio vigente. Los atrasados quedan con su monto
+                  salvo que los tildes.
+                </p>
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+            </DialogBody>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
@@ -363,7 +370,7 @@ const PrecioDialog = ({
                 Actualizar precio
               </Button>
             </DialogFooter>
-          </div>
+          </>
         )}
       </DialogContent>
     </Dialog>
@@ -452,7 +459,7 @@ const AsignarDialog = ({
     <Dialog open={Boolean(plan)} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         {plan && (
-          <div className="space-y-4">
+          <>
             <DialogHeader>
               <DialogTitle>Asignar clientes · {plan.nombre}</DialogTitle>
               <DialogDescription>
@@ -461,87 +468,90 @@ const AsignarDialog = ({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <span className="eyebrow">
-                  Clientes ({seleccion.size} de {candidatos.length})
-                </span>
-                {visibles.length > 0 && (
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                    onClick={() => {
-                      const todos = visibles.every((c) => seleccion.has(c.id));
-                      setSeleccion((prev) => {
-                        const s = new Set(prev);
-                        visibles.forEach((c) => (todos ? s.delete(c.id) : s.add(c.id)));
-                        return s;
-                      });
-                    }}
-                  >
-                    {visibles.every((c) => seleccion.has(c.id)) ? 'Ninguno' : 'Todos'}
-                  </button>
+            <DialogBody className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="eyebrow">
+                    Clientes ({seleccion.size} de {candidatos.length})
+                  </span>
+                  {visibles.length > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                      onClick={() => {
+                        const todos = visibles.every((c) => seleccion.has(c.id));
+                        setSeleccion((prev) => {
+                          const s = new Set(prev);
+                          visibles.forEach((c) => (todos ? s.delete(c.id) : s.add(c.id)));
+                          return s;
+                        });
+                      }}
+                    >
+                      {visibles.every((c) => seleccion.has(c.id)) ? 'Ninguno' : 'Todos'}
+                    </button>
+                  )}
+                </div>
+                {candidatos.length > 6 && (
+                  <Input
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                    placeholder="Buscar cliente…"
+                    aria-label="Buscar cliente"
+                  />
+                )}
+                {candidatos.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Todos los clientes activos ya tienen este plan.
+                  </p>
+                ) : visibles.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Ningún cliente coincide con la búsqueda.
+                  </p>
+                ) : (
+                  <ul className="max-h-72 divide-y divide-border overflow-y-auto border border-border">
+                    {visibles.map((c) => (
+                      <li key={c.id}>
+                        <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-secondary">
+                          <Checkbox
+                            checked={seleccion.has(c.id)}
+                            onCheckedChange={(v) => alternar(c.id, v === true)}
+                          />
+                          <span className="flex-1">{fullName(c)}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {c.suscripcion ? (
+                              <>
+                                {nombrePlan(c.suscripcion.planId)} ·{' '}
+                                <span className="tabular-nums">
+                                  {formatoMoneda(montoActual(c.suscripcion) ?? 0)}
+                                </span>
+                              </>
+                            ) : (
+                              'Sin suscripción'
+                            )}
+                          </span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-              {candidatos.length > 6 && (
-                <Input
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Buscar cliente…"
-                  aria-label="Buscar cliente"
-                />
-              )}
-              {candidatos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Todos los clientes activos ya tienen este plan.
-                </p>
-              ) : visibles.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Ningún cliente coincide con la búsqueda.
-                </p>
-              ) : (
-                <ul className="max-h-72 divide-y divide-border overflow-y-auto border border-border">
-                  {visibles.map((c) => (
-                    <li key={c.id}>
-                      <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-secondary">
-                        <Checkbox
-                          checked={seleccion.has(c.id)}
-                          onCheckedChange={(v) => alternar(c.id, v === true)}
-                        />
-                        <span className="flex-1">{fullName(c)}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {c.suscripcion ? (
-                            <>
-                              {nombrePlan(c.suscripcion.planId)} ·{' '}
-                              <span className="tabular-nums">
-                                {formatoMoneda(montoActual(c.suscripcion) ?? 0)}
-                              </span>
-                            </>
-                          ) : (
-                            'Sin suscripción'
-                          )}
-                        </span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
 
-            {conSuscripcion > 0 && (
-              <label className="flex cursor-pointer items-start gap-2 border-l-2 border-gold bg-gold/10 p-3 text-sm">
-                <Checkbox
-                  className="mt-0.5"
-                  checked={aplicarPrecio}
-                  onCheckedChange={(v) => setAplicarPrecio(v === true)}
-                />
-                <span>
-                  Cobrarles {formatoMoneda(plan.precio)} desde {etiquetaPeriodo(periodoActual())} a
-                  los que ya tienen suscripción ({conSuscripcion}). La factura del mes anterior sale
-                  con su monto actual. Si lo destildás, cambia solo el plan y siguen con su monto.
-                </span>
-              </label>
-            )}
+              {conSuscripcion > 0 && (
+                <label className="flex cursor-pointer items-start gap-2 border-l-2 border-gold bg-gold/10 p-3 text-sm">
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={aplicarPrecio}
+                    onCheckedChange={(v) => setAplicarPrecio(v === true)}
+                  />
+                  <span>
+                    Cobrarles {formatoMoneda(plan.precio)} desde {etiquetaPeriodo(periodoActual())}{' '}
+                    a los que ya tienen suscripción ({conSuscripcion}). La factura del mes anterior
+                    sale con su monto actual. Si lo destildás, cambia solo el plan y siguen con su
+                    monto.
+                  </span>
+                </label>
+              )}
+            </DialogBody>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -552,7 +562,7 @@ const AsignarDialog = ({
                 Asignar{seleccion.size > 0 ? ` (${seleccion.size})` : ''}
               </Button>
             </DialogFooter>
-          </div>
+          </>
         )}
       </DialogContent>
     </Dialog>
@@ -786,7 +796,11 @@ export const Plans = () => {
 
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
-      <PageHeader breadcrumbs={[{ label: 'Planes' }]} title="Planes y suscripciones" />
+      <PageHeader
+        ayuda={AYUDA_PANTALLA.planes}
+        breadcrumbs={[{ label: 'Planes' }]}
+        title="Planes y suscripciones"
+      />
 
       {sinNada ? (
         <PantallaVacia

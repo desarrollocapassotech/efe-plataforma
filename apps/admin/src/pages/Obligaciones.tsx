@@ -18,6 +18,7 @@ import type { ONAdmin } from '@efe/shared/schemas';
 import { compararFechas, hoy } from '@efe/shared/fechas';
 import { analizarON } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
+import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
@@ -55,8 +56,10 @@ import {
 } from '@/components/ui/select';
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
@@ -79,6 +82,7 @@ import {
   onsApi,
   simboloMoneda,
 } from '@/lib/obligaciones';
+import { Ayuda } from '@/components/Ayuda';
 
 type Estado =
   'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio' | 'monitor' | 'revisar';
@@ -112,19 +116,55 @@ export const EstadoONBadge = ({ on }: { on: ONAdmin }) => (
   </Badge>
 );
 
+/** Qué quiere decir cada marca, en palabras simples (se ve al pasar el mouse o tocarla). */
+export const AYUDA_MARCAS_ON = {
+  monitor:
+    'Está en el monitor de EFE: la selección de ONs que siguen los clientes Premium, con su propio calendario de cobros.',
+  revisar:
+    'Algún dato no salió directo de una fuente (por ejemplo, el cronograma de pagos) y hay que confirmarlo con el prospecto. Abrí la ON para ver qué falta. Los clientes no ven esta marca.',
+} as const;
+
+/** Marca con su explicación: aparece al pasar el mouse y, en el celular, al tocarla. */
+const Marca = ({
+  texto,
+  ayuda,
+  className,
+}: {
+  texto: string;
+  ayuda: string;
+  className: string;
+}) => (
+  <button
+    type="button"
+    aria-label={`${texto}: ${ayuda}`}
+    data-tooltip={ayuda}
+    data-tooltip-toque=""
+    className="cursor-help rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    onClick={(e) => e.stopPropagation()}
+  >
+    <Badge variant="outline" className={`px-1.5 text-[10px] ${className}`}>
+      {texto}
+    </Badge>
+  </button>
+);
+
 /** Marcas chicas junto al ticker: si está en el monitor y si falta revisar algún dato. */
 export const MarcasON = ({ on }: { on: ONAdmin }) =>
   on.enMonitor || on.revisar ? (
     <span className="ml-2 inline-flex gap-1 align-middle">
       {on.enMonitor && (
-        <Badge variant="outline" className="border-primary/30 bg-primary/10 px-1.5 text-[10px]">
-          Monitor
-        </Badge>
+        <Marca
+          texto="Monitor"
+          ayuda={AYUDA_MARCAS_ON.monitor}
+          className="border-primary/30 bg-primary/10"
+        />
       )}
       {on.revisar && (
-        <Badge variant="outline" className="border-warning/40 bg-warning/10 px-1.5 text-[10px]">
-          Revisar
-        </Badge>
+        <Marca
+          texto="Revisar"
+          ayuda={AYUDA_MARCAS_ON.revisar}
+          className="border-warning/40 bg-warning/10"
+        />
       )}
     </span>
   ) : null;
@@ -163,10 +203,10 @@ const ONSheet = ({
       : null;
   return (
     <Sheet open={Boolean(on)} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+      <SheetContent className="sm:max-w-xl">
         {on && (
-          <div className="space-y-5">
-            <SheetHeader className="space-y-2 text-left">
+          <>
+            <SheetHeader>
               <EstadoONBadge on={on} />
               <SheetTitle>
                 {on.ticker} · {on.nombre}
@@ -175,93 +215,103 @@ const ONSheet = ({
                 <ClasificacionMarca clasificacion={on.emisor.clasificacion} /> · {on.emisor.nombre}
               </SheetDescription>
             </SheetHeader>
-            <Seccion titulo="Ficha">
-              <Dato label="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[on.monedaEmision]}</Dato>
-              <Dato label="Ley">{ETIQUETAS_LEY_ON[on.ley]}</Dato>
-              <Dato label="Se cobra en">
-                {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : '—'}
-              </Dato>
-              <Dato label="Emisión">{on.fechaEmision ? fechaCorta(on.fechaEmision) : '—'}</Dato>
-              <Dato label="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Dato>
-              <Dato label="Tasa">
-                {numero(on.tasaAnual)} % anual{on.descripcionTasa ? ` · ${on.descripcionTasa}` : ''}
-              </Dato>
-              <Dato label="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</Dato>
-              <Dato label="Amortización">{on.amortizacion}</Dato>
-              <Dato label="Calificación">
-                {on.calificacion
-                  ? `${on.calificacion}${on.calificadora ? ` (${on.calificadora})` : ''}`
-                  : '—'}
-              </Dato>
-              <Dato label="Lámina mínima">
-                {on.laminaMinima ? numero(on.laminaMinima, 0) : '—'}
-              </Dato>
-              <Dato label="Monitor de EFE">{on.enMonitor ? 'Sí' : 'No'}</Dato>
-            </Seccion>
-            {(on.revisar || on.origenDatos) && (
-              <Seccion titulo={on.revisar ? 'Para revisar' : 'De dónde salen los datos'}>
-                <p className="whitespace-pre-line text-sm text-muted-foreground">
-                  {on.origenDatos ?? 'Falta confirmar algún dato contra el prospecto.'}
-                </p>
-              </Seccion>
-            )}
-            <Seccion titulo="Con el último precio">
-              <Dato label="Precio">
-                <PrecioCelda on={on} fecha={fecha} />
-              </Dato>
-              {analisis ? (
-                <>
-                  <Dato label="TIR">{analisis.tir ? `${numero(analisis.tir)} %` : '—'}</Dato>
-                  <Dato label="Paridad">
-                    {analisis.paridad ? `${numero(analisis.paridad)} %` : '—'}
-                  </Dato>
-                  <Dato label="Duration modificada">
-                    {analisis.durationModificada ? numero(analisis.durationModificada) : '—'}
-                  </Dato>
-                  <Dato label="Próximo pago">
-                    {analisis.proximoPago
-                      ? `${fechaCorta(analisis.proximoPago.fecha)}: ${numero(analisis.proximoPago.interes, 4)} de interés y ${numero(analisis.proximoPago.amortizacion, 4)} de capital`
-                      : '—'}
-                  </Dato>
-                </>
-              ) : (
-                <Dato label="TIR">
-                  {vencida(on, fecha) ? 'Vencida' : 'Cargá un precio para calcularla'}
+            <SheetBody className="space-y-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
+              <Seccion titulo="Ficha">
+                <Dato label="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[on.monedaEmision]}</Dato>
+                <Dato label="Ley">{ETIQUETAS_LEY_ON[on.ley]}</Dato>
+                <Dato label="Se cobra en">
+                  {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : '—'}
                 </Dato>
+                <Dato label="Emisión">{on.fechaEmision ? fechaCorta(on.fechaEmision) : '—'}</Dato>
+                <Dato label="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Dato>
+                <Dato label="Tasa">
+                  {numero(on.tasaAnual)} % anual
+                  {on.descripcionTasa ? ` · ${on.descripcionTasa}` : ''}
+                </Dato>
+                <Dato label="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</Dato>
+                <Dato label="Amortización">{on.amortizacion}</Dato>
+                <Dato label="Calificación">
+                  {on.calificacion
+                    ? `${on.calificacion}${on.calificadora ? ` (${on.calificadora})` : ''}`
+                    : '—'}
+                </Dato>
+                <Dato label="Lámina mínima">
+                  {on.laminaMinima ? numero(on.laminaMinima, 0) : '—'}
+                </Dato>
+                <Dato label="Monitor de EFE">{on.enMonitor ? 'Sí' : 'No'}</Dato>
+              </Seccion>
+              {on.revisar && (
+                <Seccion titulo="Para revisar">
+                  <p className="whitespace-pre-line text-sm">
+                    {on.motivoRevision ?? 'Falta confirmar algún dato contra el prospecto.'}
+                  </p>
+                </Seccion>
               )}
-            </Seccion>
-            <section className="space-y-3 border-t border-border pt-5">
-              <h3 className="eyebrow">Cronograma ({on.flujos.length} pagos)</h3>
-              <ul className="space-y-1 text-sm tabular-nums">
-                {on.flujos.slice(0, 12).map((f) => (
-                  <li key={f.fecha} className="grid grid-cols-3 gap-2">
-                    <span>{fechaCorta(f.fecha)}</span>
-                    <span className="text-right">{numero(f.interes, 4)}</span>
-                    <span className="text-right">{numero(f.amortizacion, 4)}</span>
-                  </li>
-                ))}
-                {on.flujos.length > 12 && (
-                  <li className="text-xs text-muted-foreground">
-                    Y {on.flujos.length - 12} pagos más.
-                  </li>
+              {on.origenDatos && (
+                <Seccion titulo="De dónde salen los datos">
+                  <p className="whitespace-pre-line text-sm text-muted-foreground">
+                    {on.origenDatos}
+                  </p>
+                </Seccion>
+              )}
+              <Seccion titulo="Con el último precio">
+                <Dato label="Precio">
+                  <PrecioCelda on={on} fecha={fecha} />
+                </Dato>
+                {analisis ? (
+                  <>
+                    <Dato label="TIR">{analisis.tir ? `${numero(analisis.tir)} %` : '—'}</Dato>
+                    <Dato label="Paridad">
+                      {analisis.paridad ? `${numero(analisis.paridad)} %` : '—'}
+                    </Dato>
+                    <Dato label="Duration modificada">
+                      {analisis.durationModificada ? numero(analisis.durationModificada) : '—'}
+                    </Dato>
+                    <Dato label="Próximo pago">
+                      {analisis.proximoPago
+                        ? `${fechaCorta(analisis.proximoPago.fecha)}: ${numero(analisis.proximoPago.interes, 4)} de interés y ${numero(analisis.proximoPago.amortizacion, 4)} de capital`
+                        : '—'}
+                    </Dato>
+                  </>
+                ) : (
+                  <Dato label="TIR">
+                    {vencida(on, fecha) ? 'Vencida' : 'Cargá un precio para calcularla'}
+                  </Dato>
                 )}
-              </ul>
-            </section>
-            {on.notas && (
+              </Seccion>
               <section className="space-y-3 border-t border-border pt-5">
-                <h3 className="eyebrow">Notas</h3>
-                <p className="whitespace-pre-wrap text-sm">{on.notas}</p>
+                <h3 className="eyebrow">Cronograma ({on.flujos.length} pagos)</h3>
+                <ul className="space-y-1 text-sm tabular-nums">
+                  {on.flujos.slice(0, 12).map((f) => (
+                    <li key={f.fecha} className="grid grid-cols-3 gap-2">
+                      <span>{fechaCorta(f.fecha)}</span>
+                      <span className="text-right">{numero(f.interes, 4)}</span>
+                      <span className="text-right">{numero(f.amortizacion, 4)}</span>
+                    </li>
+                  ))}
+                  {on.flujos.length > 12 && (
+                    <li className="text-xs text-muted-foreground">
+                      Y {on.flujos.length - 12} pagos más.
+                    </li>
+                  )}
+                </ul>
               </section>
-            )}
-            <div className="flex justify-end border-t border-border pt-5">
+              {on.notas && (
+                <section className="space-y-3 border-t border-border pt-5">
+                  <h3 className="eyebrow">Notas</h3>
+                  <p className="whitespace-pre-wrap text-sm">{on.notas}</p>
+                </section>
+              )}
+            </SheetBody>
+            <SheetFooter>
               <Button asChild>
                 <Link to={`/bonds/${on.id}/edit`}>
                   <Edit className="h-4 w-4" />
                   Editar
                 </Link>
               </Button>
-            </div>
-          </div>
+            </SheetFooter>
+          </>
         )}
       </SheetContent>
     </Sheet>
@@ -436,6 +486,7 @@ export const Obligaciones = () => {
   return (
     <div className="flex-1 space-y-4 p-3 pt-16 sm:space-y-6 sm:p-6 lg:pt-6">
       <PageHeader
+        ayuda={AYUDA_PANTALLA.obligaciones}
         breadcrumbs={[{ label: 'Obligaciones negociables' }]}
         title="Obligaciones negociables"
       />
@@ -475,9 +526,12 @@ export const Obligaciones = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="on-estado" className="eyebrow">
-                    Estado
-                  </Label>
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="on-estado" className="eyebrow">
+                      Estado
+                    </Label>
+                    <Ayuda etiqueta="Qué es cada estado">{AYUDA_CAMPO.onFiltroEstado}</Ayuda>
+                  </div>
                   <Select
                     value={borrador.estado}
                     onValueChange={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
