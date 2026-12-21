@@ -97,11 +97,17 @@ describe('Obligaciones negociables (e2e)', () => {
     ).body as EmisorRes;
     emisores.push(e.id);
 
-    // Amortizaciones que no suman 100 → 400.
+    // Amortizaciones que suman más de 100, o nada → 400.
     await adminPost(
       'ons',
       on(`${marca}X`, e.id, {
-        flujos: [{ fecha: vencimiento, interes: '8', amortizacion: '90' }],
+        flujos: [{ fecha: vencimiento, interes: '8', amortizacion: '110' }],
+      }),
+    ).expect(400);
+    await adminPost(
+      'ons',
+      on(`${marca}X`, e.id, {
+        flujos: [{ fecha: vencimiento, interes: '8', amortizacion: '0' }],
       }),
     ).expect(400);
 

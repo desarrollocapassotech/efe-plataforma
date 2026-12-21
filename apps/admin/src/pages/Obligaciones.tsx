@@ -15,7 +15,7 @@ import {
 import { toast } from 'sonner';
 import type { ONAdmin } from '@efe/shared/schemas';
 import { compararFechas, hoy } from '@efe/shared/fechas';
-import { analizarON } from '@efe/shared/renta-fija';
+import { analizarON, fechaLiquidacion } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
@@ -197,7 +197,8 @@ const ONSheet = ({
       ? analizarON({
           flujos: on.flujos,
           fechaEmision: on.fechaEmision,
-          fecha,
+          frecuencia: on.frecuencia,
+          fecha: fechaLiquidacion(fecha),
           precio: on.precio.precio,
         })
       : null;

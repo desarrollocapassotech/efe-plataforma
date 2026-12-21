@@ -765,3 +765,8 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Admin:** ONs, Emisores, Clientes, Planes, Facturas, Comentarios, Informes y Usuarios filtran solos con `hooks/useAplicarSolo` (listas al toque, texto a los 350 ms). Se sacó el botón y su columna de la grilla.
 - **Web:** el panel Filtrar de Movimientos aplica mientras está abierto; abajo quedan "Limpiar" y "Listo".
 - **Mail de pagos:** usa la cuenta de Resend de CapassoTech (solo variables en Render, sin cambio de código).
+
+### Pagos de las ONs tal cual el Excel de Flor (21/12/2026, pedido de Elías)
+
+- **Qué pasaba:** IRCPO mostraba un pago del 30/09/2026 que no está en el Excel. La carga agregaba a cada ON el último cupón cobrado (para los intereses corridos), armaba las fechas desde el vencimiento de PPI y recalculaba las rentas; del Excel solo tomaba las amortizaciones.
+- **Ahora:** las 55 ONs de Calculo TIRs llevan sus pagos copiados del Excel (fechas, renta y amortización) y ninguna ON guarda pagos ya cobrados. Valor residual = amortizaciones pendientes; intereses corridos con la frecuencia si falta el pago anterior; cálculo a hoy + 1 (liquidación 24 h). Se dejan de marcar para revisar las que solo lo estaban por las cuotas pasadas armadas o por fechas que ahora salen del Excel (41 quedan para revisar).

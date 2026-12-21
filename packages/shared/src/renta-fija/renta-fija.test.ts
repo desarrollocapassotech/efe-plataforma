@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fechaLiquidacion,
   formatearDecimal,
   analizarON,
   armarCronograma,
@@ -196,5 +197,74 @@ describe('totalFlujo', () => {
   it('suma interés y amortización sin errores de coma flotante', () => {
     expect(totalFlujo({ interes: '0.1', amortizacion: '0.2' })).toBe('0.3000');
     expect(totalFlujo({ interes: '4.25', amortizacion: '50' })).toBe('54.2500');
+  });
+});
+
+describe('cronogramas con solo los pagos que faltan (como el Excel de Flor)', () => {
+  // IRSA 8 % 2035 (IRCPD) tal cual la hoja Calculo TIRs: sin el cupón ya cobrado.
+  const ircp: FlujoBono[] = [
+    ['2027-03-30', '3.97', '0'],
+    ['2027-09-30', '4.03', '0'],
+    ['2028-03-30', '3.99', '0'],
+    ['2028-09-30', '4.03', '0'],
+    ['2029-03-30', '3.97', '0'],
+    ['2029-09-30', '4.03', '0'],
+    ['2030-03-30', '3.97', '0'],
+    ['2030-09-30', '4.03', '0'],
+    ['2031-03-30', '3.97', '0'],
+    ['2031-09-30', '4.03', '0'],
+    ['2032-03-30', '3.99', '0'],
+    ['2032-09-30', '4.03', '0'],
+    ['2033-03-30', '3.97', '33'],
+    ['2033-09-30', '2.7', '0'],
+    ['2034-03-30', '2.66', '33'],
+    ['2034-09-30', '1.37', '0'],
+    ['2035-03-30', '1.35', '34'],
+  ].map(([fecha, interes, amortizacion]) => ({
+    fecha: fecha!,
+    interes: interes!,
+    amortizacion: amortizacion!,
+  }));
+
+  it('la TIR da lo mismo que el XIRR de Flor (8,04 % a 102,35 el 19/12/2026)', () => {
+    expect(tir('102.35', '2026-12-19', ircp)).toBe('8.04');
+  });
+
+  it('el valor residual es la suma de las amortizaciones que faltan', () => {
+    expect(valorResidual(ircp, '2026-12-19')).toBe('100.0000');
+    expect(valorResidual(ircp, '2033-06-01')).toBe('67.0000');
+    // Una ON que ya devolvió parte del capital y solo trae las cuotas que faltan.
+    const parcial: FlujoBono[] = [
+      { fecha: '2027-02-25', interes: '2.33', amortizacion: '12.5' },
+      { fecha: '2027-08-25', interes: '1.72', amortizacion: '12.5' },
+    ];
+    expect(valorResidual(parcial, '2026-12-21')).toBe('25.0000');
+  });
+
+  it('sin el pago anterior, los intereses corridos arrancan una frecuencia antes del próximo', () => {
+    // 30/09/2026 → 19/12/2026 = 80 de 181 días del cupón de 3,97.
+    expect(interesesCorridos(ircp, null, '2026-12-19', 'SEMESTRAL')).toBe('1.7547');
+    expect(interesesCorridos(ircp, null, '2026-12-19')).toBe('0.0000');
+    // La emisión pone el límite si fue después.
+    expect(interesesCorridos(ircp, '2026-11-01', '2026-12-19', 'SEMESTRAL')).toBe('1.2789');
+  });
+
+  it('el análisis usa la frecuencia y no inventa pagos pasados', () => {
+    const a = analizarON({
+      flujos: ircp,
+      fechaEmision: null,
+      frecuencia: 'SEMESTRAL',
+      fecha: '2026-12-19',
+      precio: '102.35',
+    });
+    expect(a.valorTecnico).toBe('101.7547');
+    expect(a.paridad).toBe('100.59');
+    expect(a.proximoPago?.fecha).toBe('2027-03-30');
+  });
+
+  it('la compra se liquida al día siguiente', () => {
+    expect(fechaLiquidacion('2026-12-21')).toBe('2026-12-22');
+    expect(fechaLiquidacion('2026-12-31')).toBe('2027-01-01');
+    expect(fechaLiquidacion('2028-02-28')).toBe('2028-02-29');
   });
 });

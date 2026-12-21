@@ -1,5 +1,5 @@
 import { compararFechas, hoy, type Fecha } from '@efe/shared/fechas';
-import { calcularInversion, formatearDecimal } from '@efe/shared/renta-fija';
+import { calcularInversion, fechaLiquidacion, formatearDecimal } from '@efe/shared/renta-fija';
 import type { ONDetalle } from '@efe/shared/schemas';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -23,7 +23,8 @@ export function Calculadora({ on }: { on: ONDetalle }) {
     procesarEntradaMonto(on.precio ? formatearDecimal(on.precio.precio) : ''),
   );
   const [vn, setVn] = useState(() => procesarEntradaMonto('1000'));
-  const [fecha, setFecha] = useState<string>(hoyAR);
+  // Una compra de hoy se liquida mañana: con esa fecha la TIR da igual que en la ficha.
+  const [fecha, setFecha] = useState<string>(() => fechaLiquidacion(hoyAR));
   const [todos, setTodos] = useState(false);
 
   const fechaOk =
@@ -83,7 +84,7 @@ export function Calculadora({ on }: { on: ONDetalle }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="calc-fecha">Fecha de compra</Label>
+          <Label htmlFor="calc-fecha">Fecha de liquidación</Label>
           <Input
             id="calc-fecha"
             type="date"

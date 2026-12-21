@@ -102,6 +102,7 @@ export function supuestosDe(on: Pick<ONDetalle, 'monedaEmision' | 'tipoTasa'>): 
     'Mantenés la ON hasta el vencimiento.',
     'Los intereses que cobrás se reinvierten al mismo rendimiento.',
     'No incluye comisiones ni impuestos.',
+    'Una compra de hoy se liquida mañana (plazo 24 h): el rendimiento se calcula a esa fecha.',
     'Si comprás el mismo día de un pago, ese pago lo cobra quien te vende.',
   ];
   if (on.tipoTasa === 'VARIABLE') {

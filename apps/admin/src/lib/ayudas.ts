@@ -62,7 +62,7 @@ export const AYUDA_CAMPO = {
     'Qué dato falta confirmar con el prospecto. Solo lo ve EFE. Cuando lo confirmes, destildá "Para revisar".',
   onOrigen: 'De dónde salió cada dato (Excel, prospecto, reporte). Solo lo ve EFE.',
   onCronograma:
-    'Cada fila es un pago: fecha, interés y capital que devuelve, por cada 100 de valor nominal original. Las cuotas de capital tienen que sumar 100.',
+    'Cada fila es un pago: fecha, interés y capital que devuelve, por cada 100 de valor nominal original. Alcanza con cargar los pagos que faltan: las cuotas de capital suman lo que queda por devolver (100 si todavía no devolvió nada).',
   onPrecios:
     'El último precio es el que usa la app para calcular la TIR. Cargalo acá o pegá la tabla completa desde el listado.',
   onFiltroEstado:

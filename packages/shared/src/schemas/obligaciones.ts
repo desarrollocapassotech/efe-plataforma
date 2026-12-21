@@ -237,11 +237,19 @@ export const GuardarONSchema = z
       }
       amortizado = amortizado.plus(f.amortizacion);
     });
-    if (amortizado.minus(100).abs().gt('0.01')) {
+    // Se pueden cargar solo los pagos que faltan (como el Excel de Flor): las amortizaciones
+    // suman lo que queda por devolver, que es 100 si todavía no devolvió nada.
+    if (amortizado.lte(0)) {
       ctx.addIssue({
         code: 'custom',
         path: ['flujos'],
-        message: `Las amortizaciones tienen que sumar 100 (suman ${amortizado.toFixed(2)})`,
+        message: 'Falta la devolución del capital: cargá al menos una amortización',
+      });
+    } else if (amortizado.minus(100).gt('0.01')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['flujos'],
+        message: `Las amortizaciones no pueden sumar más de 100 (suman ${amortizado.toFixed(2)})`,
       });
     }
   });

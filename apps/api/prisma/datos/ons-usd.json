@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-18",
-  "descripcion": "ON en dólares precargadas desde el Excel de Flor (hoja Dato PPI y Calculo TIRs), con cronogramas completados según el reporte de ON de Criteria (2T2026) y avisos de los emisores. Flujos por cada 100 VN original.",
+  "generado": "2026-12-21",
+  "descripcion": "ON en dólares precargadas desde el Excel de Flor (hoja Dato PPI y Calculo TIRs). Las que están en Calculo TIRs llevan sus pagos tal cual el Excel (fechas, renta y amortización); las demás, un cronograma armado con el reporte de ON de Criteria (2T2026), avisos de los emisores o supuestos marcados para revisar. Solo los pagos que faltan, por cada 100 VN original.",
   "emisores": [
     {
       "nombre": "AA2000",
@@ -205,11 +205,6 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-08-21",
-          "interes": "3.9750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-02-21",
           "interes": "3.9750",
           "amortizacion": "100.0000"
@@ -241,11 +236,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-11-22",
-          "interes": "1.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-02-22",
           "interes": "1.2500",
@@ -279,11 +269,6 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-27",
-          "interes": "1.5625",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-02-27",
           "interes": "1.5625",
           "amortizacion": "100.0000"
@@ -315,11 +300,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-08-28",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-02-28",
           "interes": "3.5000",
@@ -353,11 +333,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-09-11",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-11",
           "interes": "3.7500",
           "amortizacion": "100.0000"
@@ -378,35 +353,25 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "TRIMESTRAL",
-      "amortizacion": "En 4 cuotas trimestrales (quedan 2)",
+      "amortizacion": "Quedan 2 cuotas trimestrales (50 % del capital)",
       "calificacion": "AAA (arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": false,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 2 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 50 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-06-21",
-          "interes": "1.5625",
-          "amortizacion": "25.0000"
-        },
-        {
-          "fecha": "2026-09-21",
-          "interes": "1.1719",
-          "amortizacion": "25.0000"
-        },
-        {
           "fecha": "2026-12-21",
-          "interes": "0.7813",
+          "interes": "0.7800",
           "amortizacion": "25.0000"
         },
         {
           "fecha": "2027-03-21",
-          "interes": "0.3906",
+          "interes": "0.3900",
           "amortizacion": "25.0000"
         }
       ],
@@ -425,7 +390,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 5 cuotas semestrales (quedan 1)",
+      "amortizacion": "Queda 1 cuota, al vencimiento (20 % del capital)",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -436,26 +401,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2025-04-30",
-          "interes": "4.5625",
-          "amortizacion": "20.0000"
-        },
-        {
-          "fecha": "2025-10-30",
-          "interes": "3.6500",
-          "amortizacion": "20.0000"
-        },
-        {
-          "fecha": "2026-04-30",
-          "interes": "2.7375",
-          "amortizacion": "20.0000"
-        },
-        {
-          "fecha": "2026-10-30",
-          "interes": "1.8250",
-          "amortizacion": "20.0000"
-        },
         {
           "fecha": "2027-04-30",
           "interes": "0.9125",
@@ -489,18 +434,13 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-07",
-          "interes": "1.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-02-07",
-          "interes": "1.7500",
+          "interes": "1.7600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-05-07",
-          "interes": "1.7500",
+          "interes": "1.7100",
           "amortizacion": "100.0000"
         }
       ],
@@ -530,11 +470,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 5,7 % y PPI mostraba 4,0 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
-        {
-          "fecha": "2026-11-22",
-          "interes": "1.8500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-05-22",
           "interes": "1.8500",
@@ -568,11 +503,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-11-27",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-27",
           "interes": "3.7500",
           "amortizacion": "100.0000"
@@ -604,11 +534,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-11-29",
-          "interes": "0.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-02-28",
           "interes": "0.8750",
@@ -647,11 +572,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-07-04",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-04",
           "interes": "3.7500",
           "amortizacion": "0.0000"
@@ -688,11 +608,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-07-14",
-          "interes": "3.6250",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-14",
           "interes": "3.6250",
@@ -731,23 +646,18 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-22",
-          "interes": "1.8750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-22",
-          "interes": "1.8750",
+          "interes": "1.8900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-04-22",
-          "interes": "1.8750",
+          "interes": "1.8500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-22",
-          "interes": "1.8750",
+          "interes": "1.8700",
           "amortizacion": "100.0000"
         }
       ],
@@ -778,18 +688,13 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-23",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-23",
-          "interes": "3.7500",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-23",
-          "interes": "3.7500",
+          "interes": "3.7200",
           "amortizacion": "100.0000"
         }
       ],
@@ -820,18 +725,13 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-24",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-24",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-24",
-          "interes": "4.0000",
+          "interes": "3.9700",
           "amortizacion": "100.0000"
         }
       ],
@@ -861,11 +761,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-07-24",
-          "interes": "1.6250",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-24",
           "interes": "1.6250",
@@ -904,18 +799,13 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-08-11",
-          "interes": "3.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-02-11",
-          "interes": "3.2500",
+          "interes": "3.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-08-11",
-          "interes": "3.2500",
+          "interes": "3.2200",
           "amortizacion": "100.0000"
         }
       ],
@@ -945,11 +835,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-08-30",
-          "interes": "4.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-02-28",
           "interes": "4.7500",
@@ -988,18 +873,13 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-27",
-          "interes": "2.4850",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-27",
-          "interes": "2.4850",
+          "interes": "2.4600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-09-27",
-          "interes": "2.4850",
+          "interes": "2.5100",
           "amortizacion": "100.0000"
         }
       ],
@@ -1029,11 +909,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-10-10",
-          "interes": "3.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-10",
           "interes": "3.2500",
@@ -1072,18 +947,13 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-24",
-          "interes": "2.5000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-24",
-          "interes": "2.5000",
+          "interes": "2.4900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-24",
-          "interes": "2.5000",
+          "interes": "2.5100",
           "amortizacion": "100.0000"
         }
       ],
@@ -1113,11 +983,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-12-06",
-          "interes": "1.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-06-06",
           "interes": "1.7500",
@@ -1156,23 +1021,18 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-16",
-          "interes": "1.8750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-16",
-          "interes": "1.8750",
+          "interes": "1.8900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-16",
-          "interes": "1.8750",
+          "interes": "1.8600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-16",
-          "interes": "1.8750",
+          "interes": "1.8900",
           "amortizacion": "100.0000"
         }
       ],
@@ -1202,11 +1062,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 5,4 % y PPI mostraba 4,1 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
-        {
-          "fecha": "2026-07-17",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-17",
           "interes": "3.5000",
@@ -1250,11 +1105,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-07-24",
-          "interes": "1.8750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-24",
           "interes": "1.8750",
           "amortizacion": "0.0000"
@@ -1289,31 +1139,26 @@
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": false,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "• PPI muestra el próximo pago el 27/04/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.\n• Con el precio de PPI del 18/12 la TIR nos dio 5,7 % y PPI mostraba 4,5 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-27",
-          "interes": "3.0000",
+          "fecha": "2027-04-27",
+          "interes": "2.9900",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-01-27",
-          "interes": "3.0000",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2027-07-27",
-          "interes": "3.0000",
+          "fecha": "2027-10-27",
+          "interes": "3.0100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-27",
-          "interes": "3.0000",
+          "interes": "1.5100",
           "amortizacion": "100.0000"
         }
       ],
@@ -1343,11 +1188,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-09-05",
-          "interes": "3.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-03-05",
           "interes": "3.2500",
@@ -1390,11 +1230,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-12-09",
-          "interes": "2.3750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-03-09",
           "interes": "2.3750",
@@ -1440,31 +1275,31 @@
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": false,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "• PPI muestra el próximo pago el 30/01/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.\n• Con el precio de PPI del 18/12 la TIR nos dio 4,2 % y PPI mostraba 5,5 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-30",
-          "interes": "3.6250",
+          "fecha": "2027-01-30",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-04-30",
-          "interes": "3.6250",
+          "fecha": "2027-07-30",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-10-30",
-          "interes": "3.6250",
+          "fecha": "2028-01-30",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-30",
-          "interes": "3.6250",
+          "interes": "1.8100",
           "amortizacion": "100.0000"
         }
       ],
@@ -1494,11 +1329,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-12-05",
-          "interes": "2.3750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-06-05",
           "interes": "2.3750",
@@ -1542,11 +1372,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-12-05",
-          "interes": "2.6250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-05",
           "interes": "2.6250",
           "amortizacion": "0.0000"
@@ -1589,11 +1414,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-12-12",
-          "interes": "3.9450",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-12",
           "interes": "3.9450",
           "amortizacion": "0.0000"
@@ -1624,60 +1444,35 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 5 cuotas anuales (quedan 2)",
+      "amortizacion": "Quedan 2 cuotas anuales (47,5 % del capital)",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": true,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 3 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 47,5 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2024-06-22",
-          "interes": "4.3750",
-          "amortizacion": "17.5000"
-        },
-        {
-          "fecha": "2024-12-22",
-          "interes": "3.6094",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2025-06-22",
-          "interes": "3.6094",
-          "amortizacion": "17.5000"
-        },
-        {
-          "fecha": "2025-12-22",
-          "interes": "2.8438",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2026-06-22",
-          "interes": "2.8438",
-          "amortizacion": "17.5000"
-        },
-        {
           "fecha": "2026-12-22",
-          "interes": "2.0781",
+          "interes": "2.0800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-06-22",
-          "interes": "2.0781",
+          "interes": "2.0800",
           "amortizacion": "17.5000"
         },
         {
           "fecha": "2027-12-22",
-          "interes": "1.3125",
+          "interes": "1.3100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-06-22",
-          "interes": "1.3125",
+          "interes": "1.3100",
           "amortizacion": "30.0000"
         }
       ],
@@ -1707,11 +1502,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-09-22",
-          "interes": "1.6250",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2026-12-22",
           "interes": "1.6250",
@@ -1775,11 +1565,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-07-24",
-          "interes": "2.5000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-24",
           "interes": "2.5000",
           "amortizacion": "0.0000"
@@ -1827,28 +1612,23 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-08-05",
-          "interes": "4.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-02-05",
-          "interes": "4.7500",
+          "interes": "4.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-08-05",
-          "interes": "4.7500",
+          "interes": "4.7100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-02-05",
-          "interes": "4.7500",
+          "interes": "4.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-08-05",
-          "interes": "4.7500",
+          "interes": "4.7400",
           "amortizacion": "100.0000"
         }
       ],
@@ -1867,55 +1647,35 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 8 cuotas semestrales (quedan 4)",
+      "amortizacion": "Quedan 4 cuotas semestrales (50 % del capital)",
       "calificacion": "AA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": false,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 4 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 50 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2025-02-25",
-          "interes": "4.6250",
-          "amortizacion": "12.5000"
-        },
-        {
-          "fecha": "2025-08-25",
-          "interes": "4.0469",
-          "amortizacion": "12.5000"
-        },
-        {
-          "fecha": "2026-02-25",
-          "interes": "3.4688",
-          "amortizacion": "12.5000"
-        },
-        {
-          "fecha": "2026-08-25",
-          "interes": "2.8906",
-          "amortizacion": "12.5000"
-        },
-        {
           "fecha": "2027-02-25",
-          "interes": "2.3125",
+          "interes": "2.3300",
           "amortizacion": "12.5000"
         },
         {
           "fecha": "2027-08-25",
-          "interes": "1.7344",
+          "interes": "1.7200",
           "amortizacion": "12.5000"
         },
         {
           "fecha": "2028-02-25",
-          "interes": "1.1563",
+          "interes": "1.1700",
           "amortizacion": "12.5000"
         },
         {
           "fecha": "2028-08-25",
-          "interes": "0.5781",
+          "interes": "0.5800",
           "amortizacion": "12.5000"
         }
       ],
@@ -1946,28 +1706,23 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-04",
-          "interes": "2.8750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-04",
-          "interes": "2.8750",
+          "interes": "2.8700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-04",
-          "interes": "2.8750",
+          "interes": "2.8800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-04",
-          "interes": "2.8750",
+          "interes": "2.8800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-04",
-          "interes": "2.8750",
+          "interes": "2.8800",
           "amortizacion": "100.0000"
         }
       ],
@@ -1997,11 +1752,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-10-10",
-          "interes": "3.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-10",
           "interes": "3.8750",
@@ -2050,48 +1800,43 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-10",
-          "interes": "1.6250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-10",
-          "interes": "1.6250",
+          "interes": "1.6400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-04-10",
-          "interes": "1.6250",
+          "interes": "1.6000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-10",
-          "interes": "1.6250",
+          "interes": "1.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-10",
-          "interes": "1.6250",
+          "interes": "1.6400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-10",
-          "interes": "1.6250",
+          "interes": "1.6400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-10",
-          "interes": "1.6250",
+          "interes": "1.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-07-10",
-          "interes": "1.6250",
+          "interes": "1.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-10",
-          "interes": "1.6250",
+          "interes": "1.6400",
           "amortizacion": "100.0000"
         }
       ],
@@ -2121,11 +1866,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-10-10",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-10",
           "interes": "3.5000",
@@ -2162,75 +1902,55 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "TRIMESTRAL",
-      "amortizacion": "En 12 cuotas trimestrales (quedan 8)",
+      "amortizacion": "Quedan 8 cuotas trimestrales (66,68 % del capital)",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": false,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 4 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 66,68 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-01-12",
-          "interes": "1.7500",
-          "amortizacion": "8.3300"
-        },
-        {
-          "fecha": "2026-04-12",
-          "interes": "1.6042",
-          "amortizacion": "8.3300"
-        },
-        {
-          "fecha": "2026-07-12",
-          "interes": "1.4585",
-          "amortizacion": "8.3300"
-        },
-        {
-          "fecha": "2026-10-12",
-          "interes": "1.3127",
-          "amortizacion": "8.3300"
-        },
-        {
           "fecha": "2027-01-12",
-          "interes": "1.1669",
+          "interes": "1.1800",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2027-04-12",
-          "interes": "1.0211",
+          "interes": "1.0100",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2027-07-12",
-          "interes": "0.8754",
+          "interes": "0.8700",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2027-10-12",
-          "interes": "0.7296",
+          "interes": "0.7400",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2028-01-12",
-          "interes": "0.5838",
+          "interes": "0.5900",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2028-04-12",
-          "interes": "0.4380",
+          "interes": "0.4400",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2028-07-12",
-          "interes": "0.2923",
+          "interes": "0.2900",
           "amortizacion": "8.3300"
         },
         {
           "fecha": "2028-10-12",
-          "interes": "0.1465",
+          "interes": "0.1500",
           "amortizacion": "8.3700"
         }
       ],
@@ -2260,11 +1980,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-10-17",
-          "interes": "3.0000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-17",
           "interes": "3.0000",
@@ -2313,28 +2028,23 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-13",
-          "interes": "3.1250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-13",
-          "interes": "3.1250",
+          "interes": "3.1000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-13",
-          "interes": "3.1250",
+          "interes": "3.1500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-13",
-          "interes": "3.1250",
+          "interes": "3.1200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-13",
-          "interes": "3.1250",
+          "interes": "3.1500",
           "amortizacion": "100.0000"
         }
       ],
@@ -2365,28 +2075,23 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-28",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-28",
-          "interes": "3.5000",
+          "interes": "3.4700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-28",
-          "interes": "3.5000",
+          "interes": "3.5300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-28",
-          "interes": "3.5000",
+          "interes": "3.4900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-28",
-          "interes": "3.5000",
+          "interes": "3.5300",
           "amortizacion": "100.0000"
         }
       ],
@@ -2416,11 +2121,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-12-08",
-          "interes": "3.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-06-08",
           "interes": "3.2500",
@@ -2469,16 +2169,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-06-20",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2026-12-20",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-20",
           "interes": "4.2500",
           "amortizacion": "0.0000"
@@ -2526,33 +2216,28 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-23",
-          "interes": "3.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-23",
-          "interes": "3.2500",
+          "interes": "3.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-23",
-          "interes": "3.2500",
+          "interes": "3.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-23",
-          "interes": "3.2500",
+          "interes": "3.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-07-23",
-          "interes": "3.2500",
+          "interes": "3.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-01-23",
-          "interes": "3.2500",
+          "interes": "3.2800",
           "amortizacion": "100.0000"
         }
       ],
@@ -2583,33 +2268,28 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-02",
-          "interes": "3.5000",
+          "fecha": "2027-06-02",
+          "interes": "3.4900",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-03-02",
-          "interes": "3.5000",
+          "fecha": "2027-12-02",
+          "interes": "3.5100",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-09-02",
-          "interes": "3.5000",
+          "fecha": "2028-06-02",
+          "interes": "3.5100",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-03-02",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2028-09-02",
-          "interes": "3.5000",
+          "fecha": "2028-12-02",
+          "interes": "3.5100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-03-02",
-          "interes": "3.5000",
+          "interes": "1.7300",
           "amortizacion": "100.0000"
         }
       ],
@@ -2640,33 +2320,28 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-05",
-          "interes": "3.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-05",
-          "interes": "3.2500",
+          "interes": "3.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-09-05",
-          "interes": "3.2500",
+          "interes": "3.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-03-05",
-          "interes": "3.2500",
+          "interes": "3.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-09-05",
-          "interes": "3.2500",
+          "interes": "3.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-03-05",
-          "interes": "3.2500",
+          "interes": "3.2200",
           "amortizacion": "100.0000"
         }
       ],
@@ -2696,11 +2371,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-09-10",
-          "interes": "3.9500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-03-10",
           "interes": "3.9500",
@@ -2754,33 +2424,28 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-01",
-          "interes": "2.7450",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-01",
-          "interes": "2.7450",
+          "interes": "2.7400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-01",
-          "interes": "2.7450",
+          "interes": "2.7500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-01",
-          "interes": "2.7450",
+          "interes": "2.7500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-01",
-          "interes": "2.7450",
+          "interes": "2.7500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-04-01",
-          "interes": "2.7450",
+          "interes": "2.7400",
           "amortizacion": "100.0000"
         }
       ],
@@ -2810,11 +2475,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-10-16",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-16",
           "interes": "4.2500",
@@ -2856,45 +2516,40 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 4 cuotas semestrales (quedan 4)",
+      "amortizacion": "En 4 cuotas semestrales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": true,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "Con el precio de PPI del 18/12 la TIR nos dio 6,6 % y PPI mostraba 4,2 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-03",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-03",
-          "interes": "4.0000",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-03",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "25.0000"
         },
         {
           "fecha": "2028-05-03",
-          "interes": "3.0000",
+          "interes": "2.9900",
           "amortizacion": "25.0000"
         },
         {
           "fecha": "2028-11-03",
-          "interes": "2.0000",
+          "interes": "2.0200",
           "amortizacion": "25.0000"
         },
         {
           "fecha": "2029-05-03",
-          "interes": "1.0000",
+          "interes": "0.9900",
           "amortizacion": "25.0000"
         }
       ],
@@ -2924,11 +2579,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-11-21",
-          "interes": "2.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-05-21",
           "interes": "2.7500",
@@ -2970,7 +2620,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "TRIMESTRAL",
-      "amortizacion": "En 11 cuotas trimestrales (quedan 10)",
+      "amortizacion": "Quedan 10 cuotas trimestrales (91 % del capital)",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -2981,11 +2631,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: informe de calificación de Scania Credit Clase 3, publicado por BBVA.",
       "motivoRevision": "Con el precio de PPI del 18/12 la TIR nos dio 5,9 % y PPI mostraba 7,3 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
-        {
-          "fecha": "2026-11-26",
-          "interes": "1.6250",
-          "amortizacion": "9.0000"
-        },
         {
           "fecha": "2027-02-26",
           "interes": "1.4788",
@@ -3064,11 +2709,6 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-06-23",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2026-12-23",
           "interes": "4.0000",
           "amortizacion": "0.0000"
@@ -3125,11 +2765,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-09-26",
-          "interes": "1.6250",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2026-12-26",
           "interes": "1.6250",
@@ -3201,50 +2836,45 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": "Tasa escalonada: arrancó en 2,5 % y hoy paga 9 % anual",
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 7 cuotas semestrales (quedan 6)",
+      "amortizacion": "Quedan 6 cuotas semestrales (85,68 % del capital)",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": true,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; la cuota de capital que ya pagó la armamos nosotros para que hoy quede el 85,68 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-06-30",
-          "interes": "4.5000",
-          "amortizacion": "14.3200"
-        },
-        {
           "fecha": "2026-12-30",
-          "interes": "3.8556",
+          "interes": "3.8600",
           "amortizacion": "14.2800"
         },
         {
           "fecha": "2027-06-30",
-          "interes": "3.2130",
+          "interes": "3.2100",
           "amortizacion": "14.2800"
         },
         {
           "fecha": "2027-12-30",
-          "interes": "2.5704",
+          "interes": "2.5700",
           "amortizacion": "14.2800"
         },
         {
           "fecha": "2028-06-30",
-          "interes": "1.9278",
+          "interes": "1.9300",
           "amortizacion": "14.2800"
         },
         {
           "fecha": "2028-12-30",
-          "interes": "1.2852",
+          "interes": "1.2900",
           "amortizacion": "14.2800"
         },
         {
           "fecha": "2029-06-30",
-          "interes": "0.6426",
+          "interes": "0.6400",
           "amortizacion": "14.2800"
         }
       ],
@@ -3274,11 +2904,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-07-03",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-03",
           "interes": "3.7500",
@@ -3337,11 +2962,6 @@
       "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 18,7 % y PPI mostraba 20,2 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
-          "fecha": "2026-07-14",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-14",
           "interes": "4.0000",
           "amortizacion": "0.0000"
@@ -3398,11 +3018,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago: reporte de ONs de Criteria (2.º trimestre de 2026).\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "Supusimos que devuelve todo el capital al vencimiento. Confirmá en el prospecto si amortiza antes.",
       "flujos": [
-        {
-          "fecha": "2026-10-29",
-          "interes": "1.6850",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-29",
           "interes": "1.6850",
@@ -3486,11 +3101,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-09-07",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-07",
           "interes": "4.0000",
           "amortizacion": "0.0000"
@@ -3548,11 +3158,6 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-27",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-27",
           "interes": "3.5000",
           "amortizacion": "0.0000"
@@ -3602,46 +3207,46 @@
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": true,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "PPI muestra el próximo pago el 23/01/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-23",
-          "interes": "3.6250",
+          "fecha": "2027-01-23",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-04-23",
-          "interes": "3.6250",
+          "fecha": "2027-07-23",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-10-23",
-          "interes": "3.6250",
+          "fecha": "2028-01-23",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-04-23",
-          "interes": "3.6250",
+          "fecha": "2028-07-23",
+          "interes": "3.6200",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-10-23",
-          "interes": "3.6250",
+          "fecha": "2029-01-23",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2029-04-23",
-          "interes": "3.6250",
+          "fecha": "2029-07-23",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-10-23",
-          "interes": "3.6250",
+          "interes": "1.8300",
           "amortizacion": "100.0000"
         }
       ],
@@ -3672,38 +3277,33 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-24",
-          "interes": "3.4000",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-24",
-          "interes": "3.4000",
+          "interes": "3.3900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-24",
-          "interes": "3.4000",
+          "interes": "3.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-24",
-          "interes": "3.4000",
+          "interes": "3.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-24",
-          "interes": "3.4000",
+          "interes": "3.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-04-24",
-          "interes": "3.4000",
+          "interes": "3.3900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-10-24",
-          "interes": "3.4000",
+          "interes": "3.4100",
           "amortizacion": "100.0000"
         }
       ],
@@ -3733,11 +3333,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-11-08",
-          "interes": "2.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-05-08",
           "interes": "2.8750",
@@ -3795,11 +3390,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-07-17",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-17",
           "interes": "4.0000",
@@ -3863,11 +3453,6 @@
       "motivoRevision": "PPI muestra el próximo pago el 27/04/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.",
       "flujos": [
         {
-          "fecha": "2026-07-27",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-27",
           "interes": "3.7500",
           "amortizacion": "0.0000"
@@ -3930,43 +3515,38 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-07",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-07",
-          "interes": "3.7500",
+          "interes": "3.7200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-09-07",
-          "interes": "3.7500",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-03-07",
-          "interes": "3.7500",
+          "interes": "3.7400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-09-07",
-          "interes": "3.7500",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-03-07",
-          "interes": "3.7500",
+          "interes": "3.7200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-09-07",
-          "interes": "3.7500",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-03-07",
-          "interes": "3.7500",
+          "interes": "3.7200",
           "amortizacion": "100.0000"
         }
       ],
@@ -3996,11 +3576,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-10-14",
-          "interes": "2.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-14",
           "interes": "2.7500",
@@ -4064,11 +3639,6 @@
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-11-11",
-          "interes": "3.7500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-11",
           "interes": "3.7500",
           "amortizacion": "0.0000"
@@ -4131,43 +3701,38 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-29",
-          "interes": "3.1250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-29",
-          "interes": "3.1250",
+          "interes": "3.1000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-29",
-          "interes": "3.1250",
+          "interes": "3.1500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-29",
-          "interes": "3.1250",
+          "interes": "3.1200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-29",
-          "interes": "3.1250",
+          "interes": "3.1500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-05-29",
-          "interes": "3.1250",
+          "interes": "3.1000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-11-29",
-          "interes": "3.1250",
+          "interes": "3.1500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-05-29",
-          "interes": "3.1250",
+          "interes": "3.1000",
           "amortizacion": "100.0000"
         }
       ],
@@ -4198,48 +3763,43 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-22",
-          "interes": "4.3750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-22",
-          "interes": "4.3750",
+          "interes": "4.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-22",
-          "interes": "4.3750",
+          "interes": "4.3400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-22",
-          "interes": "4.3750",
+          "interes": "4.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-07-22",
-          "interes": "4.3750",
+          "interes": "4.3600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-01-22",
-          "interes": "4.3750",
+          "interes": "4.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-07-22",
-          "interes": "4.3750",
+          "interes": "4.3400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-01-22",
-          "interes": "4.3750",
+          "interes": "4.4100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-07-22",
-          "interes": "4.3750",
+          "interes": "4.3400",
           "amortizacion": "100.0000"
         }
       ],
@@ -4269,11 +3829,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-09-22",
-          "interes": "3.1250",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-03-22",
           "interes": "3.1250",
@@ -4330,7 +3885,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AA-(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "100",
@@ -4341,11 +3896,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-10-24",
-          "interes": "4.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-24",
           "interes": "4.8750",
@@ -4406,56 +3956,51 @@
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": false,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "Con el precio de PPI del 18/12 la TIR nos dio 6,4 % y PPI mostraba 5,4 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-03",
-          "interes": "3.8150",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-03",
-          "interes": "3.8150",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-03",
-          "interes": "3.8150",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-03",
-          "interes": "3.8150",
+          "interes": "3.8000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-03",
-          "interes": "3.8150",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-05-03",
-          "interes": "3.8150",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-11-03",
-          "interes": "3.8150",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-05-03",
-          "interes": "3.8150",
+          "interes": "3.7800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-11-03",
-          "interes": "3.8150",
+          "interes": "3.8400",
           "amortizacion": "100.0000"
         }
       ],
@@ -4469,12 +4014,12 @@
       "ley": "NUEVA_YORK",
       "monedaPago": "CCL",
       "fechaEmision": null,
-      "fechaVencimiento": "2030-12-05",
+      "fechaVencimiento": "2030-12-01",
       "tasaAnual": "9.75",
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AA-(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -4483,51 +4028,46 @@
       "enMonitor": false,
       "revisar": true,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "El Excel decía que vence el 01/12/2030 y PPI dice el 05/12/2030. Usamos la fecha de PPI; confirmala en el prospecto.",
+      "motivoRevision": "El Excel dice que vence el 01/12/2030 y PPI dice el 05/12/2030. Usamos la fecha del Excel; confirmala en el prospecto.",
       "flujos": [
         {
-          "fecha": "2026-12-05",
-          "interes": "4.8750",
+          "fecha": "2027-06-01",
+          "interes": "4.8800",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-06-05",
-          "interes": "4.8750",
+          "fecha": "2027-12-01",
+          "interes": "4.8800",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-12-05",
-          "interes": "4.8750",
+          "fecha": "2028-06-01",
+          "interes": "4.8800",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-06-05",
-          "interes": "4.8750",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2028-12-05",
-          "interes": "4.8750",
+          "fecha": "2028-12-01",
+          "interes": "4.8800",
           "amortizacion": "17.5000"
         },
         {
-          "fecha": "2029-06-05",
-          "interes": "4.0219",
+          "fecha": "2029-06-01",
+          "interes": "4.0200",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2029-12-05",
-          "interes": "4.0219",
+          "fecha": "2029-12-01",
+          "interes": "4.0200",
           "amortizacion": "17.5000"
         },
         {
-          "fecha": "2030-06-05",
-          "interes": "3.1688",
+          "fecha": "2030-06-01",
+          "interes": "3.1700",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2030-12-05",
-          "interes": "3.1688",
+          "fecha": "2030-12-01",
+          "interes": "3.1700",
           "amortizacion": "65.0000"
         }
       ],
@@ -4541,7 +4081,7 @@
       "ley": "ARGENTINA",
       "monedaPago": "MEP",
       "fechaEmision": null,
-      "fechaVencimiento": "2031-02-17",
+      "fechaVencimiento": "2031-01-01",
       "tasaAnual": "8",
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
@@ -4555,56 +4095,51 @@
       "enMonitor": false,
       "revisar": true,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "El Excel decía que vence el 01/01/2031 y PPI dice el 17/02/2031. Usamos la fecha de PPI; confirmala en el prospecto.",
+      "motivoRevision": "• El Excel dice que vence el 01/01/2031 y PPI dice el 17/02/2031. Usamos la fecha del Excel; confirmala en el prospecto.\n• PPI muestra el próximo pago el 17/02/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.",
       "flujos": [
         {
-          "fecha": "2026-08-17",
-          "interes": "4.0000",
+          "fecha": "2027-01-01",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-02-17",
-          "interes": "4.0000",
+          "fecha": "2027-07-01",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2027-08-17",
-          "interes": "4.0000",
+          "fecha": "2028-01-01",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-02-17",
-          "interes": "4.0000",
+          "fecha": "2028-07-01",
+          "interes": "3.9900",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-08-17",
-          "interes": "4.0000",
+          "fecha": "2029-01-01",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2029-02-17",
-          "interes": "4.0000",
+          "fecha": "2029-07-01",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2029-08-17",
-          "interes": "4.0000",
+          "fecha": "2030-01-01",
+          "interes": "1.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2030-02-17",
-          "interes": "4.0000",
+          "fecha": "2030-07-01",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2030-08-17",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2031-02-17",
-          "interes": "4.0000",
+          "fecha": "2031-01-01",
+          "interes": "4.0300",
           "amortizacion": "100.0000"
         }
       ],
@@ -4634,11 +4169,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-11-18",
-          "interes": "4.0650",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-05-18",
           "interes": "4.0650",
@@ -4700,7 +4230,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -4711,11 +4241,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-07-18",
-          "interes": "4.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-18",
           "interes": "4.7500",
@@ -4748,22 +4273,22 @@
         },
         {
           "fecha": "2030-01-18",
-          "interes": "3.1825",
+          "interes": "3.1800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-07-18",
-          "interes": "3.1825",
+          "interes": "3.1800",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2031-01-18",
-          "interes": "1.6150",
+          "interes": "1.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-07-18",
-          "interes": "1.6150",
+          "interes": "1.6200",
           "amortizacion": "34.0000"
         }
       ],
@@ -4793,11 +4318,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-07-24",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-24",
           "interes": "4.2500",
@@ -4864,130 +4384,110 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "TRIMESTRAL",
-      "amortizacion": "En 23 cuotas trimestrales (quedan 19)",
+      "amortizacion": "Quedan 19 cuotas trimestrales (82,64 % del capital)",
       "calificacion": "AA+(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": true,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; las 4 cuotas de capital que ya pagó las armamos nosotros para que hoy quede el 82,64 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-02-01",
-          "interes": "2.1250",
-          "amortizacion": "4.3400"
-        },
-        {
-          "fecha": "2026-05-01",
-          "interes": "2.0328",
-          "amortizacion": "4.3400"
-        },
-        {
-          "fecha": "2026-08-01",
-          "interes": "1.9406",
-          "amortizacion": "4.3400"
-        },
-        {
-          "fecha": "2026-11-01",
-          "interes": "1.8483",
-          "amortizacion": "4.3400"
-        },
-        {
           "fecha": "2027-02-01",
-          "interes": "1.7561",
+          "interes": "1.7600",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2027-05-01",
-          "interes": "1.6639",
+          "interes": "1.6600",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2027-08-01",
-          "interes": "1.5717",
+          "interes": "1.5700",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2027-11-01",
-          "interes": "1.4794",
+          "interes": "1.4800",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2028-02-01",
-          "interes": "1.3872",
+          "interes": "1.3900",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2028-05-01",
-          "interes": "1.2950",
+          "interes": "1.2900",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2028-08-01",
-          "interes": "1.2028",
+          "interes": "1.2000",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2028-11-01",
-          "interes": "1.1105",
+          "interes": "1.1100",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2029-02-01",
-          "interes": "1.0183",
+          "interes": "1.0200",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2029-05-01",
-          "interes": "0.9261",
+          "interes": "0.9300",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2029-08-01",
-          "interes": "0.8339",
+          "interes": "0.8300",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2029-11-01",
-          "interes": "0.7416",
+          "interes": "0.7400",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2030-02-01",
-          "interes": "0.6494",
+          "interes": "0.6500",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2030-05-01",
-          "interes": "0.5572",
+          "interes": "0.5600",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2030-08-01",
-          "interes": "0.4650",
+          "interes": "0.4600",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2030-11-01",
-          "interes": "0.3727",
+          "interes": "0.3700",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2031-02-01",
-          "interes": "0.2805",
+          "interes": "0.2800",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2031-05-01",
-          "interes": "0.1883",
+          "interes": "0.1900",
           "amortizacion": "4.3400"
         },
         {
           "fecha": "2031-08-01",
-          "interes": "0.0961",
+          "interes": "0.1000",
           "amortizacion": "4.5200"
         }
       ],
@@ -5018,58 +4518,53 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-10",
-          "interes": "3.9750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-09-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-03-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-09-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-03-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-09-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-03-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-09-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-03-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-09-10",
-          "interes": "3.9750",
+          "interes": "3.9800",
           "amortizacion": "100.0000"
         }
       ],
@@ -5088,7 +4583,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -5100,38 +4595,33 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-11",
-          "interes": "4.3750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-03-11",
-          "interes": "4.3750",
+          "interes": "4.3800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-09-11",
-          "interes": "4.3750",
+          "interes": "4.3800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-03-11",
-          "interes": "4.3750",
+          "interes": "4.3800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-09-11",
-          "interes": "4.3750",
+          "interes": "4.3800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-03-11",
-          "interes": "4.3750",
+          "interes": "4.3800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-09-11",
-          "interes": "4.3750",
+          "interes": "4.3800",
           "amortizacion": "20.0000"
         },
         {
@@ -5146,12 +4636,12 @@
         },
         {
           "fecha": "2031-03-11",
-          "interes": "2.6250",
+          "interes": "2.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-09-11",
-          "interes": "2.6250",
+          "interes": "2.6200",
           "amortizacion": "60.0000"
         }
       ],
@@ -5170,7 +4660,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -5182,58 +4672,53 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-10",
-          "interes": "3.8250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-10",
-          "interes": "3.8250",
+          "interes": "3.8100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-10",
-          "interes": "3.8250",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-10",
-          "interes": "3.8250",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-10",
-          "interes": "3.8250",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-04-10",
-          "interes": "3.8250",
+          "interes": "3.8100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-10-10",
-          "interes": "3.8250",
+          "interes": "3.8400",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2030-04-10",
-          "interes": "2.5628",
+          "interes": "2.5600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-10-10",
-          "interes": "2.5628",
+          "interes": "2.5700",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2031-04-10",
-          "interes": "1.3005",
+          "interes": "1.3000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-10-10",
-          "interes": "1.3005",
+          "interes": "1.3000",
           "amortizacion": "34.0000"
         }
       ],
@@ -5264,58 +4749,53 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-13",
-          "interes": "3.6250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-13",
-          "interes": "3.6250",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-13",
-          "interes": "3.6250",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-13",
-          "interes": "3.6250",
+          "interes": "3.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-13",
-          "interes": "3.6250",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-05-13",
-          "interes": "3.6250",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-11-13",
-          "interes": "3.6250",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-05-13",
-          "interes": "3.6250",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-11-13",
-          "interes": "3.6250",
+          "interes": "3.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-05-13",
-          "interes": "3.6250",
+          "interes": "3.6000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-11-13",
-          "interes": "3.6250",
+          "interes": "3.6500",
           "amortizacion": "100.0000"
         }
       ],
@@ -5334,75 +4814,70 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 4 cuotas anuales (quedan 4)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
-      "notas": "EFE está confirmando el cronograma de pagos con el prospecto de la emisión.",
+      "notas": null,
       "publicada": true,
       "enMonitor": true,
-      "revisar": true,
+      "revisar": false,
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
-      "motivoRevision": "En el Excel solo estaban los pagos que faltan; la cuota de capital que ya pagó la armamos nosotros para que hoy quede el 99,99 % del capital. Confirmá esas fechas y montos en el prospecto.",
+      "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-30",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-30",
-          "interes": "4.2500",
+          "interes": "4.3000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-30",
-          "interes": "4.2500",
+          "interes": "4.3200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-30",
-          "interes": "4.2500",
+          "interes": "4.3200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-30",
-          "interes": "4.2500",
+          "interes": "4.3200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-04-30",
-          "interes": "4.2500",
-          "amortizacion": "0.0100"
+          "interes": "4.3000",
+          "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-10-30",
-          "interes": "4.2496",
+          "interes": "4.3200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-04-30",
-          "interes": "4.2496",
+          "interes": "4.3000",
           "amortizacion": "33.3300"
         },
         {
           "fecha": "2030-10-30",
-          "interes": "2.8331",
+          "interes": "2.8800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-04-30",
-          "interes": "2.8331",
+          "interes": "2.8600",
           "amortizacion": "33.3300"
         },
         {
           "fecha": "2031-10-30",
-          "interes": "1.4165",
+          "interes": "1.4400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-04-30",
-          "interes": "1.4165",
+          "interes": "1.4400",
           "amortizacion": "33.3300"
         }
       ],
@@ -5432,11 +4907,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-11-30",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-05-30",
           "interes": "4.2500",
@@ -5519,11 +4989,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada tres meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• PPI muestra el próximo pago el 30/01/2027, pero esa fecha no está en el cronograma. Confirmá las fechas de pago.\n• Cotiza cerca de 52 con un cupón de 3 %, así que seguramente ya devolvió parte del capital, pero no encontramos cuánto. Por eso está oculta en la web.\n• Con el precio de PPI del 18/12 la TIR nos dio 16,1 % y PPI mostraba 23,0 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
-        {
-          "fecha": "2026-11-25",
-          "interes": "0.7500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-02-25",
           "interes": "0.7500",
@@ -5655,7 +5120,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -5667,68 +5132,63 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-10-16",
-          "interes": "3.9400",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-04-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-10-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-04-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-10-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-04-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-10-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-04-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-10-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2031-04-16",
-          "interes": "2.6398",
+          "interes": "2.6300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-10-16",
-          "interes": "2.6398",
+          "interes": "2.6500",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2032-04-16",
-          "interes": "1.3396",
+          "interes": "1.3400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-10-16",
-          "interes": "1.3396",
+          "interes": "1.3400",
           "amortizacion": "34.0000"
         }
       ],
@@ -5747,7 +5207,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -5758,11 +5218,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-07-22",
-          "interes": "3.8150",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-22",
           "interes": "3.8150",
@@ -5844,7 +5299,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 2 cuotas anuales (quedan 2)",
+      "amortizacion": "En 2 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -5856,73 +5311,68 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-28",
-          "interes": "4.6250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-28",
-          "interes": "4.6250",
+          "interes": "4.5900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-28",
-          "interes": "4.6250",
+          "interes": "4.6600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-28",
-          "interes": "4.6250",
+          "interes": "4.6100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-28",
-          "interes": "4.6250",
+          "interes": "4.6600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-05-28",
-          "interes": "4.6250",
+          "interes": "4.5900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-11-28",
-          "interes": "4.6250",
+          "interes": "4.6600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-05-28",
-          "interes": "4.6250",
+          "interes": "4.5900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-11-28",
-          "interes": "4.6250",
+          "interes": "4.6600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-05-28",
-          "interes": "4.6250",
+          "interes": "4.5900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-11-28",
-          "interes": "4.6250",
+          "interes": "4.6600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-05-28",
-          "interes": "4.6250",
+          "interes": "4.6100",
           "amortizacion": "50.0000"
         },
         {
           "fecha": "2032-11-28",
-          "interes": "2.3125",
+          "interes": "2.3300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-05-28",
-          "interes": "2.3125",
+          "interes": "2.2900",
           "amortizacion": "50.0000"
         }
       ],
@@ -5941,7 +5391,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -5953,73 +5403,68 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-12-10",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-10",
-          "interes": "4.2500",
+          "interes": "4.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-12-10",
-          "interes": "4.2500",
+          "interes": "4.2600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-06-10",
-          "interes": "4.2500",
+          "interes": "4.2600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-12-10",
-          "interes": "4.2500",
+          "interes": "4.2600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-06-10",
-          "interes": "4.2500",
+          "interes": "4.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-12-10",
-          "interes": "4.2500",
+          "interes": "4.2600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-06-10",
-          "interes": "4.2500",
+          "interes": "4.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-12-10",
-          "interes": "4.2500",
+          "interes": "4.2600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-06-10",
-          "interes": "4.2500",
+          "interes": "4.2400",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2031-12-10",
-          "interes": "2.8475",
+          "interes": "2.8600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-06-10",
-          "interes": "2.8475",
+          "interes": "2.8600",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2032-12-10",
-          "interes": "1.4450",
+          "interes": "1.4500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-06-10",
-          "interes": "1.4450",
+          "interes": "1.4400",
           "amortizacion": "34.0000"
         }
       ],
@@ -6049,11 +5494,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-07-31",
-          "interes": "3.8000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-31",
           "interes": "3.8000",
@@ -6140,7 +5580,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": "Tasa escalonada: arrancó en 1,5 % y hoy paga 7 % anual",
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 4 cuotas anuales (quedan 4)",
+      "amortizacion": "En 4 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -6151,11 +5591,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nCronograma: Excel de Flor, hoja Calculo TIRs.",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-09-30",
-          "interes": "3.5000",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-03-30",
           "interes": "3.5000",
@@ -6198,12 +5633,12 @@
         },
         {
           "fecha": "2031-03-30",
-          "interes": "2.6250",
+          "interes": "2.6200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-09-30",
-          "interes": "2.6250",
+          "interes": "2.6200",
           "amortizacion": "25.0000"
         },
         {
@@ -6218,12 +5653,12 @@
         },
         {
           "fecha": "2033-03-30",
-          "interes": "0.8750",
+          "interes": "0.8800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-09-30",
-          "interes": "0.8750",
+          "interes": "0.8800",
           "amortizacion": "25.0000"
         }
       ],
@@ -6242,7 +5677,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AA.ar*",
       "calificadora": "Moody's Local",
       "laminaMinima": "1000",
@@ -6253,11 +5688,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-12-02",
-          "interes": "3.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-06-02",
           "interes": "3.8750",
@@ -6344,7 +5774,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -6356,83 +5786,78 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-17",
-          "interes": "4.1250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-17",
-          "interes": "4.1250",
+          "interes": "4.1600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-17",
-          "interes": "4.1250",
+          "interes": "4.0900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-17",
-          "interes": "4.1250",
+          "interes": "4.1600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-07-17",
-          "interes": "4.1250",
+          "interes": "4.1100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-01-17",
-          "interes": "4.1250",
+          "interes": "4.1600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-07-17",
-          "interes": "4.1250",
+          "interes": "4.0900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-01-17",
-          "interes": "4.1250",
+          "interes": "4.1600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-07-17",
-          "interes": "4.1250",
+          "interes": "4.0900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-01-17",
-          "interes": "4.1250",
+          "interes": "4.1600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-07-17",
-          "interes": "4.1250",
+          "interes": "4.0900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-01-17",
-          "interes": "4.1250",
+          "interes": "4.1600",
           "amortizacion": "30.0000"
         },
         {
           "fecha": "2032-07-17",
-          "interes": "2.8875",
+          "interes": "2.8800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-01-17",
-          "interes": "2.8875",
+          "interes": "2.9100",
           "amortizacion": "30.0000"
         },
         {
           "fecha": "2033-07-17",
-          "interes": "1.6500",
+          "interes": "1.6400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-01-17",
-          "interes": "1.6500",
+          "interes": "1.6600",
           "amortizacion": "40.0000"
         }
       ],
@@ -6462,11 +5887,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-07-28",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-01-28",
           "interes": "4.2500",
@@ -6575,88 +5995,83 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-12-16",
-          "interes": "3.9400",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-06-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-06-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-06-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-06-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-06-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-06-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-06-16",
-          "interes": "3.9400",
+          "interes": "3.9300",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-12-16",
-          "interes": "3.9400",
+          "interes": "3.9500",
           "amortizacion": "100.0000"
         }
       ],
@@ -6670,12 +6085,12 @@
       "ley": "NUEVA_YORK",
       "monedaPago": "CCL",
       "fechaEmision": null,
-      "fechaVencimiento": "2035-03-31",
+      "fechaVencimiento": "2035-03-30",
       "tasaAnual": "8",
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -6687,93 +6102,88 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-09-30",
-          "interes": "4.0000",
-          "amortizacion": "0.0000"
-        },
-        {
-          "fecha": "2027-03-31",
-          "interes": "4.0000",
+          "fecha": "2027-03-30",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-09-30",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2028-03-31",
-          "interes": "4.0000",
+          "fecha": "2028-03-30",
+          "interes": "3.9900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-09-30",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2029-03-31",
-          "interes": "4.0000",
+          "fecha": "2029-03-30",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-09-30",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2030-03-31",
-          "interes": "4.0000",
+          "fecha": "2030-03-30",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-09-30",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2031-03-31",
-          "interes": "4.0000",
+          "fecha": "2031-03-30",
+          "interes": "3.9700",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-09-30",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2032-03-31",
-          "interes": "4.0000",
+          "fecha": "2032-03-30",
+          "interes": "3.9900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-09-30",
-          "interes": "4.0000",
+          "interes": "4.0300",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2033-03-31",
-          "interes": "4.0000",
+          "fecha": "2033-03-30",
+          "interes": "3.9700",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2033-09-30",
-          "interes": "2.6800",
+          "interes": "2.7000",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2034-03-31",
-          "interes": "2.6800",
+          "fecha": "2034-03-30",
+          "interes": "2.6600",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2034-09-30",
-          "interes": "1.3600",
+          "interes": "1.3700",
           "amortizacion": "0.0000"
         },
         {
-          "fecha": "2035-03-31",
-          "interes": "1.3600",
+          "fecha": "2035-03-30",
+          "interes": "1.3500",
           "amortizacion": "34.0000"
         }
       ],
@@ -6804,93 +6214,88 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-12-18",
-          "interes": "3.7750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-18",
-          "interes": "3.7750",
+          "interes": "5.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-06-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-06-18",
-          "interes": "3.7750",
+          "interes": "3.7600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-06-18",
-          "interes": "3.7750",
+          "interes": "3.7600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-06-18",
-          "interes": "3.7750",
+          "interes": "3.7600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-06-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-06-18",
-          "interes": "3.7750",
+          "interes": "3.7600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-06-18",
-          "interes": "3.7750",
+          "interes": "3.7600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-12-18",
-          "interes": "3.7750",
+          "interes": "3.7900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2035-06-18",
-          "interes": "3.7750",
+          "interes": "3.7600",
           "amortizacion": "100.0000"
         }
       ],
@@ -6920,11 +6325,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-11-20",
-          "interes": "3.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-05-20",
           "interes": "3.8750",
@@ -7031,7 +6431,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "10000",
@@ -7043,98 +6443,93 @@
       "motivoRevision": "El Excel la trae con el capital en 3 cuotas y el reporte de Criteria con todo al vencimiento. Confirmá en el prospecto cuál es la correcta.",
       "flujos": [
         {
-          "fecha": "2026-12-10",
-          "interes": "3.8150",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-06-10",
-          "interes": "3.8150",
+          "interes": "3.8000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-06-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-06-10",
-          "interes": "3.8150",
+          "interes": "3.8000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-06-10",
-          "interes": "3.8150",
+          "interes": "3.8000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-06-10",
-          "interes": "3.8150",
+          "interes": "3.8000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-06-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-06-10",
-          "interes": "3.8150",
+          "interes": "3.8000",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-12-10",
-          "interes": "3.8150",
+          "interes": "3.8200",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2034-06-10",
-          "interes": "2.5561",
+          "interes": "2.5500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-12-10",
-          "interes": "2.5561",
+          "interes": "2.5600",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2035-06-10",
-          "interes": "1.2971",
+          "interes": "1.2900",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2035-12-10",
-          "interes": "1.2971",
+          "interes": "1.3000",
           "amortizacion": "34.0000"
         }
       ],
@@ -7153,7 +6548,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 2 cuotas anuales (quedan 2)",
+      "amortizacion": "En 2 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1",
@@ -7165,103 +6560,98 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-20",
-          "interes": "4.2500",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-20",
-          "interes": "4.2500",
+          "interes": "4.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-07-20",
-          "interes": "4.2500",
+          "interes": "4.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-07-20",
-          "interes": "4.2500",
+          "interes": "4.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-07-20",
-          "interes": "4.2500",
+          "interes": "4.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-07-20",
-          "interes": "4.2500",
+          "interes": "4.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-07-20",
-          "interes": "4.2500",
+          "interes": "4.2400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-07-20",
-          "interes": "4.2500",
+          "interes": "4.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-07-20",
-          "interes": "4.2500",
+          "interes": "4.2200",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2035-01-20",
-          "interes": "4.2500",
+          "interes": "4.2800",
           "amortizacion": "50.0000"
         },
         {
           "fecha": "2035-07-20",
-          "interes": "2.1250",
+          "interes": "2.1100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2036-01-20",
-          "interes": "2.1250",
+          "interes": "2.1400",
           "amortizacion": "50.0000"
         }
       ],
@@ -7291,11 +6681,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nLo que no estaba en ninguna fuente lo supusimos nosotros (ver Para revisar).",
       "motivoRevision": "No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.",
       "flujos": [
-        {
-          "fecha": "2026-12-16",
-          "interes": "4.8750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-06-16",
           "interes": "4.8750",
@@ -7419,11 +6804,6 @@
       "motivoRevision": "• No encontramos el cronograma. Supusimos que paga intereses cada seis meses y devuelve todo el capital al vencimiento. Confirmá las dos cosas en el prospecto.\n• Con el precio de PPI del 18/12 la TIR nos dio 22,2 % y PPI mostraba 24,5 %. Una diferencia así puede indicar que algún pago del cronograma no coincide.",
       "flujos": [
         {
-          "fecha": "2026-06-30",
-          "interes": "1.1250",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2026-12-30",
           "interes": "1.1250",
           "amortizacion": "0.0000"
@@ -7539,7 +6919,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -7551,113 +6931,108 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-07-15",
-          "interes": "3.8750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-07-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2035-01-15",
-          "interes": "3.8750",
+          "interes": "3.9500",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2035-07-15",
-          "interes": "2.5963",
+          "interes": "2.6500",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2036-01-15",
-          "interes": "2.5963",
+          "interes": "2.6500",
           "amortizacion": "33.0000"
         },
         {
           "fecha": "2036-07-15",
-          "interes": "1.3175",
+          "interes": "1.3400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2037-01-15",
-          "interes": "1.3175",
+          "interes": "1.3400",
           "amortizacion": "34.0000"
         }
       ],
@@ -7676,7 +7051,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -7687,11 +7062,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-09-30",
-          "interes": "3.7750",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-03-30",
           "interes": "3.7750",
@@ -7830,118 +7200,113 @@
       "motivoRevision": null,
       "flujos": [
         {
-          "fecha": "2026-11-14",
-          "interes": "3.8750",
-          "amortizacion": "0.0000"
-        },
-        {
           "fecha": "2027-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2027-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-05-14",
-          "interes": "3.8750",
+          "interes": "3.8600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2028-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2029-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2030-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2031-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-05-14",
-          "interes": "3.8750",
+          "interes": "3.8600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2032-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2033-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2034-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2035-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2035-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2036-05-14",
-          "interes": "3.8750",
+          "interes": "3.8600",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2036-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2037-05-14",
-          "interes": "3.8750",
+          "interes": "3.8400",
           "amortizacion": "0.0000"
         },
         {
           "fecha": "2037-11-14",
-          "interes": "3.8750",
+          "interes": "3.9100",
           "amortizacion": "100.0000"
         }
       ],
@@ -7960,7 +7325,7 @@
       "tipoTasa": "FIJA",
       "descripcionTasa": null,
       "frecuencia": "SEMESTRAL",
-      "amortizacion": "En 3 cuotas anuales (quedan 3)",
+      "amortizacion": "En 3 cuotas anuales",
       "calificacion": "AAA(arg)",
       "calificadora": "FIX SCR",
       "laminaMinima": "1000",
@@ -7971,11 +7336,6 @@
       "origenDatos": "Ficha (calificación, ley, moneda de pago y lámina): Excel de Flor, hoja Dato PPI.\nFrecuencia de pago y amortización: reporte de ONs de Criteria (2.º trimestre de 2026).",
       "motivoRevision": null,
       "flujos": [
-        {
-          "fecha": "2026-10-08",
-          "interes": "3.9400",
-          "amortizacion": "0.0000"
-        },
         {
           "fecha": "2027-04-08",
           "interes": "3.9400",

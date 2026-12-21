@@ -52,9 +52,9 @@ describe('formato de ONs', () => {
   });
 
   it('agrega los supuestos de tasa variable y dólar linked', () => {
-    expect(supuestosDe({ monedaEmision: 'USD', tipoTasa: 'FIJA' })).toHaveLength(5);
+    expect(supuestosDe({ monedaEmision: 'USD', tipoTasa: 'FIJA' })).toHaveLength(6);
     const dl = supuestosDe({ monedaEmision: 'DOLAR_LINKED', tipoTasa: 'VARIABLE' });
-    expect(dl).toHaveLength(7);
+    expect(dl).toHaveLength(8);
     expect(dl.join(' ')).toMatch(/dólar oficial/);
   });
 });

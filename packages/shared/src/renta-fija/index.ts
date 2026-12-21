@@ -8,6 +8,9 @@ import { compararFechas, esFechaValida, type Fecha } from '../fechas';
  * - Precios y flujos van **por cada 100 de valor nominal original (VN)**, como cotizan las ON
  *   en BYMA. Un flujo `{ interes: '4.25', amortizacion: '0' }` paga 4,25 por cada 100 VN.
  * - Días reales / 365 (act/365) para la TIR y los intereses corridos.
+ * - Se calcula a la fecha de liquidación: la compra de hoy se liquida mañana (`fechaLiquidacion`).
+ * - Los cronogramas pueden traer solo los pagos que faltan: el valor residual es la suma de
+ *   las amortizaciones pendientes.
  * - La TIR es efectiva anual: Σ flujo / (1 + TIR)^(días/365) = precio.
  * - Supone que el emisor paga todo en fecha y que los cobros se reinvierten a la misma TIR.
  *   No incluye comisiones ni impuestos.
@@ -79,30 +82,54 @@ export function flujosPendientes<T extends FlujoBono>(flujos: readonly T[], fech
   return ordenarFlujos(flujos).filter((f) => compararFechas(f.fecha, fecha) > 0);
 }
 
-/** Valor nominal que queda sin amortizar a la fecha, por cada 100 VN original. */
+/**
+ * Valor nominal que queda sin amortizar a la fecha, por cada 100 VN original: la suma de las
+ * amortizaciones que faltan pagar (como el Excel de Flor). Así no hace falta cargar las cuotas
+ * que ya se pagaron.
+ */
 export function valorResidual(flujos: readonly FlujoBono[], fecha: Fecha): string {
-  const amortizado = flujos
-    .filter((f) => compararFechas(f.fecha, fecha) <= 0)
+  const residual = flujos
+    .filter((f) => compararFechas(f.fecha, fecha) > 0)
     .reduce((acc, f) => acc.plus(new D(f.amortizacion)), new D(0));
-  const residual = new D(100).minus(amortizado);
   return (residual.isNegative() ? new D(0) : residual).toFixed(4);
 }
 
 /**
- * Intereses devengados desde el último pago (o la emisión) hasta la fecha, en proporción
- * a los días del período del próximo pago. Sin pago anterior ni fecha de emisión conocida
- * no se puede calcular y da 0.
+ * Fecha en que se liquida una compra hecha hoy: el día siguiente (plazo 24 h), como calcula
+ * Flor en su Excel (HOY() + 1). La TIR, la paridad y el valor técnico se calculan a esa fecha.
+ */
+export function fechaLiquidacion(hoy: Fecha): Fecha {
+  const siguiente = new Date(aUtc(hoy) + MS_DIA);
+  return siguiente.toISOString().slice(0, 10);
+}
+
+/**
+ * Intereses devengados desde el último pago hasta la fecha, en proporción a los días del
+ * período del próximo pago. Si el cronograma no trae el pago anterior (se cargan solo los que
+ * faltan), el período empieza una frecuencia antes del próximo pago, sin ir antes de la
+ * emisión. Sin pago anterior, frecuencia ni emisión no se puede calcular y da 0.
  */
 export function interesesCorridos(
   flujos: readonly FlujoBono[],
   fechaEmision: Fecha | null,
   fecha: Fecha,
+  frecuencia?: FrecuenciaPagoON | null,
 ): string {
   const ordenados = ordenarFlujos(flujos);
   const idx = ordenados.findIndex((f) => compararFechas(f.fecha, fecha) > 0);
   if (idx === -1) return '0.0000';
   const proximo = ordenados[idx]!;
-  const inicio = idx > 0 ? ordenados[idx - 1]!.fecha : fechaEmision;
+  let inicio: Fecha | null = idx > 0 ? ordenados[idx - 1]!.fecha : null;
+  if (!inicio) {
+    const meses = frecuencia ? MESES_POR_FRECUENCIA[frecuencia] : null;
+    const supuesto = meses ? sumarMeses(proximo.fecha, -meses) : null;
+    inicio =
+      supuesto && fechaEmision
+        ? compararFechas(supuesto, fechaEmision) < 0
+          ? fechaEmision
+          : supuesto
+        : (supuesto ?? fechaEmision);
+  }
   if (!inicio) return '0.0000';
   const diasPeriodo = diasEntre(inicio, proximo.fecha);
   const diasCorridos = diasEntre(inicio, fecha);
@@ -115,9 +142,10 @@ export function valorTecnico(
   flujos: readonly FlujoBono[],
   fechaEmision: Fecha | null,
   fecha: Fecha,
+  frecuencia?: FrecuenciaPagoON | null,
 ): string {
   return new D(valorResidual(flujos, fecha))
-    .plus(interesesCorridos(flujos, fechaEmision, fecha))
+    .plus(interesesCorridos(flujos, fechaEmision, fecha, frecuencia))
     .toFixed(4);
 }
 
@@ -234,16 +262,18 @@ export interface AnalisisON {
 export function analizarON(params: {
   flujos: readonly FlujoBono[];
   fechaEmision: Fecha | null;
+  /** Para los intereses corridos cuando el cronograma no trae el pago anterior. */
+  frecuencia?: FrecuenciaPagoON | null;
   fecha: Fecha;
   precio: string | null;
 }): AnalisisON {
-  const { flujos, fechaEmision, fecha, precio } = params;
+  const { flujos, fechaEmision, frecuencia, fecha, precio } = params;
   const pendientes = flujosPendientes(flujos, fecha);
-  const vt = valorTecnico(flujos, fechaEmision, fecha);
+  const vt = valorTecnico(flujos, fechaEmision, fecha, frecuencia);
   const dur = precio ? duration(precio, fecha, flujos) : null;
   return {
     valorResidual: valorResidual(flujos, fecha),
-    interesesCorridos: interesesCorridos(flujos, fechaEmision, fecha),
+    interesesCorridos: interesesCorridos(flujos, fechaEmision, fecha, frecuencia),
     valorTecnico: vt,
     paridad: precio ? paridad(precio, vt) : null,
     tir: precio ? tir(precio, fecha, flujos) : null,

@@ -1,6 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { hoy } from '@efe/shared/fechas';
-import { analizarON, calendarioCobros, mesesDePago } from '@efe/shared/renta-fija';
+import {
+  analizarON,
+  calendarioCobros,
+  fechaLiquidacion,
+  mesesDePago,
+} from '@efe/shared/renta-fija';
 import type {
   AnalisisONApi,
   CalendarioONs,
@@ -92,12 +97,13 @@ function base(o: ONDb) {
   };
 }
 
-/** Análisis a la fecha con el último precio cargado. */
+/** Análisis a la fecha (la de liquidación de una compra de hoy) con el último precio cargado. */
 export function analisisDe(o: ONDb, fecha: string): AnalisisONApi {
   const ultimo = o.precios[0];
   const a = analizarON({
     flujos: o.flujos.map(aFlujo),
     fechaEmision: o.fechaEmision ? fechaDeDb(o.fechaEmision) : null,
+    frecuencia: o.frecuencia,
     fecha,
     precio: ultimo ? decimalAString(ultimo.precio) : null,
   });
@@ -335,7 +341,7 @@ export class ObligacionesService {
     return filas.map((o) => ({
       ...base(o),
       emisor: { nombre: o.emisor.nombre, clasificacion: o.emisor.clasificacion },
-      analisis: analisisDe(o, fecha),
+      analisis: analisisDe(o, fechaLiquidacion(fecha)),
       mesesPago: mesesDePago(o.flujos.map(aFlujo), fecha),
     }));
   }
@@ -390,7 +396,7 @@ export class ObligacionesService {
       emisor,
       notas: o.notas,
       flujos: o.flujos.map(aFlujo),
-      analisis: analisisDe(o, hoy()),
+      analisis: analisisDe(o, fechaLiquidacion(hoy())),
     };
   }
 }
