@@ -775,3 +775,4 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 
 - **Qué pasaba:** `/health` hacía `SELECT 1` y Render lo llama cada pocos segundos: Neon no se suspendía nunca y facturaba cómputo las 24 horas.
 - **Ahora:** `GET /health` responde sin tocar la base; `GET /health/db` informa también la base (503 si no responde) y es solo para controles manuales (lo usa `scripts/smoke.ts`).
+- **Plan de Render:** `render.yaml` pasa de `free` a `0.5c-512mb`, el que ya usa `efe-api`, para que el Blueprint no lo baje a Free.
