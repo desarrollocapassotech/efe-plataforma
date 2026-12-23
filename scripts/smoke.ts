@@ -53,7 +53,7 @@ async function paso<T>(nombre: string, accion: () => Promise<T>): Promise<T | un
 
 async function main() {
   await paso('Health', async () => {
-    const r = await fetch(`${API}/health`);
+    const r = await fetch(`${API}/health/db`);
     const cuerpo = (await r.json()) as { db: string };
     if (!r.ok || cuerpo.db !== 'ok')
       throw new Error(`health: ${r.status} ${JSON.stringify(cuerpo)}`);

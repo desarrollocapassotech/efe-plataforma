@@ -3,9 +3,12 @@ import { resolve } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
-export interface EstadoHealth {
+export interface EstadoApi {
   status: 'ok' | 'error';
   version: string;
+}
+
+export interface EstadoHealth extends EstadoApi {
   db: 'ok' | 'error';
 }
 
@@ -19,6 +22,10 @@ const VERSION = (
 @Injectable()
 export class HealthService {
   constructor(private readonly prisma: PrismaService) {}
+
+  api(): EstadoApi {
+    return { status: 'ok', version: VERSION };
+  }
 
   async estado(): Promise<EstadoHealth> {
     const dbOk = await this.prisma.estaDisponible();

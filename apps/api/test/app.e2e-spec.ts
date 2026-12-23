@@ -21,8 +21,13 @@ describe('API (e2e)', () => {
     await app.close();
   });
 
-  it('GET /api/v1/health responde ok con la base conectada', async () => {
+  it('GET /api/v1/health responde ok sin consultar la base', async () => {
     const res = await request(server).get('/api/v1/health').expect(200);
+    expect(res.body).toEqual({ status: 'ok', version: expect.any(String) });
+  });
+
+  it('GET /api/v1/health/db responde ok con la base conectada', async () => {
+    const res = await request(server).get('/api/v1/health/db').expect(200);
     expect(res.body).toEqual({ status: 'ok', version: expect.any(String), db: 'ok' });
   });
 

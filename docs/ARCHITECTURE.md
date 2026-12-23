@@ -815,7 +815,8 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/health` | Público. Estado + versión |
+| GET | `/health` | Público. Estado + versión. No consulta la base: Render lo llama cada pocos segundos y Neon no se suspendería |
+| GET | `/health/db` | Público. Lo mismo más el estado de la base (503 si no responde). Solo para controles manuales |
 | GET | `/me` | Usuario, plan, features, onboarding |
 | PATCH | `/me` | Nombre, moneda principal, onboarding completado, recordatorios (`recordatorioGastos`, `recordatorioIngresos`, `recordatorioObjetivos`) |
 | POST/DELETE | `/me/dispositivos` | Registra / quita el token de FCM de este dispositivo (`{ token }`, 204) |
