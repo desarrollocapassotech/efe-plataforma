@@ -14,7 +14,7 @@ export const TERMINOS = {
     ],
   },
   tir: {
-    titulo: 'TIR (rendimiento a vencimiento)',
+    titulo: 'Cuánto rinde por año (TIR)',
     texto: [
       'Es el rendimiento anual que obtendrías si comprás al precio indicado, mantenés la ON hasta el final y la empresa paga todo en fecha.',
       'Supone además que los intereses que vas cobrando se reinvierten al mismo rendimiento. No incluye comisiones ni impuestos.',
@@ -69,6 +69,14 @@ export const TERMINOS = {
       'Por ejemplo, una ON al 8% anual que paga cada seis meses y no amortizó nada paga cerca de 4 cada 100 de valor nominal en cada cupón.',
     ],
   },
+  calificacion: {
+    titulo: 'Calificación de riesgo',
+    texto: [
+      "Es una nota que le pone una calificadora (por ejemplo FIX o Moody's) a la ON, según qué tan probable es que la empresa pague.",
+      'AAA es la mejor nota. Después siguen AA, A, BBB y así hacia abajo: cuanto más baja la nota, más riesgo de que no pague.',
+      'Es una opinión de la calificadora, no una garantía. El semáforo de EFE es una mirada aparte.',
+    ],
+  },
   ley: {
     titulo: 'Ley aplicable',
     texto: [
@@ -78,7 +86,8 @@ export const TERMINOS = {
   curva: {
     titulo: 'Curva de rendimientos',
     texto: [
-      'Ubica cada ON según su duration (eje horizontal) y su TIR (eje vertical). Sirve para ver qué rendimiento ofrece cada plazo.',
+      'Ubica cada ON según cuántos años faltan para que venza (eje horizontal) y cuánto rinde por año (eje vertical). Sirve para ver qué rendimiento ofrece cada plazo.',
+      'Lo normal es que a más plazo se pida un poco más de rendimiento.',
       'Una ON muy arriba de las demás con un plazo parecido puede estar reflejando más riesgo de la empresa o menos liquidez, no necesariamente una oportunidad.',
     ],
   },

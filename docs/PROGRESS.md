@@ -776,3 +776,10 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Qué pasaba:** `/health` hacía `SELECT 1` y Render lo llama cada pocos segundos: Neon no se suspendía nunca y facturaba cómputo las 24 horas.
 - **Ahora:** `GET /health` responde sin tocar la base; `GET /health/db` informa también la base (503 si no responde) y es solo para controles manuales (lo usa `scripts/smoke.ts`).
 - **Plan de Render:** `render.yaml` pasa de `free` a `0.5c-512mb`, el que ya usa `efe-api`, para que el Blueprint no lo baje a Free.
+
+### ONs más simples y pensadas para el celular (25/12/2026, pedido de Elías)
+
+- **Qué pasaba:** en el celular la sección arrancaba con cuatro filas de filtros, la curva era ilegible (etiquetas encimadas y dos ONs con rendimiento negativo que aplastaban la escala) y la jerga (TIR, duration, MEP/cable, calificación) no se explicaba a primera vista.
+- **Listado:** buscador (empresa o ticker, sin importar tildes) y un botón Filtrar que abre una hoja con qué ONs ver, moneda, en qué dólar cobrás, calificación y orden; cada toque se aplica solo y los filtros activos quedan como chips con X. Tarjetas con la empresa primero, el rendimiento grande con "por año", semáforo, plazo y meses de pago. La duration y la mínima inversión pasan a la ficha.
+- **Gráfico:** se abre aparte ("Ver en un gráfico"), por años hasta el vencimiento en vez de duration, sin etiquetas sobre los puntos (se toca uno y abajo dice cuál es, con botón a la ficha) y sin las ONs en dólares que rinden menos de 0 % o más de 20 % (se avisa cuántas quedan afuera; siguen en la lista).
+- **Ficha:** arriba la empresa y cuánto rendiría por año explicado en una frase; después vence, próximo pago, cada cuánto paga y en qué dólar; el semáforo con la calificación; los consejos juntos; la calculadora (supuestos a un toque); el cronograma como lista; y los datos técnicos (duration, paridad, valor técnico, ley, tasa, lámina) en "Más datos de la ON".

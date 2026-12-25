@@ -11,25 +11,39 @@ import {
   type MonedaPagoON,
   type ONResumida,
 } from '@efe/shared/schemas';
-import { CalendarDays, Check, ChevronRight, Landmark, Plus, Scale, Star } from 'lucide-react';
+import {
+  CalendarDays,
+  ChartScatter,
+  Check,
+  ChevronRight,
+  Landmark,
+  ListFilter,
+  Plus,
+  Scale,
+  Search,
+  Star,
+  X,
+} from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Aparecer, Cargando, ErrorCarga, Esqueleto, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Panel } from '@/components/ui/panel';
 import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { AvisoNoRecomendacion, Consejo } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
 import type { PuntoCurva } from '../components/CurvaRendimientos';
+import { FiltrosONs, type GrupoFiltro } from '../components/FiltrosONs';
 import { Semaforo } from '../components/Semaforo';
 import { Termino } from '../components/Termino';
 import {
+  aniosHasta,
   conSimbolo,
-  enAnios,
   MAX_COMPARAR,
   mesesTexto,
-  minimaTexto,
   ordenarONs,
   type OrdenONs,
   plazoTexto,
@@ -45,15 +59,35 @@ type FiltroPago = 'TODAS' | MonedaPagoON;
 type FiltroCalificacion = 'TODAS' | GrupoCalificacion;
 type Orden = OrdenONs;
 
+/** Rendimientos en dólares fuera de este rango no se dibujan: aplastaban el gráfico. */
+const TIR_MIN_CURVA = 0;
+const TIR_MAX_CURVA = 20;
+
 const NOMBRE_VISTA: Record<FiltroVista, string> = { TODAS: 'Todas', MONITOR: 'Monitor EFE' };
 const NOMBRE_PAGO: Record<FiltroPago, string> = {
-  TODAS: 'Todas',
-  MEP: 'Pagan en MEP',
-  CCL: 'Pagan en cable',
+  TODAS: 'Cualquiera',
+  MEP: 'Dólar MEP',
+  CCL: 'Dólar cable',
 };
 const NOMBRE_CALIFICACION: Record<FiltroCalificacion, string> = {
-  TODAS: 'Toda calificación',
+  TODAS: 'Cualquiera',
   ...ETIQUETAS_GRUPO_CALIFICACION,
+};
+const NOMBRE_MONEDA: Record<FiltroMoneda, string> = {
+  TODAS: 'Todas',
+  USD: 'Dólares',
+  DOLAR_LINKED: 'Dólar linked',
+  ARS: 'Pesos',
+};
+const NOMBRE_ORDEN: Record<Orden, string> = {
+  TIR: 'Mayor rendimiento',
+  VENCIMIENTO: 'Vencen antes',
+  DURATION: 'Duration más corta',
+};
+const ORDEN_TEXTO: Record<Orden, string> = {
+  TIR: 'de mayor a menor rendimiento',
+  VENCIMIENTO: 'de la que vence antes a la que vence después',
+  DURATION: 'de menor a mayor duration',
 };
 
 /** Lee un filtro de la URL; si no es una de las opciones disponibles, vuelve a "TODAS". */
@@ -61,57 +95,16 @@ function leer<T extends string>(valor: string | null, opciones: readonly T[]): T
   return valor && (opciones as readonly string[]).includes(valor) ? (valor as T) : 'TODAS';
 }
 
-const NOMBRE_FILTRO: Record<FiltroMoneda, string> = {
-  TODAS: 'Todas',
-  USD: 'Dólares',
-  DOLAR_LINKED: 'Dólar linked',
-  ARS: 'Pesos',
-};
+/** Para buscar sin importar mayúsculas ni tildes. */
+const normalizar = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
-const NOMBRE_ORDEN: Record<Orden, string> = {
-  TIR: 'Mayor TIR',
-  VENCIMIENTO: 'Vencen antes',
-  DURATION: 'Menor duration',
-};
-
-function Chips<T extends string>({
-  etiqueta,
-  opciones,
-  valor,
-  nombres,
-  onChange,
-}: {
-  etiqueta: string;
-  opciones: readonly T[];
-  valor: T;
-  nombres: Record<T, string>;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={etiqueta}
-      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
-    >
-      {opciones.map((o) => (
-        <button
-          key={o}
-          type="button"
-          role="radio"
-          aria-checked={o === valor}
-          onClick={() => onChange(o)}
-          className={cn(
-            'min-h-9 shrink-0 rounded-full border px-3 text-sm transition',
-            o === valor
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'bg-card hover:bg-accent',
-          )}
-        >
-          {nombres[o]}
-        </button>
-      ))}
-    </div>
-  );
+function opciones<T extends string>(valores: readonly T[], nombres: Record<T, string>) {
+  return valores.map((v) => ({ valor: v, nombre: nombres[v] }));
 }
 
 function TarjetaON({
@@ -128,68 +121,70 @@ function TarjetaON({
   onAlternar: () => void;
 }) {
   const { analisis, precio } = on;
-  const minima = minimaTexto(on, precio?.precio);
+  const detalles = [
+    plazoTexto(hoyAR, on.fechaVencimiento),
+    on.mesesPago.length > 0 ? `Paga en ${mesesTexto(on.mesesPago)}` : null,
+  ].filter(Boolean);
   return (
     <div className={cn('overflow-hidden rounded-xl border bg-card', elegida && 'border-primary')}>
-      <Link to={`/mas/ons/${on.ticker}`} className="block space-y-3 p-4 transition hover:bg-accent">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 font-semibold">
-              {on.ticker}
-              {on.enMonitor && (
-                <>
-                  <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
-                  <span className="sr-only">, en el monitor de EFE</span>
-                </>
-              )}
-            </p>
-            <p className="truncate text-sm text-muted-foreground">{on.emisor.nombre}</p>
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="text-lg font-semibold tabular-nums">{porcentaje(analisis.tir)}</p>
-            <p className="text-xs text-muted-foreground">TIR</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-          <Semaforo clasificacion={on.emisor.clasificacion} />
-          <span className="text-right text-muted-foreground">
-            {plazoTexto(hoyAR, on.fechaVencimiento)}
-          </span>
-          <span className="text-muted-foreground">
-            Duration {enAnios(analisis.durationModificada)}
-          </span>
-          <span className="text-right text-muted-foreground">
-            {precio
-              ? `${conSimbolo(precio.precio, on.monedaEmision)} · ${fechaCorta(precio.fecha)}`
-              : 'Sin precio'}
-          </span>
-          {on.monedaPago && (
-            <span className="text-muted-foreground">
-              Cobrás en {on.monedaPago === 'MEP' ? 'MEP' : 'cable'}
-            </span>
-          )}
-          {minima && (
-            <span className="col-start-2 text-right text-muted-foreground">Mínimo {minima}</span>
-          )}
-        </div>
-        {on.mesesPago.length > 0 && (
-          <p className="text-xs text-muted-foreground">Paga en {mesesTexto(on.mesesPago)}</p>
-        )}
-      </Link>
-      <button
-        type="button"
-        onClick={onAlternar}
-        disabled={!elegida && !puedeElegir}
-        aria-pressed={elegida}
-        className="flex min-h-11 w-full items-center gap-2 border-t px-4 text-sm font-medium text-primary transition hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
+      <Link
+        to={`/mas/ons/${on.ticker}`}
+        className="flex items-start justify-between gap-3 p-4 pb-3 transition hover:bg-accent"
       >
-        {elegida ? (
-          <Check className="h-4 w-4" aria-hidden />
-        ) : (
-          <Plus className="h-4 w-4" aria-hidden />
-        )}
-        {elegida ? 'Elegida para comparar' : 'Comparar'}
-      </button>
+        <div className="min-w-0 space-y-1">
+          <p className="truncate font-semibold leading-snug">{on.emisor.nombre}</p>
+          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            {on.ticker}
+            {on.enMonitor && (
+              <>
+                <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
+                <span className="sr-only">, en el monitor de EFE</span>
+              </>
+            )}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-sm">
+            <Semaforo clasificacion={on.emisor.clasificacion} />
+            {detalles.map((d) => (
+              <span key={d} className="text-muted-foreground">
+                {d}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          {analisis.tir !== null ? (
+            <>
+              <p className="text-xl font-semibold tabular-nums leading-tight">
+                {porcentaje(analisis.tir)}
+              </p>
+              <p className="text-xs text-muted-foreground">por año</p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Sin precio</p>
+          )}
+        </div>
+      </Link>
+      <div className="flex min-h-11 items-center justify-between gap-3 border-t pl-4 text-xs text-muted-foreground">
+        <span className="min-w-0 truncate">
+          {precio
+            ? `Precio ${conSimbolo(precio.precio, on.monedaEmision)} del ${fechaCorta(precio.fecha)}`
+            : 'Todavía sin precio cargado'}
+        </span>
+        <button
+          type="button"
+          onClick={onAlternar}
+          disabled={!elegida && !puedeElegir}
+          aria-pressed={elegida}
+          className="flex min-h-11 shrink-0 items-center gap-1.5 px-4 text-sm font-medium text-primary transition hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
+        >
+          {elegida ? (
+            <Check className="h-4 w-4" aria-hidden />
+          ) : (
+            <Plus className="h-4 w-4" aria-hidden />
+          )}
+          {elegida ? 'Elegida' : 'Comparar'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -199,6 +194,8 @@ function Listado() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [elegidas, setElegidas] = useState<string[]>([]);
+  const [verFiltros, setVerFiltros] = useState(false);
+  const [verCurva, setVerCurva] = useState(false);
   const hoyAR = hoy();
 
   const ons = useMemo(() => consulta.data ?? [], [consulta.data]);
@@ -209,52 +206,134 @@ function Listado() {
       ),
     [ons],
   );
-  const filtroLeido = params.get('moneda') as FiltroMoneda | null;
-  const filtro: FiltroMoneda =
-    filtroLeido && (monedas as readonly string[]).includes(filtroLeido) ? filtroLeido : 'TODAS';
   const hayMonitor = ons.some((o) => o.enMonitor);
   const pagos = MONEDAS_PAGO_ON.filter((m) => ons.some((o) => o.monedaPago === m));
   const grupos = GRUPOS_CALIFICACION.filter((g) =>
     ons.some((o) => grupoCalificacion(o.calificacion) === g),
   );
+
+  const moneda: FiltroMoneda = monedas.length > 1 ? leer(params.get('moneda'), monedas) : 'TODAS';
   const vista: FiltroVista = hayMonitor ? leer(params.get('vista'), ['MONITOR'] as const) : 'TODAS';
   const pago: FiltroPago = pagos.length > 1 ? leer(params.get('pago'), pagos) : 'TODAS';
   const calificacion: FiltroCalificacion =
     grupos.length > 1 ? leer(params.get('calificacion'), grupos) : 'TODAS';
   const ordenLeido = params.get('orden') as Orden | null;
   const orden: Orden = ordenLeido && ordenLeido in NOMBRE_ORDEN ? ordenLeido : 'TIR';
+  const busqueda = params.get('q') ?? '';
+
   const cambiar = (clave: string, valor: string, porDefecto: string) => {
     const nuevos = new URLSearchParams(params);
     if (valor === porDefecto) nuevos.delete(clave);
     else nuevos.set(clave, valor);
     setParams(nuevos, { replace: true });
   };
+  const limpiar = () => {
+    const nuevos = new URLSearchParams();
+    if (busqueda) nuevos.set('q', busqueda);
+    setParams(nuevos, { replace: true });
+  };
 
+  const texto = normalizar(busqueda);
   const visibles = ordenarONs(
     ons.filter(
       (o) =>
-        (filtro === 'TODAS' || o.monedaEmision === filtro) &&
+        (texto === '' ||
+          normalizar(o.ticker).includes(texto) ||
+          normalizar(o.emisor.nombre).includes(texto)) &&
+        (moneda === 'TODAS' || o.monedaEmision === moneda) &&
         (vista === 'TODAS' || o.enMonitor) &&
         (pago === 'TODAS' || o.monedaPago === pago) &&
         (calificacion === 'TODAS' || grupoCalificacion(o.calificacion) === calificacion),
     ),
     orden,
   );
-  const filtrando =
-    filtro !== 'TODAS' || vista !== 'TODAS' || pago !== 'TODAS' || calificacion !== 'TODAS';
+
+  // Filtros activos, para mostrarlos como chips que se sacan con un toque.
+  const activos = [
+    vista !== 'TODAS' && { clave: 'vista', texto: NOMBRE_VISTA[vista] },
+    moneda !== 'TODAS' && { clave: 'moneda', texto: NOMBRE_MONEDA[moneda] },
+    pago !== 'TODAS' && { clave: 'pago', texto: `Cobrás en ${NOMBRE_PAGO[pago].toLowerCase()}` },
+    calificacion !== 'TODAS' && {
+      clave: 'calificacion',
+      texto: `Calificación ${NOMBRE_CALIFICACION[calificacion]}`,
+    },
+  ].filter((a): a is { clave: string; texto: string } => Boolean(a));
+
+  const gruposFiltro = (
+    [
+      hayMonitor && {
+        clave: 'vista',
+        etiqueta: 'Qué ONs ver',
+        titulo: (
+          <>
+            Qué ONs ver <Termino id="monitor" />
+          </>
+        ),
+        opciones: opciones(['TODAS', 'MONITOR'] as FiltroVista[], NOMBRE_VISTA),
+        valor: vista,
+        porDefecto: 'TODAS',
+      },
+      monedas.length > 1 && {
+        clave: 'moneda',
+        etiqueta: 'Moneda',
+        titulo: 'Moneda',
+        opciones: opciones(['TODAS', ...monedas] as FiltroMoneda[], NOMBRE_MONEDA),
+        valor: moneda,
+        porDefecto: 'TODAS',
+      },
+      pagos.length > 1 && {
+        clave: 'pago',
+        etiqueta: 'En qué dólar cobrás',
+        titulo: (
+          <>
+            En qué dólar cobrás <Termino id="monedaPago" />
+          </>
+        ),
+        opciones: opciones(['TODAS', ...pagos] as FiltroPago[], NOMBRE_PAGO),
+        valor: pago,
+        porDefecto: 'TODAS',
+      },
+      grupos.length > 1 && {
+        clave: 'calificacion',
+        etiqueta: 'Calificación',
+        titulo: (
+          <>
+            Calificación <Termino id="calificacion" />
+          </>
+        ),
+        opciones: opciones(['TODAS', ...grupos] as FiltroCalificacion[], NOMBRE_CALIFICACION),
+        valor: calificacion,
+        porDefecto: 'TODAS',
+      },
+      {
+        clave: 'orden',
+        etiqueta: 'Ordenar por',
+        titulo: 'Ordenar por',
+        opciones: opciones(['TIR', 'VENCIMIENTO', 'DURATION'] as Orden[], NOMBRE_ORDEN),
+        valor: orden,
+        porDefecto: 'TIR',
+      },
+    ] as (GrupoFiltro | false)[]
+  ).filter((g): g is GrupoFiltro => g !== false);
 
   // La curva va en una sola moneda: en pesos si se filtró por pesos; si no, en dólares.
-  const monedaCurva = filtro === 'ARS' ? 'ARS' : 'USD';
-  const puntos: PuntoCurva[] = visibles
+  const monedaCurva = moneda === 'ARS' ? 'ARS' : 'USD';
+  const candidatos = visibles
     .filter((o) => (o.monedaEmision === 'ARS') === (monedaCurva === 'ARS'))
-    .filter((o) => o.analisis.tir !== null && o.analisis.durationModificada !== null)
+    .filter((o) => o.analisis.tir !== null);
+  const puntos: PuntoCurva[] = candidatos
     .map((o) => ({
       ticker: o.ticker,
       emisor: o.emisor.nombre,
       tir: Number(o.analisis.tir),
-      duration: Number(o.analisis.durationModificada),
+      anios: aniosHasta(hoyAR, o.fechaVencimiento),
       clasificacion: o.emisor.clasificacion,
-    }));
+    }))
+    .filter(
+      (p) =>
+        p.anios > 0 && p.tir >= TIR_MIN_CURVA && (monedaCurva === 'ARS' || p.tir <= TIR_MAX_CURVA),
+    );
+  const fueraDeCurva = candidatos.length - puntos.length;
 
   const alternar = (ticker: string) =>
     setElegidas((prev) =>
@@ -286,108 +365,95 @@ function Listado() {
 
   return (
     <Aparecer>
-      <Link
-        to="/mas/ons/calendario"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-xl border bg-card px-4 text-sm font-medium transition hover:bg-accent"
-      >
-        <span className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-primary" aria-hidden />
-          Calendario de cobros
-        </span>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
-      </Link>
-
-      <div className="space-y-3">
-        {hayMonitor && (
-          <Chips
-            etiqueta="Vista"
-            opciones={['TODAS', 'MONITOR'] as FiltroVista[]}
-            valor={vista}
-            nombres={NOMBRE_VISTA}
-            onChange={(v) => cambiar('vista', v, 'TODAS')}
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
           />
-        )}
-        {monedas.length > 1 && (
-          <Chips
-            etiqueta="Moneda"
-            opciones={['TODAS', ...monedas] as FiltroMoneda[]}
-            valor={filtro}
-            nombres={NOMBRE_FILTRO}
-            onChange={(v) => cambiar('moneda', v, 'TODAS')}
+          <Input
+            type="search"
+            aria-label="Buscar por empresa o ticker"
+            placeholder="Buscar empresa o ticker"
+            className="h-11 pl-9"
+            value={busqueda}
+            onChange={(e) => cambiar('q', e.target.value, '')}
+            maxLength={60}
           />
-        )}
-        {pagos.length > 1 && (
-          <Chips
-            etiqueta="Moneda de pago"
-            opciones={['TODAS', ...pagos] as FiltroPago[]}
-            valor={pago}
-            nombres={NOMBRE_PAGO}
-            onChange={(v) => cambiar('pago', v, 'TODAS')}
-          />
-        )}
-        {grupos.length > 1 && (
-          <Chips
-            etiqueta="Calificación"
-            opciones={['TODAS', ...grupos] as FiltroCalificacion[]}
-            valor={calificacion}
-            nombres={NOMBRE_CALIFICACION}
-            onChange={(v) => cambiar('calificacion', v, 'TODAS')}
-          />
-        )}
-        <Chips
-          etiqueta="Orden"
-          opciones={['TIR', 'VENCIMIENTO', 'DURATION'] as Orden[]}
-          valor={orden}
-          nombres={NOMBRE_ORDEN}
-          onChange={(v) => cambiar('orden', v, 'TIR')}
-        />
+        </div>
+        <Button variant="outline" className="h-11 shrink-0" onClick={() => setVerFiltros(true)}>
+          <ListFilter /> Filtrar
+          {activos.length > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] text-primary-foreground">
+              {activos.length}
+            </span>
+          )}
+        </Button>
       </div>
 
-      {puntos.length >= 2 && (
-        <section className="space-y-2 rounded-xl border bg-card p-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold">
-              <Termino id="curva">Curva de rendimientos</Termino>
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              {monedaCurva === 'USD' ? 'En dólares' : 'En pesos'}
-            </span>
-          </div>
-          <Suspense fallback={<Esqueleto className="h-64 w-full rounded-xl" />}>
-            <CurvaRendimientos puntos={puntos} onElegir={(t) => navigate(`/mas/ons/${t}`)} />
-          </Suspense>
-          <p className="text-xs text-muted-foreground">
-            Cada punto es una ON, con el color del semáforo de su empresa. Tocá uno para ver su
-            ficha.
-            {filtro === 'TODAS' &&
-              monedas.includes('ARS') &&
-              ' Las de pesos se ven eligiendo Pesos arriba.'}
-          </p>
-        </section>
+      {activos.length > 0 && (
+        <div className="flex flex-wrap gap-2" aria-label="Filtros activos">
+          {activos.map((a) => (
+            <button
+              key={a.clave}
+              type="button"
+              onClick={() => cambiar(a.clave, 'TODAS', 'TODAS')}
+              className="flex h-8 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-2 text-sm font-medium"
+              aria-label={`Quitar filtro ${a.texto}`}
+            >
+              {a.texto}
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          ))}
+        </div>
       )}
 
-      <Consejo>
-        <p>
-          Un rendimiento más alto suele venir con más riesgo: de que la empresa no pague, de que
-          cueste vender la ON o de que el plazo sea más largo.
-        </p>
-      </Consejo>
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          to="/mas/ons/calendario"
+          className="flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-medium transition hover:bg-accent"
+        >
+          <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+          Cuándo pagan
+        </Link>
+        <button
+          type="button"
+          onClick={() => setVerCurva(true)}
+          disabled={puntos.length < 2}
+          className="flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3 text-left text-sm font-medium transition hover:bg-accent disabled:opacity-50"
+        >
+          <ChartScatter className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+          Ver en un gráfico
+        </button>
+      </div>
 
       {vista === 'MONITOR' && (
         <p className="text-sm text-muted-foreground">
-          Las ONs que sigue el equipo de EFE. <Termino id="monitor">¿Qué es el monitor?</Termino>
-        </p>
-      )}
-      {filtrando && visibles.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          {visibles.length} de {ons.length} ONs
+          Las ONs que sigue el equipo de EFE. No es una recomendación de inversión.
         </p>
       )}
 
       {visibles.length === 0 ? (
-        <Vacio icono={Landmark} titulo="No hay ONs con este filtro" />
+        <Vacio
+          icono={Landmark}
+          titulo={busqueda ? 'No encontramos ONs con esa búsqueda' : 'No hay ONs con estos filtros'}
+          accion={
+            <Button
+              variant="outline"
+              onClick={() => setParams(new URLSearchParams(), { replace: true })}
+            >
+              Ver todas
+            </Button>
+          }
+        />
       ) : (
         <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            {visibles.length === ons.length
+              ? `${ons.length} ONs`
+              : `${visibles.length} de ${ons.length} ONs`}
+            , {ORDEN_TEXTO[orden]}
+          </p>
           {visibles.map((o) => (
             <TarjetaON
               key={o.ticker}
@@ -402,6 +468,63 @@ function Listado() {
       )}
 
       <AvisoNoRecomendacion />
+
+      <FiltrosONs
+        abierto={verFiltros}
+        onCerrar={() => setVerFiltros(false)}
+        grupos={gruposFiltro}
+        cantidad={visibles.length}
+        onCambiar={cambiar}
+        onLimpiar={limpiar}
+      />
+
+      <Panel
+        abierto={verCurva}
+        onAbiertoChange={setVerCurva}
+        titulo="Rendimiento según el plazo"
+        descripcion={`Cada punto es una ON ${monedaCurva === 'USD' ? 'en dólares' : 'en pesos'}, con el color del semáforo de su empresa.`}
+      >
+        <div className="space-y-3">
+          {verCurva && (
+            <Suspense fallback={<Esqueleto className="h-72 w-full rounded-xl" />}>
+              <CurvaRendimientos puntos={puntos} onElegir={(t) => navigate(`/mas/ons/${t}`)} />
+            </Suspense>
+          )}
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <li className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-success" aria-hidden /> Verde
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-warning" aria-hidden /> Amarillo
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden /> Rojo
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" aria-hidden /> Sin
+              clasificar
+            </li>
+          </ul>
+          {fueraDeCurva > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {fueraDeCurva === 1
+                ? 'Una ON no aparece porque'
+                : `${fueraDeCurva} ONs no aparecen porque`}{' '}
+              {monedaCurva === 'USD'
+                ? `su rendimiento da menos de ${TIR_MIN_CURVA}% o más de ${TIR_MAX_CURVA}%`
+                : 'su rendimiento da negativo'}
+              , algo poco común que suele venir de un precio viejo o de una situación especial de la
+              empresa. Siguen en la lista.
+            </p>
+          )}
+          <Consejo>
+            <p>
+              Una ON muy arriba de las demás con un plazo parecido suele tener más riesgo, no
+              necesariamente ser una oportunidad. <Termino id="curva">Cómo se lee</Termino>
+            </p>
+          </Consejo>
+        </div>
+      </Panel>
 
       {elegidas.length > 0 && (
         <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-24 z-40 lg:bottom-8 lg:left-auto lg:right-28 lg:w-80">
@@ -427,7 +550,8 @@ export function ObligacionesPage() {
   return (
     <Pagina titulo="Obligaciones negociables" volverA="/mas">
       <p className="text-sm text-muted-foreground">
-        Bonos de empresas argentinas: cuánto rinden, cuándo pagan y qué tan sólida es la empresa.{' '}
+        Le prestás plata a una empresa y te paga intereses. El % de cada una es cuánto rendiría por
+        año si la comprás hoy y la tenés hasta que vence. Más rendimiento suele traer más riesgo.{' '}
         <Termino id="on">¿Qué es una ON?</Termino>
       </p>
       <ConAnalizador>

@@ -31,7 +31,10 @@ function filas(hoyAR: string): FilaComparacion[] {
       etiqueta: <Termino id="semaforo">Semáforo</Termino>,
       valor: (o) => <Semaforo clasificacion={o.emisor.clasificacion} />,
     },
-    { etiqueta: <Termino id="tir">TIR</Termino>, valor: (o) => porcentaje(o.analisis.tir) },
+    {
+      etiqueta: <Termino id="tir">Rinde por año</Termino>,
+      valor: (o) => porcentaje(o.analisis.tir),
+    },
     {
       etiqueta: <Termino id="duration">Duration</Termino>,
       valor: (o) => enAnios(o.analisis.durationModificada),

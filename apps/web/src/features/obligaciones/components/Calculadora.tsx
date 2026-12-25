@@ -26,6 +26,7 @@ export function Calculadora({ on }: { on: ONDetalle }) {
   // Una compra de hoy se liquida mañana: con esa fecha la TIR da igual que en la ficha.
   const [fecha, setFecha] = useState<string>(() => fechaLiquidacion(hoyAR));
   const [todos, setTodos] = useState(false);
+  const [verSupuestos, setVerSupuestos] = useState(false);
 
   const fechaOk =
     FECHA_VALIDA.test(fecha) &&
@@ -53,15 +54,15 @@ export function Calculadora({ on }: { on: ONDetalle }) {
   return (
     <section className="space-y-4 rounded-xl border bg-card p-4">
       <div className="space-y-1">
-        <h2 className="font-semibold">Calculadora de rendimiento</h2>
+        <h2 className="font-semibold">Calculá cuánto cobrarías</h2>
         <p className="text-sm text-muted-foreground">
-          Probá con el precio que ves en tu broker para saber cuánto cobrarías.
+          Poné el precio que ves en tu broker y cuánto querés comprar.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="space-y-1.5">
-          <Label htmlFor="calc-precio">Precio cada 100 VN ({simbolo(m)})</Label>
+          <Label htmlFor="calc-precio">Precio cada 100 ({simbolo(m)})</Label>
           <Input
             id="calc-precio"
             inputMode="decimal"
@@ -72,7 +73,7 @@ export function Calculadora({ on }: { on: ONDetalle }) {
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center gap-1">
-            <Label htmlFor="calc-vn">Valor nominal (VN)</Label>
+            <Label htmlFor="calc-vn">Cantidad (valor nominal)</Label>
             <Termino id="valorNominal" />
           </div>
           <Input
@@ -92,6 +93,7 @@ export function Calculadora({ on }: { on: ONDetalle }) {
             min={on.fechaEmision ?? undefined}
             onChange={(e) => setFecha(e.target.value)}
           />
+          <p className="text-xs text-muted-foreground">Si comprás hoy, se liquida mañana.</p>
         </div>
       </div>
 
@@ -134,7 +136,7 @@ export function Calculadora({ on }: { on: ONDetalle }) {
             </div>
             <div className="rounded-lg bg-muted/50 p-3">
               <dt className="text-xs text-muted-foreground">
-                <Termino id="tir">TIR anual</Termino>
+                <Termino id="tir">Rinde por año</Termino>
               </dt>
               <dd className="font-semibold tabular-nums">{porcentaje(resultado.tir)}</dd>
             </div>
@@ -167,23 +169,32 @@ export function Calculadora({ on }: { on: ONDetalle }) {
         </>
       )}
 
-      <div className="space-y-2 rounded-lg bg-muted/50 p-3 text-sm">
-        <p className="font-medium">Qué supone este cálculo</p>
-        <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-          {supuestosDe(on).map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="space-y-1 text-sm">
-        <p className="font-medium">¿Y si cambia el precio?</p>
-        <p className="text-muted-foreground">
-          Si la mantenés hasta el vencimiento y la empresa paga, cobrás estos pagos aunque el precio
-          suba o baje en el medio. Si la vendés antes, lo que ganes o pierdas depende del precio al
-          que la vendas. Y el precio al que comprás sí cambia tu rendimiento: más barato, más TIR.
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={() => setVerSupuestos((v) => !v)}
+        aria-expanded={verSupuestos}
+        className="min-h-10 text-sm font-medium text-primary"
+      >
+        {verSupuestos ? 'Ocultar qué supone este cálculo' : 'Qué supone este cálculo'}
+      </button>
+      {verSupuestos && (
+        <div className="space-y-3 rounded-lg bg-muted/50 p-3 text-sm">
+          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+            {supuestosDe(on).map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          <div className="space-y-1">
+            <p className="font-medium">¿Y si cambia el precio?</p>
+            <p className="text-muted-foreground">
+              Si la mantenés hasta el vencimiento y la empresa paga, cobrás estos pagos aunque el
+              precio suba o baje en el medio. Si la vendés antes, lo que ganes o pierdas depende del
+              precio al que la vendas. Y el precio al que comprás sí cambia tu rendimiento: más
+              barato, más rendimiento.
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

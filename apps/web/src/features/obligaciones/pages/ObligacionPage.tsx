@@ -8,7 +8,7 @@ import {
   ETIQUETAS_TIPO_TASA_ON,
   type ONDetalle,
 } from '@efe/shared/schemas';
-import { FileQuestion } from 'lucide-react';
+import { ChevronDown, FileQuestion } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
@@ -40,7 +40,7 @@ function Dato({ etiqueta, children }: { etiqueta: ReactNode; children: ReactNode
   return (
     <div className="rounded-lg bg-muted/50 p-3">
       <dt className="text-xs text-muted-foreground">{etiqueta}</dt>
-      <dd className="mt-0.5 font-semibold tabular-nums">{children}</dd>
+      <dd className="mt-0.5 font-semibold leading-snug">{children}</dd>
     </div>
   );
 }
@@ -54,6 +54,39 @@ function Fila({ etiqueta, children }: { etiqueta: ReactNode; children: ReactNode
   );
 }
 
+/** Una sección que arranca cerrada, para que la ficha no sea larguísima en el celular. */
+function Desplegable({
+  titulo,
+  children,
+  inicial = false,
+}: {
+  titulo: string;
+  children: ReactNode;
+  inicial?: boolean;
+}) {
+  const [abierto, setAbierto] = useState(inicial);
+  return (
+    <section className="overflow-hidden rounded-xl border bg-card">
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        aria-expanded={abierto}
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left font-semibold transition hover:bg-accent"
+      >
+        {titulo}
+        <ChevronDown
+          className={cn(
+            'h-5 w-5 shrink-0 text-muted-foreground transition',
+            abierto && 'rotate-180',
+          )}
+          aria-hidden
+        />
+      </button>
+      {abierto && <div className="border-t px-4 pb-4 pt-2">{children}</div>}
+    </section>
+  );
+}
+
 function Cronograma({ on, hoyAR }: { on: ONDetalle; hoyAR: string }) {
   const [verPagados, setVerPagados] = useState(false);
   const pagados = on.flujos.filter((f) => compararFechas(f.fecha, hoyAR) <= 0);
@@ -64,50 +97,51 @@ function Cronograma({ on, hoyAR }: { on: ONDetalle; hoyAR: string }) {
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4">
       <div className="space-y-1">
-        <h2 className="font-semibold">Cronograma de pagos</h2>
+        <h2 className="font-semibold">Cuándo paga</h2>
         <p className="text-sm text-muted-foreground">
-          Cada 100 de valor nominal. Cómo se calculan los <Termino id="cupon">intereses</Termino> y
-          qué es la <Termino id="amortizacion">amortización</Termino>.
+          Lo que paga por cada 100 de valor nominal, entre <Termino id="cupon">intereses</Termino> y{' '}
+          <Termino id="amortizacion">devolución del capital</Termino>.
         </p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th className="py-2 pr-2 font-medium">Fecha</th>
-              <th className="py-2 pr-2 text-right font-medium">Interés</th>
-              <th className="py-2 pr-2 text-right font-medium">Capital</th>
-              <th className="py-2 text-right font-medium">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {visibles.map((f) => {
-              const pagado = compararFechas(f.fecha, hoyAR) <= 0;
-              const total = totalFlujo(f);
-              return (
-                <tr key={f.fecha} className={cn('tabular-nums', pagado && 'text-muted-foreground')}>
-                  <td className="py-2 pr-2">
-                    {fechaCorta(f.fecha)}
-                    {pagado && <span className="ml-1 text-xs">(pagado)</span>}
-                  </td>
-                  <td className="py-2 pr-2 text-right">{numero(f.interes)}</td>
-                  <td className="py-2 pr-2 text-right">{numero(f.amortizacion)}</td>
-                  <td className="py-2 text-right font-medium">{conSimbolo(total, m)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ul className="divide-y rounded-lg border text-sm">
+        {visibles.map((f) => {
+          const pagado = compararFechas(f.fecha, hoyAR) <= 0;
+          const capital = Number(f.amortizacion) > 0;
+          return (
+            <li
+              key={f.fecha}
+              className={cn(
+                'flex items-center justify-between gap-3 px-3 py-2.5 tabular-nums',
+                pagado && 'text-muted-foreground',
+              )}
+            >
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {fechaCorta(f.fecha)}
+                  {pagado && <span className="ml-1 text-xs font-normal">(pagado)</span>}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {capital
+                    ? `Interés ${numero(f.interes)} + capital ${numero(f.amortizacion)}`
+                    : 'Solo interés'}
+                </p>
+              </div>
+              <span className="shrink-0 font-semibold">{conSimbolo(totalFlujo(f), m)}</span>
+            </li>
+          );
+        })}
+      </ul>
       {pagados.length > 0 && (
         <button
           type="button"
           onClick={() => setVerPagados((v) => !v)}
-          className="text-sm font-medium text-primary"
+          className="min-h-10 text-sm font-medium text-primary"
         >
           {verPagados
             ? 'Ocultar los pagos anteriores'
-            : `Ver los ${pagados.length} pagos anteriores`}
+            : pagados.length === 1
+              ? 'Ver el pago anterior'
+              : `Ver los ${pagados.length} pagos anteriores`}
         </button>
       )}
     </section>
@@ -123,127 +157,89 @@ function Ficha({ on }: { on: ONDetalle }) {
   const plazo = aniosHasta(hoyAR, on.fechaVencimiento);
   const meses = mesesTexto(mesesDePago(on.flujos, hoyAR));
   const minima = minimaTexto(on, precio?.precio);
+  const enMoneda = enDolares ? 'en dólares' : 'en pesos';
 
   return (
     <Aparecer>
-      <div className="space-y-1">
-        <p className="eyebrow">
-          {ETIQUETAS_MONEDA_EMISION_ON[m]} · {plazoTexto(hoyAR, on.fechaVencimiento)}
-        </p>
-        {on.enMonitor && <p className="text-xs font-medium text-primary">En el monitor de EFE</p>}
-        <p className="text-base font-medium leading-snug">{on.nombre}</p>
-      </div>
-
-      <section className="space-y-2 rounded-xl border bg-card p-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold">{emisor.nombre}</h2>
-          <Termino id="semaforo" />
-        </div>
-        {emisor.sector && <p className="text-sm text-muted-foreground">{emisor.sector}</p>}
-        <Semaforo clasificacion={emisor.clasificacion} largo className="text-sm font-medium" />
-        {emisor.clasificacion && emisor.criterio && (
-          <p className="whitespace-pre-line text-sm text-muted-foreground">{emisor.criterio}</p>
-        )}
-        {emisor.clasificadoEn && (
-          <p className="text-xs text-muted-foreground">
-            Análisis de EFE actualizado el {fechaCorta(emisor.clasificadoEn)}
-          </p>
-        )}
-      </section>
-
-      <section className="space-y-3">
-        {precio ? (
+      {/* Lo principal: qué es y cuánto rinde, en palabras. */}
+      <section className="space-y-3 rounded-xl border bg-card p-4">
+        <div className="space-y-0.5">
+          <p className="text-lg font-semibold leading-snug">{emisor.nombre}</p>
           <p className="text-sm text-muted-foreground">
-            Al precio de {conSimbolo(precio.precio, m)} del {fechaCorta(precio.fecha)} (
-            {precio.fuente}):
+            {[on.ticker, emisor.sector].filter(Boolean).join(' · ')}
           </p>
+          {on.enMonitor && <p className="text-xs font-medium text-primary">En el monitor de EFE</p>}
+        </div>
+        {analisis.tir !== null && precio ? (
+          <div className="space-y-1">
+            <p className="text-3xl font-semibold tabular-nums">{porcentaje(analisis.tir)}</p>
+            <p className="text-sm">
+              <Termino id="tir">por año {enMoneda}</Termino>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Es lo que rendiría si la comprás hoy a {conSimbolo(precio.precio, m)} (precio del{' '}
+              {fechaCorta(precio.fecha)}), la tenés hasta que vence el{' '}
+              {fechaCorta(on.fechaVencimiento)} y la empresa paga todo en fecha.
+            </p>
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">
             Todavía no hay un precio cargado. Podés probar la calculadora de abajo con el precio que
             veas en tu broker.
           </p>
         )}
-        <dl className="grid grid-cols-2 gap-3">
-          <Dato etiqueta={<Termino id="tir">TIR</Termino>}>{porcentaje(analisis.tir)}</Dato>
-          <Dato etiqueta={<Termino id="duration">Duration</Termino>}>
-            {enAnios(analisis.durationModificada)}
-          </Dato>
-          <Dato etiqueta={<Termino id="paridad">Paridad</Termino>}>
-            {porcentaje(analisis.paridad)}
-          </Dato>
-          <Dato etiqueta={<Termino id="valorTecnico">Valor técnico</Termino>}>
-            {conSimbolo(analisis.valorTecnico, m)}
-          </Dato>
-        </dl>
-        {analisis.proximoPago && (
-          <p className="text-sm">
-            Próximo pago:{' '}
-            <span className="font-medium">{fechaCorta(analisis.proximoPago.fecha)}</span>,{' '}
-            {conSimbolo(totalFlujo(analisis.proximoPago), m)} cada 100 VN.
-          </p>
-        )}
       </section>
 
-      {tirAlta && (
-        <Consejo>
-          <p>
-            Esta ON rinde mucho para ser en dólares. Un rendimiento alto puede reflejar más riesgo
-            de que la empresa no pague, menos facilidad para venderla o un plazo largo.
-          </p>
-        </Consejo>
-      )}
-      {plazo >= PLAZO_LARGO_ANIOS && (
-        <Consejo>
-          <p>
-            Vence en más de {PLAZO_LARGO_ANIOS} años. Si vas a necesitar la plata antes, tendrías
-            que venderla al precio que haya ese día, que puede ser más alto o más bajo.
-          </p>
-        </Consejo>
-      )}
-      <Consejo>
-        <p>
-          Poner mucho de tu capital en una sola empresa aumenta el riesgo: si a esa empresa le va
-          mal, te afecta todo junto.
-        </p>
-      </Consejo>
+      <dl className="grid grid-cols-2 gap-3">
+        <Dato etiqueta="Vence">
+          {fechaCorta(on.fechaVencimiento)}
+          <span className="block text-xs font-normal text-muted-foreground">
+            {plazoTexto(hoyAR, on.fechaVencimiento)}
+          </span>
+        </Dato>
+        <Dato etiqueta="Próximo pago">
+          {analisis.proximoPago ? (
+            <>
+              {fechaCorta(analisis.proximoPago.fecha)}
+              <span className="block text-xs font-normal text-muted-foreground">
+                {conSimbolo(totalFlujo(analisis.proximoPago), m)} cada 100
+              </span>
+            </>
+          ) : (
+            'No quedan pagos'
+          )}
+        </Dato>
+        <Dato etiqueta="Paga">
+          {ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}
+          {meses && (
+            <span className="block text-xs font-normal text-muted-foreground">En {meses}</span>
+          )}
+        </Dato>
+        <Dato etiqueta={on.monedaPago ? <Termino id="monedaPago">Cobrás en</Termino> : 'Moneda'}>
+          {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : ETIQUETAS_MONEDA_EMISION_ON[m]}
+        </Dato>
+      </dl>
 
-      <section className="rounded-xl border bg-card px-4 py-2">
-        <h2 className="py-2 font-semibold">Ficha</h2>
-        <dl className="divide-y">
-          <Fila etiqueta="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[m]}</Fila>
-          {on.monedaPago && (
-            <Fila etiqueta={<Termino id="monedaPago">Se cobra en</Termino>}>
-              {ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago]}
-            </Fila>
-          )}
-          <Fila etiqueta={<Termino id="ley">Ley</Termino>}>{ETIQUETAS_LEY_ON[on.ley]}</Fila>
-          <Fila etiqueta="Emisión">
-            {on.fechaEmision ? fechaCorta(on.fechaEmision) : 'Sin dato'}
-          </Fila>
-          <Fila etiqueta="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Fila>
-          <Fila etiqueta="Tasa">
-            {on.tipoTasa === 'CERO_CUPON'
-              ? ETIQUETAS_TIPO_TASA_ON.CERO_CUPON
-              : `${porcentaje(on.tasaAnual)} anual, ${ETIQUETAS_TIPO_TASA_ON[on.tipoTasa].toLowerCase()}`}
-          </Fila>
-          {on.descripcionTasa && <Fila etiqueta="Cómo se calcula">{on.descripcionTasa}</Fila>}
-          <Fila etiqueta="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</Fila>
-          {meses && <Fila etiqueta="Paga en">{meses}</Fila>}
-          <Fila etiqueta={<Termino id="amortizacion">Amortización</Termino>}>
-            {on.amortizacion}
-          </Fila>
-          <Fila etiqueta="Calificación">
-            {on.calificacion
-              ? `${on.calificacion}${on.calificadora ? ` (${on.calificadora})` : ''}`
-              : 'Sin dato'}
-          </Fila>
-          {on.laminaMinima && <Fila etiqueta="Lámina mínima">{numero(on.laminaMinima, 0)} VN</Fila>}
-          {minima && (
-            <Fila etiqueta={<Termino id="minimaInversion">Mínima inversión</Termino>}>
-              {minima}
-            </Fila>
-          )}
-        </dl>
+      <section className="space-y-2 rounded-xl border bg-card p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-semibold">¿Qué tan sólida es la empresa?</h2>
+          <Termino id="semaforo" />
+        </div>
+        <Semaforo clasificacion={emisor.clasificacion} largo className="text-sm font-medium" />
+        {emisor.clasificacion && emisor.criterio && (
+          <p className="whitespace-pre-line text-sm text-muted-foreground">{emisor.criterio}</p>
+        )}
+        {on.calificacion && (
+          <p className="text-sm text-muted-foreground">
+            <Termino id="calificacion">Calificación</Termino>: {on.calificacion}
+            {on.calificadora ? ` (${on.calificadora})` : ''}
+          </p>
+        )}
+        {emisor.clasificadoEn && (
+          <p className="text-xs text-muted-foreground">
+            Análisis de EFE actualizado el {fechaCorta(emisor.clasificadoEn)}
+          </p>
+        )}
       </section>
 
       {on.notas && (
@@ -253,8 +249,64 @@ function Ficha({ on }: { on: ONDetalle }) {
         </section>
       )}
 
+      <Consejo>
+        {tirAlta && (
+          <p>
+            Esta ON rinde mucho para ser en dólares. Un rendimiento alto puede reflejar más riesgo
+            de que la empresa no pague, menos facilidad para venderla o un plazo largo.
+          </p>
+        )}
+        {plazo >= PLAZO_LARGO_ANIOS && (
+          <p>
+            Vence en más de {PLAZO_LARGO_ANIOS} años. Si vas a necesitar la plata antes, tendrías
+            que venderla al precio que haya ese día, que puede ser más alto o más bajo.
+          </p>
+        )}
+        <p>
+          Poner mucho de tu capital en una sola empresa aumenta el riesgo: si a esa empresa le va
+          mal, te afecta todo junto.
+        </p>
+      </Consejo>
+
       <Calculadora on={on} />
       <Cronograma on={on} hoyAR={hoyAR} />
+
+      <Desplegable titulo="Más datos de la ON">
+        <p className="pb-1 text-sm text-muted-foreground">{on.nombre}</p>
+        <dl className="divide-y">
+          <Fila etiqueta={<Termino id="duration">Duration</Termino>}>
+            {enAnios(analisis.durationModificada)}
+          </Fila>
+          <Fila etiqueta={<Termino id="paridad">Paridad</Termino>}>
+            {porcentaje(analisis.paridad)}
+          </Fila>
+          <Fila etiqueta={<Termino id="valorTecnico">Valor técnico</Termino>}>
+            {conSimbolo(analisis.valorTecnico, m)}
+          </Fila>
+          <Fila etiqueta="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[m]}</Fila>
+          <Fila etiqueta={<Termino id="ley">Ley</Termino>}>{ETIQUETAS_LEY_ON[on.ley]}</Fila>
+          <Fila etiqueta="Emisión">
+            {on.fechaEmision ? fechaCorta(on.fechaEmision) : 'Sin dato'}
+          </Fila>
+          <Fila etiqueta="Tasa">
+            {on.tipoTasa === 'CERO_CUPON'
+              ? ETIQUETAS_TIPO_TASA_ON.CERO_CUPON
+              : `${porcentaje(on.tasaAnual)} anual, ${ETIQUETAS_TIPO_TASA_ON[on.tipoTasa].toLowerCase()}`}
+          </Fila>
+          {on.descripcionTasa && <Fila etiqueta="Cómo se calcula">{on.descripcionTasa}</Fila>}
+          <Fila etiqueta={<Termino id="amortizacion">Devolución del capital</Termino>}>
+            {on.amortizacion}
+          </Fila>
+          {on.laminaMinima && <Fila etiqueta="Lámina mínima">{numero(on.laminaMinima, 0)} VN</Fila>}
+          {minima && (
+            <Fila etiqueta={<Termino id="minimaInversion">Mínima inversión</Termino>}>
+              {minima}
+            </Fila>
+          )}
+          {precio && <Fila etiqueta="Fuente del precio">{precio.fuente}</Fila>}
+        </dl>
+      </Desplegable>
+
       <AvisoNoRecomendacion />
     </Aparecer>
   );

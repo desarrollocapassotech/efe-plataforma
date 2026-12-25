@@ -114,7 +114,7 @@ describe('analizador de ONs', () => {
     expect(screen.queryByText(/es del plan Premium/)).not.toBeInTheDocument();
   });
 
-  it('lista las ONs por TIR, muestra la curva y deja elegir dos para comparar', async () => {
+  it('lista las ONs por rendimiento, muestra el gráfico y deja elegir dos para comparar', async () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
 
@@ -123,11 +123,18 @@ describe('analizador de ONs', () => {
       '/mas/ons/BBBBO',
       '/mas/ons/AAAAO',
     ]);
-    // La curva es lazy: en un runner lento puede aparecer después que la lista.
-    expect(await screen.findByText('Curva con 2 puntos')).toBeInTheDocument();
     expect(screen.getByText('11,40%')).toBeInTheDocument();
+    expect(screen.getByText('2 ONs, de mayor a menor rendimiento')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Vencen antes' }));
+    // El gráfico se abre aparte, en un panel (en la lista ocupaba media pantalla).
+    await userEvent.click(screen.getByRole('button', { name: 'Ver en un gráfico' }));
+    expect(await screen.findByText('Curva con 2 puntos')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    const orden = screen.getByRole('radiogroup', { name: 'Ordenar por' });
+    await userEvent.click(within(orden).getByRole('radio', { name: 'Vencen antes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 2 ONs' }));
     expect(screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'))).toEqual(
       ['/mas/ons/AAAAO', '/mas/ons/BBBBO'],
     );
@@ -143,30 +150,57 @@ describe('analizador de ONs', () => {
     expect(screen.getByText('Telco Dos')).toBeInTheDocument();
   });
 
-  it('filtra por monitor, moneda de pago y calificación, y muestra la mínima inversión', async () => {
+  it('busca por empresa sin importar tildes ni mayúsculas', async () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
     await screen.findAllByRole('link', { name: /O\b/ });
-    // 1 VN a US$ 98,50 cada 100 = US$ 0,99.
-    expect(screen.getByText('Mínimo US$ 0,99')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('searchbox', { name: /Buscar/ }), 'TÉLCO');
+    expect(screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'))).toEqual(
+      ['/mas/ons/BBBBO'],
+    );
+    await userEvent.clear(screen.getByRole('searchbox', { name: /Buscar/ }));
+    await userEvent.type(screen.getByRole('searchbox', { name: /Buscar/ }), 'zzz');
+    expect(screen.getByText('No encontramos ONs con esa búsqueda')).toBeInTheDocument();
+  });
+
+  it('filtra por monitor, dólar de cobro y calificación desde el panel, al instante', async () => {
+    api.mockResolvedValue(lista);
+    montar('/mas/ons');
+    await screen.findAllByRole('link', { name: /O\b/ });
     expect(screen.getAllByText('Paga en ene y jul')).toHaveLength(2);
 
     const hrefs = () =>
       screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'));
-    await userEvent.click(screen.getByRole('radio', { name: 'Monitor EFE' }));
-    expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
-    expect(screen.getByText(/no es una recomendación de inversión/)).toBeInTheDocument();
-
     const opcion = (grupo: string, nombre: string) =>
       within(screen.getByRole('radiogroup', { name: grupo })).getByRole('radio', { name: nombre });
-    await userEvent.click(opcion('Vista', 'Todas'));
-    await userEvent.click(opcion('Moneda de pago', 'Pagan en MEP'));
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    await userEvent.click(opcion('Qué ONs ver', 'Monitor EFE'));
+    // El botón del pie ya cuenta lo que queda: el filtro se aplicó sin apretar nada más.
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
+    expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
+    expect(screen.getByText(/No es una recomendación de inversión/)).toBeInTheDocument();
+
+    // Cada filtro activo queda como chip y se saca con un toque.
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro Monitor EFE' }));
+    expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    await userEvent.click(opcion('En qué dólar cobrás', 'Dólar MEP'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/AAAAO']);
 
-    await userEvent.click(opcion('Moneda de pago', 'Todas'));
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    await userEvent.click(opcion('En qué dólar cobrás', 'Cualquiera'));
     await userEvent.click(opcion('Calificación', 'BB o menos'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
-    expect(screen.getByText('1 de 2 ONs')).toBeInTheDocument();
+    expect(screen.getByText('1 de 2 ONs, de mayor a menor rendimiento')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 2 ONs' }));
+    expect(hrefs()).toHaveLength(2);
   });
 
   it('el calendario muestra los pagos por mes y deja ver solo el monitor', async () => {
@@ -226,24 +260,37 @@ describe('analizador de ONs', () => {
     expect(screen.getByText(/Vence en más de 3 años/)).toBeInTheDocument();
     expect(screen.getByText('Dólar cable (CCL)')).toBeInTheDocument();
     expect(screen.getByText('En el monitor de EFE')).toBeInTheDocument();
+    expect(screen.getByText('11,40%')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Es lo que rendiría si la comprás hoy a US\$ 90,00/),
+    ).toBeInTheDocument();
 
-    const calculadora = screen.getByRole('heading', { name: 'Calculadora de rendimiento' })
+    const calculadora = screen.getByRole('heading', { name: 'Calculá cuánto cobrarías' })
       .parentElement!.parentElement!;
-    const vn = within(calculadora).getByLabelText('Valor nominal (VN)');
+    const vn = within(calculadora).getByLabelText('Cantidad (valor nominal)');
     await userEvent.clear(vn);
     await userEvent.type(vn, '2000');
     // 2.000 VN a 90 = 1.800; cobra 2 cupones de 4% y el capital: 80 + 80 + 2.000 = 2.160.
     expect(within(calculadora).getByText('US$ 1.800,00')).toBeInTheDocument();
     expect(within(calculadora).getByText('US$ 2.160,00')).toBeInTheDocument();
     expect(within(calculadora).getByText('+US$ 360,00')).toBeInTheDocument();
+    await userEvent.click(
+      within(calculadora).getByRole('button', { name: 'Qué supone este cálculo' }),
+    );
     expect(
       within(calculadora).getByText(/Mantenés la ON hasta el vencimiento/),
     ).toBeInTheDocument();
 
     // El pago ya hecho queda escondido hasta pedirlo.
     expect(screen.queryByText('15/07/2025')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Ver los 1 pagos anteriores' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ver el pago anterior' }));
     expect(screen.getByText('15/07/2025')).toBeInTheDocument();
+
+    // Los datos técnicos quedan guardados hasta pedirlos.
+    expect(screen.queryByText('Paridad')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Más datos de la ON' }));
+    expect(screen.getByText('Paridad')).toBeInTheDocument();
+    expect(screen.getByText('Nueva York')).toBeInTheDocument();
   });
 
   it('la comparación avisa si se mezclan monedas', async () => {
