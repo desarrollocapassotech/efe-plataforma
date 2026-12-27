@@ -43,11 +43,7 @@ const decodificar = (texto: string) =>
   });
 
 const textoDeCelda = (html: string) =>
-  decodificar(
-    html
-      .replace(/<br\s*\/?>/gi, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
+  decodificar(html.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -121,7 +117,7 @@ export async function traerFilasIOL(hacerFetch: typeof fetch = fetch): Promise<s
   return filas;
 }
 
-/** Fuente automática con la tabla pública de IOL (se elige con PRECIOS_ON_FUENTE=iol). */
+/** Fuente automática con la tabla pública de IOL (la que usa hoy el job `precios-ons`). */
 export class FuentePreciosIOL extends FuentePreciosON {
   readonly nombre = NOMBRE_FUENTE_IOL;
 

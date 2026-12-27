@@ -9,9 +9,9 @@ export interface CotizacionEspecie {
 }
 
 /**
- * De dónde salen los precios de la actualización automática. Hoy no hay ninguna conectada:
- * la elección (API de un broker, BYMA con contrato, etc.) es de EFE. Para sumar una, se crea
- * una clase que extienda esta y se elige en `crearFuentePrecios`.
+ * De dónde salen los precios de la actualización automática. Hoy es la tabla pública de IOL
+ * (`iol.ts`). Para cambiarla, se crea una clase que extienda esta y se elige en
+ * `crearFuentePrecios` (`crear-fuente.ts`).
  */
 export abstract class FuentePreciosON {
   /** Nombre que se muestra y se guarda como fuente del precio. null: no hay fuente conectada. */

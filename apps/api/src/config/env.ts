@@ -41,8 +41,6 @@ export const EnvSchema = z
     RESEND_API_KEY: z.string().min(1).optional(),
     /** Remitente de los mails: tiene que ser de un dominio verificado en Resend. */
     MAIL_REMITENTE: z.string().min(3).default('EFE Capital <avisos@efecapital.com.ar>'),
-    /** Fuente de la actualización automática de precios de ON. Sin definir: no hay fuente. */
-    PRECIOS_ON_FUENTE: z.enum(['iol']).optional(),
   })
   .superRefine((env, ctx) => {
     const exigir = (clave: keyof typeof env, mensaje: string) => {
