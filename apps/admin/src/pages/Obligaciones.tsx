@@ -22,6 +22,7 @@ import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
+import { PreciosAutomaticosCard } from '@/components/obligaciones/PreciosAutomaticosCard';
 import {
   Dato,
   EstadoListado,
@@ -508,6 +509,7 @@ export const Obligaciones = () => {
         />
       ) : (
         <>
+          <PreciosAutomaticosCard />
           <Card>
             <CardContent className="pt-4 sm:pt-6">
               <form

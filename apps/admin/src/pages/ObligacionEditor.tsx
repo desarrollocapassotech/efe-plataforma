@@ -14,6 +14,7 @@ import {
 } from '@efe/shared/schemas';
 import {
   armarCronograma,
+  describirCuando,
   FRECUENCIAS_PAGO_ON,
   type FrecuenciaPagoON,
 } from '@efe/shared/renta-fija';
@@ -812,6 +813,9 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                       <span className="font-medium">
                         {simboloMoneda(guardada.monedaEmision)} {numero(p.precio)}
                       </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {p.fuente}, {describirCuando(p.actualizadoEn)}
+                      </span>
                     </span>
                     <Button
                       variant="outline"
@@ -861,7 +865,8 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               ¿Eliminar el precio del {borrandoPrecio ? fechaCorta(borrandoPrecio) : ''}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Si era el último, la web pasa a mostrar el precio anterior.
+              Se borran los precios de ese día, el manual y el automático. Si eran los últimos, la
+              web pasa a mostrar el precio anterior.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

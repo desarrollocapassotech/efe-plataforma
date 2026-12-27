@@ -856,7 +856,7 @@ Prefijo `/api/v1`. Todos privados salvo indicación.
 | GET | `/resumen/evolucion` | `?meses=12` → ingresos y gastos por mes y moneda |
 | GET | `/indicadores` | Público. Último valor de cada indicador + fecha + fuente + brecha calculada |
 | GET | `/indicadores/:codigo/historico` | Público. `?desde&hasta` |
-| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas`, `recordatorio-gastos`, `recordatorios-matutinos`, `avisos-ons` |
+| POST | `/internal/jobs/:job` | Header `X-Jobs-Secret`. Jobs: `indicadores`, `indicadores-historico`, `recurrencias`, `purgar-cuentas`, `recordatorio-gastos`, `recordatorios-matutinos`, `avisos-ons`, `precios-ons` |
 | GET | `/admin/usuarios` | ADMIN. Filtros (`q`, plan, rol, `activoDias`, registro desde/hasta), orden por columna, paginado por página |
 | GET | `/admin/usuarios/:id` | ADMIN. Solo contadores (sin datos financieros) |
 | PATCH | `/admin/usuarios/:id/plan` | ADMIN. Cambio manual de plan (auditado) |
@@ -923,6 +923,7 @@ Disparados por **GitHub Actions `schedule`** llamando a `POST /api/v1/internal/j
 | `recordatorio-gastos` | Diario 21:00 ART |
 | `recordatorios-matutinos` | Diario 10:00 ART (ingresos solo el día 5) |
 | `avisos-ons` | Días hábiles 09:00 ART: mail a cada admin con los pagos de las ONs publicadas de los próximos 7 días (no manda nada si no hay pagos) |
+| `precios-ons` | Cada 20 min de 10:00 a 17:40 ART, días hábiles: actualiza los precios de las ON con la fuente automática. Solo corre con el interruptor del admin prendido, de 10:30 a 17:30 y en días de rueda de BYMA (`@efe/shared/renta-fija` `enHorarioDeActualizacion`); si no, responde `omitida` |
 
 ### Filtros
 

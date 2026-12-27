@@ -59,7 +59,13 @@ const lista = [
     ticker: 'AAAAO',
     monedaEmision: 'USD',
     fechaVencimiento: '2028-01-15',
-    precio: { precio: '98.50', moneda: 'USD', fecha: '2026-12-18', fuente: 'Carga manual EFE' },
+    precio: {
+      precio: '98.50',
+      moneda: 'USD',
+      fecha: '2026-12-18',
+      fuente: 'Carga manual EFE',
+      actualizadoEn: '2026-12-18T17:20:00.000Z',
+    },
     emisor: { nombre: 'Petrolera Uno', clasificacion: 'VERDE' },
     analisis: analisis('7.10', '1.02'),
   },
@@ -68,7 +74,13 @@ const lista = [
     ticker: 'BBBBO',
     monedaEmision: 'USD',
     fechaVencimiento: '2031-01-15',
-    precio: { precio: '90.00', moneda: 'USD', fecha: '2026-12-17', fuente: 'Carga manual EFE' },
+    precio: {
+      precio: '90.00',
+      moneda: 'USD',
+      fecha: '2026-12-17',
+      fuente: 'Carga manual EFE',
+      actualizadoEn: '2026-12-17T17:20:00.000Z',
+    },
     emisor: { nombre: 'Telco Dos', clasificacion: 'ROJO' },
     analisis: analisis('11.40', '3.40'),
     calificacion: 'BB(arg)',
@@ -112,6 +124,22 @@ describe('analizador de ONs', () => {
     me.actual = { data: undefined, isError: false };
     montar('/mas/ons');
     expect(screen.queryByText(/es del plan Premium/)).not.toBeInTheDocument();
+  });
+
+  it('muestra cuándo se actualizaron los precios por última vez', async () => {
+    const enHoraAR = new Date(Date.now() - 60_000).toISOString();
+    api.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/ons/precios-actualizados'
+          ? { ultimaActualizacion: { en: enHoraAR, origen: 'AUTOMATICA', fuente: 'X' } }
+          : lista,
+      ),
+    );
+    montar('/mas/ons');
+    expect(
+      await screen.findByText(/Precios actualizados (hoy|ayer) a las \d\d:\d\d/),
+    ).toBeInTheDocument();
+    expect(api).toHaveBeenCalledWith('/ons/precios-actualizados');
   });
 
   it('lista las ONs por rendimiento, muestra el gráfico y deja elegir dos para comparar', async () => {

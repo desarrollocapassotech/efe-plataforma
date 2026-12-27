@@ -288,6 +288,8 @@ export const PrecioONSchema = z.object({
   moneda: MonedaSchema,
   fecha: FechaSchema,
   fuente: z.string(),
+  /** Cuándo se guardó por última vez (ISO): la automática lo pisa varias veces por día. */
+  actualizadoEn: z.string(),
 });
 export type PrecioON = z.infer<typeof PrecioONSchema>;
 
@@ -385,3 +387,57 @@ export const CalendarioONsSchema = z.object({
   ),
 });
 export type CalendarioONs = z.infer<typeof CalendarioONsSchema>;
+
+// --- Actualización de precios (automática cada 20 min en horario de mercado, o manual) ---
+
+export const ORIGENES_ACTUALIZACION_PRECIOS = ['AUTOMATICA', 'MANUAL'] as const;
+export type OrigenActualizacionPrecios = (typeof ORIGENES_ACTUALIZACION_PRECIOS)[number];
+export const ETIQUETAS_ORIGEN_ACTUALIZACION: Readonly<Record<OrigenActualizacionPrecios, string>> =
+  Object.freeze({ AUTOMATICA: 'Automática', MANUAL: 'Manual' });
+
+/** OK: guardó precios. SIN_DATOS: la fuente no trajo ninguno de nuestras ON. ERROR: falló. */
+export const ESTADOS_ACTUALIZACION_PRECIOS = ['OK', 'SIN_DATOS', 'ERROR'] as const;
+export type EstadoActualizacionPrecios = (typeof ESTADOS_ACTUALIZACION_PRECIOS)[number];
+
+export const ActualizacionPreciosSchema = z.object({
+  en: z.string(),
+  origen: z.enum(ORIGENES_ACTUALIZACION_PRECIOS),
+  fuente: z.string(),
+  estado: z.enum(ESTADOS_ACTUALIZACION_PRECIOS),
+  actualizadas: z.number().int(),
+  error: z.string().nullable(),
+});
+export type ActualizacionPrecios = z.infer<typeof ActualizacionPreciosSchema>;
+
+/** GET /admin/ons/precios-automaticos */
+export const EstadoPreciosAutomaticosSchema = z.object({
+  activo: z.boolean(),
+  /** Hay una fuente automática conectada (si no, el interruptor no hace nada). */
+  fuenteConfigurada: z.boolean(),
+  fuente: z.string().nullable(),
+  intervaloMinutos: z.number().int(),
+  apertura: z.string(),
+  cierre: z.string(),
+  enHorario: z.boolean(),
+  /** Última vez que se guardaron precios, automática o manual. */
+  ultimaActualizacion: ActualizacionPreciosSchema.nullable(),
+  /** Último intento automático, aunque haya fallado. */
+  ultimoIntento: ActualizacionPreciosSchema.nullable(),
+});
+export type EstadoPreciosAutomaticos = z.infer<typeof EstadoPreciosAutomaticosSchema>;
+
+/** PUT /admin/ons/precios-automaticos */
+export const ConfigPreciosAutomaticosSchema = z.strictObject({ activo: z.boolean() });
+export type ConfigPreciosAutomaticos = z.infer<typeof ConfigPreciosAutomaticosSchema>;
+
+/** GET /ons/precios-actualizados: lo que ve el usuario en la web. */
+export const PreciosActualizadosSchema = z.object({
+  ultimaActualizacion: z
+    .object({
+      en: z.string(),
+      origen: z.enum(ORIGENES_ACTUALIZACION_PRECIOS),
+      fuente: z.string(),
+    })
+    .nullable(),
+});
+export type PreciosActualizados = z.infer<typeof PreciosActualizadosSchema>;

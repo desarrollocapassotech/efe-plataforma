@@ -12,6 +12,9 @@ on:
     - cron: '0 0 * * *' # 21:00 ART: recordatorio-gastos (push)
     - cron: '0 13 * * *' # 10:00 ART: recordatorios-matutinos (ingresos el 5, objetivos)
     - cron: '0 12 * * 1-5' # 09:00 ART, días hábiles: avisos-ons (mail a los admins)
+    # Cada 20 min de 10:00 a 17:40 ART, días hábiles: precios-ons. La API decide si corre:
+    # solo con el interruptor del admin prendido, de 10:30 a 17:30 y en días de rueda de BYMA.
+    - cron: '*/20 13-20 * * 1-5'
   workflow_dispatch:
     inputs:
       job:
@@ -27,6 +30,7 @@ on:
             recordatorio-gastos,
             recordatorios-matutinos,
             avisos-ons,
+            precios-ons,
           ]
 
 permissions:
@@ -48,6 +52,7 @@ jobs:
             '0 0 * * *') echo "nombre=recordatorio-gastos" >> "$GITHUB_OUTPUT" ;;
             '0 13 * * *') echo "nombre=recordatorios-matutinos" >> "$GITHUB_OUTPUT" ;;
             '0 12 * * 1-5') echo "nombre=avisos-ons" >> "$GITHUB_OUTPUT" ;;
+            '*/20 13-20 * * 1-5') echo "nombre=precios-ons" >> "$GITHUB_OUTPUT" ;;
             *) echo "nombre=${{ inputs.job }}" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: Llamar a la API

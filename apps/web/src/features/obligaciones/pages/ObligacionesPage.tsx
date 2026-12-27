@@ -1,5 +1,6 @@
 import { hoy } from '@efe/shared/fechas';
 import {
+  describirCuando,
   ETIQUETAS_GRUPO_CALIFICACION,
   GRUPOS_CALIFICACION,
   grupoCalificacion,
@@ -49,7 +50,7 @@ import {
   plazoTexto,
   porcentaje,
 } from '../formato';
-import { useONs } from '../hooks';
+import { useONs, usePreciosActualizados } from '../hooks';
 
 const CurvaRendimientos = lazy(() => import('../components/CurvaRendimientos'));
 
@@ -191,6 +192,8 @@ function TarjetaON({
 
 function Listado() {
   const consulta = useONs(true);
+  const actualizados = usePreciosActualizados(true);
+  const ultima = actualizados.data?.ultimaActualizacion;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [elegidas, setElegidas] = useState<string[]>([]);
@@ -453,6 +456,7 @@ function Listado() {
               ? `${ons.length} ONs`
               : `${visibles.length} de ${ons.length} ONs`}
             , {ORDEN_TEXTO[orden]}
+            {ultima && <> · Precios actualizados {describirCuando(ultima.en)}</>}
           </p>
           {visibles.map((o) => (
             <TarjetaON

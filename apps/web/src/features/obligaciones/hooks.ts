@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMe } from '@/features/perfil/hooks';
-import { calendarioONs, listarONs, obtenerON } from './api';
+import { calendarioONs, listarONs, obtenerON, preciosActualizados } from './api';
 
 export const claveONs = ['ons'] as const;
 
@@ -19,11 +19,24 @@ export function useAccesoAnalizador(): { acceso: AccesoAnalizador; reintentar: (
   return { acceso: me.isError ? 'error' : 'cargando', reintentar };
 }
 
+/** En horario de mercado los precios cambian cada 20 min: se vuelven a pedir cada 5. */
+const REFRESCO_PRECIOS_MS = 5 * 60_000;
+
 export function useONs(habilitado: boolean) {
   return useQuery({
     queryKey: [...claveONs, 'lista'],
     queryFn: listarONs,
     enabled: habilitado,
+    refetchInterval: REFRESCO_PRECIOS_MS,
+  });
+}
+
+export function usePreciosActualizados(habilitado: boolean) {
+  return useQuery({
+    queryKey: [...claveONs, 'precios-actualizados'],
+    queryFn: preciosActualizados,
+    enabled: habilitado,
+    refetchInterval: REFRESCO_PRECIOS_MS,
   });
 }
 

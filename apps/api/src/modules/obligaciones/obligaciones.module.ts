@@ -6,10 +6,18 @@ import {
 } from './obligaciones.controller';
 import { AvisosPagosService } from './avisos-pagos.service';
 import { ObligacionesService } from './obligaciones.service';
+import { ConfigService } from '../../config/config.service';
+import { crearFuentePrecios, FuentePreciosON } from './precios/fuente-precios';
+import { PreciosAutomaticosService } from './precios/precios-automaticos.service';
 
 @Module({
   controllers: [ObligacionesController, EmisoresAdminController, ObligacionesAdminController],
-  providers: [ObligacionesService, AvisosPagosService],
-  exports: [AvisosPagosService],
+  providers: [
+    ObligacionesService,
+    AvisosPagosService,
+    PreciosAutomaticosService,
+    { provide: FuentePreciosON, inject: [ConfigService], useFactory: crearFuentePrecios },
+  ],
+  exports: [AvisosPagosService, PreciosAutomaticosService],
 })
 export class ObligacionesModule {}

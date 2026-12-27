@@ -20,19 +20,26 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type {
   CalendarioONs,
+  EstadoPreciosAutomaticos,
+  PreciosActualizados,
   EmisorAdmin,
   ONAdmin,
   ONDetalle,
   ONResumida,
   ResultadoCargaPrecios,
 } from '@efe/shared/schemas';
-import { RequiresFeature, Roles } from '../../common/auth/decoradores';
+import { CurrentUser, RequiresFeature, Roles } from '../../common/auth/decoradores';
+import type { UsuarioActual } from '../../common/auth/usuario-actual';
+import { PreciosAutomaticosService } from './precios/precios-automaticos.service';
 import { LIMITE_ADMIN } from '../../common/auth/limites';
 import {
   CalendarioONsDto,
   CalendarioONsQueryDto,
   CargarPrecioONDto,
   CargarPreciosONDto,
+  ConfigPreciosAutomaticosDto,
+  EstadoPreciosAutomaticosDto,
+  PreciosActualizadosDto,
   EmisorAdminDto,
   GuardarEmisorDto,
   GuardarONDto,
@@ -49,12 +56,22 @@ import { ObligacionesService } from './obligaciones.service';
 @RequiresFeature('analizador_on')
 @Controller('ons')
 export class ObligacionesController {
-  constructor(private readonly ons: ObligacionesService) {}
+  constructor(
+    private readonly ons: ObligacionesService,
+    private readonly precios: PreciosAutomaticosService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ type: [ONResumidaDto] })
   listar(): Promise<ONResumida[]> {
     return this.ons.listar();
+  }
+
+  /** Cuándo se actualizaron los precios por última vez. Antes que `:ticker`. */
+  @Get('precios-actualizados')
+  @ApiOkResponse({ type: PreciosActualizadosDto })
+  preciosActualizados(): Promise<PreciosActualizados> {
+    return this.precios.publico();
   }
 
   /** Antes que `:ticker` para que "calendario" no se lea como un ticker. */
@@ -111,12 +128,39 @@ export class EmisoresAdminController {
 @Throttle(LIMITE_ADMIN)
 @Controller('admin/ons')
 export class ObligacionesAdminController {
-  constructor(private readonly ons: ObligacionesService) {}
+  constructor(
+    private readonly ons: ObligacionesService,
+    private readonly precios: PreciosAutomaticosService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ type: [ONAdminDto] })
   listar(): Promise<ONAdmin[]> {
     return this.ons.listarAdmin();
+  }
+
+  /** Interruptor y última actualización. Antes que `:id`. */
+  @Get('precios-automaticos')
+  @ApiOkResponse({ type: EstadoPreciosAutomaticosDto })
+  estadoPrecios(): Promise<EstadoPreciosAutomaticos> {
+    return this.precios.estado();
+  }
+
+  @Put('precios-automaticos')
+  @ApiOkResponse({ type: EstadoPreciosAutomaticosDto })
+  configurarPrecios(
+    @CurrentUser() usuario: UsuarioActual,
+    @Body() datos: ConfigPreciosAutomaticosDto,
+  ): Promise<EstadoPreciosAutomaticos> {
+    return this.precios.configurar(datos, usuario.id);
+  }
+
+  /** Trae los precios de la fuente automática ya, aunque esté apagada o fuera de horario. */
+  @Post('precios-automaticos/ahora')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: EstadoPreciosAutomaticosDto })
+  actualizarAhora(@CurrentUser() usuario: UsuarioActual): Promise<EstadoPreciosAutomaticos> {
+    return this.precios.actualizarAhora(usuario.id);
   }
 
   @Get(':id')
@@ -147,14 +191,21 @@ export class ObligacionesAdminController {
   /** Varios precios del mismo día, leídos de la tabla de cotizaciones pegada en el admin. */
   @Post('precios')
   @ApiCreatedResponse({ type: ResultadoCargaPreciosDto })
-  cargarPrecios(@Body() datos: CargarPreciosONDto): Promise<ResultadoCargaPrecios> {
-    return this.ons.cargarPrecios(datos);
+  cargarPrecios(
+    @CurrentUser() usuario: UsuarioActual,
+    @Body() datos: CargarPreciosONDto,
+  ): Promise<ResultadoCargaPrecios> {
+    return this.ons.cargarPrecios(datos, usuario.id);
   }
 
   @Post(':id/precios')
   @ApiCreatedResponse({ type: ONAdminDto })
-  cargarPrecio(@Param('id') id: string, @Body() datos: CargarPrecioONDto): Promise<ONAdmin> {
-    return this.ons.cargarPrecio(id, datos);
+  cargarPrecio(
+    @CurrentUser() usuario: UsuarioActual,
+    @Param('id') id: string,
+    @Body() datos: CargarPrecioONDto,
+  ): Promise<ONAdmin> {
+    return this.ons.cargarPrecio(id, datos, usuario.id);
   }
 
   @Delete(':id/precios/:fecha')

@@ -1,5 +1,5 @@
 import { compararFechas, hoy } from '@efe/shared/fechas';
-import { mesesDePago, totalFlujo } from '@efe/shared/renta-fija';
+import { describirCuando, mesesDePago, totalFlujo } from '@efe/shared/renta-fija';
 import {
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
@@ -35,6 +35,10 @@ import {
   TIR_ALTA_USD,
 } from '../formato';
 import { useON } from '../hooks';
+
+/** Cuándo se actualizó el precio; si la API todavía no manda la hora, el día del precio. */
+const cuandoSePrecio = (p: { fecha: string; actualizadoEn?: string }) =>
+  p.actualizadoEn ? describirCuando(p.actualizadoEn) : `el ${fechaCorta(p.fecha)}`;
 
 function Dato({ etiqueta, children }: { etiqueta: ReactNode; children: ReactNode }) {
   return (
@@ -177,8 +181,8 @@ function Ficha({ on }: { on: ONDetalle }) {
               <Termino id="tir">por año {enMoneda}</Termino>
             </p>
             <p className="text-sm text-muted-foreground">
-              Es lo que rendiría si la comprás hoy a {conSimbolo(precio.precio, m)} (precio del{' '}
-              {fechaCorta(precio.fecha)}), la tenés hasta que vence el{' '}
+              Es lo que rendiría si la comprás hoy a {conSimbolo(precio.precio, m)} (precio
+              actualizado {cuandoSePrecio(precio)}), la tenés hasta que vence el{' '}
               {fechaCorta(on.fechaVencimiento)} y la empresa paga todo en fecha.
             </p>
           </div>
@@ -303,7 +307,11 @@ function Ficha({ on }: { on: ONDetalle }) {
               {minima}
             </Fila>
           )}
-          {precio && <Fila etiqueta="Fuente del precio">{precio.fuente}</Fila>}
+          {precio && (
+            <Fila etiqueta="Fuente del precio">
+              {precio.fuente}, {cuandoSePrecio(precio)}
+            </Fila>
+          )}
         </dl>
       </Desplegable>
 

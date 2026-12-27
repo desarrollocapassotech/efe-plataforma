@@ -74,26 +74,26 @@ enum ProveedorPago {
 }
 
 model Usuario {
-  id                   String    @id @default(cuid())
-  firebaseUid          String    @unique
-  email                String
-  nombre               String?
-  rol                  Rol       @default(USUARIO)
-  plan                 Plan      @default(FREE)
-  monedaPrincipal      Moneda    @default(ARS)
-  onboardingCompletado Boolean   @default(false)
-  ultimoAccesoEn       DateTime?
-  creadoEn             DateTime  @default(now())
-  actualizadoEn        DateTime  @updatedAt
-  eliminadoEn          DateTime?
+  id                    String    @id @default(cuid())
+  firebaseUid           String    @unique
+  email                 String
+  nombre                String?
+  rol                   Rol       @default(USUARIO)
+  plan                  Plan      @default(FREE)
+  monedaPrincipal       Moneda    @default(ARS)
+  onboardingCompletado  Boolean   @default(false)
+  ultimoAccesoEn        DateTime?
+  creadoEn              DateTime  @default(now())
+  actualizadoEn         DateTime  @updatedAt
+  eliminadoEn           DateTime?
   /// Versión de términos y privacidad aceptada y cuándo (Ley 25.326, ARCHITECTURE §9).
-  terminosVersion      String?
-  terminosAceptadosEn  DateTime?
+  terminosVersion       String?
+  terminosAceptadosEn   DateTime?
   /// Recordatorios por notificación push (12/12/2026). Prendidos por defecto; solo llegan
   /// a los dispositivos que dieron permiso.
-  recordatorioGastos    Boolean @default(true)
-  recordatorioIngresos  Boolean @default(true)
-  recordatorioObjetivos Boolean @default(true)
+  recordatorioGastos    Boolean   @default(true)
+  recordatorioIngresos  Boolean   @default(true)
+  recordatorioObjetivos Boolean   @default(true)
   /// Último mes (YYYY-MM) en que se mandó el recordatorio de objetivos (uno por mes).
   ultimoAvisoObjetivos  String?
 
@@ -365,14 +365,14 @@ model Objetivo {
 }
 
 model AporteObjetivo {
-  id         String   @id @default(cuid())
-  objetivoId String
-  monto      Decimal  @db.Decimal(18, 2) // negativo = retiro
-  fecha      DateTime @db.Date
-  nota       String?
+  id           String   @id @default(cuid())
+  objetivoId   String
+  monto        Decimal  @db.Decimal(18, 2) // negativo = retiro
+  fecha        DateTime @db.Date
+  nota         String?
   /// Plata que ya estaba ahorrada de antes: suma al objetivo, no a lo puesto en el mes.
-  ahorroPrevio Boolean @default(false)
-  creadoEn   DateTime @default(now())
+  ahorroPrevio Boolean  @default(false)
+  creadoEn     DateTime @default(now())
 
   objetivo Objetivo @relation(fields: [objetivoId], references: [id], onDelete: Cascade)
 
@@ -740,17 +740,61 @@ model FlujoON {
 
 /// Precio por cada 100 VN original en la moneda de cálculo de la ON. Uno por día y fuente.
 model PrecioON {
-  id       String   @id @default(cuid())
-  onId     String
-  fecha    DateTime @db.Date
-  precio   Decimal  @db.Decimal(18, 6)
-  moneda   Moneda
-  fuente   String
-  creadoEn DateTime @default(now())
+  id            String   @id @default(cuid())
+  onId          String
+  fecha         DateTime @db.Date
+  precio        Decimal  @db.Decimal(18, 6)
+  moneda        Moneda
+  fuente        String
+  creadoEn      DateTime @default(now())
+  /// La actualización automática pisa el precio del día varias veces: el más reciente gana.
+  actualizadoEn DateTime @default(now()) @updatedAt
 
   on ObligacionNegociable @relation(fields: [onId], references: [id], onDelete: Cascade)
 
   @@unique([onId, fecha, fuente])
   @@index([onId, fecha(sort: Desc)])
   @@map("precios_on")
+}
+
+// --- Actualización de precios de ON (27/12/2026) ----------------------------------------
+// Automática cada 20 min en horario de mercado (job `precios-ons`) con una fuente enchufable,
+// o manual desde el admin. Cada corrida queda registrada para mostrar la última.
+
+enum OrigenActualizacionPrecios {
+  AUTOMATICA
+  MANUAL
+}
+
+enum EstadoActualizacionPrecios {
+  OK
+  SIN_DATOS
+  ERROR
+}
+
+/// Una sola fila (id "unica"): interruptor de la actualización automática.
+model ConfigPreciosON {
+  id               String   @id @default("unica")
+  automaticaActiva Boolean  @default(false)
+  actualizadoEn    DateTime @updatedAt
+  /// Admin que tocó el interruptor por última vez.
+  actualizadoPor   String?
+
+  @@map("config_precios_on")
+}
+
+model ActualizacionPreciosON {
+  id           String                     @id @default(cuid())
+  en           DateTime                   @default(now())
+  origen       OrigenActualizacionPrecios
+  fuente       String
+  estado       EstadoActualizacionPrecios
+  actualizadas Int                        @default(0)
+  error        String?
+  /// Admin que la hizo (solo en las manuales).
+  usuarioId    String?
+
+  @@index([estado, en(sort: Desc)])
+  @@index([origen, en(sort: Desc)])
+  @@map("actualizaciones_precios_on")
 }

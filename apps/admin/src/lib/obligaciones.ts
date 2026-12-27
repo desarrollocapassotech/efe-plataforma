@@ -1,5 +1,7 @@
 import type {
   CargarPrecioON,
+  ConfigPreciosAutomaticos,
+  EstadoPreciosAutomaticos,
   CargarPreciosON,
   ClasificacionEmisor,
   EmisorAdmin,
@@ -29,6 +31,8 @@ export {
 
 export const CLAVE_EMISORES = ['admin', 'emisores'] as const;
 export const CLAVE_ONS = ['admin', 'ons'] as const;
+/** Cuelga de CLAVE_ONS: al invalidar las ON (por ejemplo, al pegar precios) se refresca también. */
+export const CLAVE_PRECIOS_AUTOMATICOS = [...CLAVE_ONS, 'precios-automaticos'] as const;
 
 export const emisoresApi = {
   listar: () => apiEfe<EmisorAdmin[]>('/admin/emisores'),
@@ -52,6 +56,14 @@ export const onsApi = {
     apiEfe<ResultadoCargaPrecios>('/admin/ons/precios', { method: 'POST', body: datos }),
   eliminarPrecio: (id: string, fecha: string) =>
     apiEfe<void>(`/admin/ons/${id}/precios/${fecha}`, { method: 'DELETE' }),
+  estadoPrecios: () => apiEfe<EstadoPreciosAutomaticos>('/admin/ons/precios-automaticos'),
+  configurarPrecios: (datos: ConfigPreciosAutomaticos) =>
+    apiEfe<EstadoPreciosAutomaticos>('/admin/ons/precios-automaticos', {
+      method: 'PUT',
+      body: datos,
+    }),
+  actualizarPreciosAhora: () =>
+    apiEfe<EstadoPreciosAutomaticos>('/admin/ons/precios-automaticos/ahora', { method: 'POST' }),
 };
 
 /** Lo que se manda al guardar, a partir de la ON como la devuelve la API. */

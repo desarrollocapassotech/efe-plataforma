@@ -35,7 +35,7 @@ import { fechaADb, fechaDeDb } from '../../common/fechas';
 import { decimalAString } from '../../common/money/serializar-decimales';
 import { PrismaService } from '../../prisma/prisma.service';
 
-/** Fuente de los precios que carga Flor en el admin. Una ingesta automática usará otra. */
+/** Fuente de los precios que carga Flor en el admin. La automática guarda el nombre de la suya. */
 export const FUENTE_CARGA_MANUAL = 'Carga manual EFE';
 
 const onNoEncontrada = () =>
@@ -46,7 +46,7 @@ const emisorNoEncontrado = () =>
 const incluirON = {
   emisor: true,
   flujos: { orderBy: { fecha: 'asc' } },
-  precios: { orderBy: [{ fecha: 'desc' }, { creadoEn: 'desc' }], take: 30 },
+  precios: { orderBy: [{ fecha: 'desc' }, { actualizadoEn: 'desc' }], take: 30 },
 } satisfies Prisma.ObligacionNegociableInclude;
 
 type ONDb = Prisma.ObligacionNegociableGetPayload<{ include: typeof incluirON }>;
@@ -72,6 +72,7 @@ const aPrecio = (p: ONDb['precios'][number]): PrecioON => ({
   moneda: p.moneda,
   fecha: fechaDeDb(p.fecha),
   fuente: p.fuente,
+  actualizadoEn: p.actualizadoEn.toISOString(),
 });
 
 function base(o: ONDb) {
@@ -269,7 +270,24 @@ export class ObligacionesService {
   }
 
   /** Guarda el precio del día (si ya había uno cargado a mano ese día, lo reemplaza). */
-  async cargarPrecio(id: string, entrada: CargarPrecioON): Promise<ONAdmin> {
+  /** Deja registrada una carga manual: es la "última actualización" que ven admin y web. */
+  private registrarManual(actualizadas: number, usuarioId: string | null) {
+    return this.prisma.actualizacionPreciosON.create({
+      data: {
+        origen: 'MANUAL',
+        fuente: FUENTE_CARGA_MANUAL,
+        estado: 'OK',
+        actualizadas,
+        usuarioId,
+      },
+    });
+  }
+
+  async cargarPrecio(
+    id: string,
+    entrada: CargarPrecioON,
+    usuarioId: string | null = null,
+  ): Promise<ONAdmin> {
     const d = CargarPrecioONSchema.parse(entrada);
     const o = await this.prisma.obligacionNegociable.findUnique({
       where: { id },
@@ -288,11 +306,15 @@ export class ObligacionesService {
       },
       update: { precio: d.precio },
     });
+    await this.registrarManual(1, usuarioId);
     return this.obtenerAdmin(id);
   }
 
   /** Precios de varias ON para una fecha (tabla pegada en el admin). Todos o ninguno. */
-  async cargarPrecios(entrada: CargarPreciosON): Promise<ResultadoCargaPrecios> {
+  async cargarPrecios(
+    entrada: CargarPreciosON,
+    usuarioId: string | null = null,
+  ): Promise<ResultadoCargaPrecios> {
     const d = CargarPreciosONSchema.parse(entrada);
     const ids = d.precios.map((p) => p.onId);
     const ons = await this.prisma.obligacionNegociable.findMany({
@@ -317,13 +339,13 @@ export class ObligacionesService {
         }),
       ),
     );
+    await this.registrarManual(d.precios.length, usuarioId);
     return { actualizadas: d.precios.length };
   }
 
+  /** Borra el precio de ese día, el manual y el automático. */
   async eliminarPrecio(id: string, fecha: string): Promise<ONAdmin> {
-    await this.prisma.precioON.deleteMany({
-      where: { onId: id, fecha: fechaADb(fecha), fuente: FUENTE_CARGA_MANUAL },
-    });
+    await this.prisma.precioON.deleteMany({ where: { onId: id, fecha: fechaADb(fecha) } });
     return this.obtenerAdmin(id);
   }
 
