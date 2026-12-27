@@ -267,6 +267,39 @@ describe('Actualización automática de precios de ON (e2e)', () => {
       .expect(403);
   });
 
+  it('trae la tabla pública de IOL como texto para el pegado (solo admins)', async () => {
+    const html =
+      '<table><tr><th>Símbolo</th><th>Último Operado</th></tr>' +
+      `<tr><td><b>${marca}AD</b> Empresa</td><td>99,75</td></tr></table>`;
+    const espia = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(new Response(html, { status: 200 }));
+    try {
+      await request(t.server)
+        .get('/api/v1/admin/ons/precios/iol')
+        .set('Authorization', premium.auth)
+        .expect(403);
+      const r = await request(t.server)
+        .get('/api/v1/admin/ons/precios/iol')
+        .set('Authorization', admin.auth)
+        .expect(200);
+      expect(r.body).toMatchObject({
+        fuente: 'IOL (tabla pública)',
+        texto: `Símbolo\tÚltimo Operado\n${marca}AD Empresa\t99,75`,
+        filas: 2,
+      });
+
+      espia.mockResolvedValue(new Response('', { status: 503 }));
+      const caida = await request(t.server)
+        .get('/api/v1/admin/ons/precios/iol')
+        .set('Authorization', admin.auth)
+        .expect(502);
+      expect(caida.body).toMatchObject({ error: { code: 'IOL_NO_RESPONDE' } });
+    } finally {
+      espia.mockRestore();
+    }
+  });
+
   it('el job programado responde por HTTP con el secreto', async () => {
     await prender(false);
     const r = await request(t.server)

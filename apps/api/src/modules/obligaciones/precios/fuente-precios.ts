@@ -1,6 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../../../common/errors/app.exception';
-import type { ConfigService } from '../../../config/config.service';
 
 /** Precio de una especie por cada 100 VN, como string con punto decimal. */
 export interface CotizacionEspecie {
@@ -27,7 +26,7 @@ export const fuenteNoConfigurada = () =>
     HttpStatus.CONFLICT,
   );
 
-class SinFuentePrecios extends FuentePreciosON {
+export class SinFuentePrecios extends FuentePreciosON {
   readonly nombre = null;
 
   obtener(): Promise<CotizacionEspecie[]> {
@@ -50,9 +49,4 @@ export class FuentePreciosDePrueba extends FuentePreciosON {
     this.cotizaciones = [];
     this.error = null;
   }
-}
-
-export function crearFuentePrecios(config: ConfigService): FuentePreciosON {
-  if (config.esTest) return new FuentePreciosDePrueba();
-  return new SinFuentePrecios();
 }

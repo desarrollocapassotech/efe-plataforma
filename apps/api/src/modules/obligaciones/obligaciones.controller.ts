@@ -27,9 +27,11 @@ import type {
   ONDetalle,
   ONResumida,
   ResultadoCargaPrecios,
+  TablaPreciosTraida,
 } from '@efe/shared/schemas';
 import { CurrentUser, RequiresFeature, Roles } from '../../common/auth/decoradores';
 import type { UsuarioActual } from '../../common/auth/usuario-actual';
+import { NOMBRE_FUENTE_IOL, textoDeFilas, traerFilasIOL } from './precios/iol';
 import { PreciosAutomaticosService } from './precios/precios-automaticos.service';
 import { LIMITE_ADMIN } from '../../common/auth/limites';
 import {
@@ -47,6 +49,7 @@ import {
   ONDetalleDto,
   ONResumidaDto,
   ResultadoCargaPreciosDto,
+  TablaPreciosTraidaDto,
 } from './dto/obligaciones.dto';
 import { ObligacionesService } from './obligaciones.service';
 
@@ -186,6 +189,22 @@ export class ObligacionesAdminController {
   @ApiNoContentResponse()
   eliminar(@Param('id') id: string): Promise<void> {
     return this.ons.eliminar(id);
+  }
+
+  /**
+   * La tabla pública de cotizaciones de IOL como texto, para que el admin la lea igual que una
+   * pegada a mano y Flor confirme antes de guardar.
+   */
+  @Get('precios/iol')
+  @ApiOkResponse({ type: TablaPreciosTraidaDto })
+  async tablaIOL(): Promise<TablaPreciosTraida> {
+    const filas = await traerFilasIOL();
+    return {
+      fuente: NOMBRE_FUENTE_IOL,
+      texto: textoDeFilas(filas),
+      filas: filas.length,
+      traidaEn: new Date().toISOString(),
+    };
   }
 
   /** Varios precios del mismo día, leídos de la tabla de cotizaciones pegada en el admin. */

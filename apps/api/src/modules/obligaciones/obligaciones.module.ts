@@ -7,7 +7,8 @@ import {
 import { AvisosPagosService } from './avisos-pagos.service';
 import { ObligacionesService } from './obligaciones.service';
 import { ConfigService } from '../../config/config.service';
-import { crearFuentePrecios, FuentePreciosON } from './precios/fuente-precios';
+import { crearFuentePrecios } from './precios/crear-fuente';
+import { FuentePreciosON } from './precios/fuente-precios';
 import { PreciosAutomaticosService } from './precios/precios-automaticos.service';
 
 @Module({

@@ -13,6 +13,7 @@ import {
   ONDetalleSchema,
   ONResumidaSchema,
   ResultadoCargaPreciosSchema,
+  TablaPreciosTraidaSchema,
 } from '@efe/shared/schemas';
 import { createZodDto } from 'nestjs-zod';
 
@@ -30,3 +31,4 @@ export class CalendarioONsDto extends createZodDto(CalendarioONsSchema) {}
 export class EstadoPreciosAutomaticosDto extends createZodDto(EstadoPreciosAutomaticosSchema) {}
 export class ConfigPreciosAutomaticosDto extends createZodDto(ConfigPreciosAutomaticosSchema) {}
 export class PreciosActualizadosDto extends createZodDto(PreciosActualizadosSchema) {}
+export class TablaPreciosTraidaDto extends createZodDto(TablaPreciosTraidaSchema) {}

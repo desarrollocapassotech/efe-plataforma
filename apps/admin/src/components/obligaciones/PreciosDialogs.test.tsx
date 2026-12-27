@@ -6,7 +6,7 @@ import type { ONAdmin } from '@efe/shared/schemas';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const api = vi.hoisted(() => ({ cargarPrecios: vi.fn() }));
+const api = vi.hoisted(() => ({ cargarPrecios: vi.fn(), traerTablaIOL: vi.fn() }));
 vi.mock('@/lib/obligaciones', async (original) => ({
   ...(await original<typeof import('@/lib/obligaciones')>()),
   onsApi: api,
@@ -111,5 +111,22 @@ describe('PegarPreciosDialog', () => {
       precios: [{ onId: 'a', precio: '98.50' }],
     });
     expect(cerrar).toHaveBeenCalledWith(false);
+  });
+
+  it('trae la tabla de IOL y la muestra para revisar antes de guardar', async () => {
+    api.traerTablaIOL.mockResolvedValue({
+      fuente: 'IOL (tabla pública)',
+      texto: 'Símbolo\tÚltimo Operado\nYMCXD Empresa\t97,25\nMGCHD\t-',
+      filas: 3,
+      traidaEn: '2026-12-28T17:20:00.000Z',
+    });
+    await act(async () => {
+      boton('Traer de IOL').click();
+    });
+    await act(async () => {});
+    expect(api.traerTablaIOL).toHaveBeenCalled();
+    expect(document.body.textContent).toContain('1 precio para guardar');
+    expect(document.body.textContent).toContain('97,25');
+    expect(api.cargarPrecios).not.toHaveBeenCalled();
   });
 });

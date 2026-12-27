@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, ClipboardPaste, Loader2, Pencil } from 'lucide-react';
+import { Check, ClipboardPaste, Download, Loader2, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { CargarPrecioONSchema, type ONAdmin } from '@efe/shared/schemas';
 import { hoy } from '@efe/shared/fechas';
@@ -157,6 +157,18 @@ const PegarPrecios = ({ ons, onListo }: { ons: ONAdmin[]; onListo: () => void })
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Ayuda al pegado: la API baja la tabla pública de IOL y se lee igual que una pegada a mano.
+  const traer = useMutation({
+    mutationFn: onsApi.traerTablaIOL,
+    onSuccess: (t) => {
+      const fechaHoy = hoy();
+      setTexto(t.texto);
+      setFecha(fechaHoy);
+      setLeido(leerPreciosPegados(t.texto, ons));
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (!leido) {
     return (
       <DialogForm
@@ -168,9 +180,9 @@ const PegarPrecios = ({ ons, onListo }: { ons: ONAdmin[]; onListo: () => void })
         <DialogHeader>
           <DialogTitle>Pegar precios</DialogTitle>
           <DialogDescription>
-            Abrí la tabla de obligaciones negociables en IOL o Portfolio Personal con tu cuenta,
-            seleccioná todo (Ctrl+A), copiá y pegalo acá. Se toman solo las ONs de la lista de EFE y
-            se descarta el resto.
+            Tocá Traer de IOL para leer su tabla pública de cotizaciones, o abrí la tabla en IOL o
+            Portfolio Personal, seleccioná todo (Ctrl+A), copiá y pegalo acá. Se toman solo las ONs
+            de la lista de EFE y antes de guardar ves cada precio.
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="space-y-4">
@@ -205,7 +217,20 @@ const PegarPrecios = ({ ons, onListo }: { ons: ONAdmin[]; onListo: () => void })
           </p>
         </DialogBody>
         <DialogFooter>
-          <Button type="submit" disabled={!texto.trim()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => traer.mutate()}
+            disabled={traer.isPending}
+          >
+            {traer.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            Traer de IOL
+          </Button>
+          <Button type="submit" disabled={!texto.trim() || traer.isPending}>
             <ClipboardPaste className="h-4 w-4" />
             Leer precios
           </Button>

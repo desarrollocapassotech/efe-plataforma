@@ -10,6 +10,7 @@ import type {
   MonedaEmisionON,
   ONAdmin,
   ResultadoCargaPrecios,
+  TablaPreciosTraida,
 } from '@efe/shared/schemas';
 import { formatearDecimal } from '@efe/shared/renta-fija';
 import { apiEfe } from '@/lib/api-efe';
@@ -56,6 +57,8 @@ export const onsApi = {
     apiEfe<ResultadoCargaPrecios>('/admin/ons/precios', { method: 'POST', body: datos }),
   eliminarPrecio: (id: string, fecha: string) =>
     apiEfe<void>(`/admin/ons/${id}/precios/${fecha}`, { method: 'DELETE' }),
+  /** La tabla pública de IOL, leída por la API, para el pegado de precios. */
+  traerTablaIOL: () => apiEfe<TablaPreciosTraida>('/admin/ons/precios/iol'),
   estadoPrecios: () => apiEfe<EstadoPreciosAutomaticos>('/admin/ons/precios-automaticos'),
   configurarPrecios: (datos: ConfigPreciosAutomaticos) =>
     apiEfe<EstadoPreciosAutomaticos>('/admin/ons/precios-automaticos', {

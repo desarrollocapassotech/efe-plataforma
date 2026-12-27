@@ -441,3 +441,13 @@ export const PreciosActualizadosSchema = z.object({
     .nullable(),
 });
 export type PreciosActualizados = z.infer<typeof PreciosActualizadosSchema>;
+
+/** GET /admin/ons/precios/iol: la tabla pública de IOL como texto, para el pegado de precios. */
+export const TablaPreciosTraidaSchema = z.object({
+  fuente: z.string(),
+  /** Una fila por renglón, celdas separadas por tabulación (como al copiar la tabla). */
+  texto: z.string(),
+  filas: z.number().int(),
+  traidaEn: z.string(),
+});
+export type TablaPreciosTraida = z.infer<typeof TablaPreciosTraidaSchema>;
