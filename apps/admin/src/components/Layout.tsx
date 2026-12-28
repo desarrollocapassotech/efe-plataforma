@@ -7,6 +7,7 @@ import { UserMenu } from '@/components/UserMenu';
 import { useDataStore } from '@/stores/dataStore';
 import { LoadingOverlay } from '@/components/LoadingOverlay';
 import { Button } from '@/components/ui/button';
+import { useArribaAlCambiarDePagina } from '@/hooks/useArribaAlCambiarDePagina';
 
 export const Layout = () => {
   const { isAuthenticated, isLoading: authLoading } = useAuthStore();
@@ -15,6 +16,9 @@ export const Layout = () => {
   const recargar = useDataStore((state) => state.recargarAsesoramiento);
   // Donde PageHeader pone el breadcrumb de cada pantalla (barra superior, desktop).
   const [destinoMigas, setDestinoMigas] = useState<HTMLElement | null>(null);
+  // Cada pantalla nueva abre con el scroll de <main> arriba de todo.
+  const [contenido, setContenido] = useState<HTMLElement | null>(null);
+  useArribaAlCambiarDePagina(contenido);
 
   if (authLoading) {
     return (
@@ -56,7 +60,7 @@ export const Layout = () => {
             </Button>
           </div>
         ) : null}
-        <main className="relative flex-1 overflow-y-auto">
+        <main ref={setContenido} className="relative flex-1 overflow-y-auto">
           <DestinoMigasContext.Provider value={destinoMigas}>
             <Outlet />
           </DestinoMigasContext.Provider>

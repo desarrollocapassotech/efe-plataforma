@@ -804,4 +804,4 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 
 - **Qué pasaba:** al entrar a otra página de la web (por ejemplo Comparar ONs desde el listado) quedaba el scroll de la página anterior.
 - **Ahora:** la ruta raíz (`apps/web/src/app/Raiz.tsx`) vuelve el scroll a 0,0 cada vez que cambia la ruta por un link, un botón o `navigate`. Volver atrás o adelante sigue con la restauración del navegador y los filtros que solo cambian la query no hacen saltar la página.
-- **Admin:** tiene el mismo problema (el scroll está en el `<main>` del Layout y nunca se reinicia). Sin tocar hasta que Elías lo pida.
+- **Admin (también pedido de Elías):** el scroll está en el `<main>` del Layout, no en la ventana, así que el navegador no lo maneja. `useArribaAlCambiarDePagina` (`apps/admin/src/hooks/`) lo pone arriba en cada página nueva, lo deja igual si solo cambian los filtros y, al volver atrás o adelante, lo vuelve a donde estaba esa pantalla.
