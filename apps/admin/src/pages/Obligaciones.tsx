@@ -10,6 +10,7 @@ import {
   Landmark,
   Plus,
   Send,
+  Star,
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -78,7 +79,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  ETIQUETAS_CLASIFICACION_EMISOR,
   CLAVE_ONS,
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
@@ -138,46 +138,48 @@ export const AYUDA_MARCAS_ON = {
     'Algún dato no salió directo de una fuente (por ejemplo, el cronograma de pagos) y hay que confirmarlo con el prospecto. Abrí la ON para ver qué falta. Los clientes no ven esta marca.',
 } as const;
 
-/** Marca con su explicación: aparece al pasar el mouse y, en el celular, al tocarla. */
+/** Marca sutil con su explicación: un ícono chico, el texto aparece al pasar el mouse o tocarlo. */
 const Marca = ({
   texto,
   ayuda,
+  icono: Icono,
   className,
 }: {
   texto: string;
   ayuda: string;
+  icono: typeof Star;
   className: string;
 }) => (
   <button
     type="button"
     aria-label={`${texto}: ${ayuda}`}
-    data-tooltip={ayuda}
+    data-tooltip={`${texto}: ${ayuda}`}
     data-tooltip-toque=""
-    className="cursor-help rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    className={`inline-flex cursor-help items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
     onClick={(e) => e.stopPropagation()}
   >
-    <Badge variant="outline" className={`px-1.5 text-[10px] ${className}`}>
-      {texto}
-    </Badge>
+    <Icono className="h-3.5 w-3.5" />
   </button>
 );
 
-/** Marcas chicas junto al ticker: si está en el monitor y si falta revisar algún dato. */
+/** Marcas sutiles junto al ticker: si está en el monitor y si falta revisar algún dato. */
 export const MarcasON = ({ on }: { on: ONAdmin }) =>
   on.enMonitor || on.revisar ? (
-    <span className="ml-2 inline-flex gap-1 align-middle">
+    <span className="ml-1.5 inline-flex gap-1 align-middle">
       {on.enMonitor && (
         <Marca
           texto="Monitor"
           ayuda={AYUDA_MARCAS_ON.monitor}
-          className="border-primary/30 bg-primary/10"
+          icono={Star}
+          className="text-primary/60"
         />
       )}
       {on.revisar && (
         <Marca
           texto="Revisar"
           ayuda={AYUDA_MARCAS_ON.revisar}
-          className="border-warning/40 bg-warning/10"
+          icono={AlertTriangle}
+          className="text-warning/80"
         />
       )}
     </span>
@@ -829,18 +831,17 @@ export const Obligaciones = () => {
                             <TableCell className="relative w-1.5 p-0">
                               <FranjaEstado on={o} fecha={fechaHoy} />
                             </TableCell>
-                            <TableCell className="whitespace-nowrap">
-                              <span
-                                className="font-medium"
-                                data-tooltip={`${o.emisor.nombre}${
-                                  o.emisor.clasificacion
-                                    ? ` · ${ETIQUETAS_CLASIFICACION_EMISOR[o.emisor.clasificacion]}`
-                                    : ''
-                                }`}
-                              >
-                                {o.ticker}
+                            <TableCell className="max-w-[16rem] whitespace-nowrap">
+                              <span className="flex min-w-0 items-baseline gap-1.5">
+                                <span className="font-medium">{o.ticker}</span>
+                                <span
+                                  className="min-w-0 truncate text-xs text-muted-foreground"
+                                  title={o.emisor.nombre}
+                                >
+                                  {o.emisor.nombre}
+                                </span>
+                                <MarcasON on={o} />
                               </span>
-                              <MarcasON on={o} />
                             </TableCell>
                             <TableCell className="tabular-nums">
                               {fechaCorta(o.fechaVencimiento)}
