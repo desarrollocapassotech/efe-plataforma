@@ -198,6 +198,8 @@ export const GuardarONSchema = z
     publicada: z.boolean().default(false),
     /** Está en el monitor de EFE (la selección que Flor sigue y comparte). */
     enMonitor: z.boolean().default(false),
+    /** Se ve por defecto en la curva de rendimientos de la web (ONs de los principales emisores). */
+    enCurvaPrincipal: z.boolean().default(false),
     /** Solo admin: datos que faltan confirmar contra el prospecto. */
     revisar: z.boolean().default(false),
     /** Solo admin: de dónde salieron la ficha y el cronograma. */
@@ -343,6 +345,7 @@ const ONBaseSchema = z.object({
   calificadora: z.string().nullable(),
   laminaMinima: z.string().nullable(),
   enMonitor: z.boolean(),
+  enCurvaPrincipal: z.boolean(),
   precio: PrecioONSchema.nullable(),
 });
 

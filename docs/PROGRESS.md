@@ -836,3 +836,6 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - Web: el listado muestra "Liquidez USD" y "Liquidez $" sin el número; la ficha muestra cada liquidez con su volumen. El filtro de liquidez es en dólares.
 - Admin: cada lista lleva sus botones (Nuevo emisor, Nuevo cliente, etc.) en la misma barra fija que los filtros (`FiltrosFijos acciones`).
 - Web: buscador, filtros y chips quedan fijos al bajar, debajo del título (`BarraFija` en components/Pantallas.tsx; `Pagina` mide el título en `--alto-encabezado`). En ONs, Movimientos (mes y filtros) e Informes (tema).
+- Liquidez con sub-encabezados ARS y USD (admin: debajo del título de la columna; app: un grupo "Liquidez" con las dos monedas), y en cada etiqueta solo el nivel.
+- Curva de rendimientos en página propia (`/mas/ons/curva`, antes un modal): eje X duration modificada, eje Y TIR, puntos con su ticker, línea de tendencia y = a + b·ln(x) por mínimos cuadrados (`regresionLogaritmica` en packages/shared/src/renta-fija/curva.ts), TIR máxima y mínima, ocultar ONs con el ojo y sumar otras (quedan en la dirección: `?sumar=` y `?ocultar=`).
+- ONs principales de la curva: marca `enCurvaPrincipal` por ON (migración 20261228180000), editable en el admin. La migración marca las 30 que pasó Elías el 28/12 (IRCND no está cargada). Si ninguna está marcada, la curva arranca con todas.

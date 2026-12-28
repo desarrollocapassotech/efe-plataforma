@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CalendarioPage } from './CalendarioPage';
+import { CurvaPage } from './CurvaPage';
 import { CompararPage } from './CompararPage';
 import { ObligacionesPage } from './ObligacionesPage';
 import { ObligacionPage } from './ObligacionPage';
@@ -14,11 +15,6 @@ vi.mock('@/lib/api', () => ({ api }));
 const me = vi.hoisted(() => ({ actual: { data: undefined as unknown, isError: false } }));
 vi.mock('@/features/perfil/hooks', () => ({
   useMe: () => ({ ...me.actual, refetch: vi.fn() }),
-}));
-
-// La curva usa medidas reales del navegador: en las pruebas alcanza con saber que se muestra.
-vi.mock('../components/CurvaRendimientos', () => ({
-  default: ({ puntos }: { puntos: unknown[] }) => <div>Curva con {puntos.length} puntos</div>,
 }));
 
 const conPlan = (features: string[]) => ({ data: { features }, isError: false });
@@ -37,6 +33,7 @@ const base = {
   laminaMinima: '1',
   monedaPago: 'MEP',
   enMonitor: false,
+  enCurvaPrincipal: false,
   mesesPago: [1, 7],
 } as const;
 
@@ -57,6 +54,7 @@ const lista = [
   {
     ...base,
     ticker: 'AAAAO',
+    enCurvaPrincipal: true,
     monedaEmision: 'USD',
     fechaVencimiento: '2028-01-15',
     precio: {
@@ -90,6 +88,7 @@ const lista = [
     calificacion: 'BB(arg)',
     monedaPago: 'CCL',
     enMonitor: true,
+    enCurvaPrincipal: false,
   },
 ];
 
@@ -102,6 +101,7 @@ function montar(ruta: string) {
           <Route path="/mas/ons" element={<ObligacionesPage />} />
           <Route path="/mas/ons/comparar" element={<CompararPage />} />
           <Route path="/mas/ons/calendario" element={<CalendarioPage />} />
+          <Route path="/mas/ons/curva" element={<CurvaPage />} />
           <Route path="/mas/ons/:ticker" element={<ObligacionPage />} />
         </Routes>
       </MemoryRouter>
@@ -154,10 +154,11 @@ describe('analizador de ONs', () => {
     expect(screen.getByText('11,40%')).toBeInTheDocument();
     expect(screen.getByText('2 ONs')).toBeInTheDocument();
 
-    // El gráfico se abre aparte, en un panel (en la lista ocupaba media pantalla).
-    await userEvent.click(screen.getByRole('button', { name: 'Ver en un gráfico' }));
-    expect(await screen.findByText('Curva con 2 puntos')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    // La curva tiene su propia página.
+    expect(screen.getByRole('link', { name: /Curva de rendimientos/ })).toHaveAttribute(
+      'href',
+      '/mas/ons/curva',
+    );
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     const orden = screen.getByRole('radiogroup', { name: 'Ordenar por' });
@@ -176,6 +177,29 @@ describe('analizador de ONs', () => {
     expect(await screen.findByText('Comparar ONs')).toBeInTheDocument();
     expect(screen.getByText('Petrolera Uno')).toBeInTheDocument();
     expect(screen.getByText('Telco Dos')).toBeInTheDocument();
+  });
+
+  it('la curva arranca con las principales y deja sumar y ocultar otras', async () => {
+    api.mockResolvedValue(lista);
+    montar('/mas/ons/curva');
+    // Solo AAAAO está marcada como principal en el admin.
+    expect(await screen.findByRole('button', { name: 'Ocultar AAAAO' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ocultar BBBBO' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Sumar ON/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /BBBBO/ }));
+    expect(screen.getByRole('button', { name: 'Ocultar BBBBO' })).toBeInTheDocument();
+    // Con dos ONs ya hay máxima y mínima.
+    expect(screen.getByText('BBBBO: 11,40 %')).toBeInTheDocument();
+    expect(screen.getByText('AAAAO: 7,10 %')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ocultar BBBBO' }));
+    expect(screen.getByRole('button', { name: 'Mostrar BBBBO' })).toBeInTheDocument();
+    // Oculta, BBBBO deja de contar: AAAAO queda como máxima y mínima.
+    expect(screen.getAllByText('AAAAO: 7,10 %')).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sacar BBBBO de la curva' }));
+    expect(screen.queryByRole('button', { name: /BBBBO/ })).not.toBeInTheDocument();
   });
 
   it('busca por empresa sin importar tildes ni mayúsculas', async () => {
@@ -199,8 +223,9 @@ describe('analizador de ONs', () => {
     expect(screen.getAllByText('Semestral')).toHaveLength(2);
     expect(screen.getAllByText('Paridad baja')).toHaveLength(2);
     // Liquidez en dólares y en pesos, sin el número de volumen.
-    expect(screen.getAllByText('Liquidez USD')).toHaveLength(2);
-    expect(screen.getAllByText('Liquidez $')).toHaveLength(2);
+    expect(screen.getAllByRole('group', { name: 'Liquidez' })).toHaveLength(2);
+    expect(screen.getAllByText('ARS')).toHaveLength(2);
+    expect(screen.getAllByText('USD')).toHaveLength(2);
     expect(screen.getAllByText('baja')).toHaveLength(2);
     expect(screen.getAllByText('alta')).toHaveLength(2);
     expect(screen.queryByText('USD 8,4 mil')).not.toBeInTheDocument();

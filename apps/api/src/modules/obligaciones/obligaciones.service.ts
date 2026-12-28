@@ -96,6 +96,7 @@ function base(o: ONDb) {
     calificadora: o.calificadora,
     laminaMinima: o.laminaMinima ? decimalAString(o.laminaMinima) : null,
     enMonitor: o.enMonitor,
+    enCurvaPrincipal: o.enCurvaPrincipal,
     precio: ultimo ? aPrecio(ultimo) : null,
   };
 }
@@ -148,6 +149,7 @@ function datosON(d: ReturnType<typeof GuardarONSchema.parse>) {
     notas: d.notas,
     publicada: d.publicada,
     enMonitor: d.enMonitor,
+    enCurvaPrincipal: d.enCurvaPrincipal,
     revisar: d.revisar,
     origenDatos: d.origenDatos,
     motivoRevision: d.motivoRevision,

@@ -100,9 +100,10 @@ export const TERMINOS = {
   curva: {
     titulo: 'Curva de rendimientos',
     texto: [
-      'Ubica cada ON según cuántos años faltan para que venza (eje horizontal) y cuánto rinde por año (eje vertical). Sirve para ver qué rendimiento ofrece cada plazo.',
-      'Lo normal es que a más plazo se pida un poco más de rendimiento.',
-      'Una ON muy arriba de las demás con un plazo parecido puede estar reflejando más riesgo de la empresa o menos liquidez, no necesariamente una oportunidad.',
+      'Cada punto es una ON: a la derecha, más duration (en años, cuánto tarda en recuperarse lo invertido y cuánto se mueve el precio si cambian las tasas); hacia arriba, más TIR por año.',
+      'La línea punteada es la tendencia: el rendimiento que en promedio pide el mercado para cada plazo.',
+      'Arriba de la línea: rinde más que otras de plazo parecido. Puede estar barata o el mercado ve más riesgo en esa empresa.',
+      'Debajo de la línea: rinde menos para ese plazo. Suele estar más cara o la empresa se considera más segura.',
     ],
   },
   monedaPago: {

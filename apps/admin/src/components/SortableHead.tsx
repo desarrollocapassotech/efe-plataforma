@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { TableHead } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
@@ -12,8 +13,11 @@ export const SortableHead = <K extends string>({
   direction,
   onSort,
   className,
+  debajo,
 }: {
   label: string;
+  /** Algo chico debajo del título (ej. sub-encabezados de columna). */
+  debajo?: ReactNode;
   sortKey: K;
   activeKey: K;
   direction: SortDirection;
@@ -39,6 +43,7 @@ export const SortableHead = <K extends string>({
         {label}
         <Icon className={`h-3.5 w-3.5 ${active ? 'text-primary' : 'opacity-50'}`} />
       </button>
+      {debajo}
     </TableHead>
   );
 };

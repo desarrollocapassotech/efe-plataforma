@@ -59,7 +59,26 @@ const montoEn = (precio: Precio, moneda: 'USD' | 'ARS') => {
 const MONEDA_CORTA = { USD: 'USD', ARS: '$' } as const;
 const MONEDA_LARGA = { USD: 'dólares', ARS: 'pesos' } as const;
 
-/** "USD · Baja": liquidez en una moneda, sin el número (va en el tooltip). */
+const NIVEL_CORTO: Record<NivelLiquidez, string> = { BAJA: 'Baja', MEDIA: 'Media', ALTA: 'Alta' };
+
+/** Orden de las monedas en la columna Liquidez: ARS y USD, como los sub-encabezados. */
+export const MONEDAS_LIQUIDEZ = ['ARS', 'USD'] as const;
+
+/** Ancho fijo de cada sub-columna, para que la etiqueta quede justo debajo de su moneda. */
+const SUBCOLUMNAS = 'grid grid-cols-[3.5rem_3.5rem] gap-1';
+
+/** Sub-encabezados "ARS" y "USD" debajo del título de la columna Liquidez. */
+export const SubencabezadosLiquidez = () => (
+  <div
+    className={`${SUBCOLUMNAS} text-[10px] font-semibold uppercase tracking-wide text-muted-foreground`}
+  >
+    {MONEDAS_LIQUIDEZ.map((m) => (
+      <span key={m}>{m}</span>
+    ))}
+  </div>
+);
+
+/** Etiqueta de liquidez en una moneda, solo con el nivel (el volumen va en el tooltip). */
 const LiquidezMoneda = ({ precio, moneda }: { precio: Precio; moneda: 'USD' | 'ARS' }) => {
   const monto = montoEn(precio, moneda);
   const nivel = nivelLiquidez(monto, moneda);
@@ -70,29 +89,41 @@ const LiquidezMoneda = ({ precio, moneda }: { precio: Precio; moneda: 'USD' | 'A
     <span
       data-tooltip={ayuda}
       aria-label={ayuda}
-      className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+      className={`inline-block w-fit whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
         nivel ? TONO[TONO_LIQUIDEZ[nivel]] : 'border-border text-muted-foreground'
       }`}
     >
-      {MONEDA_CORTA[moneda]} · {nivel ? NIVEL_CORTO[nivel] : 'Sin dato'}
+      {nivel ? NIVEL_CORTO[nivel] : '—'}
     </span>
   );
 };
 
-const NIVEL_CORTO: Record<NivelLiquidez, string> = { BAJA: 'Baja', MEDIA: 'Media', ALTA: 'Alta' };
-
-/** Columna Liquidez: dos etiquetas chicas, en dólares y en pesos, sin el volumen. */
+/** Columna Liquidez: el nivel en pesos y en dólares, uno al lado del otro, sin el volumen. */
 export const LiquidezCelda = ({ precio }: { precio: Precio }) => (
-  <span className="inline-flex flex-col items-start gap-1">
-    <LiquidezMoneda precio={precio} moneda="USD" />
-    <LiquidezMoneda precio={precio} moneda="ARS" />
+  <span className={SUBCOLUMNAS}>
+    {MONEDAS_LIQUIDEZ.map((m) => (
+      <LiquidezMoneda key={m} precio={precio} moneda={m} />
+    ))}
+  </span>
+);
+
+/** Para las tarjetas del celular: "Liquidez  ARS [Alta]  USD [Baja]". */
+export const LiquidezEnLinea = ({ precio }: { precio: Precio }) => (
+  <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+    Liquidez
+    {MONEDAS_LIQUIDEZ.map((m) => (
+      <span key={m} className="inline-flex items-center gap-1">
+        {m}
+        <LiquidezMoneda precio={precio} moneda={m} />
+      </span>
+    ))}
   </span>
 );
 
 /** Para el detalle: volumen operado en cada moneda, con su etiqueta de liquidez. */
 export const VolumenDetalle = ({ precio }: { precio: Precio }) => (
   <dl className="grid grid-cols-2 gap-2">
-    {(['USD', 'ARS'] as const).map((moneda) => {
+    {MONEDAS_LIQUIDEZ.map((moneda) => {
       const monto = montoEn(precio, moneda);
       const nivel = nivelLiquidez(monto, moneda);
       return (

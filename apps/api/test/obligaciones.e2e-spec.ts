@@ -258,6 +258,7 @@ describe('Obligaciones negociables (e2e)', () => {
           frecuencia: 'SEMESTRAL',
           publicada: true,
           enMonitor: true,
+          enCurvaPrincipal: true,
           revisar: true,
           origenDatos: 'Excel de Flor',
           motivoRevision: 'Confirmar la amortización',
@@ -281,11 +282,17 @@ describe('Obligaciones negociables (e2e)', () => {
     ).body as (ONRes & {
       monedaPago: string;
       enMonitor: boolean;
+      enCurvaPrincipal: boolean;
       mesesPago: number[];
       fechaEmision: null;
     })[];
     const mia = lista.find((o) => o.ticker === `${marca}P`);
-    expect(mia).toMatchObject({ monedaPago: 'CCL', enMonitor: true, fechaEmision: null });
+    expect(mia).toMatchObject({
+      monedaPago: 'CCL',
+      enMonitor: true,
+      enCurvaPrincipal: true,
+      fechaEmision: null,
+    });
     expect(mia?.mesesPago).toEqual(
       [...new Set([Number(proximo.slice(5, 7)), Number(vence.slice(5, 7))])].sort((a, b) => a - b),
     );

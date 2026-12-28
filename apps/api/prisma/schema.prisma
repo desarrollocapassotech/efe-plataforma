@@ -706,6 +706,8 @@ model ObligacionNegociable {
   publicada        Boolean          @default(false)
   /// Está en el monitor de EFE (la selección que Flor sigue y comparte).
   enMonitor        Boolean          @default(false)
+  /// Se ve por defecto en la curva de rendimientos de la web (se elige desde el admin).
+  enCurvaPrincipal Boolean          @default(false)
   /// Solo admin: datos que faltan confirmar contra el prospecto.
   revisar          Boolean          @default(false)
   /// Solo admin: de dónde salieron la ficha y el cronograma.

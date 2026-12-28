@@ -84,23 +84,32 @@ export function volumenTexto(precio: Precio, moneda: Moneda = 'USD'): string | n
   return monto === null ? null : `${SIMBOLO[moneda]} ${montoCorto(monto)}`;
 }
 
-/** Para el listado: "Liquidez USD baja" y "Liquidez $ media", sin el volumen. */
+/** Para el listado: "Liquidez" con dos columnas, ARS y USD, y en cada una solo el nivel. */
 export function LiquidezEtiquetas({ precio }: { precio: Precio }) {
+  const niveles = (['ARS', 'USD'] as const).map((moneda) => ({
+    moneda,
+    nivel: nivelLiquidez(montoEn(precio, moneda), moneda),
+  }));
+  if (niveles.every((n) => n.nivel === null)) return null;
   return (
-    <>
-      {(['USD', 'ARS'] as const).map((moneda) => {
-        const nivel = nivelLiquidez(montoEn(precio, moneda), moneda);
-        if (!nivel) return null;
-        return (
-          <Etiqueta
-            key={moneda}
-            texto={`Liquidez ${SIMBOLO[moneda]}`}
-            tono={TONO_LIQUIDEZ[nivel]}
-            valor={NIVEL_CORTO[nivel]}
-          />
-        );
-      })}
-    </>
+    <div role="group" aria-label="Liquidez" className="space-y-0.5">
+      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Liquidez</p>
+      <div className="grid grid-cols-2 gap-1.5">
+        {niveles.map(({ moneda, nivel }) => (
+          <div key={moneda} className="flex items-center gap-1">
+            <span className="text-[10px] font-semibold text-muted-foreground">{moneda}</span>
+            <span
+              className={cn(
+                'inline-flex h-6 items-center rounded-full border px-2 text-xs font-semibold capitalize',
+                nivel ? TONO[TONO_LIQUIDEZ[nivel]] : 'border-border text-muted-foreground',
+              )}
+            >
+              {nivel ? NIVEL_CORTO[nivel] : '—'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -49,6 +49,7 @@ const cargadores = {
   on: () => import('@/features/obligaciones/pages/ObligacionPage'),
   compararOns: () => import('@/features/obligaciones/pages/CompararPage'),
   calendarioOns: () => import('@/features/obligaciones/pages/CalendarioPage'),
+  curvaOns: () => import('@/features/obligaciones/pages/CurvaPage'),
   legal: () => import('@/features/legal/pages/LegalPage'),
 };
 
@@ -97,6 +98,7 @@ const rutasInversiones: RouteObject[] = MOSTRAR_INVERSIONES
       { path: '/mas/ons', ...pagina(cargadores.ons, 'ObligacionesPage') },
       { path: '/mas/ons/comparar', ...pagina(cargadores.compararOns, 'CompararPage') },
       { path: '/mas/ons/calendario', ...pagina(cargadores.calendarioOns, 'CalendarioPage') },
+      { path: '/mas/ons/curva', ...pagina(cargadores.curvaOns, 'CurvaPage') },
       { path: '/mas/ons/:ticker', ...pagina(cargadores.on, 'ObligacionPage') },
     ]
   : [];
