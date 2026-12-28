@@ -633,7 +633,7 @@ export const Clients = () => {
                 </div>
               ) : (
                 // Vista en tabla para desktop
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto lg:overflow-visible">
                   <Table>
                     <TableHeader>
                       <TableRow>

@@ -495,7 +495,7 @@ export const Invoices = () => {
                   )}
                 </Aviso>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto lg:overflow-visible">
                   <Table>
                     <TableHeader>
                       <TableRow>
