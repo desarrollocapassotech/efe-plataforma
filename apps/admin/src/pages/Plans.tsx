@@ -20,7 +20,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
-import { SortableHead, type SortDirection } from '@/components/SortableHead';
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
+import { SortableHead } from '@/components/SortableHead';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { ClientDetailSheet } from '@/components/ClientDetailSheet';
 import { Button } from '@/components/ui/button';
@@ -680,15 +681,10 @@ export const Plans = () => {
     [suscriptos, applied, planes],
   );
 
-  const [sortKey, setSortKey] = useState<SortKey>('name');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
-      setSortKey(key);
-      setSortDirection(key === 'monto' || key === 'desde' ? 'desc' : 'asc');
-    }
-  };
+  const { sortKey, sortDirection, setSortDirection, handleSort } = useOrdenTabla<SortKey>(
+    { clave: 'name', direccion: 'asc' },
+    (key) => (key === 'monto' || key === 'desde' ? 'desc' : 'asc'),
+  );
   const ordenadas = useMemo(() => {
     const f = sortDirection === 'asc' ? 1 : -1;
     const cmp = (a: Client, b: Client) => {

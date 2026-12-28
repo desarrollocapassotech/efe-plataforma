@@ -4,9 +4,8 @@ import {
   MessageCircle,
   FileText,
   Menu,
-  LayoutDashboard,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronDown,
+  Library,
   Receipt,
   Building2,
   Package,
@@ -18,7 +17,7 @@ import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { useDataStore } from '@/stores/dataStore';
 import { useShowPreviewModules } from '@/stores/previewStore';
 import { UserMenu } from '@/components/UserMenu';
-import { useState, useEffect, type ComponentType } from 'react';
+import { useState, useEffect, useRef, type ComponentType } from 'react';
 
 type ItemMenu = {
   name: string;
@@ -28,22 +27,22 @@ type ItemMenu = {
   preview?: boolean;
 };
 
-/** El menú va por grupos con título; el primero (Dashboard) no lleva. */
-const grupos: { titulo?: string; items: ItemMenu[] }[] = [
-  { items: [{ name: 'Dashboard', href: '/', icon: LayoutDashboard }] },
-  {
-    titulo: 'Cartera',
-    items: [
-      { name: 'Clientes', href: '/clients', icon: Users },
-      { name: 'Brokers', href: '/brokers', icon: Building2 },
-    ],
-  },
+/**
+ * El menú va por grupos con título. Un grupo `desplegable` se muestra como un solo ítem que
+ * abre sus subsecciones (para que el menú tenga menos cosas).
+ */
+const grupos: {
+  titulo: string;
+  desplegable?: boolean;
+  icono?: ItemMenu['icon'];
+  items: ItemMenu[];
+}[] = [
+  { titulo: 'Cartera', items: [{ name: 'Clientes', href: '/clients', icon: Users }] },
   {
     titulo: 'Facturación',
     items: [
       { name: 'Facturas', href: '/invoices', icon: Receipt },
       { name: 'Planes', href: '/plans', icon: SuscripcionIcon },
-      { name: 'Servicios', href: '/services', icon: Package },
     ],
   },
   {
@@ -51,8 +50,17 @@ const grupos: { titulo?: string; items: ItemMenu[] }[] = [
     items: [
       { name: 'Informes', href: '/reports', icon: FileText },
       { name: 'ONs', href: '/bonds', icon: Landmark },
-      { name: 'Emisores', href: '/issuers', icon: Building },
       { name: 'Mensajes', href: '/messages', icon: MessageCircle, preview: true },
+    ],
+  },
+  {
+    titulo: 'Catálogos',
+    desplegable: true,
+    icono: Library,
+    items: [
+      { name: 'Brokers', href: '/brokers', icon: Building2 },
+      { name: 'Servicios', href: '/services', icon: Package },
+      { name: 'Emisores', href: '/issuers', icon: Building },
     ],
   },
   {
@@ -62,15 +70,8 @@ const grupos: { titulo?: string; items: ItemMenu[] }[] = [
   },
 ];
 
-const COLLAPSE_KEY = 'efe-admin-sidebar-collapsed';
-
-const readCollapsed = () => {
-  try {
-    return localStorage.getItem(COLLAPSE_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
+/** Al sacar el mouse, el menú espera un poco antes de cerrarse para que no parpadee. */
+const DEMORA_CIERRE_MS = 250;
 
 const BrandLockup = ({
   compact = false,
@@ -108,35 +109,79 @@ export const Sidebar = () => {
     .filter((g) => g.items.length > 0);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  // "Contraído" solo aplica en desktop (lg+); en móvil el menú es un panel deslizable
-  const [collapsed, setCollapsed] = useState(readCollapsed);
-
-  const setCollapsedPersisted = (next: boolean) => {
-    setCollapsed(next);
-    try {
-      localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
-    } catch {
-      /* sin almacenamiento disponible */
-    }
+  // Desktop: el menú queda contraído (solo íconos) y se abre encima del contenido al apoyar
+  // el mouse, sin empujarlo. En el celular es el panel deslizable de siempre.
+  const [expandido, setExpandido] = useState(false);
+  const cierre = useRef<number | undefined>(undefined);
+  const abrirMenu = () => {
+    window.clearTimeout(cierre.current);
+    setExpandido(true);
   };
+  const cerrarMenu = () => {
+    window.clearTimeout(cierre.current);
+    cierre.current = window.setTimeout(() => setExpandido(false), DEMORA_CIERRE_MS);
+  };
+  useEffect(() => () => window.clearTimeout(cierre.current), []);
 
-  const toggleCollapsed = () => setCollapsedPersisted(!collapsed);
+  const isActive = (path: string) => location.pathname.startsWith(path);
+  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
+  const grupoAbierto = (g: (typeof grupos)[number]) =>
+    abiertos[g.titulo] ?? g.items.some((i) => isActive(i.href));
 
-  // Oculta un elemento solo en desktop cuando el menú está contraído
-  const hideWhenCollapsed = collapsed ? 'lg:hidden' : '';
+  /** Textos que se desvanecen al contraer (solo desktop). */
+  const texto = `whitespace-nowrap transition-opacity duration-200 ${expandido ? 'lg:opacity-100 lg:delay-75' : 'lg:opacity-0'}`;
 
   const newMessagesCount = messages.filter((m) => !m.isFromAdvisor && !m.read).length;
   const displayNewMessagesCount = newMessagesCount > 99 ? '99+' : newMessagesCount;
   const hasNewMessages = showPreviewModules && newMessagesCount > 0;
 
-  const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
-  };
-
   useEffect(() => {
     setIsSidebarOpen(false);
   }, [location.pathname]);
+
+  const claseItem = (active: boolean, sub = false) => `
+    relative flex items-center gap-3 py-2.5 text-sm font-medium transition-colors
+    ${sub ? 'pl-6 lg:pl-6' : 'px-6'} pr-6
+    ${active ? 'bg-sidebar-accent text-white' : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white'}
+  `;
+
+  const renderItem = (item: ItemMenu, sub = false) => {
+    const Icon = item.icon;
+    const active = isActive(item.href);
+    const showBadge = item.name === 'Mensajes' && hasNewMessages;
+    return (
+      <NavLink
+        key={item.name}
+        to={item.href}
+        title={expandido ? undefined : item.name}
+        className={claseItem(active, sub)}
+        onClick={() => setIsSidebarOpen(false)}
+      >
+        {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-gold-light" />}
+        <span
+          className={`relative shrink-0 ${sub && expandido ? 'lg:translate-x-3' : ''} transition-transform duration-300`}
+        >
+          <Icon className={`h-4 w-4 ${active ? 'text-gold-light' : ''}`} />
+          {showBadge && (
+            <span className="absolute -right-1.5 -top-1.5 hidden h-2 w-2 bg-gold-light lg:block" />
+          )}
+        </span>
+        <span className={`${texto} ${sub ? 'lg:translate-x-3' : ''}`}>{item.name}</span>
+        {item.preview && !showBadge && (
+          <span
+            className={`ml-auto border border-sidebar-foreground/30 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-sidebar-foreground/60 ${texto}`}
+          >
+            Beta
+          </span>
+        )}
+        {showBadge && (
+          <span className={`ml-auto ${texto}`}>
+            <CountBadge value={displayNewMessagesCount} />
+          </span>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <>
@@ -151,7 +196,7 @@ export const Sidebar = () => {
             <Menu className="h-5 w-5" />
           </button>
 
-          <Link to="/" onClick={() => setIsSidebarOpen(false)}>
+          <Link to="/clients" onClick={() => setIsSidebarOpen(false)}>
             <BrandLockup compact />
           </Link>
 
@@ -177,112 +222,94 @@ export const Sidebar = () => {
         <div className="brand-bar h-[2px]" />
       </header>
 
-      {/* === SIDEBAR (deslizable en móvil, fijo y contraíble en desktop) === */}
+      {/* === SIDEBAR: deslizable en el celular; en desktop ocupa 4rem y se abre encima al pasar el mouse === */}
       <aside
         className={`
-          fixed lg:static left-0 bottom-0 z-40 shrink-0 overflow-hidden
-          w-64 ${collapsed ? 'lg:w-16' : ''} bg-sidebar text-sidebar-foreground
-          transform transition-[transform,width] duration-200 ease-out
+          fixed lg:relative left-0 bottom-0 z-40 shrink-0 overflow-hidden lg:overflow-visible
+          w-64 lg:w-16 text-sidebar-foreground
+          transform transition-transform duration-200 ease-out
           ${isSidebarOpen ? 'translate-x-0 top-[58px]' : '-translate-x-full top-0'}
           lg:translate-x-0 lg:top-0
         `}
       >
-        <div className="flex h-full flex-col">
+        <div
+          onMouseEnter={abrirMenu}
+          onMouseLeave={cerrarMenu}
+          onFocus={abrirMenu}
+          onBlur={cerrarMenu}
+          className={`
+            flex h-full w-64 flex-col overflow-hidden bg-sidebar
+            lg:absolute lg:inset-y-0 lg:left-0 lg:z-50
+            lg:transition-[width,box-shadow] lg:duration-300 lg:ease-[cubic-bezier(0.22,1,0.36,1)]
+            ${expandido ? 'lg:w-64 lg:shadow-2xl' : 'lg:w-16'}
+          `}
+        >
           {/* Marca (solo desktop) */}
           <div className="hidden lg:block">
-            <Link
-              to="/"
-              className={`block py-6 ${collapsed ? 'px-3' : 'px-6'}`}
-              title="EFE Capital"
-            >
-              <BrandLockup iconOnly={collapsed} />
+            <Link to="/clients" className="block px-3 py-6" title="EFE Capital">
+              <div className="flex items-center gap-3">
+                <img src="/logo-white.png" alt="EFE Capital" className="h-10 w-10 shrink-0" />
+                <span
+                  className={`font-display text-sm font-semibold tracking-[0.18em] text-white ${texto}`}
+                >
+                  EFE CAPITAL
+                </span>
+              </div>
             </Link>
             <div className="brand-bar h-[2px]" />
           </div>
 
           {/* Navegación */}
           <nav className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden py-6">
-            {gruposVisibles.map((grupo, i) => (
-              <div key={grupo.titulo ?? 'inicio'} className={i > 0 ? 'mt-5' : ''}>
-                {grupo.titulo && (
-                  <>
+            {gruposVisibles.map((grupo, i) => {
+              if (grupo.desplegable) {
+                const Icono = grupo.icono ?? Library;
+                const abierto = grupoAbierto(grupo);
+                const algunoActivo = grupo.items.some((it) => isActive(it.href));
+                return (
+                  <div key={grupo.titulo} className={i > 0 ? 'mt-5' : ''}>
+                    <button
+                      type="button"
+                      onClick={() => setAbiertos((p) => ({ ...p, [grupo.titulo]: !abierto }))}
+                      aria-expanded={abierto}
+                      title={expandido ? undefined : grupo.titulo}
+                      className={`${claseItem(false)} w-full ${algunoActivo && !abierto ? 'text-white' : ''}`}
+                    >
+                      <Icono
+                        className={`h-4 w-4 shrink-0 ${algunoActivo ? 'text-gold-light' : ''}`}
+                      />
+                      <span className={texto}>{grupo.titulo}</span>
+                      <ChevronDown
+                        className={`ml-auto h-4 w-4 shrink-0 transition-[transform,opacity] duration-200 ${abierto ? 'rotate-180' : ''} ${expandido ? 'lg:opacity-100' : 'lg:opacity-0'}`}
+                      />
+                    </button>
+                    <div
+                      className={`grid transition-[grid-template-rows] duration-300 ease-out ${abierto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                    >
+                      <div className="overflow-hidden">
+                        {grupo.items.map((it) => renderItem(it, true))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div key={grupo.titulo} className={i > 0 ? 'mt-5' : ''}>
+                  <div className="relative h-6">
                     <p
-                      className={`${hideWhenCollapsed} px-6 pb-2 font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50`}
+                      className={`absolute inset-x-0 px-6 font-display text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50 ${texto}`}
                     >
                       {grupo.titulo}
                     </p>
-                    {collapsed && (
-                      <div className="mx-4 mb-2 hidden border-t border-sidebar-border lg:block" />
-                    )}
-                  </>
-                )}
-                {grupo.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
-                  const showBadge = item.name === 'Mensajes' && hasNewMessages;
-
-                  return (
-                    <NavLink
-                      key={item.name}
-                      to={item.href}
-                      title={collapsed ? item.name : undefined}
-                      className={`
-                        relative flex items-center gap-3 px-6 py-2.5 text-sm font-medium transition-colors
-                        ${collapsed ? 'lg:justify-center lg:px-0' : ''}
-                        ${
-                          active
-                            ? 'bg-sidebar-accent text-white'
-                            : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white'
-                        }
-                      `}
-                      onClick={() => setIsSidebarOpen(false)}
-                    >
-                      {active && (
-                        <span className="absolute inset-y-0 left-0 w-[3px] bg-gold-light" />
-                      )}
-                      <span className="relative shrink-0">
-                        <Icon className={`h-4 w-4 ${active ? 'text-gold-light' : ''}`} />
-                        {collapsed && showBadge && (
-                          <span className="absolute -right-1.5 -top-1.5 hidden h-2 w-2 bg-gold-light lg:block" />
-                        )}
-                      </span>
-                      <span className={`whitespace-nowrap ${hideWhenCollapsed}`}>{item.name}</span>
-                      {item.preview && !showBadge && (
-                        <span
-                          className={`ml-auto border border-sidebar-foreground/30 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-sidebar-foreground/60 ${hideWhenCollapsed}`}
-                        >
-                          Beta
-                        </span>
-                      )}
-                      {showBadge && (
-                        <span className={`ml-auto ${hideWhenCollapsed}`}>
-                          <CountBadge value={displayNewMessagesCount} />
-                        </span>
-                      )}
-                    </NavLink>
-                  );
-                })}
-              </div>
-            ))}
+                    <div
+                      className={`absolute inset-x-4 top-2 hidden border-t border-sidebar-border transition-opacity duration-200 lg:block ${expandido ? 'opacity-0' : 'opacity-100'}`}
+                    />
+                  </div>
+                  {grupo.items.map((it) => renderItem(it))}
+                </div>
+              );
+            })}
           </nav>
-
-          {/* Contraer / expandir (solo desktop) */}
-          <button
-            onClick={toggleCollapsed}
-            title={collapsed ? 'Expandir menú' : 'Contraer menú'}
-            aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}
-            aria-expanded={!collapsed}
-            className={`hidden lg:flex items-center gap-3 border-t border-sidebar-border py-3 text-xs font-medium uppercase tracking-wider text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-white ${
-              collapsed ? 'justify-center px-0' : 'px-6'
-            }`}
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" />
-            )}
-            {!collapsed && <span className="whitespace-nowrap">Contraer</span>}
-          </button>
         </div>
       </aside>
 

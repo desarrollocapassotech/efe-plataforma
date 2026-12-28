@@ -27,7 +27,7 @@ export const Login = () => {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/clients" replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

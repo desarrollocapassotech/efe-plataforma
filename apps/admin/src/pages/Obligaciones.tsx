@@ -24,12 +24,14 @@ import {
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
-import { SortableHead, type SortDirection } from '@/components/SortableHead';
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
+import { SortableHead } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
 import { PreciosAutomaticosBarra } from '@/components/obligaciones/PreciosAutomaticos';
 import { FiltrosFijos } from '@/components/filtros/BarraFiltros';
 import {
+  datosLeyYPago,
   LeyYPago,
   LiquidezCelda,
   LiquidezEnLinea,
@@ -76,6 +78,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  ETIQUETAS_CLASIFICACION_EMISOR,
   CLAVE_ONS,
   ETIQUETAS_FRECUENCIA_ON,
   ETIQUETAS_LEY_ON,
@@ -179,6 +182,14 @@ export const MarcasON = ({ on }: { on: ONAdmin }) =>
       )}
     </span>
   ) : null;
+
+/** Solo para sacar los rótulos de las columnas Ley, Pago, Frec. y Mín. */
+const SIN_DATOS_LEY = {
+  ley: 'ARGENTINA',
+  monedaPago: null,
+  frecuencia: 'SEMESTRAL',
+  laminaMinima: null,
+} as const;
 
 type AnalisisFila = ReturnType<typeof analizarON> | null;
 
@@ -456,8 +467,10 @@ export const Obligaciones = () => {
 
   // Los filtros se aplican solos al elegirlos (sin botón Buscar).
   const [filtros, setFiltros] = useState<FiltrosON>(SIN_FILTROS_ON);
-  const [sortKey, setSortKey] = useState<SortKey>('tir');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const { sortKey, sortDirection, handleSort } = useOrdenTabla<SortKey>({
+    clave: 'tir',
+    direccion: 'desc',
+  });
   const [viendo, setViendo] = useState<ONAdmin | null>(null);
   const [cargandoPrecio, setCargandoPrecio] = useState<ONAdmin | null>(null);
   const [pegando, setPegando] = useState(false);
@@ -465,14 +478,6 @@ export const Obligaciones = () => {
     tipo: 'publicar' | 'ocultar' | 'eliminar';
     on: ONAdmin;
   } | null>(null);
-
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
-      setSortKey(key);
-      setSortDirection('asc');
-    }
-  };
 
   const todas = useMemo(() => ons.data ?? [], [ons.data]);
   const analisisPorId = useMemo(
@@ -776,7 +781,9 @@ export const Obligaciones = () => {
                           direction={sortDirection}
                           onSort={handleSort}
                         />
-                        <TableHead className="eyebrow">Ley y pago</TableHead>
+                        {datosLeyYPago(SIN_DATOS_LEY).map(([rotulo]) => (
+                          <TableHead key={rotulo}>{rotulo}</TableHead>
+                        ))}
                         <TableHead>Calificación</TableHead>
                         <SortableHead
                           label="Liquidez"
@@ -822,26 +829,28 @@ export const Obligaciones = () => {
                             <TableCell className="relative w-1.5 p-0">
                               <FranjaEstado on={o} fecha={fechaHoy} />
                             </TableCell>
-                            <TableCell className="max-w-[15rem]">
-                              <span className="whitespace-nowrap font-medium">{o.ticker}</span>
-                              <MarcasON on={o} />
-                              <span className="block truncate text-xs text-muted-foreground">
-                                {o.emisor.clasificacion && (
-                                  <>
-                                    <ClasificacionMarca clasificacion={o.emisor.clasificacion} />{' '}
-                                    ·{' '}
-                                  </>
-                                )}
-                                {o.emisor.nombre}
+                            <TableCell className="whitespace-nowrap">
+                              <span
+                                className="font-medium"
+                                data-tooltip={`${o.emisor.nombre}${
+                                  o.emisor.clasificacion
+                                    ? ` · ${ETIQUETAS_CLASIFICACION_EMISOR[o.emisor.clasificacion]}`
+                                    : ''
+                                }`}
+                              >
+                                {o.ticker}
                               </span>
+                              <MarcasON on={o} />
                             </TableCell>
                             <TableCell className="tabular-nums">
                               {fechaCorta(o.fechaVencimiento)}
                             </TableCell>
-                            <TableCell>
-                              <LeyYPago on={o} />
-                            </TableCell>
-                            <TableCell className="text-sm">
+                            {datosLeyYPago(o).map(([rotulo, valor]) => (
+                              <TableCell key={rotulo} className="whitespace-nowrap text-sm">
+                                {valor}
+                              </TableCell>
+                            ))}
+                            <TableCell className="whitespace-nowrap text-sm">
                               {o.calificacion ?? <span className="text-muted-foreground">—</span>}
                             </TableCell>
                             <TableCell>

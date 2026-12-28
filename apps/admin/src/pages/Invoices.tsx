@@ -1,3 +1,4 @@
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -193,21 +194,15 @@ export const Invoices = () => {
   const [appliedFilters, setAppliedFilters] = useState<Filters>(EMPTY_FILTERS);
   // Los filtros se aplican solos (sin botón Buscar).
   useAplicarSolo(draftFilters, appliedFilters, setAppliedFilters);
-  const [sortKey, setSortKey] = useState<SortKey>('fecha');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const { sortKey, sortDirection, handleSort } = useOrdenTabla<SortKey>(
+    { clave: 'fecha', direccion: 'desc' },
+    (key) => (key === 'cliente' || key === 'estado' ? 'asc' : 'desc'),
+  );
   const [accion, setAccion] = useState<string | null>(null);
 
   const clienteEfe = (c: FaktiaComprobante) => {
     const efeId = referencias.get(c.cliente.id);
     return efeId ? clients.find((cl) => cl.id === efeId) : undefined;
-  };
-
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
-      setSortKey(key);
-      setSortDirection(key === 'cliente' || key === 'estado' ? 'asc' : 'desc');
-    }
   };
 
   // Las notas asociadas a una factura del listado no se muestran aparte: se abren desde la fila de su factura

@@ -35,14 +35,24 @@ const Etiqueta = ({ texto, tono }: { texto: string; tono: keyof typeof TONO }) =
   </span>
 );
 
-/** Paridad en % con su etiqueta: baja (menos de 100), a la par (100 a 103) o alta. */
+/** Etiqueta corta de paridad para la tabla (la columna ya dice "Paridad"). */
+const PARIDAD_CORTA: Record<NivelParidad, string> = {
+  BAJA: 'Baja',
+  A_LA_PAR: 'A la par',
+  ALTA: 'Alta',
+};
+
+/** Paridad en % y al lado su etiqueta: baja (menos de 100), a la par (100 a 103) o alta. */
 export const ParidadCelda = ({ paridad }: { paridad: string | null }) => {
   const nivel = nivelParidad(paridad);
   if (!paridad || !nivel) return <span className="text-muted-foreground">—</span>;
   return (
-    <span className="inline-flex flex-col items-end gap-1">
+    <span
+      className="inline-flex items-center justify-end gap-1.5"
+      data-tooltip={ETIQUETAS_NIVEL_PARIDAD[nivel]}
+    >
       <span className="whitespace-nowrap font-medium tabular-nums">{numero(paridad)}&nbsp;%</span>
-      <Etiqueta texto={ETIQUETAS_NIVEL_PARIDAD[nivel]} tono={TONO_PARIDAD[nivel]} />
+      <Etiqueta texto={PARIDAD_CORTA[nivel]} tono={TONO_PARIDAD[nivel]} />
     </span>
   );
 };
@@ -146,6 +156,17 @@ export const VolumenDetalle = ({ precio }: { precio: Precio }) => (
 );
 
 const LEY_CORTA = { ARGENTINA: 'ARG', NUEVA_YORK: 'NY', OTRA: 'Otra' } as const;
+
+type DatosLey = Pick<ONAdmin, 'ley' | 'monedaPago' | 'frecuencia' | 'laminaMinima'>;
+
+/** Ley, pago, frecuencia y mínimo: cada uno con su rótulo corto y su valor. */
+export const datosLeyYPago = (on: DatosLey) =>
+  [
+    ['Ley', LEY_CORTA[on.ley]],
+    ['Pago', on.monedaPago === 'CCL' ? 'Cable' : on.monedaPago === 'MEP' ? 'MEP' : '—'],
+    ['Frec.', ETIQUETAS_FRECUENCIA_ON[on.frecuencia]],
+    ['Mín.', on.laminaMinima ? numero(on.laminaMinima, 0) : '—'],
+  ] as const;
 
 /** Ley, en qué dólar paga, cada cuánto y la lámina mínima, como en la tabla de referencia. */
 export const LeyYPago = ({

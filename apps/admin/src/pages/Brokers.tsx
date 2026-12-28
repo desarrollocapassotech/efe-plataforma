@@ -8,7 +8,8 @@ import { PantallaVacia } from '@/components/PantallaVacia';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
-import { SortableHead, type SortDirection } from '@/components/SortableHead';
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
+import { SortableHead } from '@/components/SortableHead';
 import { BrokerDetailSheet } from '@/components/BrokerDetailSheet';
 import { EmailLink, WhatsAppLink } from '@/components/ContactLinks';
 import { Button } from '@/components/ui/button';
@@ -69,15 +70,10 @@ export const Brokers = () => {
     return mapa;
   }, [brokers, clients]);
 
-  const [sortKey, setSortKey] = useState<SortKey>('name');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
-      setSortKey(key);
-      setSortDirection(key === 'clientes' ? 'desc' : 'asc');
-    }
-  };
+  const { sortKey, sortDirection, setSortDirection, handleSort } = useOrdenTabla<SortKey>(
+    { clave: 'name', direccion: 'asc' },
+    (key) => (key === 'clientes' ? 'desc' : 'asc'),
+  );
 
   const ordenados = useMemo(() => {
     const f = sortDirection === 'asc' ? 1 : -1;

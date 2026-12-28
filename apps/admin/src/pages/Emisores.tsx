@@ -7,7 +7,8 @@ import type { ClasificacionEmisor, EmisorAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
-import { SortableHead, type SortDirection } from '@/components/SortableHead';
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
+import { SortableHead } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { Dato, EstadoListado, Seccion, fechaCorta } from '@/components/plataforma/comunes';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -118,18 +119,12 @@ export const Emisores = () => {
   const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
   // Los filtros se aplican solos (sin botón Buscar).
   useAplicarSolo(borrador, aplicado, setAplicado, ['texto']);
-  const [sortKey, setSortKey] = useState<SortKey>('nombre');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const { sortKey, sortDirection, handleSort } = useOrdenTabla<SortKey>({
+    clave: 'nombre',
+    direccion: 'asc',
+  });
   const [viendo, setViendo] = useState<EmisorAdmin | null>(null);
   const [eliminando, setEliminando] = useState<EmisorAdmin | null>(null);
-
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
-      setSortKey(key);
-      setSortDirection('asc');
-    }
-  };
 
   const todos = useMemo(() => emisores.data ?? [], [emisores.data]);
   const lista = useMemo(() => {

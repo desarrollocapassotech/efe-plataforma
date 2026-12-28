@@ -1,3 +1,4 @@
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
 import { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -349,18 +350,10 @@ export const Clients = () => {
   }, [clients, appliedFilters]);
 
   // Orden: por defecto fecha de alta, más recientes primero
-  const [sortKey, setSortKey] = useState<SortKey>('createdAt');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
-
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) {
-      setSortDirection((dir) => (dir === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(key);
-      // Fecha de alta arranca por la más reciente; el resto, A→Z
-      setSortDirection(key === 'createdAt' ? 'desc' : 'asc');
-    }
-  };
+  const { sortKey, sortDirection, setSortDirection, handleSort } = useOrdenTabla<SortKey>(
+    { clave: 'createdAt', direccion: 'desc' },
+    (key) => (key === 'createdAt' ? 'desc' : 'asc'),
+  );
 
   const sortedClients = useMemo(() => {
     const factor = sortDirection === 'asc' ? 1 : -1;
