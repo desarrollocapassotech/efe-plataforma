@@ -42,8 +42,22 @@ describe('leerPreciosPegados', () => {
     ].join('\n');
     const r = leerPreciosPegados(texto, ONS);
     expect(r.encontrados).toEqual([
-      { id: 'a', ticker: 'YMCXO', especie: 'YMCXD', precio: '98.50', revisar: false, montoOperado: null },
-      { id: 'c', ticker: 'PNDCO', especie: 'PNDCO', precio: '1050.25', revisar: false, montoOperado: null },
+      {
+        id: 'a',
+        ticker: 'YMCXO',
+        especie: 'YMCXD',
+        precio: '98.50',
+        revisar: false,
+        montoOperado: null,
+      },
+      {
+        id: 'c',
+        ticker: 'PNDCO',
+        especie: 'PNDCO',
+        precio: '1050.25',
+        revisar: false,
+        montoOperado: null,
+      },
     ]);
     expect(r.sinPrecio).toEqual(['TLCMD']);
     expect(r.noEncontrados).toEqual(['MGCHO']);
@@ -87,7 +101,14 @@ describe('leerPreciosPegados', () => {
   it('entiende texto separado por espacios con punto decimal', () => {
     const r = leerPreciosPegados('MGCHD 101.20 0.15% 3000', ONS);
     expect(r.encontrados).toEqual([
-      { id: 'e', ticker: 'MGCHO', especie: 'MGCHD', precio: '101.20', revisar: false, montoOperado: null },
+      {
+        id: 'e',
+        ticker: 'MGCHO',
+        especie: 'MGCHD',
+        precio: '101.20',
+        revisar: false,
+        montoOperado: null,
+      },
     ]);
   });
 

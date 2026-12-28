@@ -18,7 +18,13 @@ interface ONAdminRes {
   ticker: string;
   publicada: boolean;
   flujos: { fecha: string; interes: string; amortizacion: string }[];
-  precios: { precio: string; montoOperado: string | null; moneda: string; fecha: string; fuente: string }[];
+  precios: {
+    precio: string;
+    montoOperado: string | null;
+    moneda: string;
+    fecha: string;
+    fuente: string;
+  }[];
 }
 interface ONRes {
   ticker: string;
