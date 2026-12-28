@@ -6,7 +6,8 @@ import { env } from './env';
 // handler de login /__/auth/, así que el login de Google se hace en el mismo dominio de la app.
 // Si no, el redirect del celular (Safari, Chrome nuevo) pierde la sesión al volver, porque esos
 // navegadores bloquean el almacenamiento de efecapitaladmin.firebaseapp.com como de terceros.
-const DOMINIOS_CON_AUTH_PROPIO = ['app.efecapital.com.ar'];
+// efe-web-qa.web.app: la web de QA (docs/QA.md).
+const DOMINIOS_CON_AUTH_PROPIO = ['app.efecapital.com.ar', 'efe-web-qa.web.app'];
 
 function dominioDeAuth(): string {
   const host = typeof window === 'undefined' ? '' : window.location.hostname;

@@ -27,5 +27,5 @@ La API no cambia: sus endpoints de informes y ONs siguen (los usan el admin y la
 
 - **Sitio:** "Publicar QA" crea `efe-web-qa` en el proyecto `efecapitaladmin` si no existe. Si el nombre estuviera tomado, cambiarlo en `.firebaserc` (target `web-qa`), en `SITIO_QA` del workflow y en `ORIGENES_QA`.
 - **CORS:** la API acepta siempre `https://efe-web-qa.web.app` y `https://efe-web-qa.firebaseapp.com` (`ORIGENES_QA` en `apps/api/src/configurar-app.ts`), además de `CORS_ORIGINS`.
-- **Login con Google (a mano):** Firebase console → Authentication → Settings → Dominios autorizados → agregar `efe-web-qa.web.app`. Sin eso, el login con Google en QA falla; con mail y contraseña anda igual.
+- **Login con Google (a mano, como en app.efecapital.com.ar):** Firebase console → Authentication → Settings → Dominios autorizados → `efe-web-qa.web.app` (hecho 28/12), y en Google Cloud console (proyecto `efecapitaladmin`) → APIs y servicios → Credenciales → cliente OAuth web → URIs de redireccionamiento autorizados → `https://efe-web-qa.web.app/__/auth/handler`. La web usa ese mismo dominio como `authDomain` (`apps/web/src/lib/firebase.ts`), porque en el celular el redirect por `efecapitaladmin.firebaseapp.com` pierde la sesión.
 - **Recordatorios push:** QA no los ofrece (el build no lleva las claves de FCM), para no duplicar avisos con producción.
