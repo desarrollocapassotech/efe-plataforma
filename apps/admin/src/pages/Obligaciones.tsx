@@ -37,6 +37,7 @@ import {
   LiquidezCelda,
   LiquidezEnLinea,
   SubencabezadosLiquidez,
+  SubencabezadosParidad,
   ParidadCelda,
   VolumenDetalle,
 } from '@/components/obligaciones/IndicadoresON';
@@ -805,11 +806,11 @@ export const Obligaciones = () => {
                         />
                         <SortableHead
                           label="Paridad"
+                          debajo={<SubencabezadosParidad />}
                           sortKey="paridad"
                           activeKey={sortKey}
                           direction={sortDirection}
                           onSort={handleSort}
-                          className="text-right"
                         />
                         <TableHead className="text-center">Acciones</TableHead>
                       </TableRow>
@@ -860,7 +861,7 @@ export const Obligaciones = () => {
                             <TableCell className="text-right">
                               <TirCelda analisis={an} />
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell>
                               <ParidadCelda paridad={an?.paridad ?? null} />
                             </TableCell>
                             <TableCell>{acciones(o)}</TableCell>

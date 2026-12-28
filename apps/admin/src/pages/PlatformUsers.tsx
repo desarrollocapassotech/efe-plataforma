@@ -288,7 +288,7 @@ export const PlatformUsers = () => {
                 ))}
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto lg:overflow-visible">
                 <Table>
                   <TableHeader>
                     <TableRow>

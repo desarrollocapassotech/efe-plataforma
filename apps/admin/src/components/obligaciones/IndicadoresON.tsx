@@ -42,17 +42,35 @@ const PARIDAD_CORTA: Record<NivelParidad, string> = {
   ALTA: 'Alta',
 };
 
-/** Paridad en % y al lado su etiqueta: baja (menos de 100), a la par (100 a 103) o alta. */
+/** Dos sub-columnas de ancho fijo (valor | nivel) para que todas las filas queden alineadas. */
+const SUBCOLUMNAS_PARIDAD = 'grid grid-cols-[4.5rem_4.25rem] items-center gap-1.5';
+
+/** Sub-encabezados "%" y "Nivel" debajo del título de la columna Paridad. */
+export const SubencabezadosParidad = () => (
+  <div
+    className={`${SUBCOLUMNAS_PARIDAD} text-[10px] font-semibold uppercase tracking-wide text-muted-foreground`}
+  >
+    <span className="text-right">%</span>
+    <span>Nivel</span>
+  </div>
+);
+
+/** Paridad: el % alineado a la derecha y su etiqueta (baja, a la par o alta) en su sub-columna. */
 export const ParidadCelda = ({ paridad }: { paridad: string | null }) => {
   const nivel = nivelParidad(paridad);
-  if (!paridad || !nivel) return <span className="text-muted-foreground">—</span>;
   return (
     <span
-      className="inline-flex items-center justify-end gap-1.5"
-      data-tooltip={ETIQUETAS_NIVEL_PARIDAD[nivel]}
+      className={SUBCOLUMNAS_PARIDAD}
+      data-tooltip={nivel ? ETIQUETAS_NIVEL_PARIDAD[nivel] : undefined}
     >
-      <span className="whitespace-nowrap font-medium tabular-nums">{numero(paridad)}&nbsp;%</span>
-      <Etiqueta texto={PARIDAD_CORTA[nivel]} tono={TONO_PARIDAD[nivel]} />
+      <span className="whitespace-nowrap text-right font-medium tabular-nums">
+        {paridad && nivel ? (
+          <>{numero(paridad)}&nbsp;%</>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </span>
+      <span>{nivel && <Etiqueta texto={PARIDAD_CORTA[nivel]} tono={TONO_PARIDAD[nivel]} />}</span>
     </span>
   );
 };
