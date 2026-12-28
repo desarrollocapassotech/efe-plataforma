@@ -291,10 +291,13 @@ export function FiltroRango({
 export const FiltrosFijos = ({
   children,
   arriba,
+  acciones,
 }: {
   children: ReactNode;
-  /** Algo chico que va en la misma barra, arriba de los filtros (ej. botones de la lista). */
+  /** Algo chico que va en la misma barra, arriba de los filtros. */
   arriba?: ReactNode;
+  /** Botones de la lista (ej. "Nuevo emisor"): a la derecha de los filtros, en la misma barra. */
+  acciones?: ReactNode;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -317,7 +320,10 @@ export const FiltrosFijos = ({
     >
       <div className="space-y-2 rounded-lg border bg-card p-3">
         {arriba}
-        {children}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">{children}</div>
+          {acciones && <div className="flex shrink-0 flex-wrap gap-2">{acciones}</div>}
+        </div>
       </div>
     </div>
   );

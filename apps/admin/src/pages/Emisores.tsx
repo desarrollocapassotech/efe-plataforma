@@ -22,7 +22,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 import {
   Sheet,
@@ -219,7 +219,16 @@ export const Emisores = () => {
         />
       ) : (
         <>
-          <FiltrosFijos>
+          <FiltrosFijos
+            acciones={
+              <>
+                <Button onClick={() => navigate('/issuers/new')} size="sm">
+                  <Plus className="h-4 w-4" />
+                  Nuevo emisor
+                </Button>
+              </>
+            }
+          >
             <BarraFiltros
               hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
               onLimpiar={() => setBorrador(SIN_FILTROS)}
@@ -249,13 +258,7 @@ export const Emisores = () => {
           </FiltrosFijos>
 
           <Card>
-            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
-              <Button onClick={() => navigate('/issuers/new')} className="w-full sm:w-auto">
-                <Plus className="h-4 w-4" />
-                Nuevo emisor
-              </Button>
-            </CardHeader>
-            <CardContent>
+            <CardContent className="pt-4">
               <EstadoListado
                 cargando={emisores.isPending}
                 error={emisores.error}
