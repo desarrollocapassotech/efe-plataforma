@@ -1,3 +1,8 @@
+import { CORTES_LIQUIDEZ_ARS, CORTES_LIQUIDEZ_USD } from '@efe/shared/renta-fija';
+
+/** "250.000": los cortes de liquidez, con puntos de miles. */
+const miles = (n: string) => new Intl.NumberFormat('es-AR').format(Number(n));
+
 /**
  * Explicaciones cortas que aparecen donde se usa cada término (educación contextual, Etapa 3
  * módulo 3): la idea es entender lo que se está mirando sin salir de la pantalla.
@@ -41,7 +46,7 @@ export const TERMINOS = {
     texto: [
       'Es cuánta plata se compró y vendió de esta ON en el día del último precio. Se mira por separado en dólares y en pesos, porque cada una se opera aparte.',
       'Con mucho volumen suele ser más fácil comprarla o venderla rápido y a un precio parecido al de pantalla. Con poco volumen (liquidez baja) puede costar más encontrar con quién operar.',
-      'En dólares: menos de USD 10.000 es baja, hasta USD 40.000 media y más, alta. En pesos: menos de $ 35 millones es baja, hasta $ 180 millones media y más, alta.',
+      `En dólares: menos de USD ${miles(CORTES_LIQUIDEZ_USD.media)} es baja, hasta USD ${miles(CORTES_LIQUIDEZ_USD.alta)} media y más, alta. En pesos: menos de $ ${miles(CORTES_LIQUIDEZ_ARS.media)} es baja, hasta $ ${miles(CORTES_LIQUIDEZ_ARS.alta)} media y más, alta.`,
     ],
   },
   valorTecnico: {

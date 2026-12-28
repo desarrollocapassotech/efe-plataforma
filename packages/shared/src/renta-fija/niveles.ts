@@ -30,19 +30,17 @@ export function nivelParidad(paridad: string | null | undefined): NivelParidad |
 export const NIVELES_LIQUIDEZ = ['BAJA', 'MEDIA', 'ALTA'] as const;
 export type NivelLiquidez = (typeof NIVELES_LIQUIDEZ)[number];
 
-/**
- * Volumen operado en el día, en dólares (Elías, 28/12/2026): menos de USD 10.000 es liquidez
- * baja, de USD 10.000 a USD 40.000 media y más de USD 40.000 alta. Salen de repartir en tercios
- * el volumen de un día de las 106 ONs con precio; conviene revisarlos con más días de datos.
+/*
+ * Cortes de liquidez por volumen operado en el día, los de Flor (28/12/2026). Este es el único
+ * lugar donde están: cambiarlos acá cambia el admin, la web y los tests que los usan.
+ * Baja: menos de `media`. Media: de `media` a `alta`, inclusive. Alta: más de `alta`.
  */
-export const CORTES_LIQUIDEZ_USD = Object.freeze({ media: '10000', alta: '40000' });
 
-/**
- * Volumen operado en el día, en pesos (la especie en pesos de la ON). PROPUESTA del 28/12/2026
- * con el mismo criterio de tercios sobre el volumen del 21/12 de las 106 ONs: menos de
- * $ 35 millones baja, de $ 35 a $ 180 millones media y más, alta. Espera el ok de Elías.
- */
-export const CORTES_LIQUIDEZ_ARS = Object.freeze({ media: '35000000', alta: '180000000' });
+/** En dólares (especie D): baja menos de USD 250.000, media hasta USD 1.000.000, alta más. */
+export const CORTES_LIQUIDEZ_USD = Object.freeze({ media: '250000', alta: '1000000' });
+
+/** En pesos (especie O): baja menos de $ 10 millones, media hasta $ 50 millones, alta más. */
+export const CORTES_LIQUIDEZ_ARS = Object.freeze({ media: '10000000', alta: '50000000' });
 
 export const ETIQUETAS_NIVEL_LIQUIDEZ: Readonly<Record<NivelLiquidez, string>> = Object.freeze({
   BAJA: 'Liquidez baja',

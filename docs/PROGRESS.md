@@ -830,7 +830,7 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 ## Liquidez en dólares y en pesos, detalle de ON y barras fijas (28/12/2026)
 
 - `precios_on.montoOperadoPesos` (migración 20261228170000): volumen de la especie en pesos de la misma ON (YMCXO para YMCXD). Lo guardan la actualización automática de IOL y "Pegar precios" cuando la tabla trae la columna Monto Operado.
-- Liquidez en pesos con `CORTES_LIQUIDEZ_ARS` (packages/shared/src/renta-fija/niveles.ts): baja < $ 35 M, media hasta $ 180 M, alta más. Propuesta por tercios del volumen del 21/12 de las 106 ONs; revisar con una semana de datos, igual que los cortes en dólares.
+- Cortes de liquidez de Flor, en un solo lugar (`CORTES_LIQUIDEZ_USD` y `CORTES_LIQUIDEZ_ARS` en packages/shared/src/renta-fija/niveles.ts). Dólares: baja < USD 250.000, media hasta USD 1.000.000, alta más. Pesos: baja < $ 10 M, media hasta $ 50 M, alta más. Reemplazan los de tercios (10.000/40.000).
 - Admin: la columna "Volumen operado" pasa a "Liquidez", con dos etiquetas chicas (USD y $) y el volumen en el tooltip. El detalle de la ON se rearmó en bloques: datos clave (TIR, paridad, precio, duration), liquidez con el volumen en cada moneda, ficha, cronograma, notas y "De dónde salen los datos" plegado. Ya no se ve "Sin clasificar" en el listado.
 - Admin: la barra de filtros queda fija arriba al bajar en todas las listas (`FiltrosFijos`), y los encabezados de las tablas quedan fijos debajo (desktop, `--alto-filtros`). En ONs, precios automáticos, "Pegar precios" y "Nueva ON" van en una sola línea arriba de los filtros.
 - Web: el listado muestra "Liquidez USD" y "Liquidez $" sin el número; la ficha muestra cada liquidez con su volumen. El filtro de liquidez es en dólares.

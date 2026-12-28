@@ -62,7 +62,7 @@ const lista = [
     precio: {
       precio: '98.50',
       montoOperado: '8430.52',
-      montoOperadoPesos: '20000000.00',
+      montoOperadoPesos: '5000000.00',
       moneda: 'USD',
       fecha: '2026-12-18',
       fuente: 'Carga manual EFE',
@@ -78,7 +78,7 @@ const lista = [
     fechaVencimiento: '2031-01-15',
     precio: {
       precio: '90.00',
-      montoOperado: '300000.00',
+      montoOperado: '1300000.00',
       montoOperadoPesos: '250000000.00',
       moneda: 'USD',
       fecha: '2026-12-17',
