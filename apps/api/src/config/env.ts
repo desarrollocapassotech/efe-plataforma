@@ -41,6 +41,13 @@ export const EnvSchema = z
     RESEND_API_KEY: z.string().min(1).optional(),
     /** Remitente de los mails: tiene que ser de un dominio verificado en Resend. */
     MAIL_REMITENTE: z.string().min(3).default('EFE Capital <avisos@efecapital.com.ar>'),
+    /**
+     * Faktia: para que "Abrir Faktia" del admin entre ya logueado. URL de su API (termina en
+     * /api) y una API key de la empresa de EFE con el permiso acceso:emitir. Sin clave, el
+     * admin abre Faktia sin sesión.
+     */
+    FAKTIA_API_URL: z.url().default('https://facturador-backend-i8dl.onrender.com/api'),
+    FAKTIA_API_KEY: z.string().min(1).optional(),
   })
   .superRefine((env, ctx) => {
     const exigir = (clave: keyof typeof env, mensaje: string) => {

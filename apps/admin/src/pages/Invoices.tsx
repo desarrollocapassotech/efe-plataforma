@@ -8,7 +8,6 @@ import {
   ArrowUpDown,
   Ban,
   CalendarCheck,
-  ExternalLink,
   Eye,
   FileMinus,
   FileText,
@@ -27,6 +26,7 @@ import { PantallaVacia } from '@/components/PantallaVacia';
 import { InvoiceDetailSheet } from '@/components/InvoiceDetailSheet';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { Button } from '@/components/ui/button';
+import { AbrirFaktia } from '@/components/AbrirFaktia';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -52,7 +52,6 @@ import {
 } from '@/components/ui/table';
 import {
   ESTADOS,
-  FAKTIA_APP_URL,
   reintentarFaktia,
   FaktiaError,
   claseDe,
@@ -377,18 +376,7 @@ export const Invoices = () => {
             acciones={
               <>
                 <>
-                  {FAKTIA_APP_URL && (
-                    <Button variant="outline" asChild size="sm">
-                      <a
-                        href={`${FAKTIA_APP_URL}/comprobantes`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                        Abrir Faktia
-                      </a>
-                    </Button>
-                  )}
+                  <AbrirFaktia>Abrir Faktia</AbrirFaktia>
                   {faktiaConfigurado && (
                     <Button
                       variant="outline"
@@ -490,18 +478,7 @@ export const Invoices = () => {
                     <Button variant="outline" size="sm" onClick={() => refetch()}>
                       Reintentar
                     </Button>
-                    {FAKTIA_APP_URL && (
-                      <Button variant="outline" size="sm" asChild>
-                        <a
-                          href={`${FAKTIA_APP_URL}/comprobantes`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                          Ir al panel de Faktia
-                        </a>
-                      </Button>
-                    )}
+                    <AbrirFaktia>Ir al panel de Faktia</AbrirFaktia>
                   </div>
                 </Aviso>
               ) : ordenados.length === 0 ? (

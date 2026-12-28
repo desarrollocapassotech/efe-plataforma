@@ -1,4 +1,5 @@
 import {
+  AccesoFaktiaSchema,
   CambiarPlanSchema,
   ListarAuditoriaQuerySchema,
   ListarUsuariosAdminQuerySchema,
@@ -16,5 +17,6 @@ export class UsuarioAdminDto extends createZodDto(UsuarioAdminSchema) {}
 export class UsuarioAdminDetalleDto extends createZodDto(UsuarioAdminDetalleSchema) {}
 export class CambiarPlanDto extends createZodDto(CambiarPlanSchema) {}
 export class MetricasDto extends createZodDto(MetricasSchema) {}
+export class AccesoFaktiaDto extends createZodDto(AccesoFaktiaSchema) {}
 export class ListarAuditoriaQueryDto extends createZodDto(ListarAuditoriaQuerySchema) {}
 export class PaginaAuditoriaDto extends createZodDto(PaginaAuditoriaSchema) {}

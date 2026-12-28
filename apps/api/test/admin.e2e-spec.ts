@@ -73,6 +73,18 @@ describe('Admin de la plataforma (e2e)', () => {
     await t.app.close();
   });
 
+  it('Abrir Faktia: sin clave de Faktia el admin recibe url null; un usuario común, 403', async () => {
+    const r = await request(t.server)
+      .post('/api/v1/admin/faktia/acceso')
+      .set('Authorization', admin.auth)
+      .expect(201);
+    expect(r.body).toEqual({ url: null });
+    await request(t.server)
+      .post('/api/v1/admin/faktia/acceso')
+      .set('Authorization', ana.auth)
+      .expect(403);
+  });
+
   it('solo ADMIN: un usuario común recibe 403 y sin token 401', async () => {
     for (const ruta of [
       '/admin/usuarios',
