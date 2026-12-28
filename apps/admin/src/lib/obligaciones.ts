@@ -92,6 +92,7 @@ export const guardarDesdeON = (on: ONAdmin, cambios: Partial<GuardarON> = {}): G
   enMonitor: on.enMonitor,
   enCurvaPrincipal: on.enCurvaPrincipal,
   revisar: on.revisar,
+  camposRevisar: on.camposRevisar,
   origenDatos: on.origenDatos,
   motivoRevision: on.motivoRevision,
   flujos: on.flujos,

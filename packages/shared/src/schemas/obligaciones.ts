@@ -23,6 +23,22 @@ export const ETIQUETAS_MONEDA_EMISION_ON: Readonly<Record<MonedaEmisionON, strin
   },
 );
 
+/** Datos de una ON que pueden quedar "para revisar" contra el prospecto, cada uno con su ok. */
+export const CAMPOS_REVISAR_ON = [
+  'FRECUENCIA',
+  'AMORTIZACION',
+  'CRONOGRAMA',
+  'VENCIMIENTO',
+] as const;
+export const CampoRevisarONSchema = z.enum(CAMPOS_REVISAR_ON);
+export type CampoRevisarON = z.infer<typeof CampoRevisarONSchema>;
+export const ETIQUETAS_CAMPO_REVISAR_ON: Readonly<Record<CampoRevisarON, string>> = Object.freeze({
+  FRECUENCIA: 'Frecuencia de pago',
+  AMORTIZACION: 'Amortización',
+  CRONOGRAMA: 'Cronograma de pagos',
+  VENCIMIENTO: 'Vencimiento',
+});
+
 /** Moneda en que se calculan flujos y precio: las dólar linked se analizan en dólares. */
 export function monedaDeCalculo(moneda: MonedaEmisionON): 'ARS' | 'USD' {
   return moneda === 'ARS' ? 'ARS' : 'USD';
@@ -202,6 +218,11 @@ export const GuardarONSchema = z
     enCurvaPrincipal: z.boolean().default(false),
     /** Solo admin: datos que faltan confirmar contra el prospecto. */
     revisar: z.boolean().default(false),
+    /** Solo admin: qué datos falta confirmar (cada uno se tilda "ok" al editar). */
+    camposRevisar: z
+      .array(CampoRevisarONSchema)
+      .default([])
+      .transform((v) => [...new Set(v)]),
     /** Solo admin: de dónde salieron la ficha y el cronograma. */
     origenDatos: textoOpcional(LIMITES_ON.notas),
     /** Solo admin: qué hay que chequear contra el prospecto. */
@@ -355,6 +376,7 @@ export const ONAdminSchema = ONBaseSchema.extend({
   notas: z.string().nullable(),
   publicada: z.boolean(),
   revisar: z.boolean(),
+  camposRevisar: z.array(CampoRevisarONSchema),
   origenDatos: z.string().nullable(),
   motivoRevision: z.string().nullable(),
   flujos: z.array(FlujoONSchema),
