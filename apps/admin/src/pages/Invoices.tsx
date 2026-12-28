@@ -146,19 +146,30 @@ export const Invoices = () => {
   const { clients } = useDataStore();
   const queryClient = useQueryClient();
 
-  const {
-    data: comprobantes = [],
-    isLoading,
-    isFetching,
-    error,
-    refetch,
-  } = useQuery({
+  const todos = useQuery({
     queryKey: INVOICES_QUERY_KEY,
     queryFn: () => faktia.todosLosComprobantes(),
     enabled: faktiaConfigurado,
-    staleTime: 30_000,
+    // Lo ya cargado se muestra al toque al volver a la pantalla, y se actualiza de fondo.
+    staleTime: 2 * 60_000,
+    gcTime: 30 * 60_000,
     retry: reintentarFaktia,
   });
+  // La primera página llega antes: la tabla se ve con eso mientras baja el resto.
+  const primera = useQuery({
+    queryKey: [...INVOICES_QUERY_KEY, 'primera'],
+    queryFn: () => faktia.listarComprobantes({ pagina: 1, porPagina: 100 }),
+    enabled: faktiaConfigurado && !todos.data,
+    staleTime: 2 * 60_000,
+    retry: reintentarFaktia,
+  });
+  const comprobantes = todos.data ?? primera.data?.items ?? [];
+  const isLoading = todos.isLoading && !primera.data;
+  const isFetching = todos.isFetching;
+  const error = todos.data || primera.data ? null : (todos.error ?? primera.error);
+  const refetch = todos.refetch;
+  const faltanCargar =
+    !todos.data && primera.data && primera.data.total > primera.data.items.length;
 
   // Vincula cada comprobante con el cliente de EFE Capital (por la referencia guardada en Faktia)
   const { data: referencias = new Map<string, string>() } = useQuery({
@@ -167,17 +178,15 @@ export const Invoices = () => {
       const mapa = new Map<string, string>(); // faktiaClienteId → efeClientId
       const idPorReferencia = new Map(clients.map((c) => [c.faktiaReferencia, c.id]));
       const refs = clients.map((c) => c.faktiaReferencia);
-      for (let i = 0; i < refs.length; i += 200) {
-        const r = await faktia.clientesPorReferencia(refs.slice(i, i + 200));
-        r.forEach((v) => {
-          const efeId = idPorReferencia.get(v.referenciaExterna);
-          if (efeId) mapa.set(v.cliente.id, efeId);
-        });
-      }
+      (await faktia.clientesPorReferencias(refs)).forEach((v) => {
+        const efeId = idPorReferencia.get(v.referenciaExterna);
+        if (efeId) mapa.set(v.cliente.id, efeId);
+      });
       return mapa;
     },
     enabled: faktiaConfigurado && clients.length > 0,
     staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
     retry: reintentarFaktia,
   });
 
@@ -458,6 +467,13 @@ export const Invoices = () => {
           {/* Listado */}
           <Card>
             <CardContent className="pt-4">
+              {faltanCargar && (
+                <p className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                  Mostrando los {primera.data?.items.length} más nuevos. Trayendo el resto de{' '}
+                  {primera.data?.total}…
+                </p>
+              )}
               {!faktiaConfigurado ? (
                 <Aviso icon={AlertTriangle} title="La integración con Faktia no está configurada">
                   Falta definir <code className="bg-muted px-1">VITE_FAKTIA_API_URL</code> en el

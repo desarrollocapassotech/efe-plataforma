@@ -45,7 +45,7 @@ jobs:
         env:
           VITE_API_URL: https://efe-api-jgch.onrender.com/api/v1
           VITE_FAKTIA_API_URL: https://facturador-backend-i8dl.onrender.com/api
-          VITE_FAKTIA_APP_URL: https://facturador-frontend-s6oi.onrender.com
+          VITE_FAKTIA_APP_URL: https://app.faktia.com.ar
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN_ADMIN }}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:

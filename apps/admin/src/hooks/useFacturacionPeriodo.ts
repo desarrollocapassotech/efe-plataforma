@@ -74,10 +74,9 @@ export const useFacturacionPeriodo = (periodo: Periodo) => {
     queryKey: ['faktia', 'referencias', referencias.join(',')],
     queryFn: async () => {
       const mapa = new Map<string, string>();
-      for (let i = 0; i < referencias.length; i += 200) {
-        const r = await faktia.clientesPorReferencia(referencias.slice(i, i + 200));
-        r.forEach((v) => mapa.set(v.cliente.id, v.referenciaExterna));
-      }
+      (await faktia.clientesPorReferencias(referencias)).forEach((v) =>
+        mapa.set(v.cliente.id, v.referenciaExterna),
+      );
       return mapa;
     },
     enabled: faktiaConfigurado && referencias.length > 0,
