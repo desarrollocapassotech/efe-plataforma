@@ -12,6 +12,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { Ayuda } from '@/components/Ayuda';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
 import { toast } from 'sonner';
 import type { Client, Plan } from '@/types';
@@ -282,9 +283,11 @@ const PrecioDialog = ({
             <DialogHeader>
               <DialogTitle>Actualizar precio · {plan.nombre}</DialogTitle>
               <DialogDescription>
-                Precio vigente: {formatoMoneda(plan.precio)}. El nuevo monto rige desde{' '}
-                {etiquetaPeriodo(periodoActual())}: la factura del mes anterior sale con el monto
-                viejo.
+                Precio vigente: {formatoMoneda(plan.precio)}{' '}
+                <Ayuda etiqueta="Desde cuándo rige">
+                  El nuevo monto rige desde {etiquetaPeriodo(periodoActual())}: la factura del mes
+                  anterior sale con el monto viejo.
+                </Ayuda>
               </DialogDescription>
             </DialogHeader>
             <DialogBody className="space-y-4">
@@ -305,8 +308,12 @@ const PrecioDialog = ({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="eyebrow">
+                  <span className="eyebrow inline-flex items-center gap-1">
                     Aplicar a ({seleccion.size} de {delPlan.length})
+                    <Ayuda etiqueta="A quiénes se aplica">
+                      Vienen tildados los que pagan el precio vigente. Los atrasados quedan con su
+                      monto salvo que los tildes.
+                    </Ayuda>
                   </span>
                   {delPlan.length > 0 && (
                     <button
@@ -354,10 +361,6 @@ const PrecioDialog = ({
                     })}
                   </ul>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  Vienen tildados los que pagan el precio vigente. Los atrasados quedan con su monto
-                  salvo que los tildes.
-                </p>
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
             </DialogBody>
@@ -463,8 +466,11 @@ const AsignarDialog = ({
             <DialogHeader>
               <DialogTitle>Asignar clientes · {plan.nombre}</DialogTitle>
               <DialogDescription>
-                Precio del plan: {formatoMoneda(plan.precio)}. Los que no tienen suscripción se dan
-                de alta en {etiquetaPeriodo(periodoActual())} (se cobra completo) a ese precio.
+                Precio del plan: {formatoMoneda(plan.precio)}{' '}
+                <Ayuda etiqueta="Qué pasa con los que no tienen suscripción">
+                  Los que no tienen suscripción se dan de alta en {etiquetaPeriodo(periodoActual())}{' '}
+                  (se cobra completo) a ese precio.
+                </Ayuda>
               </DialogDescription>
             </DialogHeader>
 
@@ -545,9 +551,11 @@ const AsignarDialog = ({
                   />
                   <span>
                     Cobrarles {formatoMoneda(plan.precio)} desde {etiquetaPeriodo(periodoActual())}{' '}
-                    a los que ya tienen suscripción ({conSuscripcion}). La factura del mes anterior
-                    sale con su monto actual. Si lo destildás, cambia solo el plan y siguen con su
-                    monto.
+                    a los {conSuscripcion} que ya tienen suscripción{' '}
+                    <Ayuda etiqueta="Qué pasa con el precio">
+                      La factura del mes anterior sale con su monto actual. Si lo destildás, cambia
+                      solo el plan y siguen con su monto.
+                    </Ayuda>
                   </span>
                 </label>
               )}

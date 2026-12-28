@@ -588,14 +588,21 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                 checked={form.enMonitor}
                 onCheckedChange={(v) => set('enMonitor', v === true)}
               />
-              En el monitor de EFE: aparece en la vista Monitor y en su calendario de cobros
+              En el monitor de EFE
+              <Ayuda etiqueta="Qué es el monitor">
+                Aparece en la vista Monitor de la web y en su calendario de cobros.
+              </Ayuda>
             </label>
             <label className="flex items-center gap-2 text-sm">
               <Checkbox
                 checked={form.revisar}
                 onCheckedChange={(v) => set('revisar', v === true)}
               />
-              Para revisar: falta confirmar algún dato contra el prospecto (es una marca interna)
+              Para revisar
+              <Ayuda etiqueta="Qué es Para revisar">
+                Falta confirmar algún dato contra el prospecto. Es una marca interna: los usuarios
+                no la ven.
+              </Ayuda>
             </label>
             {form.revisar && (
               <div className="space-y-1.5">
@@ -645,10 +652,6 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                   <Ayuda etiqueta="Cómo se carga el cronograma">{AYUDA_CAMPO.onCronograma}</Ayuda>
                 </span>
               </CardTitle>
-              <p className="text-xs text-muted-foreground">
-                Interés y amortización por cada 100 de valor nominal original, como figuran en el
-                prospecto.
-              </p>
             </div>
             <div className="flex items-end gap-2">
               <div className="space-y-1.5">

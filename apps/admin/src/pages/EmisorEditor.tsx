@@ -183,10 +183,6 @@ const FormularioEmisor = ({ emisor }: { emisor: EmisorAdmin | null }) => {
 
         <Card>
           <CardContent className="space-y-4 pt-4 sm:pt-6">
-            <p className="text-xs text-muted-foreground">
-              El semáforo es la lectura de EFE sobre la calidad crediticia del emisor. En la web se
-              muestra con la fecha del análisis y el criterio, y no es una recomendación.
-            </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1">
