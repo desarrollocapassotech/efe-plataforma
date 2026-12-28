@@ -805,3 +805,9 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Qué pasaba:** al entrar a otra página de la web (por ejemplo Comparar ONs desde el listado) quedaba el scroll de la página anterior.
 - **Ahora:** la ruta raíz (`apps/web/src/app/Raiz.tsx`) vuelve el scroll a 0,0 cada vez que cambia la ruta por un link, un botón o `navigate`. Volver atrás o adelante sigue con la restauración del navegador y los filtros que solo cambian la query no hacen saltar la página.
 - **Admin (también pedido de Elías):** el scroll está en el `<main>` del Layout, no en la ventana, así que el navegador no lo maneja. `useArribaAlCambiarDePagina` (`apps/admin/src/hooks/`) lo pone arriba en cada página nueva, lo deja igual si solo cambian los filtros y, al volver atrás o adelante, lo vuelve a donde estaba esa pantalla.
+
+### Producción solo con control de gastos y entorno de QA (28/12/2026, pedido de Elías)
+
+- **Por qué:** dos clientes reales empiezan a usar la app y por ahora solo se muestra el control de gastos.
+- **Web:** Informes y ONs se ven solo en desarrollo y en QA (`VITE_ENTORNO=qa`, `apps/web/src/lib/secciones.ts`). En producción no aparecen en "Más" y sus rutas no existen. La API y el admin no cambian.
+- **QA desde `develop`:** workflow "Publicar QA" (web y admin a los sitios `efe-web-qa` y `efecapitaladmin-qa`, apagado hasta `QA_HABILITADO=true`), `render-qa.yaml` para la API de QA (plan gratis, rama `develop`), targets nuevos en `.firebaserc`/`firebase.json`, CI también en `develop`. `main` = producción. Pasos a mano y lo que comparten los dos entornos en `docs/QA.md`.

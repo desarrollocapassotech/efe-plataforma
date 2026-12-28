@@ -15,11 +15,15 @@ import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/auth-context';
 import { ComentarioPanel } from '@/features/comentarios/ComentarioPanel';
+import { MOSTRAR_INVERSIONES } from '@/lib/secciones';
 import { useMe } from '../hooks';
 
 const NOMBRE_PLAN = { FREE: 'Gratis', PREMIUM: 'Premium', ASESORAMIENTO: 'Asesoramiento' } as const;
 
-const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIcon }[] = [
+type Opcion = { ruta: string; titulo: string; detalle: string; icono: LucideIcon };
+
+// Informes y ONs solo en desarrollo y QA (ver lib/secciones.ts).
+const INVERSIONES: Opcion[] = [
   {
     ruta: '/mas/informes',
     titulo: 'Informes',
@@ -32,6 +36,10 @@ const OPCIONES: { ruta: string; titulo: string; detalle: string; icono: LucideIc
     detalle: 'Rendimiento, pagos y comparación de bonos de empresas',
     icono: Landmark,
   },
+];
+
+const OPCIONES: Opcion[] = [
+  ...(MOSTRAR_INVERSIONES ? INVERSIONES : []),
   {
     ruta: '/mas/categorias',
     titulo: 'Categorías',

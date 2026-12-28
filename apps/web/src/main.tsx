@@ -5,6 +5,7 @@ import { Providers } from './app/Providers';
 import { precargarPantallas, router } from './app/router';
 import './index.css';
 import { env } from './lib/env';
+import { ES_QA } from './lib/secciones';
 import { iniciarSonidos } from './lib/sonidos';
 
 // Sentry se carga aparte y solo si hay DSN: no pesa en la carga inicial.
@@ -13,6 +14,9 @@ if (env.VITE_SENTRY_DSN) {
 }
 
 iniciarSonidos();
+
+// En QA la pestaña lo dice, para no confundirla con la app de producción.
+if (ES_QA) document.title = `QA · ${document.title}`;
 
 // Aplica las fuentes precargadas en index.html (no bloquean el primer dibujo del splash).
 const fuentes = document.getElementById('fuentes');

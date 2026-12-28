@@ -52,6 +52,8 @@ jobs:
       - name: Build
         run: pnpm --filter "@efe/web..." build
         env:
+          # Producción: Informes y ONs ocultas (ver apps/web/src/lib/secciones.ts y docs/QA.md).
+          VITE_ENTORNO: produccion
           VITE_API_URL: https://efe-api-jgch.onrender.com/api/v1
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: efecapitaladmin.firebaseapp.com

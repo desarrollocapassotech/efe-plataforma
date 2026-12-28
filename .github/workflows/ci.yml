@@ -1,9 +1,9 @@
-# CI (paso 8.1): en cada PR y push a main.
+# CI (paso 8.1): en cada PR y push a main o develop (QA).
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 concurrency:

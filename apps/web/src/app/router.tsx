@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, Link, type RouteObject } from 'react-router-dom';
 import { PantallaCarga, PantallaError } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
+import { MOSTRAR_INVERSIONES } from '@/lib/secciones';
 import { RequiereSesion, SoloPublico } from './guards';
 import { AppLayout } from './layout/AppLayout';
 import { Raiz } from './Raiz';
@@ -85,6 +86,21 @@ export function precargarPantallas(): void {
   else setTimeout(precargar, 2500);
 }
 
+/**
+ * Informes y ONs: solo en desarrollo y QA (ver lib/secciones.ts). En producción no existen
+ * las rutas, así que por URL tampoco se abren.
+ */
+const rutasInversiones: RouteObject[] = MOSTRAR_INVERSIONES
+  ? [
+      { path: '/mas/informes', ...pagina(cargadores.informes, 'InformesPage') },
+      { path: '/mas/informes/:slug', ...pagina(cargadores.informe, 'InformePage') },
+      { path: '/mas/ons', ...pagina(cargadores.ons, 'ObligacionesPage') },
+      { path: '/mas/ons/comparar', ...pagina(cargadores.compararOns, 'CompararPage') },
+      { path: '/mas/ons/calendario', ...pagina(cargadores.calendarioOns, 'CalendarioPage') },
+      { path: '/mas/ons/:ticker', ...pagina(cargadores.on, 'ObligacionPage') },
+    ]
+  : [];
+
 export const router = createBrowserRouter([
   {
     // Vuelve el scroll arriba al cambiar de página (ver Raiz).
@@ -121,15 +137,7 @@ export const router = createBrowserRouter([
               { path: '/mas/categorias', ...pagina(cargadores.categorias, 'CategoriasPage') },
               { path: '/mas/recurrentes', ...pagina(cargadores.recurrentes, 'RecurrentesPage') },
               { path: '/mas/perfil', ...pagina(cargadores.perfil, 'PerfilPage') },
-              { path: '/mas/informes', ...pagina(cargadores.informes, 'InformesPage') },
-              { path: '/mas/informes/:slug', ...pagina(cargadores.informe, 'InformePage') },
-              { path: '/mas/ons', ...pagina(cargadores.ons, 'ObligacionesPage') },
-              { path: '/mas/ons/comparar', ...pagina(cargadores.compararOns, 'CompararPage') },
-              {
-                path: '/mas/ons/calendario',
-                ...pagina(cargadores.calendarioOns, 'CalendarioPage'),
-              },
-              { path: '/mas/ons/:ticker', ...pagina(cargadores.on, 'ObligacionPage') },
+              ...rutasInversiones,
             ],
           },
         ],

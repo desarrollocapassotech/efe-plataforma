@@ -1,0 +1,39 @@
+# Blueprint de Render para la API de QA (docs/QA.md). Render NO lo lee solo: el render.yaml de
+# la raíz sigue siendo el de producción. Para usarlo: New → Blueprint → este repo, rama
+# develop, y en "Blueprint Path" poner render-qa.yaml. O crear el servicio a mano con estos
+# mismos valores (New → Web Service).
+services:
+  - type: web
+    name: efe-api-qa
+    runtime: node
+    # Gratis: se duerme tras 15 min sin uso y tarda ~1 min en despertar. Alcanza para QA.
+    plan: free
+    region: virginia
+    branch: develop
+    autoDeploy: true
+    # Igual que producción: solo `migrate deploy` contra la base de QA.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm turbo build --filter=@efe/api && pnpm --filter @efe/api exec prisma migrate deploy
+    startCommand: pnpm --filter @efe/api start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '22'
+      - key: LOG_LEVEL
+        value: info
+      # Neon, proyecto efe-plataforma-desarrollo (NUNCA el de producción). Ver docs/QA.md.
+      - key: DATABASE_URL # pooled
+        sync: false
+      - key: DIRECT_URL # directa (migraciones)
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        value: efecapitaladmin
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://efe-web-qa.web.app,https://efe-web-qa.firebaseapp.com,https://efecapitaladmin-qa.web.app,https://efecapitaladmin-qa.firebaseapp.com
+      - key: JOBS_SECRET # uno nuevo, distinto del de producción
+        sync: false

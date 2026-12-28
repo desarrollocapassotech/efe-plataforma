@@ -10,6 +10,8 @@ const EnvSchema = z.object({
   // Recordatorios push (FCM). Sin estas dos, la web no ofrece activar notificaciones.
   VITE_FIREBASE_MESSAGING_SENDER_ID: z.string().optional(),
   VITE_FIREBASE_VAPID_KEY: z.string().optional(),
+  // "qa" en el build de la rama develop: muestra Informes y ONs (ver lib/secciones.ts).
+  VITE_ENTORNO: z.enum(['qa', 'produccion']).optional(),
 });
 
 const resultado = EnvSchema.safeParse(import.meta.env);

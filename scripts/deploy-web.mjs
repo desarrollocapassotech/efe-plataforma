@@ -13,5 +13,9 @@ const correr = (comando, env = {}) =>
 
 // `@efe/web...` = la web y sus dependencias del monorepo (@efe/shared, @efe/config), en orden:
 // así nunca se despliega con un dist viejo de shared.
-correr('pnpm --filter "@efe/web..." build', { VITE_API_URL: API_PRODUCCION });
+// VITE_ENTORNO=produccion: Informes y ONs ocultas aunque el .env.local diga otra cosa.
+correr('pnpm --filter "@efe/web..." build', {
+  VITE_API_URL: API_PRODUCCION,
+  VITE_ENTORNO: 'produccion',
+});
 correr('firebase deploy --only hosting:web --project efecapitaladmin');
