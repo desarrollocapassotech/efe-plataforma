@@ -51,7 +51,12 @@ import {
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-import { BarraFiltros, FiltroBoton, FiltroOpciones } from '@/components/filtros/BarraFiltros';
+import {
+  BarraFiltros,
+  FiltroBoton,
+  FiltroOpciones,
+  FiltrosFijos,
+} from '@/components/filtros/BarraFiltros';
 
 const BrokerTags = ({ brokers }: { brokers: string[] }) =>
   brokers.length === 0 ? (
@@ -449,57 +454,55 @@ export const Clients = () => {
       ) : (
         <>
           {/* Filtros */}
-          <Card>
-            <CardContent className="pt-4 sm:pt-6">
-              <BarraFiltros
-                hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
-                onLimpiar={clearFilters}
+          <FiltrosFijos>
+            <BarraFiltros
+              hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
+              onLimpiar={clearFilters}
+            >
+              <FiltroBoton
+                etiqueta="Cliente"
+                valor={
+                  draftFilters.clientId
+                    ? (() => {
+                        const client = clients.find((c) => c.id === draftFilters.clientId);
+                        return client ? fullName(client) : 'Cliente eliminado';
+                      })()
+                    : null
+                }
+                onQuitar={() => removeFilter('clientId')}
+                ancho="w-80"
               >
-                <FiltroBoton
-                  etiqueta="Cliente"
-                  valor={
-                    draftFilters.clientId
-                      ? (() => {
-                          const client = clients.find((c) => c.id === draftFilters.clientId);
-                          return client ? fullName(client) : 'Cliente eliminado';
-                        })()
-                      : null
-                  }
-                  onQuitar={() => removeFilter('clientId')}
-                  ancho="w-80"
-                >
-                  <ClientCombobox
-                    id="filter-client"
-                    clients={clients}
-                    value={draftFilters.clientId}
-                    onChange={(clientId) => setDraftFilters((prev) => ({ ...prev, clientId }))}
-                  />
-                </FiltroBoton>
-                <FiltroOpciones
-                  etiqueta="Perfil"
-                  valor={draftFilters.profile}
-                  porDefecto={ALL}
-                  opciones={PROFILE_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
-                  onCambiar={(profile) => setDraftFilters((prev) => ({ ...prev, profile }))}
+                <ClientCombobox
+                  id="filter-client"
+                  clients={clients}
+                  value={draftFilters.clientId}
+                  onChange={(clientId) => setDraftFilters((prev) => ({ ...prev, clientId }))}
                 />
-                <FiltroOpciones
-                  etiqueta="Broker"
-                  valor={draftFilters.broker}
-                  porDefecto={ALL}
-                  opciones={brokerOptions.map((b) => ({ valor: b, nombre: b }))}
-                  onCambiar={(broker) => setDraftFilters((prev) => ({ ...prev, broker }))}
-                  buscar={brokerOptions.length > 8}
-                />
-                <FiltroOpciones
-                  etiqueta="Estado"
-                  valor={draftFilters.estado}
-                  porDefecto={EMPTY_FILTERS.estado}
-                  opciones={ESTADO_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
-                  onCambiar={(estado) => setDraftFilters((prev) => ({ ...prev, estado }))}
-                />
-              </BarraFiltros>
-            </CardContent>
-          </Card>
+              </FiltroBoton>
+              <FiltroOpciones
+                etiqueta="Perfil"
+                valor={draftFilters.profile}
+                porDefecto={ALL}
+                opciones={PROFILE_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
+                onCambiar={(profile) => setDraftFilters((prev) => ({ ...prev, profile }))}
+              />
+              <FiltroOpciones
+                etiqueta="Broker"
+                valor={draftFilters.broker}
+                porDefecto={ALL}
+                opciones={brokerOptions.map((b) => ({ valor: b, nombre: b }))}
+                onCambiar={(broker) => setDraftFilters((prev) => ({ ...prev, broker }))}
+                buscar={brokerOptions.length > 8}
+              />
+              <FiltroOpciones
+                etiqueta="Estado"
+                valor={draftFilters.estado}
+                porDefecto={EMPTY_FILTERS.estado}
+                opciones={ESTADO_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
+                onCambiar={(estado) => setDraftFilters((prev) => ({ ...prev, estado }))}
+              />
+            </BarraFiltros>
+          </FiltrosFijos>
 
           {/* Clients List (Responsive: Cards on mobile, Table on desktop) */}
           <Card>

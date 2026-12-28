@@ -40,6 +40,8 @@ export interface PrecioLeido {
    * encabezado en un solo renglón (la que baja "Traer de IOL"). null si no se pudo leer.
    */
   montoOperado: string | null;
+  /** Monto operado de la especie en pesos de la misma ON (YMCXO para YMCXD), si está. */
+  montoOperadoPesos: string | null;
 }
 
 export interface ResultadoPegado {
@@ -131,8 +133,18 @@ export function leerPreciosPegados(texto: string, ons: readonly ONParaPegado[]):
   // Columna del monto operado, contada sobre las celdas separadas por tabulación.
   const crudas = texto.split(/\r?\n/).map((r) => r.split('\t').map((c) => c.trim()));
   let columnaMonto = -1;
+  const montoDeEspecie = new Map<string, string | null>();
 
   renglones.forEach(({ conTabs, cs }, i) => {
+    if (conTabs && columnaMonto !== -1) {
+      // Monto de cada renglón, por su primera palabra, para buscar la especie en pesos.
+      const primera = crudas[i]![0]?.split(/\s+/)[0]?.toUpperCase();
+      const celda = crudas[i]![columnaMonto];
+      if (primera && celda !== undefined && !montoDeEspecie.has(primera)) {
+        const n = leerNumero(celda);
+        montoDeEspecie.set(primera, n ?? (celda === '-' ? '0' : null));
+      }
+    }
     if (conTabs && columnaMonto === -1) {
       const j = crudas[i]!.findIndex((c) => /^monto\s+operado$/i.test(c));
       if (j !== -1) {
@@ -180,6 +192,10 @@ export function leerPreciosPegados(texto: string, ons: readonly ONParaPegado[]):
         precio: visto.precio,
         revisar: on.monedaEmision === 'USD' && (p.lt(20) || p.gt(300)),
         montoOperado: visto.montoOperado,
+        montoOperadoPesos:
+          on.monedaEmision === 'ARS'
+            ? visto.montoOperado
+            : (montoDeEspecie.get(on.ticker.toUpperCase()) ?? null),
       });
     }
   }

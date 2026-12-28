@@ -70,6 +70,7 @@ const aFlujo = (f: ONDb['flujos'][number]): FlujoON => ({
 const aPrecio = (p: ONDb['precios'][number]): PrecioON => ({
   precio: decimalAString(p.precio),
   montoOperado: p.montoOperado === null ? null : decimalAString(p.montoOperado),
+  montoOperadoPesos: p.montoOperadoPesos === null ? null : decimalAString(p.montoOperadoPesos),
   moneda: p.moneda,
   fecha: fechaDeDb(p.fecha),
   fuente: p.fuente,
@@ -334,6 +335,7 @@ export class ObligacionesService {
             fecha,
             precio: p.precio,
             montoOperado: p.montoOperado ?? null,
+            montoOperadoPesos: p.montoOperadoPesos ?? null,
             moneda: moneda.get(p.onId)!,
             fuente: FUENTE_CARGA_MANUAL,
           },
@@ -341,6 +343,9 @@ export class ObligacionesService {
           update: {
             precio: p.precio,
             ...(p.montoOperado !== undefined ? { montoOperado: p.montoOperado } : {}),
+            ...(p.montoOperadoPesos !== undefined
+              ? { montoOperadoPesos: p.montoOperadoPesos }
+              : {}),
           },
         }),
       ),

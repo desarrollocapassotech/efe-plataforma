@@ -79,7 +79,12 @@ import {
   puedeAsignarPlan,
 } from '@/lib/suscripciones';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-import { BarraFiltros, FiltroBoton, FiltroOpciones } from '@/components/filtros/BarraFiltros';
+import {
+  BarraFiltros,
+  FiltroBoton,
+  FiltroOpciones,
+  FiltrosFijos,
+} from '@/components/filtros/BarraFiltros';
 
 const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 const fullName = (c: Client) => `${c.firstName} ${c.lastName}`.trim();
@@ -918,58 +923,56 @@ export const Plans = () => {
           </Card>
 
           {/* Filtros de suscripciones */}
-          <Card>
-            <CardContent className="pt-4 sm:pt-6">
-              <BarraFiltros
-                hayFiltros={JSON.stringify(draft) !== JSON.stringify(EMPTY_FILTERS)}
-                onLimpiar={() => {
-                  setApplied(EMPTY_FILTERS);
-                  setDraft(EMPTY_FILTERS);
-                }}
+          <FiltrosFijos>
+            <BarraFiltros
+              hayFiltros={JSON.stringify(draft) !== JSON.stringify(EMPTY_FILTERS)}
+              onLimpiar={() => {
+                setApplied(EMPTY_FILTERS);
+                setDraft(EMPTY_FILTERS);
+              }}
+            >
+              <FiltroBoton
+                etiqueta="Cliente"
+                valor={
+                  draft.clientId
+                    ? (() => {
+                        const c = clients.find((x) => x.id === draft.clientId);
+                        return c ? fullName(c) : 'Cliente eliminado';
+                      })()
+                    : null
+                }
+                onQuitar={() => removeFilter('clientId')}
+                ancho="w-80"
               >
-                <FiltroBoton
-                  etiqueta="Cliente"
-                  valor={
-                    draft.clientId
-                      ? (() => {
-                          const c = clients.find((x) => x.id === draft.clientId);
-                          return c ? fullName(c) : 'Cliente eliminado';
-                        })()
-                      : null
-                  }
-                  onQuitar={() => removeFilter('clientId')}
-                  ancho="w-80"
-                >
-                  <ClientCombobox
-                    id="filter-client"
-                    clients={suscriptos}
-                    value={draft.clientId}
-                    onChange={(clientId) => setDraft((p) => ({ ...p, clientId }))}
-                  />
-                </FiltroBoton>
-                <FiltroOpciones
-                  etiqueta="Plan"
-                  valor={draft.planId}
-                  porDefecto={ALL}
-                  opciones={[
-                    ...planes.map((p) => ({ valor: p.id, nombre: p.nombre })),
-                    { valor: SIN_PLAN, nombre: 'Sin plan' },
-                  ]}
-                  onCambiar={(planId) => setDraft((p) => ({ ...p, planId }))}
+                <ClientCombobox
+                  id="filter-client"
+                  clients={suscriptos}
+                  value={draft.clientId}
+                  onChange={(clientId) => setDraft((p) => ({ ...p, clientId }))}
                 />
-                <FiltroOpciones
-                  etiqueta="Estado"
-                  valor={draft.estado}
-                  porDefecto={ALL}
-                  opciones={(Object.keys(ESTADOS) as Estado[]).map((e) => ({
-                    valor: e,
-                    nombre: ESTADOS[e].label,
-                  }))}
-                  onCambiar={(estado) => setDraft((p) => ({ ...p, estado }))}
-                />
-              </BarraFiltros>
-            </CardContent>
-          </Card>
+              </FiltroBoton>
+              <FiltroOpciones
+                etiqueta="Plan"
+                valor={draft.planId}
+                porDefecto={ALL}
+                opciones={[
+                  ...planes.map((p) => ({ valor: p.id, nombre: p.nombre })),
+                  { valor: SIN_PLAN, nombre: 'Sin plan' },
+                ]}
+                onCambiar={(planId) => setDraft((p) => ({ ...p, planId }))}
+              />
+              <FiltroOpciones
+                etiqueta="Estado"
+                valor={draft.estado}
+                porDefecto={ALL}
+                opciones={(Object.keys(ESTADOS) as Estado[]).map((e) => ({
+                  valor: e,
+                  nombre: ESTADOS[e].label,
+                }))}
+                onCambiar={(estado) => setDraft((p) => ({ ...p, estado }))}
+              />
+            </BarraFiltros>
+          </FiltrosFijos>
 
           {/* Suscripciones */}
           <Card>

@@ -48,7 +48,12 @@ import {
   emisoresApi,
 } from '@/lib/obligaciones';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-import { BarraFiltros, FiltroOpciones, FiltroTexto } from '@/components/filtros/BarraFiltros';
+import {
+  BarraFiltros,
+  FiltroOpciones,
+  FiltroTexto,
+  FiltrosFijos,
+} from '@/components/filtros/BarraFiltros';
 
 type FiltroClasificacion = ClasificacionEmisor | 'todas' | 'sin';
 type Filtros = { texto: string; clasificacion: FiltroClasificacion };
@@ -214,36 +219,34 @@ export const Emisores = () => {
         />
       ) : (
         <>
-          <Card>
-            <CardContent className="pt-4 sm:pt-6">
-              <BarraFiltros
-                hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
-                onLimpiar={() => setBorrador(SIN_FILTROS)}
-              >
-                <FiltroTexto
-                  etiqueta="Nombre o sector"
-                  valor={borrador.texto}
-                  onCambiar={(texto) => setBorrador((b) => ({ ...b, texto }))}
-                  placeholder="Ej.: YPF"
-                />
-                <FiltroOpciones
-                  etiqueta="Semáforo"
-                  valor={borrador.clasificacion}
-                  porDefecto="todas"
-                  opciones={[
-                    ...CLASIFICACIONES_EMISOR.map((c) => ({
-                      valor: c,
-                      nombre: NOMBRE_CORTO_CLASIFICACION[c],
-                    })),
-                    { valor: 'sin', nombre: 'Sin clasificar' },
-                  ]}
-                  onCambiar={(v) =>
-                    setBorrador((b) => ({ ...b, clasificacion: v as FiltroClasificacion }))
-                  }
-                />
-              </BarraFiltros>
-            </CardContent>
-          </Card>
+          <FiltrosFijos>
+            <BarraFiltros
+              hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
+              onLimpiar={() => setBorrador(SIN_FILTROS)}
+            >
+              <FiltroTexto
+                etiqueta="Nombre o sector"
+                valor={borrador.texto}
+                onCambiar={(texto) => setBorrador((b) => ({ ...b, texto }))}
+                placeholder="Ej.: YPF"
+              />
+              <FiltroOpciones
+                etiqueta="Semáforo"
+                valor={borrador.clasificacion}
+                porDefecto="todas"
+                opciones={[
+                  ...CLASIFICACIONES_EMISOR.map((c) => ({
+                    valor: c,
+                    nombre: NOMBRE_CORTO_CLASIFICACION[c],
+                  })),
+                  { valor: 'sin', nombre: 'Sin clasificar' },
+                ]}
+                onCambiar={(v) =>
+                  setBorrador((b) => ({ ...b, clasificacion: v as FiltroClasificacion }))
+                }
+              />
+            </BarraFiltros>
+          </FiltrosFijos>
 
           <Card>
             <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">

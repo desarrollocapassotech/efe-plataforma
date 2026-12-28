@@ -7,7 +7,7 @@ import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { BarraFiltros, FiltroOpciones } from '@/components/filtros/BarraFiltros';
+import { BarraFiltros, FiltroOpciones, FiltrosFijos } from '@/components/filtros/BarraFiltros';
 import { EstadoListado, fechaHora } from '@/components/plataforma/comunes';
 import { apiEfe, query } from '@/lib/api-efe';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
@@ -60,22 +60,20 @@ export const Comments = () => {
         title="Comentarios"
       />
 
-      <Card>
-        <CardContent className="pt-4 sm:pt-6">
-          <BarraFiltros hayFiltros={borrador !== 'todos'} onLimpiar={() => setBorrador('todos')}>
-            <FiltroOpciones
-              etiqueta="Estado"
-              valor={borrador}
-              porDefecto="todos"
-              opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
-                valor: e,
-                nombre: NOMBRE_ESTADO[e],
-              }))}
-              onCambiar={(v) => setBorrador(v as Estado)}
-            />
-          </BarraFiltros>
-        </CardContent>
-      </Card>
+      <FiltrosFijos>
+        <BarraFiltros hayFiltros={borrador !== 'todos'} onLimpiar={() => setBorrador('todos')}>
+          <FiltroOpciones
+            etiqueta="Estado"
+            valor={borrador}
+            porDefecto="todos"
+            opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
+              valor: e,
+              nombre: NOMBRE_ESTADO[e],
+            }))}
+            onCambiar={(v) => setBorrador(v as Estado)}
+          />
+        </BarraFiltros>
+      </FiltrosFijos>
 
       <Card>
         <CardContent className="pt-6">

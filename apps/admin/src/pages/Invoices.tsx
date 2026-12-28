@@ -66,7 +66,12 @@ import {
   type FaktiaComprobante,
 } from '@/lib/faktia';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-import { BarraFiltros, FiltroBoton, FiltroOpciones } from '@/components/filtros/BarraFiltros';
+import {
+  BarraFiltros,
+  FiltroBoton,
+  FiltroOpciones,
+  FiltrosFijos,
+} from '@/components/filtros/BarraFiltros';
 
 const ALL = '__all__';
 
@@ -359,56 +364,54 @@ export const Invoices = () => {
       ) : (
         <>
           {/* Filtros */}
-          <Card>
-            <CardContent className="pt-4 sm:pt-6">
-              <BarraFiltros
-                hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
-                onLimpiar={() => {
-                  setAppliedFilters(EMPTY_FILTERS);
-                  setDraftFilters(EMPTY_FILTERS);
-                }}
+          <FiltrosFijos>
+            <BarraFiltros
+              hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
+              onLimpiar={() => {
+                setAppliedFilters(EMPTY_FILTERS);
+                setDraftFilters(EMPTY_FILTERS);
+              }}
+            >
+              <FiltroBoton
+                etiqueta="Cliente"
+                valor={
+                  draftFilters.clientId
+                    ? (() => {
+                        const c = clients.find((cl) => cl.id === draftFilters.clientId);
+                        return c ? `${c.firstName} ${c.lastName}` : 'Cliente eliminado';
+                      })()
+                    : null
+                }
+                onQuitar={() => removeFilter('clientId')}
+                ancho="w-80"
               >
-                <FiltroBoton
-                  etiqueta="Cliente"
-                  valor={
-                    draftFilters.clientId
-                      ? (() => {
-                          const c = clients.find((cl) => cl.id === draftFilters.clientId);
-                          return c ? `${c.firstName} ${c.lastName}` : 'Cliente eliminado';
-                        })()
-                      : null
-                  }
-                  onQuitar={() => removeFilter('clientId')}
-                  ancho="w-80"
-                >
-                  <ClientCombobox
-                    id="filter-client"
-                    clients={clients}
-                    value={draftFilters.clientId}
-                    onChange={(clientId) => setDraftFilters((p) => ({ ...p, clientId }))}
-                  />
-                </FiltroBoton>
-                <FiltroOpciones
-                  etiqueta="Estado"
-                  valor={draftFilters.estado}
-                  porDefecto={ALL}
-                  opciones={(Object.keys(ESTADOS) as EstadoComprobante[]).map((e) => ({
-                    valor: e,
-                    nombre: ESTADOS[e].label,
-                  }))}
-                  onCambiar={(estado) => setDraftFilters((p) => ({ ...p, estado }))}
+                <ClientCombobox
+                  id="filter-client"
+                  clients={clients}
+                  value={draftFilters.clientId}
+                  onChange={(clientId) => setDraftFilters((p) => ({ ...p, clientId }))}
                 />
-                <FiltroOpciones
-                  etiqueta="Tipo"
-                  valor={draftFilters.letra}
-                  porDefecto={ALL}
-                  opciones={['A', 'B', 'C'].map((l) => ({ valor: l, nombre: `Letra ${l}` }))}
-                  onCambiar={(letra) => setDraftFilters((p) => ({ ...p, letra }))}
-                  ancho="w-40"
-                />
-              </BarraFiltros>
-            </CardContent>
-          </Card>
+              </FiltroBoton>
+              <FiltroOpciones
+                etiqueta="Estado"
+                valor={draftFilters.estado}
+                porDefecto={ALL}
+                opciones={(Object.keys(ESTADOS) as EstadoComprobante[]).map((e) => ({
+                  valor: e,
+                  nombre: ESTADOS[e].label,
+                }))}
+                onCambiar={(estado) => setDraftFilters((p) => ({ ...p, estado }))}
+              />
+              <FiltroOpciones
+                etiqueta="Tipo"
+                valor={draftFilters.letra}
+                porDefecto={ALL}
+                opciones={['A', 'B', 'C'].map((l) => ({ valor: l, nombre: `Letra ${l}` }))}
+                onCambiar={(letra) => setDraftFilters((p) => ({ ...p, letra }))}
+                ancho="w-40"
+              />
+            </BarraFiltros>
+          </FiltrosFijos>
 
           {/* Listado */}
           <Card>

@@ -39,8 +39,9 @@ export const TERMINOS = {
   volumen: {
     titulo: 'Volumen operado y liquidez',
     texto: [
-      'Es cuánta plata se compró y vendió de esta ON en el día del último precio.',
+      'Es cuánta plata se compró y vendió de esta ON en el día del último precio. Se mira por separado en dólares y en pesos, porque cada una se opera aparte.',
       'Con mucho volumen suele ser más fácil comprarla o venderla rápido y a un precio parecido al de pantalla. Con poco volumen (liquidez baja) puede costar más encontrar con quién operar.',
+      'En dólares: menos de USD 10.000 es baja, hasta USD 40.000 media y más, alta. En pesos: menos de $ 35 millones es baja, hasta $ 180 millones media y más, alta.',
     ],
   },
   valorTecnico: {

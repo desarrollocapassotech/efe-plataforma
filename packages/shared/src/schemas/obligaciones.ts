@@ -281,6 +281,8 @@ export const CargarPreciosONSchema = z
           precio: PositivoONSchema,
           /** Monto operado en el día (en la moneda de la especie), si la tabla lo trae. */
           montoOperado: MontoOperadoONSchema.nullable().optional(),
+          /** Monto operado de la especie en pesos de la misma ON, si la tabla lo trae. */
+          montoOperadoPesos: MontoOperadoONSchema.nullable().optional(),
         }),
       )
       .min(1, { message: 'No hay precios para guardar' })
@@ -299,6 +301,8 @@ export const PrecioONSchema = z.object({
   precio: z.string(),
   /** Monto operado en el día del precio, en la moneda de la especie. null si no se sabe. */
   montoOperado: z.string().nullable(),
+  /** Monto operado en pesos (la especie en pesos de la misma ON). null si no se sabe. */
+  montoOperadoPesos: z.string().nullable(),
   moneda: MonedaSchema,
   fecha: FechaSchema,
   fuente: z.string(),

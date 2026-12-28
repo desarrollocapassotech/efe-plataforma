@@ -62,6 +62,7 @@ const lista = [
     precio: {
       precio: '98.50',
       montoOperado: '8430.52',
+      montoOperadoPesos: '20000000.00',
       moneda: 'USD',
       fecha: '2026-12-18',
       fuente: 'Carga manual EFE',
@@ -78,6 +79,7 @@ const lista = [
     precio: {
       precio: '90.00',
       montoOperado: '300000.00',
+      montoOperadoPesos: '250000000.00',
       moneda: 'USD',
       fecha: '2026-12-17',
       fuente: 'Carga manual EFE',
@@ -196,9 +198,12 @@ describe('analizador de ONs', () => {
     // Como la tabla de referencia: TIR, ley y pago, paridad y liquidez con su etiqueta.
     expect(screen.getAllByText('Semestral')).toHaveLength(2);
     expect(screen.getAllByText('Paridad baja')).toHaveLength(2);
-    expect(screen.getByText('Liquidez baja')).toBeInTheDocument();
-    expect(screen.getByText('USD 8,4 mil')).toBeInTheDocument();
-    expect(screen.getByText('Liquidez alta')).toBeInTheDocument();
+    // Liquidez en dólares y en pesos, sin el número de volumen.
+    expect(screen.getAllByText('Liquidez USD')).toHaveLength(2);
+    expect(screen.getAllByText('Liquidez $')).toHaveLength(2);
+    expect(screen.getAllByText('baja')).toHaveLength(2);
+    expect(screen.getAllByText('alta')).toHaveLength(2);
+    expect(screen.queryByText('USD 8,4 mil')).not.toBeInTheDocument();
 
     const hrefs = () =>
       screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'));
@@ -230,7 +235,7 @@ describe('analizador de ONs', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
-    await userEvent.click(opcion('Liquidez', 'Liquidez baja'));
+    await userEvent.click(opcion('Liquidez en dólares', 'Liquidez baja'));
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/AAAAO']);
 

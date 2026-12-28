@@ -29,7 +29,7 @@ import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { AvisoNoRecomendacion, FilaAyuda } from '../components/Avisos';
 import { Calculadora } from '../components/Calculadora';
-import { LeyYPago, LiquidezEtiqueta, ParidadEtiqueta } from '../components/IndicadoresON';
+import { LeyYPago, LiquidezConVolumen, ParidadEtiqueta } from '../components/IndicadoresON';
 import { ConAnalizador } from '../components/ConAnalizador';
 import { Semaforo } from '../components/Semaforo';
 import { Termino } from '../components/Termino';
@@ -230,10 +230,12 @@ function Ficha({ on }: { on: ONDetalle }) {
                 {cuandoCorto(cuandoSePrecio(precio))}
               </span>
             </div>
-            {(analisis.paridad !== null || precio.montoOperado !== null) && (
+            {(analisis.paridad !== null ||
+              precio.montoOperado !== null ||
+              precio.montoOperadoPesos !== null) && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <ParidadEtiqueta paridad={analisis.paridad} />
-                <LiquidezEtiqueta precio={precio} />
+                <LiquidezConVolumen precio={precio} />
                 <Termino id="volumen" />
               </div>
             )}
