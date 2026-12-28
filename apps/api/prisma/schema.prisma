@@ -710,6 +710,8 @@ model ObligacionNegociable {
   enCurvaPrincipal Boolean          @default(false)
   /// Solo admin: datos que faltan confirmar contra el prospecto.
   revisar          Boolean          @default(false)
+  /// Qué datos falta confirmar (FRECUENCIA, AMORTIZACION, CRONOGRAMA, VENCIMIENTO).
+  camposRevisar    String[]         @default([])
   /// Solo admin: de dónde salieron la ficha y el cronograma.
   origenDatos      String?
   /// Solo admin: qué hay que chequear contra el prospecto, en palabras simples.

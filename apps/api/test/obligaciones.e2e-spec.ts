@@ -260,6 +260,7 @@ describe('Obligaciones negociables (e2e)', () => {
           enMonitor: true,
           enCurvaPrincipal: true,
           revisar: true,
+          camposRevisar: ['CRONOGRAMA', 'VENCIMIENTO', 'CRONOGRAMA'],
           origenDatos: 'Excel de Flor',
           motivoRevision: 'Confirmar la amortización',
           flujos: [
@@ -271,6 +272,7 @@ describe('Obligaciones negociables (e2e)', () => {
       ).expect(201)
     ).body as ONAdminRes & { revisar: boolean; origenDatos: string; fechaEmision: null };
     expect(creada).toMatchObject({
+      camposRevisar: ['CRONOGRAMA', 'VENCIMIENTO'],
       revisar: true,
       origenDatos: 'Excel de Flor',
       motivoRevision: 'Confirmar la amortización',

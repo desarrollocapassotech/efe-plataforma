@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { CalendarRange, DollarSign, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  CalendarRange,
+  DollarSign,
+  Loader2,
+  Plus,
+  Save,
+  Trash2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  ETIQUETAS_CAMPO_REVISAR_ON,
   GuardarONSchema,
+  type CampoRevisarON,
   type GuardarON,
   type LeyON,
   type MonedaEmisionON,
@@ -91,6 +101,7 @@ type Form = {
   enMonitor: boolean;
   enCurvaPrincipal: boolean;
   revisar: boolean;
+  camposRevisar: CampoRevisarON[];
   origenDatos: string;
   motivoRevision: string;
   flujos: Flujo[];
@@ -119,6 +130,7 @@ const VACIO: Form = {
   enMonitor: false,
   enCurvaPrincipal: false,
   revisar: false,
+  camposRevisar: [],
   origenDatos: '',
   motivoRevision: '',
   flujos: [],
@@ -141,6 +153,12 @@ const desdeON = (on: ONAdmin): Form => {
     publicada: on.publicada,
     flujos: on.flujos.map((f) => ({ ...f })),
   };
+};
+
+/** Campo del formulario que corresponde a cada dato a revisar (los que son de texto). */
+const CAMPO_A_REVISAR: Partial<Record<string, CampoRevisarON>> = {
+  fechaVencimiento: 'VENCIMIENTO',
+  amortizacion: 'AMORTIZACION',
 };
 
 /** Coma decimal a punto, para que se pueda escribir "98,5". */
@@ -222,6 +240,40 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
     setForm((f) => ({ ...f, [campo]: valor }));
     setErrores((e) => ({ ...e, [campo]: undefined }));
   };
+  /** Ok a un dato a revisar: sale de la lista; con el último ok, la ON deja de estar para revisar. */
+  const darOk = (campo: CampoRevisarON, ok: boolean) =>
+    setForm((f) => {
+      const camposRevisar = ok
+        ? f.camposRevisar.filter((c) => c !== campo)
+        : [...f.camposRevisar, campo];
+      const revisar =
+        camposRevisar.length > 0 ? true : f.camposRevisar.length > 0 ? false : f.revisar;
+      return { ...f, camposRevisar, revisar };
+    });
+  /** Los que estaban para revisar al abrir: siguen a la vista (tildados) aunque ya tengan ok. */
+  const aRevisarAlAbrir = original.camposRevisar;
+  const revisarCampo = (campo: CampoRevisarON) =>
+    aRevisarAlAbrir.includes(campo) ? (
+      <label
+        className={`ml-auto inline-flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-[11px] font-medium ${
+          form.camposRevisar.includes(campo)
+            ? 'bg-warning/15 text-warning'
+            : 'bg-success/10 text-success'
+        }`}
+      >
+        <Checkbox
+          className="h-3.5 w-3.5"
+          checked={!form.camposRevisar.includes(campo)}
+          onCheckedChange={(v) => darOk(campo, v === true)}
+          aria-label={`Ok: ${ETIQUETAS_CAMPO_REVISAR_ON[campo]} revisado`}
+        />
+        {form.camposRevisar.includes(campo) ? 'Revisar' : 'Ok'}
+      </label>
+    ) : null;
+  const marcoRevisar = (campo: CampoRevisarON) =>
+    form.camposRevisar.includes(campo)
+      ? 'rounded-md ring-2 ring-warning/50 ring-offset-2 ring-offset-card'
+      : '';
   const setFlujos = (flujos: Flujo[]) => {
     setForm((f) => ({ ...f, flujos }));
     setErrores((e) => ({ ...e, flujos: undefined }));
@@ -332,10 +384,15 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
     label: string,
     opciones: { placeholder?: string; max?: number; tipo?: string; ayuda?: string } = {},
   ) => (
-    <div className="space-y-1.5">
-      <Label htmlFor={`on-${campo}`} className="eyebrow">
-        {label}
-      </Label>
+    <div
+      className={`space-y-1.5 ${CAMPO_A_REVISAR[campo] ? marcoRevisar(CAMPO_A_REVISAR[campo]) : ''}`}
+    >
+      <div className="flex items-center gap-2">
+        <Label htmlFor={`on-${campo}`} className="eyebrow">
+          {label}
+        </Label>
+        {CAMPO_A_REVISAR[campo] && revisarCampo(CAMPO_A_REVISAR[campo])}
+      </div>
       <Input
         id={`on-${campo}`}
         type={opciones.tipo ?? 'text'}
@@ -368,6 +425,34 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
         }}
         className="space-y-4 sm:space-y-6"
       >
+        {aRevisarAlAbrir.length > 0 && (
+          <div className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm sm:p-4">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
+            <div className="min-w-0 space-y-2">
+              <p className="font-medium">
+                Para revisar: {aRevisarAlAbrir.length - form.camposRevisar.length} de{' '}
+                {aRevisarAlAbrir.length} con ok
+                {form.camposRevisar.length === 0 && ' · al guardar deja de estar para revisar'}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {aRevisarAlAbrir.map((c) => (
+                  <span key={c} className="inline-flex items-center gap-1.5">
+                    <span className="text-muted-foreground">{ETIQUETAS_CAMPO_REVISAR_ON[c]}</span>
+                    {revisarCampo(c)}
+                  </span>
+                ))}
+              </div>
+              {form.motivoRevision && (
+                <details>
+                  <summary className="cursor-pointer text-xs text-muted-foreground">
+                    Por qué
+                  </summary>
+                  <p className="mt-1 whitespace-pre-line text-xs">{form.motivoRevision}</p>
+                </details>
+              )}
+            </div>
+          </div>
+        )}
         <Card>
           <CardHeader>
             <CardTitle className="eyebrow">Ficha</CardTitle>
@@ -495,12 +580,13 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1.5">
+              <div className={`space-y-1.5 ${marcoRevisar('FRECUENCIA')}`}>
                 <div className="flex items-center gap-1">
                   <Label htmlFor="on-frecuencia" className="eyebrow">
                     Pagos
                   </Label>
                   <Ayuda etiqueta="Qué son los pagos">{AYUDA_CAMPO.onPagos}</Ayuda>
+                  {revisarCampo('FRECUENCIA')}
                 </div>
                 <Select
                   value={form.frecuencia}
@@ -663,6 +749,9 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
                 <span className="inline-flex items-center gap-1">
                   Cronograma de pagos{' '}
                   <Ayuda etiqueta="Cómo se carga el cronograma">{AYUDA_CAMPO.onCronograma}</Ayuda>
+                  <span className="ml-2 normal-case tracking-normal">
+                    {revisarCampo('CRONOGRAMA')}
+                  </span>
                 </span>
               </CardTitle>
             </div>

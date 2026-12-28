@@ -21,8 +21,10 @@ import type {
   ONResumida,
   PrecioON,
   ResultadoCargaPrecios,
+  CampoRevisarON,
 } from '@efe/shared/schemas';
 import {
+  CAMPOS_REVISAR_ON,
   CargarPrecioONSchema,
   CargarPreciosONSchema,
   GuardarEmisorSchema,
@@ -121,6 +123,9 @@ const aAdmin = (o: ONDb): ONAdmin => ({
   notas: o.notas,
   publicada: o.publicada,
   revisar: o.revisar,
+  camposRevisar: o.camposRevisar.filter((c): c is CampoRevisarON =>
+    (CAMPOS_REVISAR_ON as readonly string[]).includes(c),
+  ),
   origenDatos: o.origenDatos,
   motivoRevision: o.motivoRevision,
   flujos: o.flujos.map(aFlujo),
@@ -151,6 +156,7 @@ function datosON(d: ReturnType<typeof GuardarONSchema.parse>) {
     enMonitor: d.enMonitor,
     enCurvaPrincipal: d.enCurvaPrincipal,
     revisar: d.revisar,
+    camposRevisar: d.camposRevisar,
     origenDatos: d.origenDatos,
     motivoRevision: d.motivoRevision,
   };
