@@ -7,7 +7,8 @@ import type { CategoriaInforme, InformeAdmin } from '@efe/shared/schemas';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
-import { SortableHead, type SortDirection } from '@/components/SortableHead';
+import { useOrdenTabla } from '@/hooks/useOrdenTabla';
+import { SortableHead } from '@/components/SortableHead';
 import { EstadoListado } from '@/components/plataforma/comunes';
 import { MarkdownInforme } from '@/components/informes/MarkdownInforme';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -170,21 +171,15 @@ export const Informes = () => {
   const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
   // Los filtros se aplican solos (sin botón Buscar).
   useAplicarSolo(borrador, aplicado, setAplicado);
-  const [sortKey, setSortKey] = useState<SortKey>('fecha');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const { sortKey, sortDirection, setSortDirection, handleSort } = useOrdenTabla<SortKey>(
+    { clave: 'fecha', direccion: 'desc' },
+    (key) => (key === 'fecha' ? 'desc' : 'asc'),
+  );
   const [viendo, setViendo] = useState<InformeAdmin | null>(null);
   const [confirmar, setConfirmar] = useState<{
     tipo: 'publicar' | 'despublicar' | 'eliminar';
     informe: InformeAdmin;
   } | null>(null);
-
-  const handleSort = (key: SortKey) => {
-    if (key === sortKey) setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'));
-    else {
-      setSortKey(key);
-      setSortDirection(key === 'fecha' ? 'desc' : 'asc');
-    }
-  };
 
   const todos = useMemo(() => informes.data ?? [], [informes.data]);
   const lista = useMemo(() => {

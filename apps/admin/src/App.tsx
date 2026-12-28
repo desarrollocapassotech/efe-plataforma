@@ -26,7 +26,6 @@ import { BrokerForm } from './pages/BrokerForm';
 import { Plans } from './pages/Plans';
 import { Services } from './pages/Services';
 import { Billing } from './pages/Billing';
-import Index from './pages/Index';
 import { PlatformUsers } from './pages/PlatformUsers';
 import { Comments } from './pages/Comments';
 import { PlataformaLayout } from './components/plataforma/PlataformaLayout';
@@ -79,8 +78,8 @@ const App = () => {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<Layout />}>
-              {/* Dashboard: pantalla de inicio (estado de la facturación del mes) */}
-              <Route index element={<Index />} />
+              {/* Sin Dashboard: el admin abre directo en Clientes. */}
+              <Route index element={<Navigate to="/clients" replace />} />
               <Route path="clients" element={<Clients />} />
               <Route path="clients/:id" element={<ClientDetail />} />
               <Route path="clients/:id/edit" element={<ClientForm />} />
