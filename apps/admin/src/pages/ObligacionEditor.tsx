@@ -89,6 +89,7 @@ type Form = {
   publicada: boolean;
   monedaPago: MonedaPagoON | 'SIN_DATO';
   enMonitor: boolean;
+  enCurvaPrincipal: boolean;
   revisar: boolean;
   origenDatos: string;
   motivoRevision: string;
@@ -116,6 +117,7 @@ const VACIO: Form = {
   publicada: false,
   monedaPago: 'SIN_DATO',
   enMonitor: false,
+  enCurvaPrincipal: false,
   revisar: false,
   origenDatos: '',
   motivoRevision: '',
@@ -591,6 +593,17 @@ const FormularioON = ({ on: inicial }: { on: ONAdmin | null }) => {
               En el monitor de EFE
               <Ayuda etiqueta="Qué es el monitor">
                 Aparece en la vista Monitor de la web y en su calendario de cobros.
+              </Ayuda>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={form.enCurvaPrincipal}
+                onCheckedChange={(v) => set('enCurvaPrincipal', v === true)}
+              />
+              En la curva principal
+              <Ayuda etiqueta="Qué es la curva principal">
+                Se ve por defecto en la curva de rendimientos de la web. Las demás ONs el cliente
+                las puede sumar a mano.
               </Ayuda>
             </label>
             <label className="flex items-center gap-2 text-sm">

@@ -406,3 +406,4 @@ export * from './cartera';
 export * from './pegado';
 export * from './mercado';
 export * from './niveles';
+export * from './curva';

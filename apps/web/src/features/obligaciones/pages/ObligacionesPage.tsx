@@ -1,4 +1,3 @@
-import { hoy } from '@efe/shared/fechas';
 import {
   describirCuando,
   ETIQUETAS_GRUPO_CALIFICACION,
@@ -36,33 +35,21 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Ayuda } from '@/components/Ayuda';
-import { Aparecer, Cargando, ErrorCarga, Esqueleto, Vacio } from '@/components/Estados';
+import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { BarraFija, Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Panel } from '@/components/ui/panel';
 import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { AvisoNoRecomendacion } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
-import type { PuntoCurva } from '../components/CurvaRendimientos';
 import { FiltrosONs, type GrupoFiltro } from '../components/FiltrosONs';
 import { LeyYPago, LiquidezEtiquetas, montoEn, ParidadEtiqueta } from '../components/IndicadoresON';
 import { ayudaDe, Termino } from '../components/Termino';
-import {
-  aniosHasta,
-  cuandoCorto,
-  MAX_COMPARAR,
-  ordenarONs,
-  type OrdenONs,
-  porcentaje,
-} from '../formato';
+import { cuandoCorto, MAX_COMPARAR, ordenarONs, type OrdenONs, porcentaje } from '../formato';
 import { useONs, usePreciosActualizados } from '../hooks';
-
-const CurvaRendimientos = lazy(() => import('../components/CurvaRendimientos'));
 
 type FiltroMoneda = 'TODAS' | MonedaEmisionON;
 type FiltroVista = 'TODAS' | 'MONITOR';
@@ -72,10 +59,6 @@ type FiltroLey = 'TODAS' | LeyON;
 type FiltroParidad = 'TODAS' | NivelParidad;
 type FiltroLiquidez = 'TODAS' | NivelLiquidez;
 type Orden = OrdenONs;
-
-/** Rendimientos en dólares fuera de este rango no se dibujan: aplastaban el gráfico. */
-const TIR_MIN_CURVA = 0;
-const TIR_MAX_CURVA = 20;
 
 const NOMBRE_VISTA: Record<FiltroVista, string> = { TODAS: 'Todas', MONITOR: 'Monitor EFE' };
 const NOMBRE_PAGO: Record<FiltroPago, string> = {
@@ -210,7 +193,7 @@ function TarjetaON({
           {(analisis.paridad !== null ||
             precio?.montoOperado != null ||
             precio?.montoOperadoPesos != null) && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-end gap-x-3 gap-y-1.5">
               <ParidadEtiqueta paridad={analisis.paridad} />
               <LiquidezEtiquetas precio={precio} />
             </div>
@@ -249,8 +232,6 @@ function Listado() {
   const [params, setParams] = useSearchParams();
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [verFiltros, setVerFiltros] = useState(false);
-  const [verCurva, setVerCurva] = useState(false);
-  const hoyAR = hoy();
 
   const ons = useMemo(() => consulta.data ?? [], [consulta.data]);
   const monedas = useMemo(
@@ -439,25 +420,6 @@ function Listado() {
     ] as (GrupoFiltro | false)[]
   ).filter((g): g is GrupoFiltro => g !== false);
 
-  // La curva va en una sola moneda: en pesos si se filtró por pesos; si no, en dólares.
-  const monedaCurva = moneda === 'ARS' ? 'ARS' : 'USD';
-  const candidatos = visibles
-    .filter((o) => (o.monedaEmision === 'ARS') === (monedaCurva === 'ARS'))
-    .filter((o) => o.analisis.tir !== null);
-  const puntos: PuntoCurva[] = candidatos
-    .map((o) => ({
-      ticker: o.ticker,
-      emisor: o.emisor.nombre,
-      tir: Number(o.analisis.tir),
-      anios: aniosHasta(hoyAR, o.fechaVencimiento),
-      clasificacion: o.emisor.clasificacion,
-    }))
-    .filter(
-      (p) =>
-        p.anios > 0 && p.tir >= TIR_MIN_CURVA && (monedaCurva === 'ARS' || p.tir <= TIR_MAX_CURVA),
-    );
-  const fueraDeCurva = candidatos.length - puntos.length;
-
   const alternar = (ticker: string) =>
     setElegidas((prev) =>
       prev.includes(ticker)
@@ -541,15 +503,13 @@ function Listado() {
           <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden />
           Cuándo pagan
         </Link>
-        <button
-          type="button"
-          onClick={() => setVerCurva(true)}
-          disabled={puntos.length < 2}
-          className="flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3 text-left text-sm font-medium transition hover:bg-accent disabled:opacity-50"
+        <Link
+          to="/mas/ons/curva"
+          className="flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-medium transition hover:bg-accent"
         >
           <ChartScatter className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-          Ver en un gráfico
-        </button>
+          Curva de rendimientos
+        </Link>
       </div>
 
       {visibles.length === 0 ? (
@@ -603,61 +563,6 @@ function Listado() {
         onCambiar={cambiar}
         onLimpiar={limpiar}
       />
-
-      <Panel
-        abierto={verCurva}
-        onAbiertoChange={setVerCurva}
-        titulo="Rendimiento según el plazo"
-        descripcion={`Cada punto es una ON ${monedaCurva === 'USD' ? 'en dólares' : 'en pesos'}`}
-      >
-        <div className="space-y-3">
-          {verCurva && (
-            <Suspense fallback={<Esqueleto className="h-72 w-full rounded-xl" />}>
-              <CurvaRendimientos puntos={puntos} onElegir={(t) => navigate(`/mas/ons/${t}`)} />
-            </Suspense>
-          )}
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-success" aria-hidden /> Verde
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-warning" aria-hidden /> Amarillo
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden /> Rojo
-            </li>
-            <li className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" aria-hidden /> Sin
-              clasificar
-            </li>
-          </ul>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-            <Termino id="curva" className="min-h-10 font-medium text-primary">
-              Cómo se lee
-            </Termino>
-            {fueraDeCurva > 0 && (
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                {fueraDeCurva === 1
-                  ? '1 ON fuera del gráfico'
-                  : `${fueraDeCurva} fuera del gráfico`}
-                <Ayuda titulo="ONs fuera del gráfico">
-                  <p>
-                    {fueraDeCurva === 1
-                      ? 'Una ON no aparece porque'
-                      : `${fueraDeCurva} ONs no aparecen porque`}{' '}
-                    {monedaCurva === 'USD'
-                      ? `su rendimiento da menos de ${TIR_MIN_CURVA}% o más de ${TIR_MAX_CURVA}%`
-                      : 'su rendimiento da negativo'}
-                    , algo poco común que suele venir de un precio viejo o de una situación especial
-                    de la empresa.
-                  </p>
-                  <p>Siguen en la lista.</p>
-                </Ayuda>
-              </span>
-            )}
-          </div>
-        </div>
-      </Panel>
 
       {elegidas.length > 0 && (
         <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-24 z-40 lg:bottom-8 lg:left-auto lg:right-28 lg:w-80">

@@ -32,6 +32,8 @@ import { FiltrosFijos } from '@/components/filtros/BarraFiltros';
 import {
   LeyYPago,
   LiquidezCelda,
+  LiquidezEnLinea,
+  SubencabezadosLiquidez,
   ParidadCelda,
   VolumenDetalle,
 } from '@/components/obligaciones/IndicadoresON';
@@ -383,6 +385,7 @@ const ONSheet = ({
                     {on.amortizacion}
                   </DatoFicha>
                   <DatoFicha label="Monitor de EFE">{on.enMonitor ? 'Sí' : 'No'}</DatoFicha>
+                  <DatoFicha label="Curva principal">{on.enCurvaPrincipal ? 'Sí' : 'No'}</DatoFicha>
                 </dl>
               </Bloque>
 
@@ -746,9 +749,7 @@ export const Obligaciones = () => {
                               <span className="text-muted-foreground">
                                 Calificación {o.calificacion ?? 'sin dato'}
                               </span>
-                              <span className="flex gap-1">
-                                <LiquidezCelda precio={o.precio} />
-                              </span>
+                              <LiquidezEnLinea precio={o.precio} />
                             </div>
                             {acciones(o)}
                           </CardContent>
@@ -779,6 +780,7 @@ export const Obligaciones = () => {
                         <TableHead>Calificación</TableHead>
                         <SortableHead
                           label="Liquidez"
+                          debajo={<SubencabezadosLiquidez />}
                           sortKey="volumen"
                           activeKey={sortKey}
                           direction={sortDirection}
