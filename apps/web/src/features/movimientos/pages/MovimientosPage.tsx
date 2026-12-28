@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
 import { Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { MesNavigator } from '@/components/MesNavigator';
-import { Pagina } from '@/components/Pantallas';
+import { BarraFija, Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { IconoCategoria } from '@/features/categorias/components/IconoCategoria';
 import { useCategorias } from '@/features/categorias/hooks';
@@ -86,24 +86,26 @@ export function MovimientosPage() {
         </Button>
       }
     >
-      <MesNavigator periodo={filtros.mes} onChange={(mes) => cambiar({ ...filtros, mes })} />
+      <BarraFija>
+        <MesNavigator periodo={filtros.mes} onChange={(mes) => cambiar({ ...filtros, mes })} />
 
-      {chips.length > 0 && (
-        <div className="flex flex-wrap gap-2" aria-label="Filtros activos">
-          {chips.map((chip) => (
-            <button
-              key={chip.clave}
-              type="button"
-              onClick={() => cambiar({ ...filtros, ...chip.quitar })}
-              className="flex h-8 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-2 text-sm font-medium"
-              aria-label={`Quitar filtro ${chip.texto}`}
-            >
-              {chip.texto}
-              <X className="h-4 w-4" />
-            </button>
-          ))}
-        </div>
-      )}
+        {chips.length > 0 && (
+          <div className="flex flex-wrap gap-2" aria-label="Filtros activos">
+            {chips.map((chip) => (
+              <button
+                key={chip.clave}
+                type="button"
+                onClick={() => cambiar({ ...filtros, ...chip.quitar })}
+                className="flex h-8 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-2 text-sm font-medium"
+                aria-label={`Quitar filtro ${chip.texto}`}
+              >
+                {chip.texto}
+                <X className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+        )}
+      </BarraFija>
 
       {movimientos.isPending ? (
         <Cargando filas={6} />

@@ -1,9 +1,10 @@
 import { AlertTriangle, ArrowLeft, type LucideIcon } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Ayuda } from './Ayuda';
 import { LogoEfe } from './LogoEfe';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /** Duración del ciclo del logo animado (index.css e index.html). */
 const CICLO_MS = 2400;
@@ -67,9 +68,35 @@ interface PaginaProps {
  * (con la flecha de volver y la acción a mano), como la barra de una app.
  */
 export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: PaginaProps) {
+  const raiz = useRef<HTMLDivElement>(null);
+  const encabezado = useRef<HTMLDivElement>(null);
+  // Alto del título fijo (solo en el celular), para que una BarraFija quede justo debajo.
+  useEffect(() => {
+    const r = raiz.current;
+    const e = encabezado.current;
+    if (!r || !e || typeof ResizeObserver === 'undefined') return;
+    const medir = () => {
+      const fijo = getComputedStyle(e).position === 'sticky';
+      r.style.setProperty('--alto-encabezado', `${fijo ? e.offsetHeight : 0}px`);
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(e);
+    window.addEventListener('resize', medir);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener('resize', medir);
+    };
+  }, []);
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8">
-      <div className="sticky top-0 z-20 -mx-4 bg-background px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:static lg:mx-0 lg:p-0">
+    <div
+      ref={raiz}
+      className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8"
+    >
+      <div
+        ref={encabezado}
+        className="sticky top-0 z-20 -mx-4 bg-background px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:static lg:mx-0 lg:p-0"
+      >
         <div className="flex min-h-11 items-center gap-2 lg:min-h-0">
           {volverA && (
             <Link
@@ -104,6 +131,24 @@ export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: Pagi
           {accion}
         </div>
       </div>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Buscador y filtros de una lista: quedan fijos arriba al bajar, debajo del título de la
+ * pantalla en el celular y arriba de todo en la compu. Va dentro de una Pagina.
+ */
+export function BarraFija({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'sticky z-10 -mx-4 space-y-2 bg-background/95 px-4 py-2 backdrop-blur lg:-mx-8 lg:px-8',
+        className,
+      )}
+      style={{ top: 'var(--alto-encabezado, 0px)' }}
+    >
       {children}
     </div>
   );

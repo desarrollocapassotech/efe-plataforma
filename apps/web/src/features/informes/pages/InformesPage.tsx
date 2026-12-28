@@ -24,7 +24,7 @@ import {
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
-import { Pagina } from '@/components/Pantallas';
+import { BarraFija, Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/ui/panel';
 import { cn } from '@/lib/utils';
@@ -172,7 +172,9 @@ export function InformesPage() {
     >
       {/* Sin informes todavía, no hay nada que filtrar: el filtro aparece cuando hay alguno. */}
       {(categoria !== null || informes.length > 0) && (
-        <FiltroCategoria valor={categoria} onChange={setCategoria} />
+        <BarraFija>
+          <FiltroCategoria valor={categoria} onChange={setCategoria} />
+        </BarraFija>
       )}
 
       {consulta.isPending ? (

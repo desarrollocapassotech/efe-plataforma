@@ -40,7 +40,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Ayuda } from '@/components/Ayuda';
 import { Aparecer, Cargando, ErrorCarga, Esqueleto, Vacio } from '@/components/Estados';
-import { Pagina } from '@/components/Pantallas';
+import { BarraFija, Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
@@ -488,48 +488,50 @@ function Listado() {
 
   return (
     <Aparecer>
-      <div className="flex gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            aria-label="Buscar por empresa o ticker"
-            placeholder="Buscar empresa o ticker"
-            className="h-11 pl-9"
-            value={busqueda}
-            onChange={(e) => cambiar('q', e.target.value, '')}
-            maxLength={60}
-          />
+      <BarraFija>
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              aria-label="Buscar por empresa o ticker"
+              placeholder="Buscar empresa o ticker"
+              className="h-11 pl-9"
+              value={busqueda}
+              onChange={(e) => cambiar('q', e.target.value, '')}
+              maxLength={60}
+            />
+          </div>
+          <Button variant="outline" className="h-11 shrink-0" onClick={() => setVerFiltros(true)}>
+            <ListFilter /> Filtrar
+            {activos.length > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] text-primary-foreground">
+                {activos.length}
+              </span>
+            )}
+          </Button>
         </div>
-        <Button variant="outline" className="h-11 shrink-0" onClick={() => setVerFiltros(true)}>
-          <ListFilter /> Filtrar
-          {activos.length > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] text-primary-foreground">
-              {activos.length}
-            </span>
-          )}
-        </Button>
-      </div>
 
-      {activos.length > 0 && (
-        <div className="flex flex-wrap gap-2" aria-label="Filtros activos">
-          {activos.map((a) => (
-            <button
-              key={a.clave}
-              type="button"
-              onClick={() => cambiar(a.clave, a.porDefecto, a.porDefecto)}
-              className="flex h-8 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-2 text-sm font-medium"
-              aria-label={`Quitar filtro ${a.texto}`}
-            >
-              {a.texto}
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-          ))}
-        </div>
-      )}
+        {activos.length > 0 && (
+          <div className="flex flex-wrap gap-2" aria-label="Filtros activos">
+            {activos.map((a) => (
+              <button
+                key={a.clave}
+                type="button"
+                onClick={() => cambiar(a.clave, a.porDefecto, a.porDefecto)}
+                className="flex h-8 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-2 text-sm font-medium"
+                aria-label={`Quitar filtro ${a.texto}`}
+              >
+                {a.texto}
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            ))}
+          </div>
+        )}
+      </BarraFija>
 
       <div className="grid grid-cols-2 gap-2">
         <Link
