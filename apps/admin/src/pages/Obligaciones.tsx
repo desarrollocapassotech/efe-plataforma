@@ -21,6 +21,7 @@ import {
   ETIQUETAS_NIVEL_PARIDAD,
   fechaLiquidacion,
   nivelParidad,
+  grupoCalificacion,
 } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
@@ -498,6 +499,9 @@ export const Obligaciones = () => {
       .filter((o) => !filtros.emisor || o.emisor.nombre === filtros.emisor)
       .filter((o) => !filtros.sector || o.emisor.sector === filtros.sector)
       .filter((o) => !filtros.ley || o.ley === filtros.ley)
+      .filter(
+        (o) => !filtros.calificacion || grupoCalificacion(o.calificacion) === filtros.calificacion,
+      )
       .filter((o) => enRango(Number(o.tasaAnual), filtros.interes))
       .filter((o) => {
         const an = analisisPorId.get(o.id);

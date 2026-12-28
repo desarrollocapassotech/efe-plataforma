@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
 import type { LeyON } from '@efe/shared/schemas';
 import {
+  ETIQUETAS_GRUPO_CALIFICACION,
+  GRUPOS_CALIFICACION,
+  type GrupoCalificacion,
+} from '@efe/shared/renta-fija';
+import {
   BarraFiltros,
   FiltroOpciones,
   FiltroRango,
@@ -24,6 +29,8 @@ export interface FiltrosON {
   emisor: string | null;
   sector: string | null;
   ley: LeyON | null;
+  /** Grupo de calificación: AAA, AA, A, BBB, BB o menos, corto plazo. */
+  calificacion: GrupoCalificacion | null;
   interes: Rango;
   tir: Rango;
   paridad: Rango;
@@ -37,6 +44,7 @@ export const SIN_FILTROS_ON: FiltrosON = {
   emisor: null,
   sector: null,
   ley: null,
+  calificacion: null,
   interes: SIN_RANGO,
   tir: SIN_RANGO,
   paridad: SIN_RANGO,
@@ -128,6 +136,17 @@ export function FiltrosTablaONs({
           nombre: NOMBRE_LEY[l],
         }))}
         onCambiar={(v) => poner('ley', (v || null) as LeyON | null)}
+        ancho="w-48"
+      />
+      <FiltroOpciones
+        etiqueta="Calificación"
+        valor={filtros.calificacion ?? ''}
+        porDefecto=""
+        opciones={GRUPOS_CALIFICACION.map((g) => ({
+          valor: g,
+          nombre: ETIQUETAS_GRUPO_CALIFICACION[g],
+        }))}
+        onCambiar={(v) => poner('calificacion', (v || null) as GrupoCalificacion | null)}
         ancho="w-48"
       />
       <FiltroRango
