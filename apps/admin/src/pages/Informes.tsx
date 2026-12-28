@@ -8,11 +8,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
-import {
-  EstadoListado,
-  FiltrosAplicados,
-  type FiltroAplicado,
-} from '@/components/plataforma/comunes';
+import { EstadoListado } from '@/components/plataforma/comunes';
 import { MarkdownInforme } from '@/components/informes/MarkdownInforme';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
@@ -28,7 +24,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+
 import {
   Select,
   SelectContent,
@@ -63,6 +59,7 @@ import {
   informesApi,
 } from '@/lib/informes';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
+import { BarraFiltros, FiltroOpciones } from '@/components/filtros/BarraFiltros';
 
 type Estado = 'todos' | 'borradores' | 'publicados';
 const NOMBRE_ESTADO: Record<Estado, string> = {
@@ -215,26 +212,6 @@ export const Informes = () => {
       });
   }, [todos, aplicado, sortKey, sortDirection]);
 
-  const filtros = [
-    aplicado.categoria !== 'todas' && {
-      key: 'categoria',
-      label: 'Categoría',
-      value: ETIQUETAS_CATEGORIA_INFORME[aplicado.categoria],
-    },
-    aplicado.estado !== 'todos' && {
-      key: 'estado',
-      label: 'Estado',
-      value: NOMBRE_ESTADO[aplicado.estado],
-    },
-  ].filter(Boolean) as FiltroAplicado[];
-
-  const quitarFiltro = (key: string) => {
-    const limpiar = (f: Filtros): Filtros =>
-      key === 'categoria' ? { ...f, categoria: 'todas' } : { ...f, estado: 'todos' };
-    setAplicado(limpiar);
-    setBorrador(limpiar);
-  };
-
   const accion = useMutation({
     mutationFn: async ({ tipo, informe }: NonNullable<typeof confirmar>) => {
       if (tipo === 'eliminar') await informesApi.eliminar(informe.id);
@@ -337,65 +314,34 @@ export const Informes = () => {
         <>
           <Card>
             <CardContent className="pt-4 sm:pt-6">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setAplicado(borrador);
-                }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
+              <BarraFiltros
+                hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
+                onLimpiar={() => setBorrador(SIN_FILTROS)}
               >
-                <div className="space-y-1.5">
-                  <Label htmlFor="inf-categoria" className="eyebrow">
-                    Categoría
-                  </Label>
-                  <Select
-                    value={borrador.categoria}
-                    onValueChange={(v) =>
-                      setBorrador((b) => ({ ...b, categoria: v as Filtros['categoria'] }))
-                    }
-                  >
-                    <SelectTrigger id="inf-categoria" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="todas">Todas</SelectItem>
-                      {CATEGORIAS_INFORME.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {ETIQUETAS_CATEGORIA_INFORME[c]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="inf-estado" className="eyebrow">
-                    Estado
-                  </Label>
-                  <Select
-                    value={borrador.estado}
-                    onValueChange={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
-                  >
-                    <SelectTrigger id="inf-estado" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => (
-                        <SelectItem key={e} value={e}>
-                          {NOMBRE_ESTADO[e]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </form>
-              <FiltrosAplicados
-                filtros={filtros}
-                onQuitar={quitarFiltro}
-                onLimpiar={() => {
-                  setAplicado(SIN_FILTROS);
-                  setBorrador(SIN_FILTROS);
-                }}
-              />
+                <FiltroOpciones
+                  etiqueta="Categoría"
+                  valor={borrador.categoria}
+                  porDefecto="todas"
+                  opciones={CATEGORIAS_INFORME.map((c) => ({
+                    valor: c,
+                    nombre: ETIQUETAS_CATEGORIA_INFORME[c],
+                  }))}
+                  onCambiar={(v) =>
+                    setBorrador((b) => ({ ...b, categoria: v as Filtros['categoria'] }))
+                  }
+                  ancho="w-64"
+                />
+                <FiltroOpciones
+                  etiqueta="Estado"
+                  valor={borrador.estado}
+                  porDefecto="todos"
+                  opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
+                    valor: e,
+                    nombre: NOMBRE_ESTADO[e],
+                  }))}
+                  onCambiar={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
+                />
+              </BarraFiltros>
             </CardContent>
           </Card>
 

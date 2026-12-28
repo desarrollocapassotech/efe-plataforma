@@ -9,14 +9,7 @@ import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
-import {
-  Dato,
-  EstadoListado,
-  FiltrosAplicados,
-  Seccion,
-  fechaCorta,
-  type FiltroAplicado,
-} from '@/components/plataforma/comunes';
+import { Dato, EstadoListado, Seccion, fechaCorta } from '@/components/plataforma/comunes';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   AlertDialog,
@@ -30,15 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+
 import {
   Sheet,
   SheetBody,
@@ -63,6 +48,7 @@ import {
   emisoresApi,
 } from '@/lib/obligaciones';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
+import { BarraFiltros, FiltroOpciones, FiltroTexto } from '@/components/filtros/BarraFiltros';
 
 type FiltroClasificacion = ClasificacionEmisor | 'todas' | 'sin';
 type Filtros = { texto: string; clasificacion: FiltroClasificacion };
@@ -165,25 +151,6 @@ export const Emisores = () => {
       });
   }, [todos, aplicado, sortKey, sortDirection]);
 
-  const filtros = [
-    aplicado.texto.trim() && { key: 'texto', label: 'Nombre', value: aplicado.texto.trim() },
-    aplicado.clasificacion !== 'todas' && {
-      key: 'clasificacion',
-      label: 'Semáforo',
-      value:
-        aplicado.clasificacion === 'sin'
-          ? 'Sin clasificar'
-          : NOMBRE_CORTO_CLASIFICACION[aplicado.clasificacion],
-    },
-  ].filter(Boolean) as FiltroAplicado[];
-
-  const quitarFiltro = (key: string) => {
-    const limpiar = (f: Filtros): Filtros =>
-      key === 'texto' ? { ...f, texto: '' } : { ...f, clasificacion: 'todas' };
-    setAplicado(limpiar);
-    setBorrador(limpiar);
-  };
-
   const eliminar = useMutation({
     mutationFn: (e: EmisorAdmin) => emisoresApi.eliminar(e.id),
     onSuccess: () => {
@@ -249,57 +216,32 @@ export const Emisores = () => {
         <>
           <Card>
             <CardContent className="pt-4 sm:pt-6">
-              <form
-                onSubmit={(ev) => {
-                  ev.preventDefault();
-                  setAplicado(borrador);
-                }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
+              <BarraFiltros
+                hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
+                onLimpiar={() => setBorrador(SIN_FILTROS)}
               >
-                <div className="space-y-1.5">
-                  <Label htmlFor="emi-texto" className="eyebrow">
-                    Nombre o sector
-                  </Label>
-                  <Input
-                    id="emi-texto"
-                    value={borrador.texto}
-                    onChange={(ev) => setBorrador((b) => ({ ...b, texto: ev.target.value }))}
-                    placeholder="Ej.: YPF"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="emi-clasificacion" className="eyebrow">
-                    Semáforo
-                  </Label>
-                  <Select
-                    value={borrador.clasificacion}
-                    onValueChange={(v) =>
-                      setBorrador((b) => ({ ...b, clasificacion: v as FiltroClasificacion }))
-                    }
-                  >
-                    <SelectTrigger id="emi-clasificacion" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="todas">Todos</SelectItem>
-                      {CLASIFICACIONES_EMISOR.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {NOMBRE_CORTO_CLASIFICACION[c]}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value="sin">Sin clasificar</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </form>
-              <FiltrosAplicados
-                filtros={filtros}
-                onQuitar={quitarFiltro}
-                onLimpiar={() => {
-                  setAplicado(SIN_FILTROS);
-                  setBorrador(SIN_FILTROS);
-                }}
-              />
+                <FiltroTexto
+                  etiqueta="Nombre o sector"
+                  valor={borrador.texto}
+                  onCambiar={(texto) => setBorrador((b) => ({ ...b, texto }))}
+                  placeholder="Ej.: YPF"
+                />
+                <FiltroOpciones
+                  etiqueta="Semáforo"
+                  valor={borrador.clasificacion}
+                  porDefecto="todas"
+                  opciones={[
+                    ...CLASIFICACIONES_EMISOR.map((c) => ({
+                      valor: c,
+                      nombre: NOMBRE_CORTO_CLASIFICACION[c],
+                    })),
+                    { valor: 'sin', nombre: 'Sin clasificar' },
+                  ]}
+                  onCambiar={(v) =>
+                    setBorrador((b) => ({ ...b, clasificacion: v as FiltroClasificacion }))
+                  }
+                />
+              </BarraFiltros>
             </CardContent>
           </Card>
 

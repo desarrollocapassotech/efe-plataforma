@@ -11,10 +11,9 @@ import {
   ArrowUpDown,
   UserCheck,
   UserX,
-  X,
 } from 'lucide-react';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
-import { Label } from '@/components/ui/label';
+
 import type { Client, Plan } from '@/types';
 import { formatoMoneda } from '@/lib/faktia';
 import { PerfilBadge } from '@/components/PerfilBadge';
@@ -23,7 +22,7 @@ import { useDataStore } from '@/stores/dataStore';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+
 import {
   Table,
   TableBody,
@@ -52,6 +51,7 @@ import {
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
+import { BarraFiltros, FiltroBoton, FiltroOpciones } from '@/components/filtros/BarraFiltros';
 
 const BrokerTags = ({ brokers }: { brokers: string[] }) =>
   brokers.length === 0 ? (
@@ -267,11 +267,6 @@ export const Clients = () => {
     [brokers, clients],
   );
 
-  const handleSearch = (event?: React.FormEvent) => {
-    event?.preventDefault();
-    setAppliedFilters(draftFilters);
-  };
-
   const removeFilter = (key: keyof Filters) => {
     setAppliedFilters((prev) => ({ ...prev, [key]: EMPTY_FILTERS[key] }));
     setDraftFilters((prev) => ({ ...prev, [key]: EMPTY_FILTERS[key] }));
@@ -456,126 +451,53 @@ export const Clients = () => {
           {/* Filtros */}
           <Card>
             <CardContent className="pt-4 sm:pt-6">
-              <form
-                onSubmit={handleSearch}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
+              <BarraFiltros
+                hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
+                onLimpiar={clearFilters}
               >
-                <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-                  <Label htmlFor="filter-client" className="eyebrow">
-                    Cliente
-                  </Label>
+                <FiltroBoton
+                  etiqueta="Cliente"
+                  valor={
+                    draftFilters.clientId
+                      ? (() => {
+                          const client = clients.find((c) => c.id === draftFilters.clientId);
+                          return client ? fullName(client) : 'Cliente eliminado';
+                        })()
+                      : null
+                  }
+                  onQuitar={() => removeFilter('clientId')}
+                  ancho="w-80"
+                >
                   <ClientCombobox
                     id="filter-client"
                     clients={clients}
                     value={draftFilters.clientId}
                     onChange={(clientId) => setDraftFilters((prev) => ({ ...prev, clientId }))}
                   />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="filter-profile" className="eyebrow">
-                    Perfil
-                  </Label>
-                  <Select
-                    value={draftFilters.profile}
-                    onValueChange={(value) =>
-                      setDraftFilters((prev) => ({ ...prev, profile: value }))
-                    }
-                  >
-                    <SelectTrigger id="filter-profile" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>Todos</SelectItem>
-                      {PROFILE_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="filter-broker" className="eyebrow">
-                    Broker
-                  </Label>
-                  <Select
-                    value={draftFilters.broker}
-                    onValueChange={(value) =>
-                      setDraftFilters((prev) => ({ ...prev, broker: value }))
-                    }
-                  >
-                    <SelectTrigger id="filter-broker" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>Todos</SelectItem>
-                      {brokerOptions.map((broker) => (
-                        <SelectItem key={broker} value={broker}>
-                          {broker}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="filter-estado" className="eyebrow">
-                    Estado
-                  </Label>
-                  <Select
-                    value={draftFilters.estado}
-                    onValueChange={(value) =>
-                      setDraftFilters((prev) => ({ ...prev, estado: value }))
-                    }
-                  >
-                    <SelectTrigger id="filter-estado" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ESTADO_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </form>
-
-              {/* Filtros aplicados */}
-              {activeFilters.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                  {activeFilters.map((filter) => (
-                    <span
-                      key={filter.key}
-                      className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs text-foreground"
-                    >
-                      <span className="text-muted-foreground">{filter.label}:</span>
-                      <span className="font-medium">{filter.value}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeFilter(filter.key)}
-                        className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                        aria-label={`Quitar filtro ${filter.label}`}
-                        title="Quitar filtro"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </span>
-                  ))}
-                  {activeFilters.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                    >
-                      Limpiar todo
-                    </button>
-                  )}
-                </div>
-              )}
+                </FiltroBoton>
+                <FiltroOpciones
+                  etiqueta="Perfil"
+                  valor={draftFilters.profile}
+                  porDefecto={ALL}
+                  opciones={PROFILE_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
+                  onCambiar={(profile) => setDraftFilters((prev) => ({ ...prev, profile }))}
+                />
+                <FiltroOpciones
+                  etiqueta="Broker"
+                  valor={draftFilters.broker}
+                  porDefecto={ALL}
+                  opciones={brokerOptions.map((b) => ({ valor: b, nombre: b }))}
+                  onCambiar={(broker) => setDraftFilters((prev) => ({ ...prev, broker }))}
+                  buscar={brokerOptions.length > 8}
+                />
+                <FiltroOpciones
+                  etiqueta="Estado"
+                  valor={draftFilters.estado}
+                  porDefecto={EMPTY_FILTERS.estado}
+                  opciones={ESTADO_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
+                  onCambiar={(estado) => setDraftFilters((prev) => ({ ...prev, estado }))}
+                />
+              </BarraFiltros>
             </CardContent>
           </Card>
 

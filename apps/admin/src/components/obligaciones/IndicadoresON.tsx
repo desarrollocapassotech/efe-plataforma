@@ -41,7 +41,7 @@ export const ParidadCelda = ({ paridad }: { paridad: string | null }) => {
   if (!paridad || !nivel) return <span className="text-muted-foreground">—</span>;
   return (
     <span className="inline-flex flex-col items-end gap-1">
-      <span className="font-medium tabular-nums">{numero(paridad)} %</span>
+      <span className="whitespace-nowrap font-medium tabular-nums">{numero(paridad)}&nbsp;%</span>
       <Etiqueta texto={ETIQUETAS_NIVEL_PARIDAD[nivel]} tono={TONO_PARIDAD[nivel]} />
     </span>
   );
@@ -55,7 +55,7 @@ export const VolumenCelda = ({ on }: { on: Pick<ONAdmin, 'precio'> }) => {
   const nivel = nivelLiquidez(monto, moneda);
   return (
     <span className="inline-flex flex-col items-end gap-1">
-      <span className="tabular-nums">
+      <span className="whitespace-nowrap tabular-nums">
         {moneda === 'USD' ? 'USD' : '$'} {montoCorto(monto)}
       </span>
       {nivel && <Etiqueta texto={ETIQUETAS_NIVEL_LIQUIDEZ[nivel]} tono={TONO_LIQUIDEZ[nivel]} />}
@@ -71,7 +71,7 @@ export const LeyYPago = ({
 }: {
   on: Pick<ONAdmin, 'ley' | 'monedaPago' | 'frecuencia' | 'laminaMinima'>;
 }) => (
-  <dl className="grid grid-cols-[auto_auto_auto_auto] gap-x-3 text-xs">
+  <dl className="grid grid-cols-[auto_auto_auto_auto] gap-x-2 whitespace-nowrap text-xs">
     {(
       [
         ['Ley', LEY_CORTA[on.ley]],

@@ -31,10 +31,11 @@ export const NIVELES_LIQUIDEZ = ['BAJA', 'MEDIA', 'ALTA'] as const;
 export type NivelLiquidez = (typeof NIVELES_LIQUIDEZ)[number];
 
 /**
- * Volumen operado en el día, en dólares. PROVISORIO: Elías va a pasar los cortes. Menos de
- * `media` es liquidez baja; desde `media` y menos de `alta`, media; desde `alta`, alta.
+ * Volumen operado en el día, en dólares (Elías, 28/12/2026): menos de USD 10.000 es liquidez
+ * baja, de USD 10.000 a USD 40.000 media y más de USD 40.000 alta. Salen de repartir en tercios
+ * el volumen de un día de las 106 ONs con precio; conviene revisarlos con más días de datos.
  */
-export const CORTES_LIQUIDEZ_USD = Object.freeze({ media: '50000', alta: '250000' });
+export const CORTES_LIQUIDEZ_USD = Object.freeze({ media: '10000', alta: '40000' });
 
 export const ETIQUETAS_NIVEL_LIQUIDEZ: Readonly<Record<NivelLiquidez, string>> = Object.freeze({
   BAJA: 'Liquidez baja',
@@ -51,7 +52,7 @@ export function nivelLiquidez(
   if (moneda !== 'USD') return null;
   const m = new Decimal(montoOperado);
   if (m.lt(CORTES_LIQUIDEZ_USD.media)) return 'BAJA';
-  if (m.lt(CORTES_LIQUIDEZ_USD.alta)) return 'MEDIA';
+  if (m.lte(CORTES_LIQUIDEZ_USD.alta)) return 'MEDIA';
   return 'ALTA';
 }
 

@@ -202,7 +202,7 @@ const analisisDe = (on: ONAdmin, fecha: string): AnalisisFila => {
 const TirCelda = ({ analisis }: { analisis: AnalisisFila }) =>
   analisis?.tir ? (
     <span className="text-base font-semibold tabular-nums text-primary">
-      {numero(analisis.tir)} %
+      {numero(analisis.tir)}&nbsp;%
     </span>
   ) : (
     <span className="text-muted-foreground">—</span>
@@ -704,10 +704,10 @@ export const Obligaciones = () => {
                             <TableCell className="relative w-1.5 p-0">
                               <FranjaEstado on={o} fecha={fechaHoy} />
                             </TableCell>
-                            <TableCell>
-                              <span className="font-medium">{o.ticker}</span>
+                            <TableCell className="max-w-[15rem]">
+                              <span className="whitespace-nowrap font-medium">{o.ticker}</span>
                               <MarcasON on={o} />
-                              <span className="block text-xs text-muted-foreground">
+                              <span className="block truncate text-xs text-muted-foreground">
                                 <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
                                 {o.emisor.nombre}
                               </span>
