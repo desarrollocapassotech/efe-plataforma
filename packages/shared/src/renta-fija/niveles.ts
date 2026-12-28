@@ -37,22 +37,29 @@ export type NivelLiquidez = (typeof NIVELES_LIQUIDEZ)[number];
  */
 export const CORTES_LIQUIDEZ_USD = Object.freeze({ media: '10000', alta: '40000' });
 
+/**
+ * Volumen operado en el día, en pesos (la especie en pesos de la ON). PROPUESTA del 28/12/2026
+ * con el mismo criterio de tercios sobre el volumen del 21/12 de las 106 ONs: menos de
+ * $ 35 millones baja, de $ 35 a $ 180 millones media y más, alta. Espera el ok de Elías.
+ */
+export const CORTES_LIQUIDEZ_ARS = Object.freeze({ media: '35000000', alta: '180000000' });
+
 export const ETIQUETAS_NIVEL_LIQUIDEZ: Readonly<Record<NivelLiquidez, string>> = Object.freeze({
   BAJA: 'Liquidez baja',
   MEDIA: 'Liquidez media',
   ALTA: 'Liquidez alta',
 });
 
-/** null si no hay volumen o si la ON no es en dólares (los cortes son en dólares). */
+/** Nivel con los cortes de la moneda del monto. null si no hay volumen. */
 export function nivelLiquidez(
   montoOperado: string | null | undefined,
   moneda: 'USD' | 'ARS',
 ): NivelLiquidez | null {
   if (montoOperado === null || montoOperado === undefined || montoOperado === '') return null;
-  if (moneda !== 'USD') return null;
+  const cortes = moneda === 'USD' ? CORTES_LIQUIDEZ_USD : CORTES_LIQUIDEZ_ARS;
   const m = new Decimal(montoOperado);
-  if (m.lt(CORTES_LIQUIDEZ_USD.media)) return 'BAJA';
-  if (m.lte(CORTES_LIQUIDEZ_USD.alta)) return 'MEDIA';
+  if (m.lt(cortes.media)) return 'BAJA';
+  if (m.lte(cortes.alta)) return 'MEDIA';
   return 'ALTA';
 }
 

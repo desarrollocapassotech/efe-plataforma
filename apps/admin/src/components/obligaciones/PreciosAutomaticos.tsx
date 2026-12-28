@@ -6,7 +6,6 @@ import { ETIQUETAS_ORIGEN_ACTUALIZACION } from '@efe/shared/schemas';
 import { describirCuando } from '@efe/shared/renta-fija';
 import { Ayuda } from '@/components/Ayuda';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { AYUDA_CAMPO } from '@/lib/ayudas';
@@ -32,10 +31,10 @@ export function avisoUltimoIntento(e: EstadoPreciosAutomaticos, ahora = new Date
 }
 
 /**
- * Interruptor de la actualización automática de precios, con la última actualización y un
- * botón para traer los precios de la fuente en el momento.
+ * Una línea: interruptor de la actualización automática, cuándo fue la última y un botón
+ * para traer los precios ya. La explicación y la fuente van en el "?".
  */
-export function PreciosAutomaticosCard() {
+export function PreciosAutomaticosBarra() {
   const qc = useQueryClient();
   const estado = useQuery({ queryKey: CLAVE_PRECIOS_AUTOMATICOS, queryFn: onsApi.estadoPrecios });
   const guardar = (e: EstadoPreciosAutomaticos) => qc.setQueryData(CLAVE_PRECIOS_AUTOMATICOS, e);
@@ -65,59 +64,52 @@ export function PreciosAutomaticosCard() {
 
   const e = estado.data;
   const aviso = e ? avisoUltimoIntento(e) : null;
+  const cuando = e?.ultimaActualizacion
+    ? `Precios de ${describirCuando(e.ultimaActualizacion.en)}`
+    : 'Sin precios todavía';
+  const ayuda = [
+    AYUDA_CAMPO.onPreciosAutomaticos,
+    e ? `Última actualización: ${lineaUltimaActualizacion(e)}.` : null,
+    e?.fuenteConfigurada
+      ? `Fuente: ${e.fuente}. Mercado de ${e.apertura} a ${e.cierre}, días hábiles.`
+      : 'Todavía no hay una fuente automática conectada. Mientras tanto, usá Pegar precios.',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <Card>
-      <CardContent className="space-y-3 pt-4 sm:pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Switch
-              id="precios-automaticos"
-              checked={e?.activo ?? false}
-              disabled={!e || !e.fuenteConfigurada || configurar.isPending}
-              onCheckedChange={(v) => configurar.mutate(v)}
-            />
-            <Label htmlFor="precios-automaticos" className="font-medium">
-              Actualizar precios solos cada {e?.intervaloMinutos ?? 20} min
-            </Label>
-            <Ayuda etiqueta="Cómo funciona la actualización automática">
-              {AYUDA_CAMPO.onPreciosAutomaticos}
-            </Ayuda>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!e?.fuenteConfigurada || ahora.isPending}
-            onClick={() => ahora.mutate()}
-          >
-            <RefreshCw className={`h-4 w-4 ${ahora.isPending ? 'animate-spin' : ''}`} />
-            Actualizar ahora
-          </Button>
-        </div>
-
-        {estado.isError ? (
-          <p className="text-sm text-destructive">No se pudo leer el estado de los precios.</p>
-        ) : e ? (
-          <div className="space-y-1 text-sm">
-            <p>
-              <span className="text-muted-foreground">Última actualización: </span>
-              {lineaUltimaActualizacion(e)}
-            </p>
-            {e.fuenteConfigurada ? (
-              <p className="text-muted-foreground">
-                Fuente: {e.fuente}. Mercado de {e.apertura} a {e.cierre}, días hábiles.
-              </p>
-            ) : (
-              <p className="text-muted-foreground">
-                Todavía no hay una fuente automática conectada. Mientras tanto, usá Pegar precios.
-              </p>
-            )}
-            {aviso && <p className="text-destructive">{aviso}</p>}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
-        )}
-      </CardContent>
-    </Card>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <Switch
+        id="precios-automaticos"
+        checked={e?.activo ?? false}
+        disabled={!e || !e.fuenteConfigurada || configurar.isPending}
+        onCheckedChange={(v) => configurar.mutate(v)}
+      />
+      <Label htmlFor="precios-automaticos" className="font-medium">
+        Precios solos cada {e?.intervaloMinutos ?? 20} min
+      </Label>
+      <Ayuda etiqueta="Cómo funciona la actualización automática">{ayuda}</Ayuda>
+      <span className={estado.isError || aviso ? 'text-destructive' : 'text-muted-foreground'}>
+        {estado.isError
+          ? 'No se pudo leer el estado'
+          : aviso
+            ? 'Falló la última actualización'
+            : e
+              ? cuando
+              : 'Cargando…'}
+      </span>
+      {aviso && <Ayuda etiqueta="Qué falló">{aviso}</Ayuda>}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8"
+        title="Actualizar ahora"
+        aria-label="Actualizar precios ahora"
+        disabled={!e?.fuenteConfigurada || ahora.isPending}
+        onClick={() => ahora.mutate()}
+      >
+        <RefreshCw className={`h-4 w-4 ${ahora.isPending ? 'animate-spin' : ''}`} />
+      </Button>
+    </div>
   );
 }

@@ -41,6 +41,7 @@ import {
   FiltroOpciones,
   FiltroRango,
   FiltroTexto,
+  FiltrosFijos,
 } from '@/components/filtros/BarraFiltros';
 
 const ALL = '__all__';
@@ -166,56 +167,54 @@ export const PlatformUsers = () => {
         title="Usuarios"
       />
 
-      <Card>
-        <CardContent className="pt-4 sm:pt-6">
-          <BarraFiltros
-            hayFiltros={JSON.stringify(borrador) !== JSON.stringify(VACIOS)}
-            onLimpiar={() => setBorrador(VACIOS)}
-          >
-            <FiltroTexto
-              etiqueta="Email o nombre"
-              valor={borrador.q}
-              onCambiar={(q) => setBorrador((p) => ({ ...p, q }))}
-              placeholder="Buscar…"
-            />
-            <FiltroOpciones
-              etiqueta="Plan"
-              valor={borrador.plan}
-              porDefecto={ALL}
-              opciones={(Object.keys(NOMBRE_PLAN) as Plan[]).map((p) => ({
-                valor: p,
-                nombre: NOMBRE_PLAN[p],
-              }))}
-              onCambiar={(plan) => setBorrador((p) => ({ ...p, plan }))}
-            />
-            <FiltroOpciones
-              etiqueta="Rol"
-              valor={borrador.rol}
-              porDefecto={ALL}
-              opciones={[
-                { valor: 'USUARIO', nombre: 'Usuario' },
-                { valor: 'ADMIN', nombre: 'Admin' },
-              ]}
-              onCambiar={(rol) => setBorrador((p) => ({ ...p, rol }))}
-            />
-            <FiltroOpciones
-              etiqueta="Activos"
-              valor={borrador.actividad}
-              porDefecto={ALL}
-              opciones={ACTIVIDAD.map((a) => ({ valor: a.value, nombre: a.label }))}
-              onCambiar={(actividad) => setBorrador((p) => ({ ...p, actividad }))}
-            />
-            <FiltroRango
-              etiqueta="Registro"
-              tipo="fecha"
-              rango={{ desde: borrador.desde, hasta: borrador.hasta }}
-              onCambiar={(r) => setBorrador((p) => ({ ...p, desde: r.desde, hasta: r.hasta }))}
-              formatear={fechaCorta}
-            />
-            <Ayuda etiqueta="Qué es activos">{AYUDA_CAMPO.usuActividad}</Ayuda>
-          </BarraFiltros>
-        </CardContent>
-      </Card>
+      <FiltrosFijos>
+        <BarraFiltros
+          hayFiltros={JSON.stringify(borrador) !== JSON.stringify(VACIOS)}
+          onLimpiar={() => setBorrador(VACIOS)}
+        >
+          <FiltroTexto
+            etiqueta="Email o nombre"
+            valor={borrador.q}
+            onCambiar={(q) => setBorrador((p) => ({ ...p, q }))}
+            placeholder="Buscar…"
+          />
+          <FiltroOpciones
+            etiqueta="Plan"
+            valor={borrador.plan}
+            porDefecto={ALL}
+            opciones={(Object.keys(NOMBRE_PLAN) as Plan[]).map((p) => ({
+              valor: p,
+              nombre: NOMBRE_PLAN[p],
+            }))}
+            onCambiar={(plan) => setBorrador((p) => ({ ...p, plan }))}
+          />
+          <FiltroOpciones
+            etiqueta="Rol"
+            valor={borrador.rol}
+            porDefecto={ALL}
+            opciones={[
+              { valor: 'USUARIO', nombre: 'Usuario' },
+              { valor: 'ADMIN', nombre: 'Admin' },
+            ]}
+            onCambiar={(rol) => setBorrador((p) => ({ ...p, rol }))}
+          />
+          <FiltroOpciones
+            etiqueta="Activos"
+            valor={borrador.actividad}
+            porDefecto={ALL}
+            opciones={ACTIVIDAD.map((a) => ({ valor: a.value, nombre: a.label }))}
+            onCambiar={(actividad) => setBorrador((p) => ({ ...p, actividad }))}
+          />
+          <FiltroRango
+            etiqueta="Registro"
+            tipo="fecha"
+            rango={{ desde: borrador.desde, hasta: borrador.hasta }}
+            onCambiar={(r) => setBorrador((p) => ({ ...p, desde: r.desde, hasta: r.hasta }))}
+            formatear={fechaCorta}
+          />
+          <Ayuda etiqueta="Qué es activos">{AYUDA_CAMPO.usuActividad}</Ayuda>
+        </BarraFiltros>
+      </FiltrosFijos>
 
       <Card>
         <CardContent className="pt-6">

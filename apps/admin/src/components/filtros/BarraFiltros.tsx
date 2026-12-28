@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -283,3 +283,42 @@ export function FiltroRango({
     </FiltroBoton>
   );
 }
+
+/**
+ * Barra de filtros que queda fija arriba al bajar por la lista. Avisa su alto en
+ * --alto-filtros para que los encabezados de la tabla queden fijos justo debajo.
+ */
+export const FiltrosFijos = ({
+  children,
+  arriba,
+}: {
+  children: ReactNode;
+  /** Algo chico que va en la misma barra, arriba de los filtros (ej. botones de la lista). */
+  arriba?: ReactNode;
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const raiz = document.documentElement;
+    const medir = () => raiz.style.setProperty('--alto-filtros', `${el.offsetHeight}px`);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      raiz.style.removeProperty('--alto-filtros');
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className="sticky top-[58px] z-20 -mx-3 bg-background/95 px-3 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0"
+    >
+      <div className="space-y-2 rounded-lg border bg-card p-3">
+        {arriba}
+        {children}
+      </div>
+    </div>
+  );
+};

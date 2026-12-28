@@ -66,20 +66,62 @@ export function ParidadEtiqueta({ paridad }: { paridad: string | null }) {
   );
 }
 
-/** "USD 39,4 mil" (null si no se sabe el volumen). */
-export function volumenTexto(precio: ONResumida['precio']): string | null {
-  const monto = precio?.montoOperado ?? null;
-  if (!precio || monto === null) return null;
-  return `${precio.moneda === 'USD' ? 'USD' : '$'} ${montoCorto(monto)}`;
+type Precio = ONResumida['precio'];
+type Moneda = 'USD' | 'ARS';
+const SIMBOLO: Record<Moneda, string> = { USD: 'USD', ARS: '$' };
+const NIVEL_CORTO: Record<NivelLiquidez, string> = { BAJA: 'baja', MEDIA: 'media', ALTA: 'alta' };
+
+/** Volumen de la especie en dólares (la del precio) o de la especie en pesos. */
+export function montoEn(precio: Precio, moneda: Moneda): string | null {
+  if (!precio) return null;
+  if (moneda === 'ARS') return precio.montoOperadoPesos ?? null;
+  return precio.moneda === 'USD' ? precio.montoOperado : null;
 }
 
-export function LiquidezEtiqueta({ precio }: { precio: ONResumida['precio'] }) {
-  const texto = volumenTexto(precio);
-  if (!precio || texto === null) return null;
-  const nivel = nivelLiquidez(precio.montoOperado, precio.moneda === 'USD' ? 'USD' : 'ARS');
-  if (!nivel) return null;
+/** "USD 39,4 mil" (null si no se sabe el volumen en esa moneda). */
+export function volumenTexto(precio: Precio, moneda: Moneda = 'USD'): string | null {
+  const monto = montoEn(precio, moneda);
+  return monto === null ? null : `${SIMBOLO[moneda]} ${montoCorto(monto)}`;
+}
+
+/** Para el listado: "Liquidez USD baja" y "Liquidez $ media", sin el volumen. */
+export function LiquidezEtiquetas({ precio }: { precio: Precio }) {
   return (
-    <Etiqueta texto={ETIQUETAS_NIVEL_LIQUIDEZ[nivel]} tono={TONO_LIQUIDEZ[nivel]} valor={texto} />
+    <>
+      {(['USD', 'ARS'] as const).map((moneda) => {
+        const nivel = nivelLiquidez(montoEn(precio, moneda), moneda);
+        if (!nivel) return null;
+        return (
+          <Etiqueta
+            key={moneda}
+            texto={`Liquidez ${SIMBOLO[moneda]}`}
+            tono={TONO_LIQUIDEZ[nivel]}
+            valor={NIVEL_CORTO[nivel]}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** Para la ficha: cada liquidez con el volumen operado ese día. */
+export function LiquidezConVolumen({ precio }: { precio: Precio }) {
+  return (
+    <>
+      {(['USD', 'ARS'] as const).map((moneda) => {
+        const monto = montoEn(precio, moneda);
+        const nivel = nivelLiquidez(monto, moneda);
+        if (!nivel) return null;
+        return (
+          <Etiqueta
+            key={moneda}
+            texto={ETIQUETAS_NIVEL_LIQUIDEZ[nivel]}
+            tono={TONO_LIQUIDEZ[nivel]}
+            valor={volumenTexto(precio, moneda)!}
+          />
+        );
+      })}
+    </>
   );
 }
 

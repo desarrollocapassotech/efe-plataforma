@@ -153,6 +153,9 @@ const PegarPrecios = ({ ons, onListo }: { ons: ONAdmin[]; onListo: () => void })
           ...(e.montoOperado && /^\d{1,18}(\.\d{1,2})?$/.test(e.montoOperado)
             ? { montoOperado: e.montoOperado }
             : {}),
+          ...(e.montoOperadoPesos && /^\d{1,18}(\.\d{1,2})?$/.test(e.montoOperadoPesos)
+            ? { montoOperadoPesos: e.montoOperadoPesos }
+            : {}),
         })),
       }),
     onSuccess: ({ actualizadas }) => {

@@ -167,7 +167,7 @@ describe('Actualización automática de precios de ON (e2e)', () => {
   it('en horario guarda los precios por especie y deja registrada la actualización', async () => {
     fuente.cotizaciones = [
       { especie: `${marca}AD`, precio: '95.5', montoOperado: '39430.52' }, // ON en dólares por su especie D
-      { especie: `${marca}AO`, precio: '120000' }, // la especie en pesos no se usa
+      { especie: `${marca}AO`, precio: '120000', montoOperado: '85120300.5' }, // en pesos: solo su volumen
       { especie: tickerArs, precio: '101.25' },
       { especie: tickerLinked, precio: '99' }, // dólar linked: se carga a mano
       { especie: 'OTRAXD', precio: '80' }, // no es de EFE
@@ -181,6 +181,7 @@ describe('Actualización automática de precios de ON (e2e)', () => {
     expect(usd).toMatchObject({
       precio: '95.50',
       montoOperado: '39430.52',
+      montoOperadoPesos: '85120300.50',
       moneda: 'USD',
       fecha: dia,
       fuente: 'Fuente de prueba',

@@ -59,7 +59,7 @@ import {
   informesApi,
 } from '@/lib/informes';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-import { BarraFiltros, FiltroOpciones } from '@/components/filtros/BarraFiltros';
+import { BarraFiltros, FiltroOpciones, FiltrosFijos } from '@/components/filtros/BarraFiltros';
 
 type Estado = 'todos' | 'borradores' | 'publicados';
 const NOMBRE_ESTADO: Record<Estado, string> = {
@@ -312,38 +312,36 @@ export const Informes = () => {
         />
       ) : (
         <>
-          <Card>
-            <CardContent className="pt-4 sm:pt-6">
-              <BarraFiltros
-                hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
-                onLimpiar={() => setBorrador(SIN_FILTROS)}
-              >
-                <FiltroOpciones
-                  etiqueta="Categoría"
-                  valor={borrador.categoria}
-                  porDefecto="todas"
-                  opciones={CATEGORIAS_INFORME.map((c) => ({
-                    valor: c,
-                    nombre: ETIQUETAS_CATEGORIA_INFORME[c],
-                  }))}
-                  onCambiar={(v) =>
-                    setBorrador((b) => ({ ...b, categoria: v as Filtros['categoria'] }))
-                  }
-                  ancho="w-64"
-                />
-                <FiltroOpciones
-                  etiqueta="Estado"
-                  valor={borrador.estado}
-                  porDefecto="todos"
-                  opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
-                    valor: e,
-                    nombre: NOMBRE_ESTADO[e],
-                  }))}
-                  onCambiar={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
-                />
-              </BarraFiltros>
-            </CardContent>
-          </Card>
+          <FiltrosFijos>
+            <BarraFiltros
+              hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
+              onLimpiar={() => setBorrador(SIN_FILTROS)}
+            >
+              <FiltroOpciones
+                etiqueta="Categoría"
+                valor={borrador.categoria}
+                porDefecto="todas"
+                opciones={CATEGORIAS_INFORME.map((c) => ({
+                  valor: c,
+                  nombre: ETIQUETAS_CATEGORIA_INFORME[c],
+                }))}
+                onCambiar={(v) =>
+                  setBorrador((b) => ({ ...b, categoria: v as Filtros['categoria'] }))
+                }
+                ancho="w-64"
+              />
+              <FiltroOpciones
+                etiqueta="Estado"
+                valor={borrador.estado}
+                porDefecto="todos"
+                opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
+                  valor: e,
+                  nombre: NOMBRE_ESTADO[e],
+                }))}
+                onCambiar={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
+              />
+            </BarraFiltros>
+          </FiltrosFijos>
 
           <Card>
             <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">

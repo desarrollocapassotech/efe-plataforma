@@ -21,6 +21,7 @@ interface ONAdminRes {
   precios: {
     precio: string;
     montoOperado: string | null;
+    montoOperadoPesos: string | null;
     moneda: string;
     fecha: string;
     fuente: string;
@@ -168,7 +169,14 @@ describe('Obligaciones negociables (e2e)', () => {
       (
         await adminPost('ons/precios', {
           fecha: ayer,
-          precios: [{ onId: creada.id, precio: '97', montoOperado: '39430.52' }],
+          precios: [
+            {
+              onId: creada.id,
+              precio: '97',
+              montoOperado: '39430.52',
+              montoOperadoPesos: '85120300.5',
+            },
+          ],
         }).expect(201)
       ).body,
     ).toEqual({ actualizadas: 1 });
@@ -187,9 +195,11 @@ describe('Obligaciones negociables (e2e)', () => {
         .set('Authorization', admin.auth)
         .expect(200)
     ).body as ONAdminRes;
-    expect(conDos.precios.map((p) => [p.fecha, p.precio, p.montoOperado])).toEqual([
-      [hoyAr, '98.50', null],
-      [ayer, '97.00', '39430.52'],
+    expect(
+      conDos.precios.map((p) => [p.fecha, p.precio, p.montoOperado, p.montoOperadoPesos]),
+    ).toEqual([
+      [hoyAr, '98.50', null, null],
+      [ayer, '97.00', '39430.52', '85120300.50'],
     ]);
 
     await request(t.server)

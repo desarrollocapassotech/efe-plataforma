@@ -50,7 +50,7 @@ import { AvisoNoRecomendacion } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
 import type { PuntoCurva } from '../components/CurvaRendimientos';
 import { FiltrosONs, type GrupoFiltro } from '../components/FiltrosONs';
-import { LeyYPago, LiquidezEtiqueta, ParidadEtiqueta } from '../components/IndicadoresON';
+import { LeyYPago, LiquidezEtiquetas, montoEn, ParidadEtiqueta } from '../components/IndicadoresON';
 import { ayudaDe, Termino } from '../components/Termino';
 import {
   aniosHasta,
@@ -114,9 +114,8 @@ const NOMBRE_LIQUIDEZ: Record<FiltroLiquidez, string> = {
   TODAS: 'Cualquiera',
   ...ETIQUETAS_NIVEL_LIQUIDEZ,
 };
-/** Nivel de liquidez de una ON con el volumen de su último precio. */
-const liquidezDe = (o: ONResumida) =>
-  nivelLiquidez(o.precio?.montoOperado, o.precio?.moneda === 'USD' ? 'USD' : 'ARS');
+/** Nivel de liquidez en dólares de una ON, con el volumen de su último precio. */
+const liquidezDe = (o: ONResumida) => nivelLiquidez(montoEn(o.precio, 'USD'), 'USD');
 
 /** Lee un filtro de la URL; si no es una de las opciones disponibles, vuelve a "TODAS". */
 function leer<T extends string>(valor: string | null, opciones: readonly T[]): T | 'TODAS' {
@@ -208,10 +207,12 @@ function TarjetaON({
             </div>
             <LeyYPago on={on} />
           </div>
-          {(analisis.paridad !== null || precio?.montoOperado != null) && (
+          {(analisis.paridad !== null ||
+            precio?.montoOperado != null ||
+            precio?.montoOperadoPesos != null) && (
             <div className="flex flex-wrap gap-1.5">
               <ParidadEtiqueta paridad={analisis.paridad} />
-              <LiquidezEtiqueta precio={precio} />
+              <LiquidezEtiquetas precio={precio} />
             </div>
           )}
         </Link>
@@ -402,7 +403,7 @@ function Listado() {
       },
       liquideces.length > 1 && {
         clave: 'liquidez',
-        etiqueta: 'Liquidez',
+        etiqueta: 'Liquidez en dólares',
         titulo: (
           <>
             Liquidez <Termino id="volumen" />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EstadoPreciosAutomaticos } from '@efe/shared/schemas';
-import { avisoUltimoIntento, lineaUltimaActualizacion } from './PreciosAutomaticosCard';
+import { avisoUltimoIntento, lineaUltimaActualizacion } from './PreciosAutomaticos';
 
 const ahora = new Date('2026-12-28T18:00:00Z'); // 15:00 en Buenos Aires
 const base: EstadoPreciosAutomaticos = {

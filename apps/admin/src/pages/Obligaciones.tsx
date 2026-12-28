@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   ClipboardPaste,
   DollarSign,
   Edit,
@@ -14,22 +15,33 @@ import {
 import { toast } from 'sonner';
 import type { ONAdmin } from '@efe/shared/schemas';
 import { compararFechas, hoy } from '@efe/shared/fechas';
-import { analizarON, fechaLiquidacion } from '@efe/shared/renta-fija';
+import {
+  analizarON,
+  ETIQUETAS_NIVEL_PARIDAD,
+  fechaLiquidacion,
+  nivelParidad,
+} from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
-import { PreciosAutomaticosCard } from '@/components/obligaciones/PreciosAutomaticosCard';
-import { LeyYPago, ParidadCelda, VolumenCelda } from '@/components/obligaciones/IndicadoresON';
+import { PreciosAutomaticosBarra } from '@/components/obligaciones/PreciosAutomaticos';
+import { FiltrosFijos } from '@/components/filtros/BarraFiltros';
+import {
+  LeyYPago,
+  LiquidezCelda,
+  ParidadCelda,
+  VolumenDetalle,
+} from '@/components/obligaciones/IndicadoresON';
 import {
   enRango,
   FiltrosTablaONs,
   SIN_FILTROS_ON,
   type FiltrosON,
 } from '@/components/obligaciones/FiltrosTablaONs';
-import { Dato, EstadoListado, Seccion, fechaCorta } from '@/components/plataforma/comunes';
+import { EstadoListado, fechaCorta } from '@/components/plataforma/comunes';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   AlertDialog,
@@ -43,7 +55,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Sheet,
   SheetBody,
@@ -166,20 +178,6 @@ export const MarcasON = ({ on }: { on: ONAdmin }) =>
     </span>
   ) : null;
 
-const PrecioCelda = ({ on, fecha }: { on: ONAdmin; fecha: string }) =>
-  on.precio ? (
-    <span className="tabular-nums">
-      {simboloMoneda(on.monedaEmision)} {numero(on.precio.precio)}
-      <span
-        className={`ml-2 text-xs ${on.precio.fecha === fecha ? 'text-muted-foreground' : 'text-warning'}`}
-      >
-        {fechaCorta(on.precio.fecha)}
-      </span>
-    </span>
-  ) : (
-    <span className="text-muted-foreground">Sin precio</span>
-  );
-
 type AnalisisFila = ReturnType<typeof analizarON> | null;
 
 /** Lo que ve la web con el último precio (null si no hay precio o ya venció). */
@@ -208,6 +206,53 @@ const TirCelda = ({ analisis }: { analisis: AnalisisFila }) =>
     <span className="text-muted-foreground">—</span>
   );
 
+/** Un bloque del detalle, con su título chico arriba. */
+const Bloque = ({ titulo, children }: { titulo: string; children: React.ReactNode }) => (
+  <section className="space-y-3">
+    <h3 className="eyebrow">{titulo}</h3>
+    {children}
+  </section>
+);
+
+/** Un número clave del detalle: título, valor grande y debajo su etiqueta o aclaración. */
+const Clave = ({
+  titulo,
+  valor,
+  pie,
+  destacado = false,
+}: {
+  titulo: string;
+  valor: React.ReactNode;
+  pie?: React.ReactNode;
+  destacado?: boolean;
+}) => (
+  <div className="rounded-lg border border-border p-3">
+    <p className="text-xs text-muted-foreground">{titulo}</p>
+    <p
+      className={`mt-0.5 whitespace-nowrap text-lg font-semibold tabular-nums ${destacado ? 'text-primary' : ''}`}
+    >
+      {valor}
+    </p>
+    {pie && <div className="mt-1 text-xs text-muted-foreground">{pie}</div>}
+  </div>
+);
+
+/** Dato de la ficha: el nombre arriba, chico, y el valor abajo. */
+const DatoFicha = ({
+  label,
+  children,
+  ancho = false,
+}: {
+  label: string;
+  children: React.ReactNode;
+  ancho?: boolean;
+}) => (
+  <div className={ancho ? 'col-span-2 sm:col-span-3' : undefined}>
+    <dt className="text-xs text-muted-foreground">{label}</dt>
+    <dd className="text-sm font-medium">{children}</dd>
+  </div>
+);
+
 /** Panel con la ficha de la ON y lo que se ve en la web con el último precio. */
 const ONSheet = ({
   on,
@@ -218,9 +263,10 @@ const ONSheet = ({
 }) => {
   const fecha = hoy();
   const analisis = on ? analisisDe(on, fecha) : null;
+  const nivelPar = analisis ? nivelParidad(analisis.paridad) : null;
   return (
     <Sheet open={Boolean(on)} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl">
+      <SheetContent className="sm:max-w-2xl">
         {on && (
           <>
             <SheetHeader>
@@ -229,98 +275,157 @@ const ONSheet = ({
                 {on.ticker} · {on.nombre}
               </SheetTitle>
               <SheetDescription>
-                <ClasificacionMarca clasificacion={on.emisor.clasificacion} /> · {on.emisor.nombre}
+                {on.emisor.clasificacion && (
+                  <>
+                    <ClasificacionMarca clasificacion={on.emisor.clasificacion} /> ·{' '}
+                  </>
+                )}
+                {on.emisor.nombre}
               </SheetDescription>
             </SheetHeader>
-            <SheetBody className="space-y-5 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0">
-              <Seccion titulo="Ficha">
-                <Dato label="Moneda">{ETIQUETAS_MONEDA_EMISION_ON[on.monedaEmision]}</Dato>
-                <Dato label="Ley">{ETIQUETAS_LEY_ON[on.ley]}</Dato>
-                <Dato label="Se cobra en">
-                  {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : '—'}
-                </Dato>
-                <Dato label="Emisión">{on.fechaEmision ? fechaCorta(on.fechaEmision) : '—'}</Dato>
-                <Dato label="Vencimiento">{fechaCorta(on.fechaVencimiento)}</Dato>
-                <Dato label="Tasa">
-                  {numero(on.tasaAnual)} % anual
-                  {on.descripcionTasa ? ` · ${on.descripcionTasa}` : ''}
-                </Dato>
-                <Dato label="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</Dato>
-                <Dato label="Amortización">{on.amortizacion}</Dato>
-                <Dato label="Calificación">
-                  {on.calificacion
-                    ? `${on.calificacion}${on.calificadora ? ` (${on.calificadora})` : ''}`
-                    : '—'}
-                </Dato>
-                <Dato label="Lámina mínima">
-                  {on.laminaMinima ? numero(on.laminaMinima, 0) : '—'}
-                </Dato>
-                <Dato label="Monitor de EFE">{on.enMonitor ? 'Sí' : 'No'}</Dato>
-              </Seccion>
+            <SheetBody className="space-y-6">
               {on.revisar && (
-                <Seccion titulo="Para revisar">
-                  <p className="whitespace-pre-line text-sm">
+                <div className="flex gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
+                  <p className="whitespace-pre-line">
+                    <span className="font-medium">Para revisar: </span>
                     {on.motivoRevision ?? 'Falta confirmar algún dato contra el prospecto.'}
                   </p>
-                </Seccion>
+                </div>
               )}
-              {on.origenDatos && (
-                <Seccion titulo="De dónde salen los datos">
-                  <p className="whitespace-pre-line text-sm text-muted-foreground">
-                    {on.origenDatos}
-                  </p>
-                </Seccion>
-              )}
-              <Seccion titulo="Con el último precio">
-                <Dato label="Precio">
-                  <PrecioCelda on={on} fecha={fecha} />
-                </Dato>
-                {analisis ? (
-                  <>
-                    <Dato label="TIR">{analisis.tir ? `${numero(analisis.tir)} %` : '—'}</Dato>
-                    <Dato label="Paridad">
-                      <ParidadCelda paridad={analisis.paridad} />
-                    </Dato>
-                    <Dato label="Volumen operado">
-                      <VolumenCelda on={on} />
-                    </Dato>
-                    <Dato label="Duration modificada">
-                      {analisis.durationModificada ? numero(analisis.durationModificada) : '—'}
-                    </Dato>
-                    <Dato label="Próximo pago">
-                      {analisis.proximoPago
-                        ? `${fechaCorta(analisis.proximoPago.fecha)}: ${numero(analisis.proximoPago.interes, 4)} de interés y ${numero(analisis.proximoPago.amortizacion, 4)} de capital`
-                        : '—'}
-                    </Dato>
-                  </>
+
+              <Bloque titulo="Con el último precio">
+                {analisis && on.precio ? (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <Clave
+                      titulo="TIR"
+                      destacado
+                      valor={analisis.tir ? <>{numero(analisis.tir)}&nbsp;%</> : '—'}
+                      pie="Por año, si se cobra todo"
+                    />
+                    <Clave
+                      titulo="Paridad"
+                      valor={analisis.paridad ? <>{numero(analisis.paridad)}&nbsp;%</> : '—'}
+                      pie={nivelPar ? ETIQUETAS_NIVEL_PARIDAD[nivelPar] : undefined}
+                    />
+                    <Clave
+                      titulo="Precio"
+                      valor={`${simboloMoneda(on.monedaEmision)} ${numero(on.precio.precio)}`}
+                      pie={
+                        <span className={on.precio.fecha === fecha ? undefined : 'text-warning'}>
+                          Del {fechaCorta(on.precio.fecha)}
+                        </span>
+                      }
+                    />
+                    <Clave
+                      titulo="Duration modificada"
+                      valor={
+                        analisis.durationModificada ? numero(analisis.durationModificada) : '—'
+                      }
+                      pie="Cuánto se mueve el precio"
+                    />
+                  </div>
                 ) : (
-                  <Dato label="TIR">
-                    {vencida(on, fecha) ? 'Vencida' : 'Cargá un precio para calcularla'}
-                  </Dato>
+                  <p className="rounded-lg border border-dashed border-border p-3 text-sm text-muted-foreground">
+                    {vencida(on, fecha)
+                      ? 'Vencida: ya no tiene TIR.'
+                      : 'Todavía no tiene precio. Cargá uno para ver TIR, paridad y liquidez.'}
+                  </p>
                 )}
-              </Seccion>
-              <section className="space-y-3 border-t border-border pt-5">
-                <h3 className="eyebrow">Cronograma ({on.flujos.length} pagos)</h3>
-                <ul className="space-y-1 text-sm tabular-nums">
-                  {on.flujos.slice(0, 12).map((f) => (
-                    <li key={f.fecha} className="grid grid-cols-3 gap-2">
-                      <span>{fechaCorta(f.fecha)}</span>
-                      <span className="text-right">{numero(f.interes, 4)}</span>
-                      <span className="text-right">{numero(f.amortizacion, 4)}</span>
-                    </li>
-                  ))}
-                  {on.flujos.length > 12 && (
-                    <li className="text-xs text-muted-foreground">
-                      Y {on.flujos.length - 12} pagos más.
-                    </li>
-                  )}
-                </ul>
-              </section>
+                {analisis?.proximoPago && (
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">Próximo pago: </span>
+                    <span className="font-medium tabular-nums">
+                      {fechaCorta(analisis.proximoPago.fecha)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {' '}
+                      · interés {numero(analisis.proximoPago.interes, 4)} · capital{' '}
+                      {numero(analisis.proximoPago.amortizacion, 4)}
+                    </span>
+                  </p>
+                )}
+              </Bloque>
+
+              {on.precio && (
+                <Bloque titulo="Liquidez (volumen operado ese día)">
+                  <VolumenDetalle precio={on.precio} />
+                </Bloque>
+              )}
+
+              <Bloque titulo="Ficha">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                  <DatoFicha label="Moneda">
+                    {ETIQUETAS_MONEDA_EMISION_ON[on.monedaEmision]}
+                  </DatoFicha>
+                  <DatoFicha label="Se cobra en">
+                    {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : '—'}
+                  </DatoFicha>
+                  <DatoFicha label="Ley">{ETIQUETAS_LEY_ON[on.ley]}</DatoFicha>
+                  <DatoFicha label="Pagos">{ETIQUETAS_FRECUENCIA_ON[on.frecuencia]}</DatoFicha>
+                  <DatoFicha label="Emisión">
+                    {on.fechaEmision ? fechaCorta(on.fechaEmision) : '—'}
+                  </DatoFicha>
+                  <DatoFicha label="Vencimiento">{fechaCorta(on.fechaVencimiento)}</DatoFicha>
+                  <DatoFicha label="Calificación">
+                    {on.calificacion
+                      ? `${on.calificacion}${on.calificadora ? ` (${on.calificadora})` : ''}`
+                      : '—'}
+                  </DatoFicha>
+                  <DatoFicha label="Lámina mínima">
+                    {on.laminaMinima ? numero(on.laminaMinima, 0) : '—'}
+                  </DatoFicha>
+                  <DatoFicha label="Tasa" ancho>
+                    {numero(on.tasaAnual)}&nbsp;% anual
+                    {on.descripcionTasa ? ` · ${on.descripcionTasa}` : ''}
+                  </DatoFicha>
+                  <DatoFicha label="Amortización" ancho>
+                    {on.amortizacion}
+                  </DatoFicha>
+                  <DatoFicha label="Monitor de EFE">{on.enMonitor ? 'Sí' : 'No'}</DatoFicha>
+                </dl>
+              </Bloque>
+
+              <Bloque titulo={`Cronograma (${on.flujos.length} pagos)`}>
+                <table className="w-full text-sm tabular-nums">
+                  <thead>
+                    <tr className="text-xs text-muted-foreground">
+                      <th className="py-1 text-left font-normal">Fecha</th>
+                      <th className="py-1 text-right font-normal">Interés</th>
+                      <th className="py-1 text-right font-normal">Capital</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {on.flujos.slice(0, 12).map((f) => (
+                      <tr key={f.fecha}>
+                        <td className="py-1">{fechaCorta(f.fecha)}</td>
+                        <td className="py-1 text-right">{numero(f.interes, 4)}</td>
+                        <td className="py-1 text-right">{numero(f.amortizacion, 4)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {on.flujos.length > 12 && (
+                  <p className="text-xs text-muted-foreground">
+                    Y {on.flujos.length - 12} pagos más.
+                  </p>
+                )}
+              </Bloque>
+
               {on.notas && (
-                <section className="space-y-3 border-t border-border pt-5">
-                  <h3 className="eyebrow">Notas</h3>
+                <Bloque titulo="Notas">
                   <p className="whitespace-pre-wrap text-sm">{on.notas}</p>
-                </section>
+                </Bloque>
+              )}
+
+              {on.origenDatos && (
+                <details className="group rounded-lg border border-border p-3 text-sm">
+                  <summary className="cursor-pointer list-none font-medium marker:hidden">
+                    De dónde salen los datos
+                    <span className="ml-1 text-muted-foreground group-open:hidden">(ver)</span>
+                  </summary>
+                  <p className="mt-2 whitespace-pre-line text-muted-foreground">{on.origenDatos}</p>
+                </details>
               )}
             </SheetBody>
             <SheetFooter>
@@ -550,35 +655,38 @@ export const Obligaciones = () => {
         />
       ) : (
         <>
-          <PreciosAutomaticosCard />
-          <Card>
-            <CardContent className="pt-4 sm:pt-6">
-              <FiltrosTablaONs
-                filtros={filtros}
-                onCambiar={setFiltros}
-                emisores={emisores}
-                sectores={sectores}
-              />
-            </CardContent>
-          </Card>
+          <FiltrosFijos
+            arriba={
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                <PreciosAutomaticosBarra />
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPegando(true)}
+                    disabled={vigentes.length === 0}
+                  >
+                    <ClipboardPaste className="h-4 w-4" />
+                    Pegar precios
+                  </Button>
+                  <Button size="sm" onClick={() => navigate('/bonds/new')}>
+                    <Plus className="h-4 w-4" />
+                    Nueva ON
+                  </Button>
+                </div>
+              </div>
+            }
+          >
+            <FiltrosTablaONs
+              filtros={filtros}
+              onCambiar={setFiltros}
+              emisores={emisores}
+              sectores={sectores}
+            />
+          </FiltrosFijos>
 
           <Card>
-            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setPegando(true)}
-                disabled={vigentes.length === 0}
-                className="w-full sm:w-auto"
-              >
-                <ClipboardPaste className="h-4 w-4" />
-                Pegar precios
-              </Button>
-              <Button onClick={() => navigate('/bonds/new')} className="w-full sm:w-auto">
-                <Plus className="h-4 w-4" />
-                Nueva ON
-              </Button>
-            </CardHeader>
-            <CardContent>
+            <CardContent className="pt-2 sm:pt-3">
               <EstadoListado
                 cargando={ons.isPending}
                 error={ons.error}
@@ -614,7 +722,12 @@ export const Obligaciones = () => {
                                   <MarcasON on={o} />
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                  <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
+                                  {o.emisor.clasificacion && (
+                                    <>
+                                      <ClasificacionMarca clasificacion={o.emisor.clasificacion} />{' '}
+                                      ·{' '}
+                                    </>
+                                  )}
                                   {o.emisor.nombre} · vence {fechaCorta(o.fechaVencimiento)}
                                 </p>
                               </div>
@@ -631,7 +744,9 @@ export const Obligaciones = () => {
                               <span className="text-muted-foreground">
                                 Calificación {o.calificacion ?? 'sin dato'}
                               </span>
-                              <VolumenCelda on={o} />
+                              <span className="flex gap-1">
+                                <LiquidezCelda precio={o.precio} />
+                              </span>
                             </div>
                             {acciones(o)}
                           </CardContent>
@@ -661,12 +776,11 @@ export const Obligaciones = () => {
                         <TableHead className="eyebrow">Ley y pago</TableHead>
                         <TableHead>Calificación</TableHead>
                         <SortableHead
-                          label="Volumen operado"
+                          label="Liquidez"
                           sortKey="volumen"
                           activeKey={sortKey}
                           direction={sortDirection}
                           onSort={handleSort}
-                          className="text-right"
                         />
                         <SortableHead
                           label="TIR"
@@ -708,7 +822,12 @@ export const Obligaciones = () => {
                               <span className="whitespace-nowrap font-medium">{o.ticker}</span>
                               <MarcasON on={o} />
                               <span className="block truncate text-xs text-muted-foreground">
-                                <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
+                                {o.emisor.clasificacion && (
+                                  <>
+                                    <ClasificacionMarca clasificacion={o.emisor.clasificacion} />{' '}
+                                    ·{' '}
+                                  </>
+                                )}
                                 {o.emisor.nombre}
                               </span>
                             </TableCell>
@@ -721,8 +840,8 @@ export const Obligaciones = () => {
                             <TableCell className="text-sm">
                               {o.calificacion ?? <span className="text-muted-foreground">—</span>}
                             </TableCell>
-                            <TableCell className="text-right">
-                              <VolumenCelda on={o} />
+                            <TableCell>
+                              <LiquidezCelda precio={o.precio} />
                             </TableCell>
                             <TableCell className="text-right">
                               <TirCelda analisis={an} />

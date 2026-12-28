@@ -27,9 +27,15 @@ describe('nivelLiquidez', () => {
     expect(nivelLiquidez('40000.01', 'USD')).toBe('ALTA');
   });
 
-  it('sin volumen o en pesos no hay etiqueta', () => {
+  it('en pesos usa sus propios cortes', () => {
+    expect(nivelLiquidez('900000', 'ARS')).toBe('BAJA');
+    expect(nivelLiquidez('84861079.90', 'ARS')).toBe('MEDIA');
+    expect(nivelLiquidez('262970577.80', 'ARS')).toBe('ALTA');
+  });
+
+  it('sin volumen no hay etiqueta', () => {
     expect(nivelLiquidez(null, 'USD')).toBeNull();
-    expect(nivelLiquidez('900000', 'ARS')).toBeNull();
+    expect(nivelLiquidez(undefined, 'ARS')).toBeNull();
   });
 });
 

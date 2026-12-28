@@ -167,6 +167,7 @@ export class PreciosAutomaticosService {
       onId: string;
       precio: string;
       montoOperado: string | null;
+      montoOperadoPesos: string | null;
       moneda: 'ARS' | 'USD';
     }[] = [];
     for (const on of ons) {
@@ -186,6 +187,8 @@ export class PreciosAutomaticosService {
         onId: on.id,
         precio: precio.toFixed(),
         montoOperado: montoDe.get(especie) ?? null,
+        // La especie en pesos de la misma ON es su ticker (YMCXO); en las de pesos, la misma.
+        montoOperadoPesos: montoDe.get(on.ticker.trim().toUpperCase()) ?? null,
         moneda: monedaDeCalculo(on.monedaEmision),
       });
     }
@@ -202,10 +205,15 @@ export class PreciosAutomaticosService {
             fecha: dia,
             precio: p.precio,
             montoOperado: p.montoOperado,
+            montoOperadoPesos: p.montoOperadoPesos,
             moneda: p.moneda,
             fuente,
           },
-          update: { precio: p.precio, montoOperado: p.montoOperado },
+          update: {
+            precio: p.precio,
+            montoOperado: p.montoOperado,
+            montoOperadoPesos: p.montoOperadoPesos,
+          },
         }),
       ),
     );

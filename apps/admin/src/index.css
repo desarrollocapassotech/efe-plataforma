@@ -45,4 +45,14 @@
   .tabla-admin td div:has(> :is(button, a)[title]) {
     gap: 0.25rem;
   }
+  /* Encabezados fijos al bajar (desktop), justo debajo de la barra de filtros fija. */
+  @media (min-width: 1024px) {
+    .tabla-admin thead th {
+      position: sticky;
+      top: var(--alto-filtros, 0px);
+      z-index: 10;
+      background-color: hsl(var(--card));
+      box-shadow: inset 0 -1px 0 hsl(var(--border));
+    }
+  }
 }

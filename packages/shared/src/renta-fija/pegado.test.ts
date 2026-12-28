@@ -49,6 +49,7 @@ describe('leerPreciosPegados', () => {
         precio: '98.50',
         revisar: false,
         montoOperado: null,
+        montoOperadoPesos: null,
       },
       {
         id: 'c',
@@ -57,6 +58,7 @@ describe('leerPreciosPegados', () => {
         precio: '1050.25',
         revisar: false,
         montoOperado: null,
+        montoOperadoPesos: null,
       },
     ]);
     expect(r.sinPrecio).toEqual(['TLCMD']);
@@ -68,12 +70,15 @@ describe('leerPreciosPegados', () => {
     const texto = [
       'Símbolo\tÚltimo Operado\tVariación Diaria\tMáximo\tMonto Operado\tT. I. R.',
       'YMCXD YPF 2031\t98,50\t0,51%\t99,00\t39.430,52\t0,00 %',
+      'YMCXO YPF 2031\t140.100,00\t0,40%\t141.000,00\t85.120.300,50\t0,00 %',
       'PNDCO Pan American\t1.050,25\t-0,30%\t1.060,00\t-\t0,00 %',
     ].join('\n');
     const r = leerPreciosPegados(texto, ONS);
-    expect(r.encontrados.map((e) => [e.ticker, e.precio, e.montoOperado])).toEqual([
-      ['YMCXO', '98.50', '39430.52'],
-      ['PNDCO', '1050.25', '0'],
+    expect(
+      r.encontrados.map((e) => [e.ticker, e.precio, e.montoOperado, e.montoOperadoPesos]),
+    ).toEqual([
+      ['YMCXO', '98.50', '39430.52', '85120300.50'],
+      ['PNDCO', '1050.25', '0', '0'],
     ]);
   });
 
@@ -108,6 +113,7 @@ describe('leerPreciosPegados', () => {
         precio: '101.20',
         revisar: false,
         montoOperado: null,
+        montoOperadoPesos: null,
       },
     ]);
   });
