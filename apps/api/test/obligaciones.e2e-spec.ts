@@ -18,7 +18,7 @@ interface ONAdminRes {
   ticker: string;
   publicada: boolean;
   flujos: { fecha: string; interes: string; amortizacion: string }[];
-  precios: { precio: string; moneda: string; fecha: string; fuente: string }[];
+  precios: { precio: string; montoOperado: string | null; moneda: string; fecha: string; fuente: string }[];
 }
 interface ONRes {
   ticker: string;
@@ -162,19 +162,28 @@ describe('Obligaciones negociables (e2e)', () => {
       (
         await adminPost('ons/precios', {
           fecha: ayer,
-          precios: [{ onId: creada.id, precio: '97' }],
+          precios: [{ onId: creada.id, precio: '97', montoOperado: '39430.52' }],
         }).expect(201)
       ).body,
     ).toEqual({ actualizadas: 1 });
+    // Pegar otra vez sin monto deja el que había; un monto mal escrito no pasa.
+    await adminPost('ons/precios', {
+      fecha: ayer,
+      precios: [{ onId: creada.id, precio: '97' }],
+    }).expect(201);
+    await adminPost('ons/precios', {
+      fecha: ayer,
+      precios: [{ onId: creada.id, precio: '97', montoOperado: '39.430,52' }],
+    }).expect(400);
     const conDos = (
       await request(t.server)
         .get(`/api/v1/admin/ons/${creada.id}`)
         .set('Authorization', admin.auth)
         .expect(200)
     ).body as ONAdminRes;
-    expect(conDos.precios.map((p) => [p.fecha, p.precio])).toEqual([
-      [hoyAr, '98.50'],
-      [ayer, '97.00'],
+    expect(conDos.precios.map((p) => [p.fecha, p.precio, p.montoOperado])).toEqual([
+      [hoyAr, '98.50', null],
+      [ayer, '97.00', '39430.52'],
     ]);
 
     await request(t.server)

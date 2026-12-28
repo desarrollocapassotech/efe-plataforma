@@ -6,6 +6,8 @@ export interface CotizacionEspecie {
   /** Ticker de la especie tal como cotiza (YMCXD para la ON YMCXO en dólares MEP). */
   especie: string;
   precio: string;
+  /** Monto operado en el día, en la moneda de la especie. null si la fuente no lo trae. */
+  montoOperado?: string | null;
 }
 
 /**

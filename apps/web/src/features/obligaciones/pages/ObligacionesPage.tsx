@@ -2,11 +2,21 @@ import { hoy } from '@efe/shared/fechas';
 import {
   describirCuando,
   ETIQUETAS_GRUPO_CALIFICACION,
+  ETIQUETAS_NIVEL_LIQUIDEZ,
+  ETIQUETAS_NIVEL_PARIDAD,
   GRUPOS_CALIFICACION,
   grupoCalificacion,
+  NIVELES_LIQUIDEZ,
+  NIVELES_PARIDAD,
+  nivelLiquidez,
+  nivelParidad,
   type GrupoCalificacion,
+  type NivelLiquidez,
+  type NivelParidad,
 } from '@efe/shared/renta-fija';
 import {
+  LEYES_ON,
+  type LeyON,
   MONEDAS_PAGO_ON,
   type MonedaEmisionON,
   type MonedaPagoON,
@@ -18,14 +28,12 @@ import {
   Check,
   ChevronRight,
   Clock,
-  Hourglass,
   Landmark,
   ListFilter,
   Plus,
   Scale,
   Search,
   Star,
-  Tag,
   X,
 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
@@ -36,23 +44,20 @@ import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
+import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { AvisoNoRecomendacion } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
 import type { PuntoCurva } from '../components/CurvaRendimientos';
 import { FiltrosONs, type GrupoFiltro } from '../components/FiltrosONs';
-import { Semaforo } from '../components/Semaforo';
+import { LeyYPago, LiquidezEtiqueta, ParidadEtiqueta } from '../components/IndicadoresON';
 import { ayudaDe, Termino } from '../components/Termino';
 import {
   aniosHasta,
-  conSimbolo,
   cuandoCorto,
-  diaMes,
   MAX_COMPARAR,
-  mesesTexto,
   ordenarONs,
   type OrdenONs,
-  plazoCorto,
   porcentaje,
 } from '../formato';
 import { useONs, usePreciosActualizados } from '../hooks';
@@ -63,6 +68,9 @@ type FiltroMoneda = 'TODAS' | MonedaEmisionON;
 type FiltroVista = 'TODAS' | 'MONITOR';
 type FiltroPago = 'TODAS' | MonedaPagoON;
 type FiltroCalificacion = 'TODAS' | GrupoCalificacion;
+type FiltroLey = 'TODAS' | LeyON;
+type FiltroParidad = 'TODAS' | NivelParidad;
+type FiltroLiquidez = 'TODAS' | NivelLiquidez;
 type Orden = OrdenONs;
 
 /** Rendimientos en dólares fuera de este rango no se dibujan: aplastaban el gráfico. */
@@ -86,10 +94,30 @@ const NOMBRE_MONEDA: Record<FiltroMoneda, string> = {
   ARS: 'Pesos',
 };
 const NOMBRE_ORDEN: Record<Orden, string> = {
-  TIR: 'Mayor rendimiento',
+  TIR: 'Mayor TIR',
   VENCIMIENTO: 'Vencen antes',
+  PARIDAD: 'Paridad más baja',
+  VOLUMEN: 'Más volumen',
   DURATION: 'Duration más corta',
 };
+const NOMBRE_LEY: Record<FiltroLey, string> = {
+  TODAS: 'Cualquiera',
+  ARGENTINA: 'Argentina',
+  NUEVA_YORK: 'Nueva York',
+  OTRA: 'Otra',
+};
+const NOMBRE_PARIDAD: Record<FiltroParidad, string> = {
+  TODAS: 'Cualquiera',
+  ...ETIQUETAS_NIVEL_PARIDAD,
+};
+const NOMBRE_LIQUIDEZ: Record<FiltroLiquidez, string> = {
+  TODAS: 'Cualquiera',
+  ...ETIQUETAS_NIVEL_LIQUIDEZ,
+};
+/** Nivel de liquidez de una ON con el volumen de su último precio. */
+const liquidezDe = (o: ONResumida) =>
+  nivelLiquidez(o.precio?.montoOperado, o.precio?.moneda === 'USD' ? 'USD' : 'ARS');
+
 /** Lee un filtro de la URL; si no es una de las opciones disponibles, vuelve a "TODAS". */
 function leer<T extends string>(valor: string | null, opciones: readonly T[]): T | 'TODAS' {
   return valor && (opciones as readonly string[]).includes(valor) ? (valor as T) : 'TODAS';
@@ -107,106 +135,106 @@ function opciones<T extends string>(valores: readonly T[], nombres: Record<T, st
   return valores.map((v) => ({ valor: v, nombre: nombres[v] }));
 }
 
+/** Color de la barrita de la izquierda: el semáforo de EFE sobre la empresa. */
+const BARRA_SEMAFORO = {
+  VERDE: 'bg-success',
+  AMARILLO: 'bg-warning',
+  ROJO: 'bg-destructive',
+} as const;
+
+/**
+ * Una fila del listado, como la tabla de referencia de Elías pero pensada para el celular:
+ * toda la fila abre la ficha (salvo el botón de comparar).
+ */
 function TarjetaON({
   on,
-  hoyAR,
   elegida,
   puedeElegir,
   onAlternar,
-  fechaUltima,
 }: {
   on: ONResumida;
-  hoyAR: string;
-  /** Día de la última actualización de precios: si el de la ON es otro, se muestra. */
-  fechaUltima: string | null;
   elegida: boolean;
   puedeElegir: boolean;
   onAlternar: () => void;
 }) {
   const { analisis, precio } = on;
+  const c = on.emisor.clasificacion;
   return (
-    <div className={cn('overflow-hidden rounded-xl border bg-card', elegida && 'border-primary')}>
-      <Link
-        to={`/mas/ons/${on.ticker}`}
-        className="flex items-start justify-between gap-3 p-4 pb-3 transition hover:bg-accent"
-      >
-        <div className="min-w-0 space-y-2">
-          <div className="min-w-0">
-            <p className="truncate font-semibold leading-snug">{on.emisor.nombre}</p>
-            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Semaforo clasificacion={on.emisor.clasificacion} soloPunto />
-              {on.ticker}
-              {on.enMonitor && (
-                <>
-                  <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
-                  <span className="sr-only">, en el monitor de EFE</span>
-                </>
-              )}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5 text-xs">
-            <span
-              className="flex h-6 items-center gap-1 rounded-full bg-muted px-2"
-              title="Cuánto falta para que venza"
-            >
-              <Hourglass className="h-3 w-3 text-muted-foreground" aria-hidden />
-              <span className="sr-only">Vence en </span>
-              {plazoCorto(hoyAR, on.fechaVencimiento)}
-            </span>
-            {on.mesesPago.length > 0 && (
-              <span
-                className="flex h-6 items-center gap-1 rounded-full bg-muted px-2"
-                title="Meses en los que paga"
-              >
-                <CalendarDays className="h-3 w-3 text-muted-foreground" aria-hidden />
-                <span className="sr-only">Paga en </span>
-                {mesesTexto(on.mesesPago)}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="shrink-0 text-right">
-          {analisis.tir !== null ? (
-            <>
-              <p className="text-xl font-semibold tabular-nums leading-tight">
-                {porcentaje(analisis.tir)}
-              </p>
-              <p className="text-xs text-muted-foreground">por año</p>
-            </>
-          ) : (
-            <p className="text-xl font-semibold text-muted-foreground">—</p>
-          )}
-        </div>
-      </Link>
-      <div className="flex min-h-11 items-center justify-between gap-3 border-t pl-4 text-sm">
-        <span className="flex min-w-0 items-center gap-1.5 truncate tabular-nums">
-          <Tag className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          {precio ? (
-            <>
-              <span className="sr-only">Precio </span>
-              {conSimbolo(precio.precio, on.monedaEmision)}
-              {precio.fecha !== fechaUltima && (
-                <span className="text-xs text-muted-foreground">· {diaMes(precio.fecha)}</span>
-              )}
-            </>
-          ) : (
-            <span className="text-muted-foreground">Sin precio</span>
-          )}
-        </span>
-        <button
-          type="button"
-          onClick={onAlternar}
-          disabled={!elegida && !puedeElegir}
-          aria-pressed={elegida}
-          className="flex min-h-11 shrink-0 items-center gap-1.5 px-4 text-sm font-medium text-primary transition hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
+    <div
+      className={cn('flex overflow-hidden rounded-xl border bg-card', elegida && 'border-primary')}
+    >
+      <span
+        className={cn('w-1.5 shrink-0', c ? BARRA_SEMAFORO[c] : 'bg-muted')}
+        aria-hidden
+        title="Semáforo de EFE sobre la empresa"
+      />
+      <div className="min-w-0 flex-1">
+        <Link
+          to={`/mas/ons/${on.ticker}`}
+          className="block space-y-3 p-4 pb-3 transition hover:bg-accent"
         >
-          {elegida ? (
-            <Check className="h-4 w-4" aria-hidden />
-          ) : (
-            <Plus className="h-4 w-4" aria-hidden />
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 font-semibold leading-snug">
+                {on.ticker}
+                {on.enMonitor && (
+                  <>
+                    <Star className="h-3.5 w-3.5 fill-primary text-primary" aria-hidden />
+                    <span className="sr-only">, en el monitor de EFE</span>
+                  </>
+                )}
+              </p>
+              <p className="truncate text-sm text-muted-foreground">{on.emisor.nombre}</p>
+            </div>
+            <div className="shrink-0 text-right">
+              {analisis.tir !== null ? (
+                <>
+                  <p className="text-xl font-semibold tabular-nums leading-tight text-primary">
+                    {porcentaje(analisis.tir)}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    TIR por año
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">Sin precio</p>
+              )}
+            </div>
+          </div>
+          <div className="grid grid-cols-[auto_1fr] items-end gap-x-4">
+            <div className="text-xs">
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Vence</p>
+              <p className="font-medium tabular-nums">{fechaCorta(on.fechaVencimiento)}</p>
+            </div>
+            <LeyYPago on={on} />
+          </div>
+          {(analisis.paridad !== null || precio?.montoOperado != null) && (
+            <div className="flex flex-wrap gap-1.5">
+              <ParidadEtiqueta paridad={analisis.paridad} />
+              <LiquidezEtiqueta precio={precio} />
+            </div>
           )}
-          {elegida ? 'Elegida' : 'Comparar'}
-        </button>
+        </Link>
+        <div className="flex min-h-11 items-center justify-between gap-3 border-t pl-4 text-xs">
+          <span className="min-w-0 truncate text-muted-foreground">
+            Calificación{' '}
+            <span className="font-medium text-foreground">{on.calificacion ?? 'sin dato'}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onAlternar}
+            disabled={!elegida && !puedeElegir}
+            aria-pressed={elegida}
+            className="flex min-h-11 shrink-0 items-center gap-1.5 px-4 text-sm font-medium text-primary transition hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent"
+          >
+            {elegida ? (
+              <Check className="h-4 w-4" aria-hidden />
+            ) : (
+              <Plus className="h-4 w-4" aria-hidden />
+            )}
+            {elegida ? 'Elegida' : 'Comparar'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -216,7 +244,6 @@ function Listado() {
   const consulta = useONs(true);
   const actualizados = usePreciosActualizados(true);
   const ultima = actualizados.data?.ultimaActualizacion;
-  const fechaUltima = ultima ? hoy(undefined, new Date(ultima.en)) : null;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [elegidas, setElegidas] = useState<string[]>([]);
@@ -237,12 +264,22 @@ function Listado() {
   const grupos = GRUPOS_CALIFICACION.filter((g) =>
     ons.some((o) => grupoCalificacion(o.calificacion) === g),
   );
+  const leyes = LEYES_ON.filter((l) => ons.some((o) => o.ley === l));
+  const paridades = NIVELES_PARIDAD.filter((n) =>
+    ons.some((o) => nivelParidad(o.analisis.paridad) === n),
+  );
+  const liquideces = NIVELES_LIQUIDEZ.filter((n) => ons.some((o) => liquidezDe(o) === n));
 
   const moneda: FiltroMoneda = monedas.length > 1 ? leer(params.get('moneda'), monedas) : 'TODAS';
   const vista: FiltroVista = hayMonitor ? leer(params.get('vista'), ['MONITOR'] as const) : 'TODAS';
   const pago: FiltroPago = pagos.length > 1 ? leer(params.get('pago'), pagos) : 'TODAS';
   const calificacion: FiltroCalificacion =
     grupos.length > 1 ? leer(params.get('calificacion'), grupos) : 'TODAS';
+  const ley: FiltroLey = leyes.length > 1 ? leer(params.get('ley'), leyes) : 'TODAS';
+  const paridad: FiltroParidad =
+    paridades.length > 1 ? leer(params.get('paridad'), paridades) : 'TODAS';
+  const liquidez: FiltroLiquidez =
+    liquideces.length > 1 ? leer(params.get('liquidez'), liquideces) : 'TODAS';
   const ordenLeido = params.get('orden') as Orden | null;
   const orden: Orden = ordenLeido && ordenLeido in NOMBRE_ORDEN ? ordenLeido : 'TIR';
   const busqueda = params.get('q') ?? '';
@@ -269,7 +306,10 @@ function Listado() {
         (moneda === 'TODAS' || o.monedaEmision === moneda) &&
         (vista === 'TODAS' || o.enMonitor) &&
         (pago === 'TODAS' || o.monedaPago === pago) &&
-        (calificacion === 'TODAS' || grupoCalificacion(o.calificacion) === calificacion),
+        (calificacion === 'TODAS' || grupoCalificacion(o.calificacion) === calificacion) &&
+        (ley === 'TODAS' || o.ley === ley) &&
+        (paridad === 'TODAS' || nivelParidad(o.analisis.paridad) === paridad) &&
+        (liquidez === 'TODAS' || liquidezDe(o) === liquidez),
     ),
     orden,
   );
@@ -286,6 +326,17 @@ function Listado() {
     calificacion !== 'TODAS' && {
       clave: 'calificacion',
       texto: `Calificación ${NOMBRE_CALIFICACION[calificacion]}`,
+      porDefecto: 'TODAS',
+    },
+    ley !== 'TODAS' && { clave: 'ley', texto: `Ley ${NOMBRE_LEY[ley]}`, porDefecto: 'TODAS' },
+    paridad !== 'TODAS' && {
+      clave: 'paridad',
+      texto: NOMBRE_PARIDAD[paridad],
+      porDefecto: 'TODAS',
+    },
+    liquidez !== 'TODAS' && {
+      clave: 'liquidez',
+      texto: NOMBRE_LIQUIDEZ[liquidez],
       porDefecto: 'TODAS',
     },
     orden !== 'TIR' && { clave: 'orden', texto: NOMBRE_ORDEN[orden], porDefecto: 'TIR' },
@@ -337,11 +388,50 @@ function Listado() {
         valor: calificacion,
         porDefecto: 'TODAS',
       },
+      paridades.length > 1 && {
+        clave: 'paridad',
+        etiqueta: 'Paridad',
+        titulo: (
+          <>
+            Paridad <Termino id="paridad" />
+          </>
+        ),
+        opciones: opciones(['TODAS', ...paridades] as FiltroParidad[], NOMBRE_PARIDAD),
+        valor: paridad,
+        porDefecto: 'TODAS',
+      },
+      liquideces.length > 1 && {
+        clave: 'liquidez',
+        etiqueta: 'Liquidez',
+        titulo: (
+          <>
+            Liquidez <Termino id="volumen" />
+          </>
+        ),
+        opciones: opciones(['TODAS', ...liquideces] as FiltroLiquidez[], NOMBRE_LIQUIDEZ),
+        valor: liquidez,
+        porDefecto: 'TODAS',
+      },
+      leyes.length > 1 && {
+        clave: 'ley',
+        etiqueta: 'Ley',
+        titulo: (
+          <>
+            Ley <Termino id="ley" />
+          </>
+        ),
+        opciones: opciones(['TODAS', ...leyes] as FiltroLey[], NOMBRE_LEY),
+        valor: ley,
+        porDefecto: 'TODAS',
+      },
       {
         clave: 'orden',
         etiqueta: 'Ordenar por',
         titulo: 'Ordenar por',
-        opciones: opciones(['TIR', 'VENCIMIENTO', 'DURATION'] as Orden[], NOMBRE_ORDEN),
+        opciones: opciones(
+          ['TIR', 'VENCIMIENTO', 'PARIDAD', 'VOLUMEN', 'DURATION'] as Orden[],
+          NOMBRE_ORDEN,
+        ),
         valor: orden,
         porDefecto: 'TIR',
       },
@@ -492,11 +582,9 @@ function Listado() {
             <TarjetaON
               key={o.ticker}
               on={o}
-              hoyAR={hoyAR}
               elegida={elegidas.includes(o.ticker)}
               puedeElegir={elegidas.length < MAX_COMPARAR}
               onAlternar={() => alternar(o.ticker)}
-              fechaUltima={fechaUltima}
             />
           ))}
         </div>

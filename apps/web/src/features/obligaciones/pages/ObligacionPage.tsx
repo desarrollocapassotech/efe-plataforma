@@ -29,6 +29,7 @@ import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { AvisoNoRecomendacion, FilaAyuda } from '../components/Avisos';
 import { Calculadora } from '../components/Calculadora';
+import { LeyYPago, LiquidezEtiqueta, ParidadEtiqueta } from '../components/IndicadoresON';
 import { ConAnalizador } from '../components/ConAnalizador';
 import { Semaforo } from '../components/Semaforo';
 import { Termino } from '../components/Termino';
@@ -229,6 +230,13 @@ function Ficha({ on }: { on: ONDetalle }) {
                 {cuandoCorto(cuandoSePrecio(precio))}
               </span>
             </div>
+            {(analisis.paridad !== null || precio.montoOperado !== null) && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <ParidadEtiqueta paridad={analisis.paridad} />
+                <LiquidezEtiqueta precio={precio} />
+                <Termino id="volumen" />
+              </div>
+            )}
           </div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -266,6 +274,12 @@ function Ficha({ on }: { on: ONDetalle }) {
         <Dato etiqueta={on.monedaPago ? <Termino id="monedaPago">Cobrás en</Termino> : 'Moneda'}>
           {on.monedaPago ? ETIQUETAS_MONEDA_PAGO_ON[on.monedaPago] : ETIQUETAS_MONEDA_EMISION_ON[m]}
         </Dato>
+        <div className="col-span-2 rounded-lg bg-muted/50 p-3">
+          <p className="pb-1.5 text-xs text-muted-foreground">
+            <Termino id="ley">Ley y pago</Termino>
+          </p>
+          <LeyYPago on={on} className="text-sm" />
+        </div>
       </dl>
 
       <section className="space-y-2 rounded-xl border bg-card p-4">

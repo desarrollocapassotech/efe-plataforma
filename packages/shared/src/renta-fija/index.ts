@@ -405,3 +405,4 @@ export function formatearDecimal(valor: string, decimales = 2): string {
 export * from './cartera';
 export * from './pegado';
 export * from './mercado';
+export * from './niveles';

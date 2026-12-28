@@ -61,6 +61,7 @@ const lista = [
     fechaVencimiento: '2028-01-15',
     precio: {
       precio: '98.50',
+      montoOperado: '39430.52',
       moneda: 'USD',
       fecha: '2026-12-18',
       fuente: 'Carga manual EFE',
@@ -76,6 +77,7 @@ const lista = [
     fechaVencimiento: '2031-01-15',
     precio: {
       precio: '90.00',
+      montoOperado: '300000.00',
       moneda: 'USD',
       fecha: '2026-12-17',
       fuente: 'Carga manual EFE',
@@ -191,7 +193,12 @@ describe('analizador de ONs', () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
     await screen.findAllByRole('link', { name: /O\b/ });
-    expect(screen.getAllByText('ene y jul')).toHaveLength(2);
+    // Como la tabla de referencia: TIR, ley y pago, paridad y liquidez con su etiqueta.
+    expect(screen.getAllByText('Semestral')).toHaveLength(2);
+    expect(screen.getAllByText('Paridad baja')).toHaveLength(2);
+    expect(screen.getByText('Liquidez baja')).toBeInTheDocument();
+    expect(screen.getByText('USD 39,4 mil')).toBeInTheDocument();
+    expect(screen.getByText('Liquidez alta')).toBeInTheDocument();
 
     const hrefs = () =>
       screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'));
@@ -223,8 +230,15 @@ describe('analizador de ONs', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+    await userEvent.click(opcion('Liquidez', 'Liquidez baja'));
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
+    expect(hrefs()).toEqual(['/mas/ons/AAAAO']);
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+    await userEvent.click(opcion('Ordenar por', 'Más volumen'));
     await userEvent.click(screen.getByRole('button', { name: 'Ver 2 ONs' }));
-    expect(hrefs()).toHaveLength(2);
+    expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
   });
 
   it('el calendario muestra los pagos por mes y deja ver solo el monitor', async () => {

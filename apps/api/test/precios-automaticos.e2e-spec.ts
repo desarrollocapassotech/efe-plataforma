@@ -166,7 +166,7 @@ describe('Actualización automática de precios de ON (e2e)', () => {
 
   it('en horario guarda los precios por especie y deja registrada la actualización', async () => {
     fuente.cotizaciones = [
-      { especie: `${marca}AD`, precio: '95.5' }, // ON en dólares por su especie D
+      { especie: `${marca}AD`, precio: '95.5', montoOperado: '39430.52' }, // ON en dólares por su especie D
       { especie: `${marca}AO`, precio: '120000' }, // la especie en pesos no se usa
       { especie: tickerArs, precio: '101.25' },
       { especie: tickerLinked, precio: '99' }, // dólar linked: se carga a mano
@@ -180,11 +180,16 @@ describe('Actualización automática de precios de ON (e2e)', () => {
     const [usd] = await precios(tickerUsd);
     expect(usd).toMatchObject({
       precio: '95.50',
+      montoOperado: '39430.52',
       moneda: 'USD',
       fecha: dia,
       fuente: 'Fuente de prueba',
     });
-    expect((await precios(tickerArs))[0]).toMatchObject({ precio: '101.25', moneda: 'ARS' });
+    expect((await precios(tickerArs))[0]).toMatchObject({
+      precio: '101.25',
+      montoOperado: null,
+      moneda: 'ARS',
+    });
     expect(await precios(tickerLinked)).toHaveLength(0);
 
     const e = await estadoAdmin();

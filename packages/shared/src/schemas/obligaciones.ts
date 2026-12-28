@@ -256,6 +256,11 @@ export const GuardarONSchema = z
 export type GuardarON = z.input<typeof GuardarONSchema>;
 
 /** POST /admin/ons/:id/precios: precio por cada 100 VN en la moneda de cálculo de la ON. */
+/** Monto operado: un número con punto decimal, cero o más (string, como todo monto). */
+export const MontoOperadoONSchema = z
+  .string()
+  .regex(/^\d{1,18}(\.\d{1,2})?$/, { message: 'Monto operado inválido (ej. 39430.52)' });
+
 export const CargarPrecioONSchema = z.strictObject({
   precio: PositivoONSchema,
   fecha: FechaSchema,
@@ -270,7 +275,14 @@ export const CargarPreciosONSchema = z
   .strictObject({
     fecha: FechaSchema,
     precios: z
-      .array(z.strictObject({ onId: z.string().min(1), precio: PositivoONSchema }))
+      .array(
+        z.strictObject({
+          onId: z.string().min(1),
+          precio: PositivoONSchema,
+          /** Monto operado en el día (en la moneda de la especie), si la tabla lo trae. */
+          montoOperado: MontoOperadoONSchema.nullable().optional(),
+        }),
+      )
       .min(1, { message: 'No hay precios para guardar' })
       .max(LIMITES_ON.flujos),
   })
@@ -285,6 +297,8 @@ export type ResultadoCargaPrecios = z.infer<typeof ResultadoCargaPreciosSchema>;
 
 export const PrecioONSchema = z.object({
   precio: z.string(),
+  /** Monto operado en el día del precio, en la moneda de la especie. null si no se sabe. */
+  montoOperado: z.string().nullable(),
   moneda: MonedaSchema,
   fecha: FechaSchema,
   fuente: z.string(),
