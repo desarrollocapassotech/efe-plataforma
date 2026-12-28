@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { LIMITE_ADMIN } from '../../common/auth/limites';
 import type {
+  AccesoFaktia,
   AuditoriaItem,
   Metricas,
   PaginaAdmin,
@@ -13,7 +14,9 @@ import type { Request } from 'express';
 import { CurrentUser, Roles } from '../../common/auth/decoradores';
 import type { UsuarioActual } from '../../common/auth/usuario-actual';
 import { AdminService } from './admin.service';
+import { FaktiaAccesoService } from './faktia-acceso.service';
 import {
+  AccesoFaktiaDto,
   CambiarPlanDto,
   ListarAuditoriaQueryDto,
   ListarUsuariosAdminQueryDto,
@@ -30,7 +33,17 @@ import {
 @Throttle(LIMITE_ADMIN)
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly admin: AdminService) {}
+  constructor(
+    private readonly admin: AdminService,
+    private readonly faktia: FaktiaAccesoService,
+  ) {}
+
+  /** URL para entrar a Faktia ya logueado con el email del admin (null si falta la clave). */
+  @Post('faktia/acceso')
+  @ApiOkResponse({ type: AccesoFaktiaDto })
+  accesoFaktia(@CurrentUser() actor: UsuarioActual): Promise<AccesoFaktia> {
+    return this.faktia.enlace(actor.email);
+  }
 
   @Get('usuarios')
   @ApiOkResponse({ type: PaginaUsuariosAdminDto })

@@ -147,3 +147,10 @@ export const AuditoriaItemSchema = z.object({
 export type AuditoriaItem = z.infer<typeof AuditoriaItemSchema>;
 
 export const PaginaAuditoriaSchema = paginaAdminSchema(AuditoriaItemSchema);
+
+/**
+ * Enlace para entrar a Faktia ya logueado (token de un solo uso, vale 60 s). `url` es null si
+ * la API no tiene configurada la clave de Faktia: el admin abre Faktia sin sesión.
+ */
+export const AccesoFaktiaSchema = z.object({ url: z.url().nullable() });
+export type AccesoFaktia = z.infer<typeof AccesoFaktiaSchema>;
