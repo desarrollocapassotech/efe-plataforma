@@ -24,3 +24,25 @@
     scrollbar-color: hsl(var(--sidebar-foreground) / 0.3) transparent;
   }
 }
+
+/* Tablas del admin (pedido de Elías del 28/12/2026): un número nunca se parte de su unidad
+   ("26,81 %" no deja el "%" abajo) y los botones de acciones, que son solo un ícono con
+   title, van más chicos para que la tabla entre sin scroll de costado. */
+@layer components {
+  .tabla-admin td.tabular-nums,
+  .tabla-admin td .tabular-nums {
+    white-space: nowrap;
+  }
+  .tabla-admin td :is(button, a)[title] {
+    height: 1.75rem;
+    width: 1.75rem;
+    padding: 0;
+  }
+  .tabla-admin td :is(button, a)[title] svg {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+  .tabla-admin td div:has(> :is(button, a)[title]) {
+    gap: 0.25rem;
+  }
+}

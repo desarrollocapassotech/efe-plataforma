@@ -61,7 +61,7 @@ const lista = [
     fechaVencimiento: '2028-01-15',
     precio: {
       precio: '98.50',
-      montoOperado: '39430.52',
+      montoOperado: '8430.52',
       moneda: 'USD',
       fecha: '2026-12-18',
       fuente: 'Carga manual EFE',
@@ -197,7 +197,7 @@ describe('analizador de ONs', () => {
     expect(screen.getAllByText('Semestral')).toHaveLength(2);
     expect(screen.getAllByText('Paridad baja')).toHaveLength(2);
     expect(screen.getByText('Liquidez baja')).toBeInTheDocument();
-    expect(screen.getByText('USD 39,4 mil')).toBeInTheDocument();
+    expect(screen.getByText('USD 8,4 mil')).toBeInTheDocument();
     expect(screen.getByText('Liquidez alta')).toBeInTheDocument();
 
     const hrefs = () =>

@@ -9,8 +9,7 @@ import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+
 import {
   Select,
   SelectContent,
@@ -26,13 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  EstadoListado,
-  fechaCorta,
-  FiltrosAplicados,
-  Paginacion,
-  type FiltroAplicado,
-} from '@/components/plataforma/comunes';
+import { EstadoListado, fechaCorta, Paginacion } from '@/components/plataforma/comunes';
 import {
   CambiarPlanDialog,
   NOMBRE_PLAN,
@@ -43,6 +36,12 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { apiEfe, query } from '@/lib/api-efe';
 import { Ayuda } from '@/components/Ayuda';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
+import {
+  BarraFiltros,
+  FiltroOpciones,
+  FiltroRango,
+  FiltroTexto,
+} from '@/components/filtros/BarraFiltros';
 
 const ALL = '__all__';
 type Filtros = {
@@ -111,17 +110,6 @@ export const PlatformUsers = () => {
     placeholderData: keepPreviousData,
   });
 
-  const buscar = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    setAplicados(borrador);
-    setPagina(1);
-  };
-  const quitar = (key: string) => {
-    const k = key as keyof Filtros;
-    setAplicados((p) => ({ ...p, [k]: VACIOS[k] }));
-    setBorrador((p) => ({ ...p, [k]: VACIOS[k] }));
-    setPagina(1);
-  };
   const ordenar = (key: Orden) => {
     if (key === orden) setDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     else {
@@ -131,35 +119,6 @@ export const PlatformUsers = () => {
     }
     setPagina(1);
   };
-
-  const filtros = [
-    aplicados.q.trim() && { key: 'q', label: 'Buscar', value: aplicados.q.trim() },
-    aplicados.plan !== ALL && {
-      key: 'plan',
-      label: 'Plan',
-      value: NOMBRE_PLAN[aplicados.plan as Plan],
-    },
-    aplicados.rol !== ALL && {
-      key: 'rol',
-      label: 'Rol',
-      value: aplicados.rol === 'ADMIN' ? 'Admin' : 'Usuario',
-    },
-    aplicados.actividad !== ALL && {
-      key: 'actividad',
-      label: 'Activos',
-      value: ACTIVIDAD.find((a) => a.value === aplicados.actividad)?.label ?? '',
-    },
-    aplicados.desde && {
-      key: 'desde',
-      label: 'Registrado desde',
-      value: fechaCorta(aplicados.desde),
-    },
-    aplicados.hasta && {
-      key: 'hasta',
-      label: 'Registrado hasta',
-      value: fechaCorta(aplicados.hasta),
-    },
-  ].filter(Boolean) as FiltroAplicado[];
 
   const datos = usuarios.data;
   const acciones = (u: UsuarioAdmin) => (
@@ -209,116 +168,52 @@ export const PlatformUsers = () => {
 
       <Card>
         <CardContent className="pt-4 sm:pt-6">
-          <form
-            onSubmit={buscar}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
+          <BarraFiltros
+            hayFiltros={JSON.stringify(borrador) !== JSON.stringify(VACIOS)}
+            onLimpiar={() => setBorrador(VACIOS)}
           >
-            <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-              <Label htmlFor="pu-q" className="eyebrow">
-                Email o nombre
-              </Label>
-              <Input
-                id="pu-q"
-                value={borrador.q}
-                onChange={(e) => setBorrador((p) => ({ ...p, q: e.target.value }))}
-                placeholder="Buscar…"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="pu-plan" className="eyebrow">
-                Plan
-              </Label>
-              <Select
-                value={borrador.plan}
-                onValueChange={(v) => setBorrador((p) => ({ ...p, plan: v }))}
-              >
-                <SelectTrigger id="pu-plan" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  {(Object.keys(NOMBRE_PLAN) as Plan[]).map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {NOMBRE_PLAN[p]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="pu-rol" className="eyebrow">
-                Rol
-              </Label>
-              <Select
-                value={borrador.rol}
-                onValueChange={(v) => setBorrador((p) => ({ ...p, rol: v }))}
-              >
-                <SelectTrigger id="pu-rol" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Todos</SelectItem>
-                  <SelectItem value="USUARIO">Usuario</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1">
-                <Label htmlFor="pu-actividad" className="eyebrow">
-                  Activos
-                </Label>
-                <Ayuda etiqueta="Qué es activos">{AYUDA_CAMPO.usuActividad}</Ayuda>
-              </div>
-              <Select
-                value={borrador.actividad}
-                onValueChange={(v) => setBorrador((p) => ({ ...p, actividad: v }))}
-              >
-                <SelectTrigger id="pu-actividad" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Cualquier momento</SelectItem>
-                  {ACTIVIDAD.map((a) => (
-                    <SelectItem key={a.value} value={a.value}>
-                      {a.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="pu-desde" className="eyebrow">
-                Registrado desde
-              </Label>
-              <Input
-                id="pu-desde"
-                type="date"
-                value={borrador.desde}
-                onChange={(e) => setBorrador((p) => ({ ...p, desde: e.target.value }))}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="pu-hasta" className="eyebrow">
-                Hasta
-              </Label>
-              <Input
-                id="pu-hasta"
-                type="date"
-                value={borrador.hasta}
-                onChange={(e) => setBorrador((p) => ({ ...p, hasta: e.target.value }))}
-              />
-            </div>
-          </form>
-          <FiltrosAplicados
-            filtros={filtros}
-            onQuitar={quitar}
-            onLimpiar={() => {
-              setAplicados(VACIOS);
-              setBorrador(VACIOS);
-              setPagina(1);
-            }}
-          />
+            <FiltroTexto
+              etiqueta="Email o nombre"
+              valor={borrador.q}
+              onCambiar={(q) => setBorrador((p) => ({ ...p, q }))}
+              placeholder="Buscar…"
+            />
+            <FiltroOpciones
+              etiqueta="Plan"
+              valor={borrador.plan}
+              porDefecto={ALL}
+              opciones={(Object.keys(NOMBRE_PLAN) as Plan[]).map((p) => ({
+                valor: p,
+                nombre: NOMBRE_PLAN[p],
+              }))}
+              onCambiar={(plan) => setBorrador((p) => ({ ...p, plan }))}
+            />
+            <FiltroOpciones
+              etiqueta="Rol"
+              valor={borrador.rol}
+              porDefecto={ALL}
+              opciones={[
+                { valor: 'USUARIO', nombre: 'Usuario' },
+                { valor: 'ADMIN', nombre: 'Admin' },
+              ]}
+              onCambiar={(rol) => setBorrador((p) => ({ ...p, rol }))}
+            />
+            <FiltroOpciones
+              etiqueta="Activos"
+              valor={borrador.actividad}
+              porDefecto={ALL}
+              opciones={ACTIVIDAD.map((a) => ({ valor: a.value, nombre: a.label }))}
+              onCambiar={(actividad) => setBorrador((p) => ({ ...p, actividad }))}
+            />
+            <FiltroRango
+              etiqueta="Registro"
+              tipo="fecha"
+              rango={{ desde: borrador.desde, hasta: borrador.hasta }}
+              onCambiar={(r) => setBorrador((p) => ({ ...p, desde: r.desde, hasta: r.hasta }))}
+              formatear={fechaCorta}
+            />
+            <Ayuda etiqueta="Qué es activos">{AYUDA_CAMPO.usuActividad}</Ayuda>
+          </BarraFiltros>
         </CardContent>
       </Card>
 
@@ -329,7 +224,7 @@ export const PlatformUsers = () => {
             error={usuarios.error}
             vacio={(datos?.items.length ?? 0) === 0}
             textoVacio={
-              filtros.length > 0
+              JSON.stringify(aplicados) !== JSON.stringify(VACIOS)
                 ? 'No hay usuarios con estos filtros'
                 : 'Todavía no hay usuarios registrados'
             }

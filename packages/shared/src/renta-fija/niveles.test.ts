@@ -20,9 +20,11 @@ describe('nivelParidad', () => {
 describe('nivelLiquidez', () => {
   it('clasifica el volumen en dólares con los cortes', () => {
     expect(nivelLiquidez('0', 'USD')).toBe('BAJA');
-    expect(nivelLiquidez('39430.50', 'USD')).toBe('BAJA');
+    expect(nivelLiquidez('9999.99', 'USD')).toBe('BAJA');
     expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.media, 'USD')).toBe('MEDIA');
-    expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.alta, 'USD')).toBe('ALTA');
+    expect(nivelLiquidez('39430.50', 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.alta, 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez('40000.01', 'USD')).toBe('ALTA');
   });
 
   it('sin volumen o en pesos no hay etiqueta', () => {

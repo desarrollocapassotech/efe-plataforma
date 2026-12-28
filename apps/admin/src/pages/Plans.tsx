@@ -10,7 +10,6 @@ import {
   Trash2,
   TrendingUp,
   UserPlus,
-  X,
 } from 'lucide-react';
 import { Ayuda } from '@/components/Ayuda';
 import { SuscripcionIcon } from '@/components/icons/SuscripcionIcon';
@@ -80,6 +79,7 @@ import {
   puedeAsignarPlan,
 } from '@/lib/suscripciones';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
+import { BarraFiltros, FiltroBoton, FiltroOpciones } from '@/components/filtros/BarraFiltros';
 
 const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 const fullName = (c: Client) => `${c.firstName} ${c.lastName}`.trim();
@@ -920,103 +920,54 @@ export const Plans = () => {
           {/* Filtros de suscripciones */}
           <Card>
             <CardContent className="pt-4 sm:pt-6">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setApplied(draft);
+              <BarraFiltros
+                hayFiltros={JSON.stringify(draft) !== JSON.stringify(EMPTY_FILTERS)}
+                onLimpiar={() => {
+                  setApplied(EMPTY_FILTERS);
+                  setDraft(EMPTY_FILTERS);
                 }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
               >
-                <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-                  <Label htmlFor="filter-client" className="eyebrow">
-                    Cliente
-                  </Label>
+                <FiltroBoton
+                  etiqueta="Cliente"
+                  valor={
+                    draft.clientId
+                      ? (() => {
+                          const c = clients.find((x) => x.id === draft.clientId);
+                          return c ? fullName(c) : 'Cliente eliminado';
+                        })()
+                      : null
+                  }
+                  onQuitar={() => removeFilter('clientId')}
+                  ancho="w-80"
+                >
                   <ClientCombobox
                     id="filter-client"
                     clients={suscriptos}
                     value={draft.clientId}
                     onChange={(clientId) => setDraft((p) => ({ ...p, clientId }))}
                   />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="filter-plan" className="eyebrow">
-                    Plan
-                  </Label>
-                  <Select
-                    value={draft.planId}
-                    onValueChange={(v) => setDraft((p) => ({ ...p, planId: v }))}
-                  >
-                    <SelectTrigger id="filter-plan" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>Todos</SelectItem>
-                      {planes.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.nombre}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value={SIN_PLAN}>Sin plan</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="filter-estado" className="eyebrow">
-                    Estado
-                  </Label>
-                  <Select
-                    value={draft.estado}
-                    onValueChange={(v) => setDraft((p) => ({ ...p, estado: v }))}
-                  >
-                    <SelectTrigger id="filter-estado" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL}>Todos</SelectItem>
-                      {(Object.keys(ESTADOS) as Estado[]).map((e) => (
-                        <SelectItem key={e} value={e}>
-                          {ESTADOS[e].label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </form>
-
-              {activeFilters.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                  {activeFilters.map((f) => (
-                    <span
-                      key={f.key}
-                      className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 py-1 pl-2.5 pr-1 text-xs text-foreground"
-                    >
-                      <span className="text-muted-foreground">{f.label}:</span>
-                      <span className="font-medium">{f.value}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeFilter(f.key)}
-                        className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                        aria-label={`Quitar filtro ${f.label}`}
-                        title="Quitar filtro"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </span>
-                  ))}
-                  {activeFilters.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setApplied(EMPTY_FILTERS);
-                        setDraft(EMPTY_FILTERS);
-                      }}
-                      className="px-1 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                    >
-                      Limpiar todo
-                    </button>
-                  )}
-                </div>
-              )}
+                </FiltroBoton>
+                <FiltroOpciones
+                  etiqueta="Plan"
+                  valor={draft.planId}
+                  porDefecto={ALL}
+                  opciones={[
+                    ...planes.map((p) => ({ valor: p.id, nombre: p.nombre })),
+                    { valor: SIN_PLAN, nombre: 'Sin plan' },
+                  ]}
+                  onCambiar={(planId) => setDraft((p) => ({ ...p, planId }))}
+                />
+                <FiltroOpciones
+                  etiqueta="Estado"
+                  valor={draft.estado}
+                  porDefecto={ALL}
+                  opciones={(Object.keys(ESTADOS) as Estado[]).map((e) => ({
+                    valor: e,
+                    nombre: ESTADOS[e].label,
+                  }))}
+                  onCambiar={(estado) => setDraft((p) => ({ ...p, estado }))}
+                />
+              </BarraFiltros>
             </CardContent>
           </Card>
 

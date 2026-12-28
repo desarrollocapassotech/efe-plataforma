@@ -7,20 +7,8 @@ import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  EstadoListado,
-  fechaHora,
-  FiltrosAplicados,
-  type FiltroAplicado,
-} from '@/components/plataforma/comunes';
+import { BarraFiltros, FiltroOpciones } from '@/components/filtros/BarraFiltros';
+import { EstadoListado, fechaHora } from '@/components/plataforma/comunes';
 import { apiEfe, query } from '@/lib/api-efe';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 
@@ -62,9 +50,6 @@ export const Comments = () => {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin', 'comentarios'] }),
   });
 
-  const filtros = [
-    aplicado !== 'todos' && { key: 'estado', label: 'Estado', value: NOMBRE_ESTADO[aplicado] },
-  ].filter(Boolean) as FiltroAplicado[];
   const lista = comentarios.data ?? [];
 
   return (
@@ -77,39 +62,18 @@ export const Comments = () => {
 
       <Card>
         <CardContent className="pt-4 sm:pt-6">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setAplicado(borrador);
-            }}
-            className="grid grid-cols-1 gap-3 sm:max-w-xs"
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="com-estado" className="eyebrow">
-                Estado
-              </Label>
-              <Select value={borrador} onValueChange={(v) => setBorrador(v as Estado)}>
-                <SelectTrigger id="com-estado" className="text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todos">Todos</SelectItem>
-                  <SelectItem value="noLeidos">Sin leer</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </form>
-          <FiltrosAplicados
-            filtros={filtros}
-            onQuitar={() => {
-              setAplicado('todos');
-              setBorrador('todos');
-            }}
-            onLimpiar={() => {
-              setAplicado('todos');
-              setBorrador('todos');
-            }}
-          />
+          <BarraFiltros hayFiltros={borrador !== 'todos'} onLimpiar={() => setBorrador('todos')}>
+            <FiltroOpciones
+              etiqueta="Estado"
+              valor={borrador}
+              porDefecto="todos"
+              opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
+                valor: e,
+                nombre: NOMBRE_ESTADO[e],
+              }))}
+              onCambiar={(v) => setBorrador(v as Estado)}
+            />
+          </BarraFiltros>
         </CardContent>
       </Card>
 

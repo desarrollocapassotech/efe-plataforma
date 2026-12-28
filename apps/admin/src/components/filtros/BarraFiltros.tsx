@@ -1,0 +1,285 @@
+import { useState, type ReactNode } from 'react';
+import { Check, ChevronDown, Filter, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+
+/**
+ * Filtros de todas las listas del admin, como la captura que mandó Elías (28/12/2026): una fila
+ * "Filtrar por:" con un botón desplegable por filtro. El botón muestra lo elegido y una X para
+ * sacarlo. Cada cambio se aplica solo (regla de todo EFE: sin botón Buscar).
+ */
+
+export interface Opcion {
+  valor: string;
+  nombre: string;
+}
+
+export function BarraFiltros({
+  children,
+  hayFiltros,
+  onLimpiar,
+}: {
+  children: ReactNode;
+  hayFiltros: boolean;
+  onLimpiar: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+        <Filter className="h-4 w-4" aria-hidden />
+        Filtrar por:
+      </span>
+      {children}
+      {hayFiltros && (
+        <Button type="button" variant="ghost" size="sm" className="h-9" onClick={onLimpiar}>
+          Limpiar
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Un botón de la barra con su panel. `valor` es lo que se muestra cuando el filtro está puesto. */
+export function FiltroBoton({
+  etiqueta,
+  valor,
+  onQuitar,
+  children,
+  ancho = 'w-64',
+}: {
+  etiqueta: string;
+  valor: string | null;
+  onQuitar: () => void;
+  children: ReactNode;
+  ancho?: string;
+}) {
+  return (
+    <div className="flex items-center">
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              'flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm transition hover:bg-accent',
+              valor ? 'border-primary bg-primary/10 pr-2 font-medium' : 'bg-card',
+            )}
+          >
+            {etiqueta}
+            {valor && <span className="max-w-40 truncate text-primary">: {valor}</span>}
+            <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className={cn('space-y-3 p-3', ancho)}>
+          {children}
+        </PopoverContent>
+      </Popover>
+      {valor && (
+        <button
+          type="button"
+          onClick={onQuitar}
+          aria-label={`Quitar filtro ${etiqueta}`}
+          className="-ml-1 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Lista de opciones excluyentes; tocar la elegida la suelta. */
+export function ListaOpciones({
+  opciones,
+  valor,
+  onElegir,
+  buscar,
+}: {
+  opciones: Opcion[];
+  valor: string | null;
+  onElegir: (v: string | null) => void;
+  buscar?: boolean;
+}) {
+  const [texto, setTexto] = useState('');
+  const visibles = opciones.filter((o) => o.nombre.toLowerCase().includes(texto.toLowerCase()));
+  return (
+    <div className="space-y-2">
+      {buscar && (
+        <Input
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Buscar"
+          className="h-8"
+          autoFocus
+        />
+      )}
+      <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+        {visibles.map((o) => (
+          <li key={o.valor}>
+            <button
+              type="button"
+              onClick={() => onElegir(o.valor === valor ? null : o.valor)}
+              className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+            >
+              <span className="truncate">{o.nombre}</span>
+              {o.valor === valor && <Check className="h-4 w-4 shrink-0 text-primary" />}
+            </button>
+          </li>
+        ))}
+        {visibles.length === 0 && (
+          <li className="px-2 py-1.5 text-sm text-muted-foreground">Sin resultados</li>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+/** Texto libre (buscar por nombre, ticker, email…). */
+export function FiltroTexto({
+  etiqueta,
+  valor,
+  onCambiar,
+  placeholder,
+}: {
+  etiqueta: string;
+  valor: string;
+  onCambiar: (v: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <FiltroBoton etiqueta={etiqueta} valor={valor.trim() || null} onQuitar={() => onCambiar('')}>
+      <Input
+        value={valor}
+        onChange={(e) => onCambiar(e.target.value)}
+        placeholder={placeholder}
+        className="h-8"
+        aria-label={etiqueta}
+        autoFocus
+      />
+    </FiltroBoton>
+  );
+}
+
+/** Una opción de una lista. `porDefecto` es el valor que significa "sin filtro" (ej. "todas"). */
+export function FiltroOpciones({
+  etiqueta,
+  valor,
+  porDefecto,
+  opciones,
+  onCambiar,
+  buscar,
+  ancho,
+}: {
+  etiqueta: string;
+  valor: string;
+  porDefecto: string;
+  opciones: Opcion[];
+  onCambiar: (v: string) => void;
+  buscar?: boolean;
+  ancho?: string;
+}) {
+  const sinDefecto = opciones.filter((o) => o.valor !== porDefecto);
+  const elegido = valor === porDefecto ? null : valor;
+  return (
+    <FiltroBoton
+      etiqueta={etiqueta}
+      valor={
+        elegido === null ? null : (opciones.find((o) => o.valor === elegido)?.nombre ?? elegido)
+      }
+      onQuitar={() => onCambiar(porDefecto)}
+      ancho={ancho ?? (buscar ? 'w-64' : 'w-52')}
+    >
+      <ListaOpciones
+        opciones={sinDefecto}
+        valor={elegido}
+        onElegir={(v) => onCambiar(v ?? porDefecto)}
+        buscar={buscar}
+      />
+    </FiltroBoton>
+  );
+}
+
+export type Rango = { desde: string; hasta: string };
+export const SIN_RANGO: Rango = Object.freeze({ desde: '', hasta: '' });
+
+export const textoRango = (r: Rango, sufijo = '') => {
+  const d = r.desde.trim();
+  const h = r.hasta.trim();
+  if (d && h) return `${d} a ${h}${sufijo}`;
+  if (d) return `desde ${d}${sufijo}`;
+  if (h) return `hasta ${h}${sufijo}`;
+  return null;
+};
+
+/** Desde / hasta: números (con unidad) o fechas (`tipo="date"`). */
+export function FiltroRango({
+  etiqueta,
+  rango,
+  onCambiar,
+  unidad,
+  tipo = 'numero',
+  atajos,
+  sufijo = '',
+  formatear,
+}: {
+  etiqueta: string;
+  rango: Rango;
+  onCambiar: (r: Rango) => void;
+  unidad?: string;
+  tipo?: 'numero' | 'fecha';
+  atajos?: { nombre: string; rango: Rango }[];
+  sufijo?: string;
+  /** Cómo mostrar cada extremo en el botón (ej. fecha corta). */
+  formatear?: (v: string) => string;
+}) {
+  const visible = formatear
+    ? { desde: rango.desde && formatear(rango.desde), hasta: rango.hasta && formatear(rango.hasta) }
+    : rango;
+  const campo = (lado: 'desde' | 'hasta') => (
+    <div className="space-y-1">
+      <Label className="text-xs">
+        {lado === 'desde' ? 'Desde' : 'Hasta'}
+        {unidad ? ` (${unidad})` : ''}
+      </Label>
+      <Input
+        type={tipo === 'fecha' ? 'date' : 'text'}
+        inputMode={tipo === 'fecha' ? undefined : 'decimal'}
+        value={rango[lado]}
+        onChange={(e) => onCambiar({ ...rango, [lado]: e.target.value })}
+        className="h-8"
+        aria-label={`${etiqueta} ${lado}`}
+      />
+    </div>
+  );
+  return (
+    <FiltroBoton
+      etiqueta={etiqueta}
+      valor={textoRango(visible, sufijo)}
+      onQuitar={() => onCambiar(SIN_RANGO)}
+      ancho={tipo === 'fecha' ? 'w-80' : 'w-64'}
+    >
+      {atajos && (
+        <div className="flex flex-wrap gap-1.5">
+          {atajos.map((a) => (
+            <Button
+              key={a.nombre}
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 rounded-full text-xs"
+              onClick={() => onCambiar(a.rango)}
+            >
+              {a.nombre}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        {campo('desde')}
+        {campo('hasta')}
+      </div>
+    </FiltroBoton>
+  );
+}
