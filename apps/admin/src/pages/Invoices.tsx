@@ -28,7 +28,7 @@ import { InvoiceDetailSheet } from '@/components/InvoiceDetailSheet';
 import { ClientCombobox } from '@/components/ClientCombobox';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -364,7 +364,49 @@ export const Invoices = () => {
       ) : (
         <>
           {/* Filtros */}
-          <FiltrosFijos>
+          <FiltrosFijos
+            acciones={
+              <>
+                <>
+                  {FAKTIA_APP_URL && (
+                    <Button variant="outline" asChild size="sm">
+                      <a
+                        href={`${FAKTIA_APP_URL}/comprobantes`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        Abrir Faktia
+                      </a>
+                    </Button>
+                  )}
+                  {faktiaConfigurado && (
+                    <Button
+                      variant="outline"
+                      onClick={() => refetch()}
+                      disabled={isFetching}
+                      size="sm"
+                    >
+                      <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+                      Actualizar
+                    </Button>
+                  )}
+                  <Button variant="outline" asChild size="sm">
+                    <Link to="/invoices/monthly">
+                      <CalendarCheck className="h-4 w-4" />
+                      Facturación mensual
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" disabled={!faktiaConfigurado}>
+                    <Link to="/invoices/new">
+                      <Plus className="h-4 w-4" />
+                      Nueva factura
+                    </Link>
+                  </Button>
+                </>
+              </>
+            }
+          >
             <BarraFiltros
               hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
               onLimpiar={() => {
@@ -415,46 +457,7 @@ export const Invoices = () => {
 
           {/* Listado */}
           <Card>
-            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
-              <>
-                {FAKTIA_APP_URL && (
-                  <Button variant="outline" asChild className="w-full sm:w-auto">
-                    <a
-                      href={`${FAKTIA_APP_URL}/comprobantes`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Abrir Faktia
-                    </a>
-                  </Button>
-                )}
-                {faktiaConfigurado && (
-                  <Button
-                    variant="outline"
-                    onClick={() => refetch()}
-                    disabled={isFetching}
-                    className="w-full sm:w-auto"
-                  >
-                    <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-                    Actualizar
-                  </Button>
-                )}
-                <Button variant="outline" asChild className="w-full sm:w-auto">
-                  <Link to="/invoices/monthly">
-                    <CalendarCheck className="h-4 w-4" />
-                    Facturación mensual
-                  </Link>
-                </Button>
-                <Button asChild className="w-full sm:w-auto" disabled={!faktiaConfigurado}>
-                  <Link to="/invoices/new">
-                    <Plus className="h-4 w-4" />
-                    Nueva factura
-                  </Link>
-                </Button>
-              </>
-            </CardHeader>
-            <CardContent>
+            <CardContent className="pt-4">
               {!faktiaConfigurado ? (
                 <Aviso icon={AlertTriangle} title="La integración con Faktia no está configurada">
                   Falta definir <code className="bg-muted px-1">VITE_FAKTIA_API_URL</code> en el

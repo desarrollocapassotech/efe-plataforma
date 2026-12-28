@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 import {
   Select,
@@ -312,7 +312,7 @@ export const Informes = () => {
         />
       ) : (
         <>
-          <FiltrosFijos>
+          <FiltrosFijos acciones={<>{nuevo}</>}>
             <BarraFiltros
               hayFiltros={JSON.stringify(borrador) !== JSON.stringify(SIN_FILTROS)}
               onLimpiar={() => setBorrador(SIN_FILTROS)}
@@ -344,10 +344,7 @@ export const Informes = () => {
           </FiltrosFijos>
 
           <Card>
-            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
-              {nuevo}
-            </CardHeader>
-            <CardContent>
+            <CardContent className="pt-4">
               <EstadoListado
                 cargando={informes.isPending}
                 error={informes.error}

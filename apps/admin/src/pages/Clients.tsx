@@ -454,7 +454,18 @@ export const Clients = () => {
       ) : (
         <>
           {/* Filtros */}
-          <FiltrosFijos>
+          <FiltrosFijos
+            acciones={
+              <>
+                <Button asChild size="sm">
+                  <Link to="/clients/new">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nuevo Cliente
+                  </Link>
+                </Button>
+              </>
+            }
+          >
             <BarraFiltros
               hayFiltros={JSON.stringify(draftFilters) !== JSON.stringify(EMPTY_FILTERS)}
               onLimpiar={clearFilters}
@@ -506,15 +517,7 @@ export const Clients = () => {
 
           {/* Clients List (Responsive: Cards on mobile, Table on desktop) */}
           <Card>
-            <CardHeader className="flex flex-col gap-2 space-y-0 sm:flex-row sm:items-center sm:justify-end">
-              <Button asChild className="w-full sm:w-auto">
-                <Link to="/clients/new">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nuevo Cliente
-                </Link>
-              </Button>
-            </CardHeader>
-            <CardContent>
+            <CardContent className="pt-4">
               {filteredClients.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   {activeFilters.length > 0

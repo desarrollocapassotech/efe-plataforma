@@ -657,24 +657,26 @@ export const Obligaciones = () => {
         <>
           <FiltrosFijos
             arriba={
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+              <div className="border-b border-border pb-2">
                 <PreciosAutomaticosBarra />
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPegando(true)}
-                    disabled={vigentes.length === 0}
-                  >
-                    <ClipboardPaste className="h-4 w-4" />
-                    Pegar precios
-                  </Button>
-                  <Button size="sm" onClick={() => navigate('/bonds/new')}>
-                    <Plus className="h-4 w-4" />
-                    Nueva ON
-                  </Button>
-                </div>
               </div>
+            }
+            acciones={
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPegando(true)}
+                  disabled={vigentes.length === 0}
+                >
+                  <ClipboardPaste className="h-4 w-4" />
+                  Pegar precios
+                </Button>
+                <Button size="sm" onClick={() => navigate('/bonds/new')}>
+                  <Plus className="h-4 w-4" />
+                  Nueva ON
+                </Button>
+              </>
             }
           >
             <FiltrosTablaONs
