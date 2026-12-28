@@ -13,6 +13,24 @@ import type { Broker, Client, DatosFiscales } from '@/types';
 
 export const FAKTIA_API_URL =
   (import.meta.env.VITE_FAKTIA_API_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
+const POR_PAGINA = 100;
+
+/** Primera página y, con su total, el resto en paralelo (hasta `maximo` comprobantes). */
+async function todasLasPaginas(
+  filtro: { periodo?: string },
+  maximo = Number.POSITIVE_INFINITY,
+): Promise<FaktiaComprobante[]> {
+  const primera = await faktia.listarComprobantes({ ...filtro, pagina: 1, porPagina: POR_PAGINA });
+  const hasta = Math.min(primera.total, maximo);
+  const paginas = Math.ceil(hasta / POR_PAGINA);
+  const resto = await Promise.all(
+    Array.from({ length: Math.max(0, paginas - 1) }, (_, i) =>
+      faktia.listarComprobantes({ ...filtro, pagina: i + 2, porPagina: POR_PAGINA }),
+    ),
+  );
+  return [primera, ...resto].flatMap((r) => r.items).slice(0, hasta);
+}
+
 export const faktiaConfigurado = Boolean(FAKTIA_API_URL);
 
 /** Panel web de Faktia (para ver o gestionar comprobantes allá). */
@@ -336,24 +354,23 @@ export const faktia = {
   },
 
   /** Trae todas las páginas (hasta `maximo`). */
-  async todosLosComprobantes(maximo = 1000): Promise<FaktiaComprobante[]> {
-    const items: FaktiaComprobante[] = [];
-    for (let pagina = 1; items.length < maximo; pagina++) {
-      const r = await faktia.listarComprobantes({ pagina, porPagina: 100 });
-      items.push(...r.items);
-      if (items.length >= r.total || r.items.length === 0) break;
-    }
-    return items;
-  },
+  /**
+   * Hasta `maximo` comprobantes. Pide la primera página y, con el total que trae, todas las
+   * demás a la vez (antes iban de a una y cada una esperaba a la anterior).
+   */
+  todosLosComprobantes: (maximo = 1000) => todasLasPaginas({}, maximo),
 
   /** Todos los comprobantes de un período de servicio (YYYY-MM). */
-  async comprobantesDelPeriodo(periodo: string): Promise<FaktiaComprobante[]> {
-    const items: FaktiaComprobante[] = [];
-    for (let pagina = 1; ; pagina++) {
-      const r = await faktia.listarComprobantes({ periodo, pagina, porPagina: 100 });
-      items.push(...r.items);
-      if (items.length >= r.total || r.items.length === 0) return items;
-    }
+  comprobantesDelPeriodo: (periodo: string) => todasLasPaginas({ periodo }),
+
+  /**
+   * Vincula referencias de EFE con clientes de Faktia, en lotes de 200 pedidos a la vez.
+   * Devuelve todos los vínculos juntos.
+   */
+  async clientesPorReferencias(refs: string[]) {
+    const lotes: string[][] = [];
+    for (let i = 0; i < refs.length; i += 200) lotes.push(refs.slice(i, i + 200));
+    return (await Promise.all(lotes.map((l) => faktia.clientesPorReferencia(l)))).flat();
   },
 
   /**
