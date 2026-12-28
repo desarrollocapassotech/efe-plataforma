@@ -812,3 +812,11 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Por qué:** dos clientes reales empiezan a usar la app y por ahora solo se muestra el control de gastos.
 - **Web:** Informes y ONs se ven solo en desarrollo y en QA (`VITE_ENTORNO=qa`, `apps/web/src/lib/secciones.ts`). En producción no aparecen en "Más" y sus rutas no existen. El admin no cambia.
 - **QA desde `develop`:** workflow "Publicar QA" (web al sitio `efe-web-qa`, que crea si falta), contra la API y la base de producción (pedido de Elías). La API acepta ese origen (`ORIGENES_QA`). CI también en `develop`. `main` = producción. Detalle en `docs/QA.md`.
+
+### Listado de ONs como la tabla de referencia (28/12/2026, pedido de Elías)
+
+- **Qué pidió:** que el listado se parezca a su captura, sin precio, variación ni interés; con vencimiento, ley y pago (ley, pago, frecuencia, lámina mínima), volumen operado con etiqueta de liquidez, TIR, paridad con etiqueta y calificación. Que toda la fila abra el detalle, en el admin y en la app, y que el admin muestre la TIR en vez del último precio.
+- **Volumen operado:** columna nueva `precios_on.montoOperado` (migración `20261228160000_precios_on_monto_operado`). La llenan la actualización automática de IOL y "Traer de IOL" (columna "Monto Operado" de la tabla). Pegada a mano desde el navegador el encabezado viene partido y no se lee; si la tabla pegada no trae monto, queda el que había.
+- **Etiquetas:** `@efe/shared/renta-fija` (`niveles.ts`). Paridad: menos de 100 baja, de 100 a 103 a la par, más de 103 alta. Liquidez en dólares con cortes PROVISORIOS (menos de USD 50.000 baja, hasta USD 250.000 media, más alta) hasta que Elías pase los suyos: se cambian en `CORTES_LIQUIDEZ_USD`.
+- **App:** cada fila con barra del semáforo, ticker y empresa, TIR grande, vencimiento, ley y pago, etiquetas de paridad y liquidez, calificación y Comparar. Filtros nuevos de paridad, liquidez y ley; orden por paridad y por volumen. La ficha muestra las etiquetas y la ley y pago a la vista.
+- **Admin:** tabla con ticker y emisor, vencimiento, ley y pago, calificación, volumen, TIR y paridad (ordena por TIR de mayor a menor), sin el último precio. Toda la fila (o la tarjeta en el celular) abre el detalle; los botones de acciones no.

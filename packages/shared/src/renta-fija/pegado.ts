@@ -13,6 +13,9 @@ import Decimal from 'decimal.js';
  * - Las ON en dólares se buscan por su especie en dólares MEP (termina en D): YMCXO → YMCXD.
  *   Así no se toma por error el precio en pesos de la misma ON.
  * - Las dólar linked no se leen: su precio se carga en dólares, y la tabla trae pesos.
+ * - El monto operado se toma de la columna "Monto Operado" cuando su encabezado está en un
+ *   renglón con tabulaciones (la tabla que baja "Traer de IOL"). Copiada a mano desde el
+ *   navegador el encabezado viene partido en varios renglones y no se lee.
  */
 
 export type MonedaPegado = 'USD' | 'DOLAR_LINKED' | 'ARS';
@@ -32,6 +35,11 @@ export interface PrecioLeido {
   precio: string;
   /** El precio quedó lejos de lo habitual para una ON en dólares: revisarlo antes de guardar. */
   revisar: boolean;
+  /**
+   * Monto operado en el día, en la moneda de la especie, si la tabla trae esa columna con su
+   * encabezado en un solo renglón (la que baja "Traer de IOL"). null si no se pudo leer.
+   */
+  montoOperado: string | null;
 }
 
 export interface ResultadoPegado {
@@ -115,9 +123,23 @@ export function leerPreciosPegados(texto: string, ons: readonly ONParaPegado[]):
     const primera = celda.split(/\s+/)[0]!.toUpperCase();
     return porEspecie.has(primera) ? primera : null;
   };
-  const vistos = new Map<string, { especie: string; precio: string | null }>();
+  const vistos = new Map<
+    string,
+    { especie: string; precio: string | null; montoOperado: string | null }
+  >();
+
+  // Columna del monto operado, contada sobre las celdas separadas por tabulación.
+  const crudas = texto.split(/\r?\n/).map((r) => r.split('\t').map((c) => c.trim()));
+  let columnaMonto = -1;
 
   renglones.forEach(({ conTabs, cs }, i) => {
+    if (conTabs && columnaMonto === -1) {
+      const j = crudas[i]!.findIndex((c) => /^monto\s+operado$/i.test(c));
+      if (j !== -1) {
+        columnaMonto = j;
+        return;
+      }
+    }
     const indice = cs.findIndex((c) => especieDe(c) !== null);
     if (indice === -1) return;
     const especie = especieDe(cs[indice]!)!;
@@ -132,7 +154,13 @@ export function leerPreciosPegados(texto: string, ons: readonly ONParaPegado[]):
       if (siguiente.cs.some((c) => especieDe(c) !== null)) break;
       precio = primerPrecio(siguiente.cs, siguiente.conTabs || siguiente.cs.length === 1);
     }
-    vistos.set(on.id, { especie, precio: precio ?? null });
+    let montoOperado: string | null = null;
+    if (conTabs && columnaMonto !== -1) {
+      const celda = crudas[i]![columnaMonto];
+      const n = celda === undefined ? null : leerNumero(celda);
+      montoOperado = n === null ? (celda === '-' ? '0' : null) : n;
+    }
+    vistos.set(on.id, { especie, precio: precio ?? null, montoOperado });
   });
 
   const encontrados: PrecioLeido[] = [];
@@ -151,6 +179,7 @@ export function leerPreciosPegados(texto: string, ons: readonly ONParaPegado[]):
         especie: visto.especie,
         precio: visto.precio,
         revisar: on.monedaEmision === 'USD' && (p.lt(20) || p.gt(300)),
+        montoOperado: visto.montoOperado,
       });
     }
   }

@@ -42,12 +42,25 @@ describe('leerPreciosPegados', () => {
     ].join('\n');
     const r = leerPreciosPegados(texto, ONS);
     expect(r.encontrados).toEqual([
-      { id: 'a', ticker: 'YMCXO', especie: 'YMCXD', precio: '98.50', revisar: false },
-      { id: 'c', ticker: 'PNDCO', especie: 'PNDCO', precio: '1050.25', revisar: false },
+      { id: 'a', ticker: 'YMCXO', especie: 'YMCXD', precio: '98.50', revisar: false, montoOperado: null },
+      { id: 'c', ticker: 'PNDCO', especie: 'PNDCO', precio: '1050.25', revisar: false, montoOperado: null },
     ]);
     expect(r.sinPrecio).toEqual(['TLCMD']);
     expect(r.noEncontrados).toEqual(['MGCHO']);
     expect(r.aMano).toEqual(['GNCXO']);
+  });
+
+  it('toma el monto operado de la tabla que baja Traer de IOL', () => {
+    const texto = [
+      'Símbolo\tÚltimo Operado\tVariación Diaria\tMáximo\tMonto Operado\tT. I. R.',
+      'YMCXD YPF 2031\t98,50\t0,51%\t99,00\t39.430,52\t0,00 %',
+      'PNDCO Pan American\t1.050,25\t-0,30%\t1.060,00\t-\t0,00 %',
+    ].join('\n');
+    const r = leerPreciosPegados(texto, ONS);
+    expect(r.encontrados.map((e) => [e.ticker, e.precio, e.montoOperado])).toEqual([
+      ['YMCXO', '98.50', '39430.52'],
+      ['PNDCO', '1050.25', '0'],
+    ]);
   });
 
   it('saltea el nombre de la especie y el plazo aunque tengan números', () => {
@@ -74,7 +87,7 @@ describe('leerPreciosPegados', () => {
   it('entiende texto separado por espacios con punto decimal', () => {
     const r = leerPreciosPegados('MGCHD 101.20 0.15% 3000', ONS);
     expect(r.encontrados).toEqual([
-      { id: 'e', ticker: 'MGCHO', especie: 'MGCHD', precio: '101.20', revisar: false },
+      { id: 'e', ticker: 'MGCHO', especie: 'MGCHD', precio: '101.20', revisar: false, montoOperado: null },
     ]);
   });
 

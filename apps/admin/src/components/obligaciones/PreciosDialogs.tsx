@@ -146,7 +146,14 @@ const PegarPrecios = ({ ons, onListo }: { ons: ONAdmin[]; onListo: () => void })
     mutationFn: (r: ResultadoPegado) =>
       onsApi.cargarPrecios({
         fecha,
-        precios: r.encontrados.map((e) => ({ onId: e.id, precio: e.precio })),
+        precios: r.encontrados.map((e) => ({
+          onId: e.id,
+          precio: e.precio,
+          // Solo si la tabla lo trae y tiene la forma que acepta la API (hasta 2 decimales).
+          ...(e.montoOperado && /^\d{1,18}(\.\d{1,2})?$/.test(e.montoOperado)
+            ? { montoOperado: e.montoOperado }
+            : {}),
+        })),
       }),
     onSuccess: ({ actualizadas }) => {
       void qc.invalidateQueries({ queryKey: CLAVE_ONS });

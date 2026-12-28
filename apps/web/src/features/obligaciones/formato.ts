@@ -78,7 +78,7 @@ export const TIR_ALTA_USD = 10;
 /** Plazo (años) a partir del cual se recuerda pensar en cuándo se necesita la plata. */
 export const PLAZO_LARGO_ANIOS = 3;
 
-export type OrdenONs = 'TIR' | 'VENCIMIENTO' | 'DURATION';
+export type OrdenONs = 'TIR' | 'VENCIMIENTO' | 'PARIDAD' | 'VOLUMEN' | 'DURATION';
 
 /** Solo para ordenar (no es un cálculo de dinero). null va al final, en cualquier orden. */
 function compararDecimal(a: string | null, b: string | null, desc: boolean): number {
@@ -92,6 +92,10 @@ function compararDecimal(a: string | null, b: string | null, desc: boolean): num
 export function ordenarONs(ons: readonly ONResumida[], orden: OrdenONs): ONResumida[] {
   return [...ons].sort((a, b) => {
     if (orden === 'TIR') return compararDecimal(a.analisis.tir, b.analisis.tir, true);
+    if (orden === 'PARIDAD') return compararDecimal(a.analisis.paridad, b.analisis.paridad, false);
+    if (orden === 'VOLUMEN') {
+      return compararDecimal(a.precio?.montoOperado ?? null, b.precio?.montoOperado ?? null, true);
+    }
     if (orden === 'DURATION') {
       return compararDecimal(a.analisis.durationModificada, b.analisis.durationModificada, false);
     }

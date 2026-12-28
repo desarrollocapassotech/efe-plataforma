@@ -744,6 +744,8 @@ model PrecioON {
   onId          String
   fecha         DateTime @db.Date
   precio        Decimal  @db.Decimal(18, 6)
+  /// Monto operado en el día, en la moneda de la especie (lo trae la tabla de IOL). null: no se sabe.
+  montoOperado  Decimal? @db.Decimal(20, 2)
   moneda        Moneda
   fuente        String
   creadoEn      DateTime @default(now())

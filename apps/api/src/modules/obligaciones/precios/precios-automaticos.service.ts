@@ -151,7 +151,11 @@ export class PreciosAutomaticosService {
     }
 
     const precioDe = new Map<string, string>();
-    for (const c of cotizaciones) precioDe.set(c.especie.trim().toUpperCase(), c.precio);
+    const montoDe = new Map<string, string | null>();
+    for (const c of cotizaciones) {
+      precioDe.set(c.especie.trim().toUpperCase(), c.precio);
+      montoDe.set(c.especie.trim().toUpperCase(), c.montoOperado ?? null);
+    }
 
     const fecha = hoy(undefined, ahora);
     const ons = await this.prisma.obligacionNegociable.findMany({
@@ -159,7 +163,12 @@ export class PreciosAutomaticosService {
       select: { id: true, ticker: true, monedaEmision: true },
     });
 
-    const aGuardar: { onId: string; precio: string; moneda: 'ARS' | 'USD' }[] = [];
+    const aGuardar: {
+      onId: string;
+      precio: string;
+      montoOperado: string | null;
+      moneda: 'ARS' | 'USD';
+    }[] = [];
     for (const on of ons) {
       const especie = especiesDeON(on).find((e) => precioDe.has(e));
       if (!especie) continue;
@@ -176,6 +185,7 @@ export class PreciosAutomaticosService {
       aGuardar.push({
         onId: on.id,
         precio: precio.toFixed(),
+        montoOperado: montoDe.get(especie) ?? null,
         moneda: monedaDeCalculo(on.monedaEmision),
       });
     }
@@ -187,8 +197,15 @@ export class PreciosAutomaticosService {
       aGuardar.map((p) =>
         this.prisma.precioON.upsert({
           where: { onId_fecha_fuente: { onId: p.onId, fecha: dia, fuente } },
-          create: { onId: p.onId, fecha: dia, precio: p.precio, moneda: p.moneda, fuente },
-          update: { precio: p.precio },
+          create: {
+            onId: p.onId,
+            fecha: dia,
+            precio: p.precio,
+            montoOperado: p.montoOperado,
+            moneda: p.moneda,
+            fuente,
+          },
+          update: { precio: p.precio, montoOperado: p.montoOperado },
         }),
       ),
     );

@@ -5,7 +5,6 @@ import {
   ClipboardPaste,
   DollarSign,
   Edit,
-  Eye,
   EyeOff,
   Landmark,
   Plus,
@@ -23,6 +22,7 @@ import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
 import { PreciosAutomaticosCard } from '@/components/obligaciones/PreciosAutomaticosCard';
+import { LeyYPago, ParidadCelda, VolumenCelda } from '@/components/obligaciones/IndicadoresON';
 import {
   Dato,
   EstadoListado,
@@ -99,7 +99,7 @@ const NOMBRE_ESTADO: Record<Estado, string> = {
 type Filtros = { texto: string; estado: Estado };
 const SIN_FILTROS: Filtros = { texto: '', estado: 'todas' };
 
-type SortKey = 'ticker' | 'emisor' | 'vencimiento' | 'precio';
+type SortKey = 'ticker' | 'vencimiento' | 'tir' | 'paridad' | 'volumen';
 const collator = new Intl.Collator('es', { sensitivity: 'base' });
 
 const vencida = (on: ONAdmin, fecha: string) => compararFechas(on.fechaVencimiento, fecha) <= 0;
@@ -184,6 +184,34 @@ const PrecioCelda = ({ on, fecha }: { on: ONAdmin; fecha: string }) =>
     <span className="text-muted-foreground">Sin precio</span>
   );
 
+type AnalisisFila = ReturnType<typeof analizarON> | null;
+
+/** Lo que ve la web con el último precio (null si no hay precio o ya venció). */
+const analisisDe = (on: ONAdmin, fecha: string): AnalisisFila => {
+  if (!on.precio || vencida(on, fecha)) return null;
+  try {
+    return analizarON({
+      flujos: on.flujos,
+      fechaEmision: on.fechaEmision,
+      frecuencia: on.frecuencia,
+      fecha: fechaLiquidacion(fecha),
+      precio: on.precio.precio,
+    });
+  } catch {
+    return null;
+  }
+};
+
+/** TIR para la celda: el número que más importa, a la vista. */
+const TirCelda = ({ analisis }: { analisis: AnalisisFila }) =>
+  analisis?.tir ? (
+    <span className="text-base font-semibold tabular-nums text-primary">
+      {numero(analisis.tir)} %
+    </span>
+  ) : (
+    <span className="text-muted-foreground">—</span>
+  );
+
 /** Panel con la ficha de la ON y lo que se ve en la web con el último precio. */
 const ONSheet = ({
   on,
@@ -193,16 +221,7 @@ const ONSheet = ({
   onOpenChange: (open: boolean) => void;
 }) => {
   const fecha = hoy();
-  const analisis =
-    on?.precio && !vencida(on, fecha)
-      ? analizarON({
-          flujos: on.flujos,
-          fechaEmision: on.fechaEmision,
-          frecuencia: on.frecuencia,
-          fecha: fechaLiquidacion(fecha),
-          precio: on.precio.precio,
-        })
-      : null;
+  const analisis = on ? analisisDe(on, fecha) : null;
   return (
     <Sheet open={Boolean(on)} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-xl">
@@ -264,7 +283,10 @@ const ONSheet = ({
                   <>
                     <Dato label="TIR">{analisis.tir ? `${numero(analisis.tir)} %` : '—'}</Dato>
                     <Dato label="Paridad">
-                      {analisis.paridad ? `${numero(analisis.paridad)} %` : '—'}
+                      <ParidadCelda paridad={analisis.paridad} />
+                    </Dato>
+                    <Dato label="Volumen operado">
+                      <VolumenCelda on={on} />
                     </Dato>
                     <Dato label="Duration modificada">
                       {analisis.durationModificada ? numero(analisis.durationModificada) : '—'}
@@ -332,8 +354,8 @@ export const Obligaciones = () => {
   const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
   // Los filtros se aplican solos (sin botón Buscar).
   useAplicarSolo(borrador, aplicado, setAplicado, ['texto']);
-  const [sortKey, setSortKey] = useState<SortKey>('ticker');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [sortKey, setSortKey] = useState<SortKey>('tir');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [viendo, setViendo] = useState<ONAdmin | null>(null);
   const [cargandoPrecio, setCargandoPrecio] = useState<ONAdmin | null>(null);
   const [pegando, setPegando] = useState(false);
@@ -351,6 +373,10 @@ export const Obligaciones = () => {
   };
 
   const todas = useMemo(() => ons.data ?? [], [ons.data]);
+  const analisisPorId = useMemo(
+    () => new Map(todas.map((o) => [o.id, analisisDe(o, fechaHoy)])),
+    [todas, fechaHoy],
+  );
   const vigentes = useMemo(() => todas.filter((o) => !vencida(o, fechaHoy)), [todas, fechaHoy]);
   const lista = useMemo(() => {
     const f = sortDirection === 'asc' ? 1 : -1;
@@ -378,17 +404,34 @@ export const Obligaciones = () => {
         }
       })
       .sort((a, b) => {
+        // Solo para ordenar (no es un cálculo de dinero). Sin dato va siempre al final.
+        const valor = (o: ONAdmin): number | null => {
+          const an = analisisPorId.get(o.id);
+          const v =
+            sortKey === 'tir'
+              ? an?.tir
+              : sortKey === 'paridad'
+                ? an?.paridad
+                : sortKey === 'volumen'
+                  ? o.precio?.montoOperado
+                  : null;
+          return v === null || v === undefined ? null : Number(v);
+        };
+        if (sortKey === 'tir' || sortKey === 'paridad' || sortKey === 'volumen') {
+          const va = valor(a);
+          const vb = valor(b);
+          if (va === null && vb !== null) return 1;
+          if (vb === null && va !== null) return -1;
+          if (va !== null && vb !== null && va !== vb) return (va - vb) * f;
+          return collator.compare(a.ticker, b.ticker);
+        }
         const porClave =
           sortKey === 'vencimiento'
             ? a.fechaVencimiento.localeCompare(b.fechaVencimiento)
-            : sortKey === 'precio'
-              ? (a.precio?.fecha ?? '').localeCompare(b.precio?.fecha ?? '')
-              : sortKey === 'emisor'
-                ? collator.compare(a.emisor.nombre, b.emisor.nombre)
-                : collator.compare(a.ticker, b.ticker);
+            : collator.compare(a.ticker, b.ticker);
         return porClave * f || collator.compare(a.ticker, b.ticker);
       });
-  }, [todas, aplicado, sortKey, sortDirection, fechaHoy]);
+  }, [todas, aplicado, sortKey, sortDirection, fechaHoy, analisisPorId]);
 
   const filtros = [
     aplicado.texto.trim() && { key: 'texto', label: 'Buscar', value: aplicado.texto.trim() },
@@ -426,17 +469,13 @@ export const Obligaciones = () => {
     onSettled: () => setConfirmar(null),
   });
 
+  // Toda la fila abre el detalle; los botones de acciones no.
   const acciones = (o: ONAdmin) => (
-    <div className="flex items-center justify-end gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setViendo(o)}
-        title="Ver"
-        aria-label={`Ver ${o.ticker}`}
-      >
-        <Eye className="h-4 w-4" />
-      </Button>
+    <div
+      className="flex items-center justify-end gap-2"
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
       <Button variant="outline" size="sm" asChild title="Editar">
         <Link to={`/bonds/${o.id}/edit`} aria-label={`Editar ${o.ticker}`}>
           <Edit className="h-4 w-4" />
@@ -591,29 +630,58 @@ export const Obligaciones = () => {
               >
                 {isMobile ? (
                   <div className="space-y-4">
-                    {lista.map((o) => (
-                      <Card key={o.id}>
-                        <CardContent className="space-y-3 pt-4">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 space-y-1">
-                              <p className="font-medium">
-                                {o.ticker}
-                                <MarcasON on={o} />
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
-                                {o.emisor.nombre} · vence {fechaCorta(o.fechaVencimiento)}
-                              </p>
-                              <p className="text-sm">
-                                <PrecioCelda on={o} fecha={fechaHoy} />
-                              </p>
+                    {lista.map((o) => {
+                      const an = analisisPorId.get(o.id) ?? null;
+                      return (
+                        <Card
+                          key={o.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Ver ${o.ticker}`}
+                          onClick={() => setViendo(o)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setViendo(o);
+                            }
+                          }}
+                          className="cursor-pointer transition hover:bg-accent/40"
+                        >
+                          <CardContent className="space-y-3 pt-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 space-y-1">
+                                <p className="font-medium">
+                                  {o.ticker}
+                                  <MarcasON on={o} />
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
+                                  {o.emisor.nombre} · vence {fechaCorta(o.fechaVencimiento)}
+                                </p>
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <TirCelda analisis={an} />
+                                <p className="text-[10px] uppercase text-muted-foreground">TIR</p>
+                              </div>
                             </div>
-                            <EstadoONBadge on={o} />
-                          </div>
-                          {acciones(o)}
-                        </CardContent>
-                      </Card>
-                    ))}
+                            <div className="flex items-start justify-between gap-3">
+                              <LeyYPago on={o} />
+                              <ParidadCelda paridad={an?.paridad ?? null} />
+                            </div>
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="text-muted-foreground">
+                                Calificación {o.calificacion ?? 'sin dato'}
+                              </span>
+                              <VolumenCelda on={o} />
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <EstadoONBadge on={o} />
+                              {acciones(o)}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
                 ) : (
                   <Table>
@@ -627,58 +695,89 @@ export const Obligaciones = () => {
                           onSort={handleSort}
                         />
                         <SortableHead
-                          label="Emisor"
-                          sortKey="emisor"
-                          activeKey={sortKey}
-                          direction={sortDirection}
-                          onSort={handleSort}
-                        />
-                        <SortableHead
                           label="Vencimiento"
                           sortKey="vencimiento"
                           activeKey={sortKey}
                           direction={sortDirection}
                           onSort={handleSort}
                         />
+                        <TableHead className="eyebrow">Ley y pago</TableHead>
+                        <TableHead>Calificación</TableHead>
                         <SortableHead
-                          label="Último precio"
-                          sortKey="precio"
+                          label="Volumen operado"
+                          sortKey="volumen"
                           activeKey={sortKey}
                           direction={sortDirection}
                           onSort={handleSort}
+                          className="text-right"
+                        />
+                        <SortableHead
+                          label="TIR"
+                          sortKey="tir"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                          className="text-right"
+                        />
+                        <SortableHead
+                          label="Paridad"
+                          sortKey="paridad"
+                          activeKey={sortKey}
+                          direction={sortDirection}
+                          onSort={handleSort}
+                          className="text-right"
                         />
                         <TableHead className="text-center">Estado</TableHead>
                         <TableHead className="text-center">Acciones</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {lista.map((o) => (
-                        <TableRow key={o.id}>
-                          <TableCell>
-                            <span className="font-medium">{o.ticker}</span>
-                            <MarcasON on={o} />
-                            <span className="block text-xs text-muted-foreground">
-                              {ETIQUETAS_MONEDA_EMISION_ON[o.monedaEmision].split(' (')[0]}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <ClasificacionMarca clasificacion={o.emisor.clasificacion} />
-                            <span className="block text-xs text-muted-foreground">
-                              {o.emisor.nombre}
-                            </span>
-                          </TableCell>
-                          <TableCell className="tabular-nums">
-                            {fechaCorta(o.fechaVencimiento)}
-                          </TableCell>
-                          <TableCell>
-                            <PrecioCelda on={o} fecha={fechaHoy} />
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <EstadoONBadge on={o} />
-                          </TableCell>
-                          <TableCell>{acciones(o)}</TableCell>
-                        </TableRow>
-                      ))}
+                      {lista.map((o) => {
+                        const an = analisisPorId.get(o.id) ?? null;
+                        return (
+                          <TableRow
+                            key={o.id}
+                            tabIndex={0}
+                            aria-label={`Ver ${o.ticker}`}
+                            onClick={() => setViendo(o)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') setViendo(o);
+                            }}
+                            className="cursor-pointer"
+                          >
+                            <TableCell>
+                              <span className="font-medium">{o.ticker}</span>
+                              <MarcasON on={o} />
+                              <span className="block text-xs text-muted-foreground">
+                                <ClasificacionMarca clasificacion={o.emisor.clasificacion} /> ·{' '}
+                                {o.emisor.nombre}
+                              </span>
+                            </TableCell>
+                            <TableCell className="tabular-nums">
+                              {fechaCorta(o.fechaVencimiento)}
+                            </TableCell>
+                            <TableCell>
+                              <LeyYPago on={o} />
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              {o.calificacion ?? <span className="text-muted-foreground">—</span>}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <VolumenCelda on={o} />
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <TirCelda analisis={an} />
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <ParidadCelda paridad={an?.paridad ?? null} />
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <EstadoONBadge on={o} />
+                            </TableCell>
+                            <TableCell>{acciones(o)}</TableCell>
+                          </TableRow>
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 )}

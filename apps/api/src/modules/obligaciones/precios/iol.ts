@@ -67,15 +67,36 @@ export function filasDeTablas(html: string): string[][] {
 /** La tabla como texto, una fila por renglón y las celdas separadas por tabulación (como al copiar). */
 export const textoDeFilas = (filas: string[][]) => filas.map((f) => f.join('\t')).join('\n');
 
-/** Especie (primera palabra de la primera celda) y "Último Operado" (segunda celda). */
+/** Número de la tabla de IOL como monto: "39.430,52" → "39430.52"; un guion es cero. */
+function montoDeCelda(celda: string | undefined): string | null {
+  if (celda === undefined) return null;
+  if (/^[-–—]$/.test(celda.trim())) return '0';
+  const n = leerNumero(celda);
+  if (n === null) return null;
+  // Se guarda con 2 decimales como mucho.
+  const [entero, dec = ''] = n.split('.');
+  return dec ? `${entero}.${dec.slice(0, 2)}` : entero!;
+}
+
+/**
+ * Especie (primera palabra de la primera celda), "Último Operado" (segunda celda) y, si el
+ * encabezado la trae, la columna "Monto Operado".
+ */
 export function cotizacionesDeFilas(filas: string[][]): CotizacionEspecie[] {
   const cotizaciones: CotizacionEspecie[] = [];
+  let columnaMonto = -1;
   for (const f of filas) {
+    const j = f.findIndex((c) => /^monto\s+operado$/i.test(c));
+    if (j !== -1) {
+      columnaMonto = j;
+      continue;
+    }
     const especie = f[0]?.split(' ')[0]?.toUpperCase() ?? '';
     if (!/^[A-Z0-9]{3,10}$/.test(especie)) continue;
     const precio = leerNumero(f[1] ?? '');
     if (precio === null || !precio.includes('.') || Number(precio) <= 0) continue;
-    cotizaciones.push({ especie, precio });
+    const montoOperado = columnaMonto === -1 ? null : montoDeCelda(f[columnaMonto]);
+    cotizaciones.push({ especie, precio, montoOperado });
   }
   return cotizaciones;
 }

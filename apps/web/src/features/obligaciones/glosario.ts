@@ -33,6 +33,14 @@ export const TERMINOS = {
     texto: [
       'Compara el precio de mercado con el valor técnico (lo que la ON "vale" según el contrato hoy).',
       'Una paridad de 100% quiere decir que cotiza a su valor técnico. Menos de 100% es que cotiza por debajo; más de 100%, por encima.',
+      'En la lista: menos de 100% es paridad baja, de 100% a 103% está a la par y más de 103% es paridad alta.',
+    ],
+  },
+  volumen: {
+    titulo: 'Volumen operado y liquidez',
+    texto: [
+      'Es cuánta plata se compró y vendió de esta ON en el día del último precio.',
+      'Con mucho volumen suele ser más fácil comprarla o venderla rápido y a un precio parecido al de pantalla. Con poco volumen (liquidez baja) puede costar más encontrar con quién operar.',
     ],
   },
   valorTecnico: {
