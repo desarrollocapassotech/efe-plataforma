@@ -4,6 +4,7 @@ import { PantallaCarga, PantallaError } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { RequiereSesion, SoloPublico } from './guards';
 import { AppLayout } from './layout/AppLayout';
+import { Raiz } from './Raiz';
 
 function NoEncontrado() {
   return (
@@ -86,6 +87,8 @@ export function precargarPantallas(): void {
 
 export const router = createBrowserRouter([
   {
+    // Vuelve el scroll arriba al cambiar de página (ver Raiz).
+    Component: Raiz,
     // Mientras se resuelve el módulo de la primera pantalla.
     HydrateFallback: PantallaCarga,
     children: [

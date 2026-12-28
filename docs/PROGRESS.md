@@ -799,3 +799,9 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - **Regla para toda la web:** nada de párrafos explicativos fijos. La explicación queda detrás de un "?" que abre un panel (`components/Ayuda.tsx`: `Ayuda`, `Parrafos`, `AvisoLegal`). `Pagina` acepta `ayuda` y pone el "?" junto al título.
 - **ONs:** la intro del listado, del calendario y del comparador pasan al "?" del encabezado. Tarjetas con el semáforo como punto al lado del ticker, chips con plazo y meses de pago, el precio con ícono y la hora de los precios arriba de la lista. El orden elegido queda como chip. La ficha muestra rendimiento grande, chips de precio y hora, el criterio del semáforo plegado en "Por qué" y los consejos como filas de una línea que se tocan para leer la explicación. La calculadora suma una barra intereses/capital y los supuestos se abren en un panel. El aviso legal queda en una línea que se toca.
 - **Resto:** intro de Informes al "?", aviso legal compacto en el informe, Premium del analizador como chips con íconos, "¿Cómo venís?" del objetivo en tiles con números, y ayudas "?" en ahorro previo, fondo de emergencias, fechas de tarjetas, ordenar categorías y recordatorios.
+
+### Cada página arranca arriba (28/12/2026, pedido de Elías)
+
+- **Qué pasaba:** al entrar a otra página de la web (por ejemplo Comparar ONs desde el listado) quedaba el scroll de la página anterior.
+- **Ahora:** la ruta raíz (`apps/web/src/app/Raiz.tsx`) vuelve el scroll a 0,0 cada vez que cambia la ruta por un link, un botón o `navigate`. Volver atrás o adelante sigue con la restauración del navegador y los filtros que solo cambian la query no hacen saltar la página.
+- **Admin:** tiene el mismo problema (el scroll está en el `<main>` del Layout y nunca se reinicia). Sin tocar hasta que Elías lo pida.
