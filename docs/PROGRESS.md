@@ -809,5 +809,5 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 ### Producción solo con control de gastos y entorno de QA (28/12/2026, pedido de Elías)
 
 - **Por qué:** dos clientes reales empiezan a usar la app y por ahora solo se muestra el control de gastos.
-- **Web:** Informes y ONs se ven solo en desarrollo y en QA (`VITE_ENTORNO=qa`, `apps/web/src/lib/secciones.ts`). En producción no aparecen en "Más" y sus rutas no existen. La API y el admin no cambian.
-- **QA desde `develop`:** workflow "Publicar QA" (web y admin a los sitios `efe-web-qa` y `efecapitaladmin-qa`, apagado hasta `QA_HABILITADO=true`), `render-qa.yaml` para la API de QA (plan gratis, rama `develop`), targets nuevos en `.firebaserc`/`firebase.json`, CI también en `develop`. `main` = producción. Pasos a mano y lo que comparten los dos entornos en `docs/QA.md`.
+- **Web:** Informes y ONs se ven solo en desarrollo y en QA (`VITE_ENTORNO=qa`, `apps/web/src/lib/secciones.ts`). En producción no aparecen en "Más" y sus rutas no existen. El admin no cambia.
+- **QA desde `develop`:** workflow "Publicar QA" (web al sitio `efe-web-qa`, que crea si falta), contra la API y la base de producción (pedido de Elías). La API acepta ese origen (`ORIGENES_QA`). CI también en `develop`. `main` = producción. Detalle en `docs/QA.md`.

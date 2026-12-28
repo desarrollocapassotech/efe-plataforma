@@ -1,6 +1,6 @@
 # Deploy a producción (Fase 8)
 
-> Entorno de QA (rama `develop`) y secciones ocultas en producción: ver [QA.md](QA.md).
+> Web de QA (rama `develop`, contra la API de producción) y secciones ocultas en producción: ver [QA.md](QA.md).
 
 Lo que está en el repo y lo que hay que hacer a mano. **Nada se despliega solo** hasta completar los pasos manuales: Render no conoce el repo hasta que se conecta el Blueprint, y los workflows de deploy y de jobs no hacen nada mientras la variable `DEPLOY_HABILITADO` del repo no sea `true`.
 

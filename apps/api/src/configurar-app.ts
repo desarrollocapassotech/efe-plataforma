@@ -5,6 +5,9 @@ import { Logger } from 'nestjs-pino';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { ConfigService } from './config/config.service';
 
+/** Web de QA (sitio efe-web-qa de Firebase Hosting), publicada desde develop contra esta API. */
+export const ORIGENES_QA = ['https://efe-web-qa.web.app', 'https://efe-web-qa.firebaseapp.com'];
+
 export const PREFIJO_API = 'api/v1';
 
 /**
@@ -20,7 +23,8 @@ export function configurarApp(app: NestExpressApplication): void {
   app.set('trust proxy', 1);
   app.use(helmet());
   app.enableCors({
-    origin: config.get('CORS_ORIGINS'),
+    // La web de QA (rama develop) usa esta misma API: su origen va siempre (docs/QA.md).
+    origin: [...config.get('CORS_ORIGINS'), ...ORIGENES_QA],
     credentials: true,
     allowedHeaders: ['Authorization', 'Content-Type'],
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],

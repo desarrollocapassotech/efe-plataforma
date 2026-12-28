@@ -13,9 +13,6 @@
         ],
         "web-qa": [
           "efe-web-qa"
-        ],
-        "admin-qa": [
-          "efecapitaladmin-qa"
         ]
       }
     }

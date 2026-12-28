@@ -1,22 +1,15 @@
-# Publicación del entorno de QA (web y admin) desde la rama develop. Ver docs/QA.md.
+# Publicación de la web de QA desde la rama develop. Ver docs/QA.md.
 #
-# Corre sola en cada push a develop que toque la web, el admin o lo compartido, y también a
-# mano (Actions → "Publicar QA" → Run workflow, rama develop). No hace nada hasta que la
-# variable del repo QA_HABILITADO sea "true": primero hay que crear los sitios de QA en
-# Firebase y la API de QA en Render (pasos en docs/QA.md).
+# Corre sola en cada push a develop que toque la web o lo compartido, y también a mano
+# (Actions → "Publicar QA" → Run workflow, rama develop).
 #
-# Diferencias con producción:
-#   - VITE_ENTORNO=qa: la web muestra Informes y ONs (en producción quedan ocultas).
-#   - La API es la de QA (variable QA_API_URL), con su propia base (Neon de desarrollo).
-#   - Sitios aparte del mismo proyecto de Firebase: efe-web-qa y efecapitaladmin-qa
-#     (targets web-qa y admin-qa de .firebaserc).
+# QA = la web de develop con Informes y ONs visibles (VITE_ENTORNO=qa), contra la MISMA API y
+# base de producción (pedido de Elías, 28/12/2026). Se publica en un sitio aparte del mismo
+# proyecto de Firebase: efe-web-qa → https://efe-web-qa.web.app (target web-qa). Si el sitio
+# no existe, este workflow lo crea. La API deja entrar a ese origen (ORIGENES_QA en
+# apps/api/src/configurar-app.ts).
 #
-# Variables del repo (Settings → Secrets and variables → Actions → Variables):
-#   QA_HABILITADO       "true" para que publique
-#   QA_API_URL          URL de la API de QA con /api/v1, ej. https://efe-api-qa.onrender.com/api/v1
-#   QA_FAKTIA_API_URL   opcional. Vacía = la sección Facturas del admin de QA queda apagada
-#   QA_FAKTIA_APP_URL   opcional, el panel de Faktia que corresponda a QA_FAKTIA_API_URL
-# Secrets: los mismos de "Publicar web" (FIREBASE_SERVICE_ACCOUNT_HOSTING, VITE_FIREBASE_*).
+# Secrets: los mismos de "Publicar web".
 name: Publicar QA
 
 on:
@@ -24,7 +17,6 @@ on:
     branches: [develop]
     paths:
       - 'apps/web/**'
-      - 'apps/admin/**'
       - 'packages/**'
       - 'pnpm-lock.yaml'
       - 'firebase.json'
@@ -39,27 +31,25 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  SITIO_QA: efe-web-qa
+
 jobs:
   publicar:
-    # Solo desde develop: producción sale de main con "Publicar web" y "Publicar admin".
-    if: vars.QA_HABILITADO == 'true' && github.ref == 'refs/heads/develop'
+    # Solo desde develop: producción sale de main con "Publicar web".
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     steps:
-      - name: Revisar configuración
+      - name: Revisar secrets
         env:
           CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
           API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
-          API_QA: ${{ vars.QA_API_URL }}
         run: |
           falta=0
           [ -n "$CUENTA" ] || { echo "::error::Falta el secret FIREBASE_SERVICE_ACCOUNT_HOSTING"; falta=1; }
           [ -n "$API_KEY" ] || { echo "::error::Falta el secret VITE_FIREBASE_API_KEY"; falta=1; }
           [ -n "$APP_ID" ] || { echo "::error::Falta el secret VITE_FIREBASE_WEB_APP_ID"; falta=1; }
-          [ -n "$API_QA" ] || { echo "::error::Falta la variable QA_API_URL"; falta=1; }
-          case "$API_QA" in
-            *efe-api-jgch*) echo "::error::QA_API_URL apunta a la API de producción"; falta=1 ;;
-          esac
           exit $falta
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -67,38 +57,32 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - name: Crear el sitio de QA si no existe
+        env:
+          CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
+        run: |
+          printf '%s' "$CUENTA" > "$RUNNER_TEMP/cuenta.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/cuenta.json"
+          if npx -y firebase-tools@latest hosting:sites:list --project efecapitaladmin | grep -qw "$SITIO_QA"; then
+            echo "El sitio $SITIO_QA ya existe."
+          else
+            npx -y firebase-tools@latest hosting:sites:create "$SITIO_QA" --project efecapitaladmin --non-interactive
+          fi
+          rm -f "$RUNNER_TEMP/cuenta.json"
       - run: pnpm install --frozen-lockfile
-      - name: Build web
+      - name: Build
         run: pnpm --filter "@efe/web..." build
         env:
           VITE_ENTORNO: qa
-          VITE_API_URL: ${{ vars.QA_API_URL }}
+          VITE_API_URL: https://efe-api-jgch.onrender.com/api/v1
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: efecapitaladmin.firebaseapp.com
           VITE_FIREBASE_PROJECT_ID: efecapitaladmin
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_WEB_APP_ID }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
-      - name: Build admin
-        run: pnpm --filter "@efe/admin..." build
-        env:
-          VITE_ENTORNO: qa
-          VITE_API_URL: ${{ vars.QA_API_URL }}
-          VITE_FAKTIA_API_URL: ${{ vars.QA_FAKTIA_API_URL }}
-          VITE_FAKTIA_APP_URL: ${{ vars.QA_FAKTIA_APP_URL }}
-      - name: Publicar web de QA
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
           projectId: efecapitaladmin
           target: web-qa
-          channelId: live
-      - name: Publicar admin de QA
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_HOSTING }}
-          projectId: efecapitaladmin
-          target: admin-qa
           channelId: live
