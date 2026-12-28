@@ -70,7 +70,9 @@ export function Ayuda({ titulo, children, tamano = 'normal', boton, className }:
 
 /** Estilo del texto dentro de un panel de ayuda. */
 export function TextoAyuda({ children }: { children: ReactNode }) {
-  return <div className="space-y-3 text-base leading-relaxed text-muted-foreground">{children}</div>;
+  return (
+    <div className="space-y-3 text-base leading-relaxed text-muted-foreground">{children}</div>
+  );
 }
 
 /** Varios párrafos de texto plano (los glosarios guardan las ayudas así). */

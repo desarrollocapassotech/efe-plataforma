@@ -546,10 +546,14 @@ function Listado() {
             </Termino>
             {fueraDeCurva > 0 && (
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                {fueraDeCurva === 1 ? '1 ON fuera del gráfico' : `${fueraDeCurva} fuera del gráfico`}
+                {fueraDeCurva === 1
+                  ? '1 ON fuera del gráfico'
+                  : `${fueraDeCurva} fuera del gráfico`}
                 <Ayuda titulo="ONs fuera del gráfico">
                   <p>
-                    {fueraDeCurva === 1 ? 'Una ON no aparece porque' : `${fueraDeCurva} ONs no aparecen porque`}{' '}
+                    {fueraDeCurva === 1
+                      ? 'Una ON no aparece porque'
+                      : `${fueraDeCurva} ONs no aparecen porque`}{' '}
                     {monedaCurva === 'USD'
                       ? `su rendimiento da menos de ${TIR_MIN_CURVA}% o más de ${TIR_MAX_CURVA}%`
                       : 'su rendimiento da negativo'}

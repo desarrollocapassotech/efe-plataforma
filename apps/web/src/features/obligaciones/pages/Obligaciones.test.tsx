@@ -114,9 +114,7 @@ describe('analizador de ONs', () => {
   it('sin el plan Premium muestra el aviso y no pide las ONs', async () => {
     me.actual = conPlan([]);
     montar('/mas/ons');
-    expect(
-      await screen.findByText('Es del plan Premium'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Es del plan Premium')).toBeInTheDocument();
     expect(api).not.toHaveBeenCalled();
   });
 
@@ -136,9 +134,7 @@ describe('analizador de ONs', () => {
       ),
     );
     montar('/mas/ons');
-    expect(
-      await screen.findByText(/^(hoy|ayer) \d\d:\d\d$/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/^(hoy|ayer) \d\d:\d\d$/)).toBeInTheDocument();
     expect(api).toHaveBeenCalledWith('/ons/precios-actualizados');
   });
 

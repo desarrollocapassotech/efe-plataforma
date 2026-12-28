@@ -97,7 +97,7 @@ export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: Pagi
             </div>
           )}
           {ayuda && (
-            <Ayuda titulo={ayuda.titulo} tamano="grande" className={accion ? undefined : "-mr-2"}>
+            <Ayuda titulo={ayuda.titulo} tamano="grande" className={accion ? undefined : '-mr-2'}>
               {ayuda.texto}
             </Ayuda>
           )}
