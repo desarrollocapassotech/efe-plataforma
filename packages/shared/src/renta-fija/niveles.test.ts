@@ -20,17 +20,18 @@ describe('nivelParidad', () => {
 describe('nivelLiquidez', () => {
   it('clasifica el volumen en dólares con los cortes', () => {
     expect(nivelLiquidez('0', 'USD')).toBe('BAJA');
-    expect(nivelLiquidez('9999.99', 'USD')).toBe('BAJA');
-    expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.media, 'USD')).toBe('MEDIA');
-    expect(nivelLiquidez('39430.50', 'USD')).toBe('MEDIA');
-    expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.alta, 'USD')).toBe('MEDIA');
-    expect(nivelLiquidez('40000.01', 'USD')).toBe('ALTA');
+    expect(nivelLiquidez('249999.99', 'USD')).toBe('BAJA');
+    expect(nivelLiquidez('250000', 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez('639430.50', 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez('1000000', 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez('1000000.01', 'USD')).toBe('ALTA');
   });
 
   it('en pesos usa sus propios cortes', () => {
-    expect(nivelLiquidez('900000', 'ARS')).toBe('BAJA');
-    expect(nivelLiquidez('84861079.90', 'ARS')).toBe('MEDIA');
-    expect(nivelLiquidez('262970577.80', 'ARS')).toBe('ALTA');
+    expect(nivelLiquidez('9999999.99', 'ARS')).toBe('BAJA');
+    expect(nivelLiquidez('10000000', 'ARS')).toBe('MEDIA');
+    expect(nivelLiquidez('50000000', 'ARS')).toBe('MEDIA');
+    expect(nivelLiquidez('50000000.01', 'ARS')).toBe('ALTA');
   });
 
   it('sin volumen no hay etiqueta', () => {
