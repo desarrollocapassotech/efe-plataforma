@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Edit, Loader2, Package, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import type { Servicio } from '@/types';
 import { useDataStore } from '@/stores/dataStore';
 import { PantallaVacia } from '@/components/PantallaVacia';
@@ -109,11 +110,14 @@ const ServicioDialog = ({
       <DialogContent>
         <DialogForm onSubmit={guardar}>
           <DialogHeader>
-            <DialogTitle>{servicio ? 'Editar servicio' : 'Nuevo servicio'}</DialogTitle>
-            <DialogDescription>
-              El nombre es el texto que va en la factura. Cambiar el precio no afecta facturas ya
-              emitidas.
-            </DialogDescription>
+            <DialogTitle className="flex items-center gap-1">
+              {servicio ? 'Editar servicio' : 'Nuevo servicio'}
+              <Ayuda etiqueta="Cómo se usa el servicio">
+                El nombre es el texto que va en la factura. Cambiar el precio no afecta facturas ya
+                emitidas.
+              </Ayuda>
+            </DialogTitle>
+            <DialogDescription className="sr-only">Nombre y precio del servicio.</DialogDescription>
           </DialogHeader>
           <DialogBody className="space-y-4">
             <div>

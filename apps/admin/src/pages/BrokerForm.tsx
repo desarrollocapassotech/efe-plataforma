@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Loader2, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { useDataStore } from '@/stores/dataStore';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
@@ -191,10 +192,12 @@ export const BrokerForm = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Datos fiscales</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Necesarios para facturarle las comisiones de cada mes.
-            </p>
+            <CardTitle className="flex items-center gap-1">
+              Datos fiscales
+              <Ayuda etiqueta="Para qué son los datos fiscales">
+                Necesarios para facturarle las comisiones de cada mes.
+              </Ayuda>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <FiscalFields

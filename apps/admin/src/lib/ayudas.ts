@@ -64,14 +64,14 @@ export const AYUDA_CAMPO = {
     'Qué dato falta confirmar con el prospecto. Solo lo ve EFE. Cuando lo confirmes, destildá "Para revisar".',
   onOrigen: 'De dónde salió cada dato (Excel, prospecto, reporte). Solo lo ve EFE.',
   onCronograma:
-    'Cada fila es un pago: fecha, interés y capital que devuelve, por cada 100 de valor nominal original. Alcanza con cargar los pagos que faltan: las cuotas de capital suman lo que queda por devolver (100 si todavía no devolvió nada).',
+    'Cada fila es un pago: fecha, interés y capital que devuelve, por cada 100 de valor nominal original, como figuran en el prospecto. Alcanza con cargar los pagos que faltan: las cuotas de capital suman lo que queda por devolver (100 si todavía no devolvió nada).',
   onPrecios:
     'El último precio es el que usa la app para calcular la TIR. Cargalo acá o pegá la tabla completa desde el listado.',
   onFiltroEstado:
     'Publicadas: se ven en la app. Borradores: solo en el admin. Vencidas: ya pagaron todo. Sin precio de hoy: no tienen cotización de hoy. En el monitor: la selección de EFE. Para revisar: tienen algún dato sin confirmar.',
   // Emisores
   emiClasificacion:
-    'Verde: calidad crediticia relativamente alta. Amarillo: intermedia o con más incertidumbre. Rojo: riesgo elevado. No es una recomendación.',
+    'Es la lectura de EFE sobre la calidad crediticia del emisor. Verde: relativamente alta. Amarillo: intermedia o con más incertidumbre. Rojo: riesgo elevado. En la web se muestra con la fecha del análisis y el criterio, y no es una recomendación.',
   emiFecha: 'El día en que se hizo el análisis. Se muestra en la app junto al color.',
   emiCriterio: 'En pocas palabras, por qué tiene ese color. Lo leen los usuarios en la app.',
   // Informes

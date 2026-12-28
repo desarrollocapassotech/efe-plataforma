@@ -618,9 +618,11 @@ export const Billing = () => {
               {filasClientes.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 py-8 text-center text-muted-foreground">
                   <CalendarCheck className="h-8 w-8 opacity-50" />
-                  <p>Ningún cliente tiene suscripción para {etiquetaPeriodo(periodo)}.</p>
-                  <p className="text-xs">
-                    La suscripción se configura en la ficha de cada cliente.
+                  <p className="inline-flex items-center gap-1">
+                    Ningún cliente tiene suscripción para {etiquetaPeriodo(periodo)}.
+                    <Ayuda etiqueta="Dónde se configura la suscripción">
+                      La suscripción se configura en la ficha de cada cliente.
+                    </Ayuda>
                   </p>
                 </div>
               ) : isMobile ? (
@@ -692,9 +694,6 @@ export const Billing = () => {
                   </Ayuda>
                 </span>
               </CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Cargá el total del mes de cada broker. Los que quedan vacíos no se facturan.
-              </p>
             </CardHeader>
             <CardContent>
               {filasBrokers.length === 0 ? (

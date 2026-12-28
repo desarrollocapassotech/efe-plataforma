@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { CargarPrecioONSchema, type ONAdmin } from '@efe/shared/schemas';
 import { hoy } from '@efe/shared/fechas';
 import { leerPreciosPegados, type ResultadoPegado } from '@efe/shared/renta-fija';
+import { Ayuda } from '@/components/Ayuda';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -180,9 +181,12 @@ const PegarPrecios = ({ ons, onListo }: { ons: ONAdmin[]; onListo: () => void })
         <DialogHeader>
           <DialogTitle>Pegar precios</DialogTitle>
           <DialogDescription>
-            Tocá Traer de IOL para leer su tabla pública de cotizaciones, o abrí la tabla en IOL o
-            Portfolio Personal, seleccioná todo (Ctrl+A), copiá y pegalo acá. Se toman solo las ONs
-            de la lista de EFE y antes de guardar ves cada precio.
+            Traé la tabla de IOL o pegala acá.{' '}
+            <Ayuda etiqueta="Cómo pegar precios">
+              Tocá Traer de IOL para leer su tabla pública de cotizaciones, o abrí la tabla en IOL o
+              Portfolio Personal, seleccioná todo (Ctrl+A), copiá y pegalo acá. Se toman solo las
+              ONs de la lista de EFE y antes de guardar ves cada precio.
+            </Ayuda>
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="space-y-4">
