@@ -82,6 +82,7 @@ import {
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 import {
   BarraFiltros,
+  entreElegidas,
   FiltroBoton,
   FiltroOpciones,
   FiltrosFijos,
@@ -585,10 +586,10 @@ const AsignarDialog = ({
 
 // ── Página ─────────────────────────────────────────────────────────────────
 
-const ALL = '__all__';
 const SIN_PLAN = '__sin_plan__';
-type Filters = { clientId: string; planId: string; estado: string };
-const EMPTY_FILTERS: Filters = { clientId: '', planId: ALL, estado: ALL };
+/** En los filtros de opciones se pueden tildar varias; vacío = todos. */
+type Filters = { clientId: string; planId: string[]; estado: string[] };
+const EMPTY_FILTERS: Filters = { clientId: '', planId: [], estado: [] };
 
 type SortKey = 'name' | 'plan' | 'monto' | 'desde';
 const SORT_LABELS: Record<SortKey, string> = {
@@ -647,15 +648,17 @@ export const Plans = () => {
           return c ? fullName(c) : 'Cliente eliminado';
         })(),
       },
-      applied.planId !== ALL && {
+      applied.planId.length > 0 && {
         key: 'planId',
         label: 'Plan',
-        value: applied.planId === SIN_PLAN ? 'Sin plan' : nombrePlan(applied.planId),
+        value: applied.planId
+          .map((id) => (id === SIN_PLAN ? 'Sin plan' : nombrePlan(id)))
+          .join(', '),
       },
-      applied.estado !== ALL && {
+      applied.estado.length > 0 && {
         key: 'estado',
         label: 'Estado',
-        value: ESTADOS[applied.estado as Estado]?.label ?? applied.estado,
+        value: applied.estado.map((e) => ESTADOS[e as Estado]?.label ?? e).join(', '),
       },
     ] as const
   ).filter(Boolean) as { key: keyof Filters; label: string; value: string }[];
@@ -668,14 +671,8 @@ export const Plans = () => {
     () =>
       suscriptos.filter((c) => {
         if (applied.clientId && c.id !== applied.clientId) return false;
-        if (applied.planId === SIN_PLAN && c.suscripcion!.planId) return false;
-        if (
-          applied.planId !== ALL &&
-          applied.planId !== SIN_PLAN &&
-          c.suscripcion!.planId !== applied.planId
-        )
-          return false;
-        if (applied.estado !== ALL && estadoDe(c, planes) !== applied.estado) return false;
+        if (!entreElegidas(applied.planId, c.suscripcion!.planId || SIN_PLAN)) return false;
+        if (!entreElegidas(applied.estado, estadoDe(c, planes))) return false;
         return true;
       }),
     [suscriptos, applied, planes],
@@ -949,8 +946,7 @@ export const Plans = () => {
               </FiltroBoton>
               <FiltroOpciones
                 etiqueta="Plan"
-                valor={draft.planId}
-                porDefecto={ALL}
+                valores={draft.planId}
                 opciones={[
                   ...planes.map((p) => ({ valor: p.id, nombre: p.nombre })),
                   { valor: SIN_PLAN, nombre: 'Sin plan' },
@@ -959,8 +955,7 @@ export const Plans = () => {
               />
               <FiltroOpciones
                 etiqueta="Estado"
-                valor={draft.estado}
-                porDefecto={ALL}
+                valores={draft.estado}
                 opciones={(Object.keys(ESTADOS) as Estado[]).map((e) => ({
                   valor: e,
                   nombre: ESTADOS[e].label,

@@ -54,6 +54,7 @@ import { es } from 'date-fns/locale';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 import {
   BarraFiltros,
+  entreElegidas,
   FiltroBoton,
   FiltroOpciones,
   FiltrosFijos,
@@ -75,17 +76,15 @@ const BrokerTags = ({ brokers }: { brokers: string[] }) =>
     </span>
   );
 
-const ALL = '__all__';
-
-type Filters = { clientId: string; profile: string; broker: string; estado: string };
+/** En los filtros de opciones se pueden tildar varias; vacío = todos. */
+type Filters = { clientId: string; profile: string[]; broker: string[]; estado: string[] };
 
 // Por defecto solo los habilitados; los deshabilitados (baja lógica) se ven filtrando por estado
-const EMPTY_FILTERS: Filters = { clientId: '', profile: ALL, broker: ALL, estado: 'habilitados' };
+const EMPTY_FILTERS: Filters = { clientId: '', profile: [], broker: [], estado: ['habilitados'] };
 
 const ESTADO_OPTIONS = [
   { value: 'habilitados', label: 'Habilitados' },
   { value: 'deshabilitados', label: 'Deshabilitados' },
-  { value: ALL, label: 'Todos' },
 ];
 
 const PROFILE_OPTIONS = [
@@ -293,24 +292,24 @@ export const Clients = () => {
           return client ? fullName(client) : 'Cliente eliminado';
         })(),
       },
-      appliedFilters.profile !== ALL && {
+      appliedFilters.profile.length > 0 && {
         key: 'profile',
         label: 'Perfil',
-        value:
-          PROFILE_OPTIONS.find((p) => p.value === appliedFilters.profile)?.label ??
-          appliedFilters.profile,
+        value: appliedFilters.profile
+          .map((v) => PROFILE_OPTIONS.find((p) => p.value === v)?.label ?? v)
+          .join(', '),
       },
-      appliedFilters.broker !== ALL && {
+      appliedFilters.broker.length > 0 && {
         key: 'broker',
         label: 'Broker',
-        value: appliedFilters.broker,
+        value: appliedFilters.broker.join(', '),
       },
-      appliedFilters.estado !== EMPTY_FILTERS.estado && {
+      appliedFilters.estado.join() !== EMPTY_FILTERS.estado.join() && {
         key: 'estado',
         label: 'Estado',
-        value:
-          ESTADO_OPTIONS.find((o) => o.value === appliedFilters.estado)?.label ??
-          appliedFilters.estado,
+        value: appliedFilters.estado
+          .map((v) => ESTADO_OPTIONS.find((o) => o.value === v)?.label ?? v)
+          .join(', '),
       },
     ] as const
   ).filter(Boolean) as { key: keyof Filters; label: string; value: string }[];
@@ -330,21 +329,18 @@ export const Clients = () => {
   const filteredClients = useMemo(() => {
     return clients.filter((client) => {
       if (appliedFilters.clientId && client.id !== appliedFilters.clientId) return false;
-      if (
-        appliedFilters.profile !== ALL &&
-        client.investorProfile?.toLowerCase() !== appliedFilters.profile
-      ) {
+      if (!entreElegidas(appliedFilters.profile, client.investorProfile?.toLowerCase())) {
         return false;
       }
       // Un cliente con varios brokers aparece al filtrar por cualquiera de ellos
       if (
-        appliedFilters.broker !== ALL &&
-        !client.brokers.some((b) => sameBroker(b, appliedFilters.broker))
+        appliedFilters.broker.length > 0 &&
+        !client.brokers.some((b) => appliedFilters.broker.some((x) => sameBroker(b, x)))
       ) {
         return false;
       }
-      if (appliedFilters.estado === 'habilitados' && !clienteHabilitado(client)) return false;
-      if (appliedFilters.estado === 'deshabilitados' && clienteHabilitado(client)) return false;
+      const estado = clienteHabilitado(client) ? 'habilitados' : 'deshabilitados';
+      if (!entreElegidas(appliedFilters.estado, estado)) return false;
       return true;
     });
   }, [clients, appliedFilters]);
@@ -485,23 +481,20 @@ export const Clients = () => {
               </FiltroBoton>
               <FiltroOpciones
                 etiqueta="Perfil"
-                valor={draftFilters.profile}
-                porDefecto={ALL}
+                valores={draftFilters.profile}
                 opciones={PROFILE_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
                 onCambiar={(profile) => setDraftFilters((prev) => ({ ...prev, profile }))}
               />
               <FiltroOpciones
                 etiqueta="Broker"
-                valor={draftFilters.broker}
-                porDefecto={ALL}
+                valores={draftFilters.broker}
                 opciones={brokerOptions.map((b) => ({ valor: b, nombre: b }))}
                 onCambiar={(broker) => setDraftFilters((prev) => ({ ...prev, broker }))}
                 buscar={brokerOptions.length > 8}
               />
               <FiltroOpciones
                 etiqueta="Estado"
-                valor={draftFilters.estado}
-                porDefecto={EMPTY_FILTERS.estado}
+                valores={draftFilters.estado}
                 opciones={ESTADO_OPTIONS.map((o) => ({ valor: o.value, nombre: o.label }))}
                 onCambiar={(estado) => setDraftFilters((prev) => ({ ...prev, estado }))}
               />

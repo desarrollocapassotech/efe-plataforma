@@ -60,16 +60,21 @@ import {
   informesApi,
 } from '@/lib/informes';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-import { BarraFiltros, FiltroOpciones, FiltrosFijos } from '@/components/filtros/BarraFiltros';
+import {
+  BarraFiltros,
+  entreElegidas,
+  FiltroOpciones,
+  FiltrosFijos,
+} from '@/components/filtros/BarraFiltros';
 
-type Estado = 'todos' | 'borradores' | 'publicados';
+type Estado = 'borradores' | 'publicados';
 const NOMBRE_ESTADO: Record<Estado, string> = {
-  todos: 'Todos',
   borradores: 'Borradores',
   publicados: 'Publicados',
 };
-type Filtros = { categoria: CategoriaInforme | 'todas'; estado: Estado };
-const SIN_FILTROS: Filtros = { categoria: 'todas', estado: 'todos' };
+/** Se pueden tildar varias opciones; vacío = todos. */
+type Filtros = { categoria: CategoriaInforme[]; estado: Estado[] };
+const SIN_FILTROS: Filtros = { categoria: [], estado: [] };
 
 type SortKey = 'fecha' | 'titulo' | 'categoria';
 const SORT_LABELS: Record<SortKey, string> = {
@@ -185,13 +190,9 @@ export const Informes = () => {
   const lista = useMemo(() => {
     const f = sortDirection === 'asc' ? 1 : -1;
     return todos
-      .filter((i) => aplicado.categoria === 'todas' || i.categoria === aplicado.categoria)
+      .filter((i) => entreElegidas(aplicado.categoria, i.categoria))
       .filter((i) =>
-        aplicado.estado === 'todos'
-          ? true
-          : aplicado.estado === 'publicados'
-            ? i.publicadoEn !== null
-            : i.publicadoEn === null,
+        entreElegidas(aplicado.estado, i.publicadoEn !== null ? 'publicados' : 'borradores'),
       )
       .sort((a, b) => {
         const porClave =
@@ -314,8 +315,7 @@ export const Informes = () => {
             >
               <FiltroOpciones
                 etiqueta="Categoría"
-                valor={borrador.categoria}
-                porDefecto="todas"
+                valores={borrador.categoria}
                 opciones={CATEGORIAS_INFORME.map((c) => ({
                   valor: c,
                   nombre: ETIQUETAS_CATEGORIA_INFORME[c],
@@ -327,13 +327,12 @@ export const Informes = () => {
               />
               <FiltroOpciones
                 etiqueta="Estado"
-                valor={borrador.estado}
-                porDefecto="todos"
+                valores={borrador.estado}
                 opciones={(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => ({
                   valor: e,
                   nombre: NOMBRE_ESTADO[e],
                 }))}
-                onCambiar={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
+                onCambiar={(v) => setBorrador((b) => ({ ...b, estado: v as Estado[] }))}
               />
             </BarraFiltros>
           </FiltrosFijos>

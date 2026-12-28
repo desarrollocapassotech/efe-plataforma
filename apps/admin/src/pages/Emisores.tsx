@@ -51,14 +51,16 @@ import {
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 import {
   BarraFiltros,
+  entreElegidas,
   FiltroOpciones,
   FiltroTexto,
   FiltrosFijos,
 } from '@/components/filtros/BarraFiltros';
 
-type FiltroClasificacion = ClasificacionEmisor | 'todas' | 'sin';
-type Filtros = { texto: string; clasificacion: FiltroClasificacion };
-const SIN_FILTROS: Filtros = { texto: '', clasificacion: 'todas' };
+type FiltroClasificacion = ClasificacionEmisor | 'sin';
+/** Se pueden tildar varios semáforos; vacío = todos. */
+type Filtros = { texto: string; clasificacion: FiltroClasificacion[] };
+const SIN_FILTROS: Filtros = { texto: '', clasificacion: [] };
 
 type SortKey = 'nombre' | 'clasificacion' | 'ons';
 const ORDEN_CLASIFICACION: Record<string, number> = { VERDE: 0, AMARILLO: 1, ROJO: 2 };
@@ -132,13 +134,7 @@ export const Emisores = () => {
     const texto = aplicado.texto.trim().toLowerCase();
     return todos
       .filter((e) => !texto || `${e.nombre} ${e.sector ?? ''}`.toLowerCase().includes(texto))
-      .filter((e) =>
-        aplicado.clasificacion === 'todas'
-          ? true
-          : aplicado.clasificacion === 'sin'
-            ? e.clasificacion === null
-            : e.clasificacion === aplicado.clasificacion,
-      )
+      .filter((e) => entreElegidas(aplicado.clasificacion, e.clasificacion ?? 'sin'))
       .sort((a, b) => {
         const porClave =
           sortKey === 'ons'
@@ -236,8 +232,7 @@ export const Emisores = () => {
               />
               <FiltroOpciones
                 etiqueta="Semáforo"
-                valor={borrador.clasificacion}
-                porDefecto="todas"
+                valores={borrador.clasificacion}
                 opciones={[
                   ...CLASIFICACIONES_EMISOR.map((c) => ({
                     valor: c,
@@ -246,7 +241,7 @@ export const Emisores = () => {
                   { valor: 'sin', nombre: 'Sin clasificar' },
                 ]}
                 onCambiar={(v) =>
-                  setBorrador((b) => ({ ...b, clasificacion: v as FiltroClasificacion }))
+                  setBorrador((b) => ({ ...b, clasificacion: v as FiltroClasificacion[] }))
                 }
               />
             </BarraFiltros>

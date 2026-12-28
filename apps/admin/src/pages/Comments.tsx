@@ -7,7 +7,7 @@ import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { BarraFiltros, FiltroOpciones, FiltrosFijos } from '@/components/filtros/BarraFiltros';
+import { BarraFiltros, FiltroUnaOpcion, FiltrosFijos } from '@/components/filtros/BarraFiltros';
 import { EstadoListado, fechaHora } from '@/components/plataforma/comunes';
 import { apiEfe, query } from '@/lib/api-efe';
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
@@ -62,7 +62,7 @@ export const Comments = () => {
 
       <FiltrosFijos>
         <BarraFiltros hayFiltros={borrador !== 'todos'} onLimpiar={() => setBorrador('todos')}>
-          <FiltroOpciones
+          <FiltroUnaOpcion
             etiqueta="Estado"
             valor={borrador}
             porDefecto="todos"

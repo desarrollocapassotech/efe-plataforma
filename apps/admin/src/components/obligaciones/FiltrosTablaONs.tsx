@@ -25,41 +25,41 @@ export type { Rango };
  */
 
 export type EstadoFiltroON =
-  'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio' | 'monitor' | 'revisar';
+  'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio' | 'monitor' | 'revisar';
 
 export interface FiltrosON {
   ticker: string;
-  emisor: string | null;
-  sector: string | null;
-  ley: LeyON | null;
-  /** Grupo de calificación: AAA, AA, A, BBB, BB o menos, corto plazo. */
-  calificacion: GrupoCalificacion | null;
+  /** En los filtros de opciones se pueden tildar varias; vacío = sin filtro. */
+  emisor: string[];
+  sector: string[];
+  ley: LeyON[];
+  /** Grupos de calificación: AAA, AA, A, BBB, BB o menos, corto plazo. */
+  calificacion: GrupoCalificacion[];
   /** Lámina mínima: 1, más de 1 hasta 1.000, o más de 1.000. */
-  lamina: GrupoLaminaMinima | null;
+  lamina: GrupoLaminaMinima[];
   interes: Rango;
   tir: Rango;
   paridad: Rango;
   /** Años de vencimiento, ej. 2027 a 2030. */
   vencimiento: Rango;
-  estado: EstadoFiltroON;
+  estado: EstadoFiltroON[];
 }
 
 export const SIN_FILTROS_ON: FiltrosON = {
   ticker: '',
-  emisor: null,
-  sector: null,
-  ley: null,
-  calificacion: null,
-  lamina: null,
+  emisor: [],
+  sector: [],
+  ley: [],
+  calificacion: [],
+  lamina: [],
   interes: SIN_RANGO,
   tir: SIN_RANGO,
   paridad: SIN_RANGO,
   vencimiento: SIN_RANGO,
-  estado: 'todas',
+  estado: [],
 };
 
 export const NOMBRE_ESTADO_ON: Record<EstadoFiltroON, string> = {
-  todas: 'Todas',
   publicadas: 'Publicadas',
   borradores: 'Borradores',
   vencidas: 'Vencidas',
@@ -120,50 +120,45 @@ export function FiltrosTablaONs({
       <FiltroOpciones
         etiqueta="Emisora"
         buscar
-        valor={filtros.emisor ?? ''}
-        porDefecto=""
+        valores={filtros.emisor}
         opciones={emisores.map((e) => ({ valor: e, nombre: e }))}
-        onCambiar={(v) => poner('emisor', v || null)}
+        onCambiar={(v) => poner('emisor', v as FiltrosON['emisor'])}
       />
       <FiltroOpciones
         etiqueta="Sector"
-        valor={filtros.sector ?? ''}
-        porDefecto=""
+        valores={filtros.sector}
         opciones={sectores.map((x) => ({ valor: x, nombre: x }))}
-        onCambiar={(v) => poner('sector', v || null)}
+        onCambiar={(v) => poner('sector', v as FiltrosON['sector'])}
         ancho="w-64"
       />
       <FiltroOpciones
         etiqueta="Legislación"
-        valor={filtros.ley ?? ''}
-        porDefecto=""
+        valores={filtros.ley}
         opciones={(Object.keys(NOMBRE_LEY) as LeyON[]).map((l) => ({
           valor: l,
           nombre: NOMBRE_LEY[l],
         }))}
-        onCambiar={(v) => poner('ley', (v || null) as LeyON | null)}
+        onCambiar={(v) => poner('ley', v as FiltrosON['ley'])}
         ancho="w-48"
       />
       <FiltroOpciones
         etiqueta="Calificación"
-        valor={filtros.calificacion ?? ''}
-        porDefecto=""
+        valores={filtros.calificacion}
         opciones={GRUPOS_CALIFICACION.map((g) => ({
           valor: g,
           nombre: ETIQUETAS_GRUPO_CALIFICACION[g],
         }))}
-        onCambiar={(v) => poner('calificacion', (v || null) as GrupoCalificacion | null)}
+        onCambiar={(v) => poner('calificacion', v as FiltrosON['calificacion'])}
         ancho="w-48"
       />
       <FiltroOpciones
         etiqueta="Lámina mínima"
-        valor={filtros.lamina ?? ''}
-        porDefecto=""
+        valores={filtros.lamina}
         opciones={GRUPOS_LAMINA_MINIMA.map((g) => ({
           valor: g,
           nombre: ETIQUETAS_GRUPO_LAMINA_MINIMA[g],
         }))}
-        onCambiar={(v) => poner('lamina', (v || null) as GrupoLaminaMinima | null)}
+        onCambiar={(v) => poner('lamina', v as FiltrosON['lamina'])}
         ancho="w-56"
       />
       <FiltroRango
@@ -200,13 +195,12 @@ export function FiltrosTablaONs({
       />
       <FiltroOpciones
         etiqueta="Estado"
-        valor={filtros.estado}
-        porDefecto="todas"
+        valores={filtros.estado}
         opciones={(Object.keys(NOMBRE_ESTADO_ON) as EstadoFiltroON[]).map((e) => ({
           valor: e,
           nombre: NOMBRE_ESTADO_ON[e],
         }))}
-        onCambiar={(v) => poner('estado', v as EstadoFiltroON)}
+        onCambiar={(v) => poner('estado', v as EstadoFiltroON[])}
       />
     </BarraFiltros>
   );

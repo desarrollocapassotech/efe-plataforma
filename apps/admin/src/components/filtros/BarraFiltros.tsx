@@ -162,8 +162,127 @@ export function FiltroTexto({
   );
 }
 
-/** Una opción de una lista. `porDefecto` es el valor que significa "sin filtro" (ej. "todas"). */
+/**
+ * Varias opciones a la vez, con tildes (pedido de Elías, 28/12/2026). Sin nada tildado no filtra.
+ * El botón muestra la opción elegida o "N elegidas", y la X las saca todas.
+ */
 export function FiltroOpciones({
+  etiqueta,
+  valores,
+  opciones,
+  onCambiar,
+  buscar,
+  ancho,
+}: {
+  etiqueta: string;
+  valores: readonly string[];
+  opciones: Opcion[];
+  onCambiar: (v: string[]) => void;
+  buscar?: boolean;
+  ancho?: string;
+}) {
+  return (
+    <FiltroBoton
+      etiqueta={etiqueta}
+      valor={textoElegidas(opciones, valores)}
+      onQuitar={() => onCambiar([])}
+      ancho={ancho ?? (buscar ? 'w-64' : 'w-52')}
+    >
+      <ListaVarias opciones={opciones} valores={valores} onCambiar={onCambiar} buscar={buscar} />
+    </FiltroBoton>
+  );
+}
+
+/** Lo que muestra el botón: el nombre si hay una, "N elegidas" si hay más, null si ninguna. */
+export function textoElegidas(opciones: Opcion[], valores: readonly string[]): string | null {
+  if (valores.length === 0) return null;
+  if (valores.length === 1) {
+    return opciones.find((o) => o.valor === valores[0])?.nombre ?? valores[0]!;
+  }
+  return `${valores.length} elegidas`;
+}
+
+/** Si el valor pasa el filtro: sin nada elegido pasa todo. */
+export const entreElegidas = (valores: readonly string[], valor: string | null | undefined) =>
+  valores.length === 0 || (valor != null && valores.includes(valor));
+
+/** Lista con tildes; tocar una opción la suma o la saca. */
+export function ListaVarias({
+  opciones,
+  valores,
+  onCambiar,
+  buscar,
+}: {
+  opciones: Opcion[];
+  valores: readonly string[];
+  onCambiar: (v: string[]) => void;
+  buscar?: boolean;
+}) {
+  const [texto, setTexto] = useState('');
+  const visibles = opciones.filter((o) => o.nombre.toLowerCase().includes(texto.toLowerCase()));
+  const alternar = (v: string) =>
+    onCambiar(valores.includes(v) ? valores.filter((x) => x !== v) : [...valores, v]);
+  return (
+    <div className="space-y-2">
+      {buscar && (
+        <Input
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Buscar"
+          className="h-8"
+          autoFocus
+        />
+      )}
+      <ul className="max-h-64 space-y-0.5 overflow-y-auto">
+        {visibles.map((o) => {
+          const tildada = valores.includes(o.valor);
+          return (
+            <li key={o.valor}>
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={tildada}
+                onClick={() => alternar(o.valor)}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+              >
+                <span
+                  className={cn(
+                    'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                    tildada ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+                  )}
+                  aria-hidden
+                >
+                  {tildada && <Check className="h-3 w-3" />}
+                </span>
+                <span className="truncate">{o.nombre}</span>
+              </button>
+            </li>
+          );
+        })}
+        {visibles.length === 0 && (
+          <li className="px-2 py-1.5 text-sm text-muted-foreground">Sin resultados</li>
+        )}
+      </ul>
+      {valores.length > 0 && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 w-full text-xs"
+          onClick={() => onCambiar([])}
+        >
+          Quitar todas
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Una sola opción, para los filtros donde elegir varias no tiene sentido (ej. "Últimos 7 días" ya
+ * incluye a "Últimos 30"). `porDefecto` es el valor que significa "sin filtro".
+ */
+export function FiltroUnaOpcion({
   etiqueta,
   valor,
   porDefecto,

@@ -32,7 +32,7 @@ import { SortableHead } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
 import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/PreciosDialogs';
 import { PreciosAutomaticosBarra } from '@/components/obligaciones/PreciosAutomaticos';
-import { FiltrosFijos } from '@/components/filtros/BarraFiltros';
+import { entreElegidas, FiltrosFijos } from '@/components/filtros/BarraFiltros';
 import {
   datosLeyYPago,
   LeyYPago,
@@ -48,6 +48,7 @@ import {
   FiltrosTablaONs,
   SIN_FILTROS_ON,
   type FiltrosON,
+  type EstadoFiltroON,
 } from '@/components/obligaciones/FiltrosTablaONs';
 import { EstadoListado, fechaCorta } from '@/components/plataforma/comunes';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -462,7 +463,26 @@ const ONSheet = ({
   );
 };
 
+/** Si la ON está en ese estado (en el filtro, varios estados se suman). */
+const cumpleEstado = (o: ONAdmin, estado: EstadoFiltroON, fechaHoy: string) => {
+  switch (estado) {
+    case 'publicadas':
+      return o.publicada;
+    case 'borradores':
+      return !o.publicada;
+    case 'vencidas':
+      return vencida(o, fechaHoy);
+    case 'sinPrecio':
+      return !vencida(o, fechaHoy) && o.precio?.fecha !== fechaHoy;
+    case 'monitor':
+      return o.enMonitor;
+    case 'revisar':
+      return o.revisar;
+  }
+};
+
 /** Obligaciones negociables que se analizan en la web (Etapa 3). */
+
 export const Obligaciones = () => {
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -490,6 +510,7 @@ export const Obligaciones = () => {
     [todas, fechaHoy],
   );
   const vigentes = useMemo(() => todas.filter((o) => !vencida(o, fechaHoy)), [todas, fechaHoy]);
+
   const lista = useMemo(() => {
     const f = sortDirection === 'asc' ? 1 : -1;
     const texto = filtros.ticker.trim().toLowerCase();
@@ -497,13 +518,11 @@ export const Obligaciones = () => {
       .filter(
         (o) => !texto || `${o.ticker} ${o.nombre} ${o.emisor.nombre}`.toLowerCase().includes(texto),
       )
-      .filter((o) => !filtros.emisor || o.emisor.nombre === filtros.emisor)
-      .filter((o) => !filtros.sector || o.emisor.sector === filtros.sector)
-      .filter((o) => !filtros.ley || o.ley === filtros.ley)
-      .filter(
-        (o) => !filtros.calificacion || grupoCalificacion(o.calificacion) === filtros.calificacion,
-      )
-      .filter((o) => !filtros.lamina || grupoLaminaMinima(o.laminaMinima) === filtros.lamina)
+      .filter((o) => entreElegidas(filtros.emisor, o.emisor.nombre))
+      .filter((o) => entreElegidas(filtros.sector, o.emisor.sector))
+      .filter((o) => entreElegidas(filtros.ley, o.ley))
+      .filter((o) => entreElegidas(filtros.calificacion, grupoCalificacion(o.calificacion)))
+      .filter((o) => entreElegidas(filtros.lamina, grupoLaminaMinima(o.laminaMinima)))
       .filter((o) => enRango(Number(o.tasaAnual), filtros.interes))
       .filter((o) => {
         const an = analisisPorId.get(o.id);
@@ -513,24 +532,10 @@ export const Obligaciones = () => {
         );
       })
       .filter((o) => enRango(Number(o.fechaVencimiento.slice(0, 4)), filtros.vencimiento))
-      .filter((o) => {
-        switch (filtros.estado) {
-          case 'publicadas':
-            return o.publicada;
-          case 'borradores':
-            return !o.publicada;
-          case 'vencidas':
-            return vencida(o, fechaHoy);
-          case 'sinPrecio':
-            return !vencida(o, fechaHoy) && o.precio?.fecha !== fechaHoy;
-          case 'monitor':
-            return o.enMonitor;
-          case 'revisar':
-            return o.revisar;
-          default:
-            return true;
-        }
-      })
+      .filter(
+        (o) =>
+          filtros.estado.length === 0 || filtros.estado.some((e) => cumpleEstado(o, e, fechaHoy)),
+      )
       .sort((a, b) => {
         // Solo para ordenar (no es un cálculo de dinero). Sin dato va siempre al final.
         const valor = (o: ONAdmin): number | null => {

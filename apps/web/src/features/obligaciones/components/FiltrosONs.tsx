@@ -17,22 +17,47 @@ export interface GrupoFiltro {
   opciones: Opcion<string>[];
   valor: string;
   porDefecto: string;
+  /**
+   * Si está, el grupo deja tildar varias opciones (pedido de Elías, 28/12/2026): son las elegidas,
+   * y la opción `porDefecto` ("Todas") las saca.
+   */
+  valores?: string[];
 }
 
-/** Opciones excluyentes como botones grandes que bajan de línea (nada de scroll de costado). */
+/**
+ * Opciones como botones grandes que bajan de línea (nada de scroll de costado). Con `valores` se
+ * pueden tildar varias; si no, son excluyentes.
+ */
 function Opciones({ grupo, onCambiar }: { grupo: GrupoFiltro; onCambiar: (v: string) => void }) {
+  const varias = grupo.valores;
+  const marcada = (v: string) =>
+    varias
+      ? v === grupo.porDefecto
+        ? varias.length === 0
+        : varias.includes(v)
+      : v === grupo.valor;
+  const tocar = (v: string) => {
+    if (!varias) return onCambiar(v);
+    if (v === grupo.porDefecto) return onCambiar(grupo.porDefecto);
+    const nuevas = varias.includes(v) ? varias.filter((x) => x !== v) : [...varias, v];
+    onCambiar(nuevas.length ? nuevas.join(',') : grupo.porDefecto);
+  };
   return (
-    <div role="radiogroup" aria-label={grupo.etiqueta} className="flex flex-wrap gap-2">
+    <div
+      role={varias ? 'group' : 'radiogroup'}
+      aria-label={grupo.etiqueta}
+      className="flex flex-wrap gap-2"
+    >
       {grupo.opciones.map((o) => (
         <button
           key={o.valor}
           type="button"
-          role="radio"
-          aria-checked={o.valor === grupo.valor}
-          onClick={() => onCambiar(o.valor)}
+          role={varias ? 'checkbox' : 'radio'}
+          aria-checked={marcada(o.valor)}
+          onClick={() => tocar(o.valor)}
           className={cn(
             'min-h-10 rounded-full border px-4 text-sm transition',
-            o.valor === grupo.valor
+            marcada(o.valor)
               ? 'border-primary bg-primary text-primary-foreground'
               : 'bg-card hover:bg-accent',
           )}
