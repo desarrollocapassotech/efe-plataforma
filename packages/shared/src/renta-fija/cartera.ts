@@ -55,6 +55,33 @@ export function grupoCalificacion(calificacion: string | null): GrupoCalificacio
   return 'BB_O_MENOS';
 }
 
+export const GRUPOS_LAMINA_MINIMA = ['UNA', 'HASTA_MIL', 'MAS_DE_MIL'] as const;
+export type GrupoLaminaMinima = (typeof GRUPOS_LAMINA_MINIMA)[number];
+
+export const ETIQUETAS_GRUPO_LAMINA_MINIMA: Readonly<Record<GrupoLaminaMinima, string>> =
+  Object.freeze({
+    UNA: '1',
+    HASTA_MIL: 'Más de 1 hasta 1.000',
+    MAS_DE_MIL: 'Más de 1.000',
+  });
+
+/**
+ * Agrupa la lámina mínima (valor nominal mínimo para comprar): 1, más de 1 hasta 1.000, o más de
+ * 1.000. null si no hay dato o no es un número positivo.
+ */
+export function grupoLaminaMinima(laminaMinima: string | null): GrupoLaminaMinima | null {
+  if (!laminaMinima) return null;
+  let l: Decimal;
+  try {
+    l = new D(laminaMinima);
+  } catch {
+    return null;
+  }
+  if (!l.isFinite() || l.lte(0)) return null;
+  if (l.lte(1)) return 'UNA';
+  return l.lte(1000) ? 'HASTA_MIL' : 'MAS_DE_MIL';
+}
+
 /** Mes de una fecha como "2027-01". */
 export const mesDe = (fecha: Fecha): string => fecha.slice(0, 7);
 
