@@ -5,18 +5,18 @@ import {
   ETIQUETAS_MONEDA_EMISION_ON,
   type ONResumida,
 } from '@efe/shared/schemas';
-import { Scale } from 'lucide-react';
+import { Scale, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { fechaCorta } from '@/lib/fechas-ui';
-import { AvisoNoRecomendacion, Consejo } from '../components/Avisos';
+import { AvisoNoRecomendacion, FilaAyuda } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
 import { Semaforo } from '../components/Semaforo';
-import { Termino } from '../components/Termino';
-import { conSimbolo, enAnios, MAX_COMPARAR, plazoTexto, porcentaje, tickersDe } from '../formato';
+import { ayudaDe, Termino } from '../components/Termino';
+import { conSimbolo, enAnios, MAX_COMPARAR, plazoCorto, porcentaje, tickersDe } from '../formato';
 import { useONs } from '../hooks';
 
 interface FilaComparacion {
@@ -45,7 +45,7 @@ function filas(hoyAR: string): FilaComparacion[] {
         <>
           {fechaCorta(o.fechaVencimiento)}
           <span className="block text-xs font-normal text-muted-foreground">
-            {plazoTexto(hoyAR, o.fechaVencimiento)}
+            {plazoCorto(hoyAR, o.fechaVencimiento)}
           </span>
         </>
       ),
@@ -104,7 +104,7 @@ function Comparacion({ tickers }: { tickers: string[] }) {
       <Vacio
         icono={Scale}
         titulo="Elegí al menos dos ONs"
-        texto={`Desde el listado podés elegir hasta ${MAX_COMPARAR} para verlas lado a lado.`}
+        texto={`Hasta ${MAX_COMPARAR}, desde el listado.`}
         accion={
           <Button asChild variant="outline">
             <Link to="/mas/ons">Ir al listado</Link>
@@ -133,12 +133,12 @@ function Comparacion({ tickers }: { tickers: string[] }) {
       </div>
 
       {monedasDistintas && (
-        <Consejo>
-          <p>
-            Estás comparando ONs en pesos y en dólares: sus rendimientos no se pueden comparar
-            directamente, porque cada uno está en su moneda.
-          </p>
-        </Consejo>
+        <FilaAyuda
+          icono={TriangleAlert}
+          tono="alerta"
+          texto="Mezclás pesos y dólares"
+          id="monedasDistintas"
+        />
       )}
 
       <dl className="divide-y rounded-xl border bg-card">
@@ -156,12 +156,6 @@ function Comparacion({ tickers }: { tickers: string[] }) {
         ))}
       </dl>
 
-      <Consejo>
-        <p>
-          Si una rinde bastante más que otra con un plazo parecido, mirá el semáforo: la diferencia
-          suele ser el riesgo de la empresa o qué tan fácil es venderla.
-        </p>
-      </Consejo>
       <AvisoNoRecomendacion />
     </Aparecer>
   );
@@ -172,7 +166,7 @@ export function CompararPage() {
   const [params] = useSearchParams();
   const tickers = tickersDe(params.get('t'));
   return (
-    <Pagina titulo="Comparar ONs" volverA="/mas/ons">
+    <Pagina titulo="Comparar ONs" volverA="/mas/ons" ayuda={ayudaDe('comparar')}>
       <ConAnalizador>
         <Comparacion tickers={tickers} />
       </ConAnalizador>

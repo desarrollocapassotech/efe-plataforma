@@ -3,6 +3,7 @@ import type { RedTarjeta, Tarjeta } from '@efe/shared/schemas';
 import { Archive, Loader2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Confirmacion } from '@/components/ui/confirmacion';
@@ -149,7 +150,12 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="tarjeta-cierre">Día de cierre</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="tarjeta-cierre">Día de cierre</Label>
+            <Ayuda titulo="Cierre y vencimiento">
+              <p>Los dos días los ves en el resumen del banco.</p>
+            </Ayuda>
+          </div>
           <Input
             id="tarjeta-cierre"
             inputMode="numeric"
@@ -168,7 +174,6 @@ function Formulario({ tarjeta, onListo }: { tarjeta: Tarjeta | null; onListo: ()
             onChange={(e) => setDiaVencimiento(soloDia(e.target.value))}
           />
         </div>
-        <p className="col-span-2 text-xs text-muted-foreground">Los ves en el resumen del banco.</p>
       </div>
 
       {/* Lo opcional, plegado: para agregar una tarjeta alcanza con nombre, marca y días. */}

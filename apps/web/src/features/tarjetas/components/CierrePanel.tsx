@@ -2,6 +2,7 @@ import type { ResumenTarjeta } from '@efe/shared/schemas';
 import { Loader2, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -74,12 +75,14 @@ function Formulario({ resumen, onListo }: { resumen: ResumenTarjeta; onListo: ()
         void enviar();
       }}
     >
-      <p className="text-sm text-muted-foreground">
-        Poné las fechas que dice el resumen del banco.
-      </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label htmlFor="cierre-fecha">Cierre</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="cierre-fecha">Cierre</Label>
+            <Ayuda titulo="Fechas del resumen">
+              <p>Poné las fechas de cierre y de vencimiento que dice el resumen del banco.</p>
+            </Ayuda>
+          </div>
           <Input
             id="cierre-fecha"
             type="date"

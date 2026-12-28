@@ -5,6 +5,7 @@ import type { Objetivo } from '@efe/shared/schemas';
 import { Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -170,12 +171,10 @@ export function AhorroPrevio({
         onChange={(e) => onChange(e.target.checked)}
         className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
       />
-      <span>
-        <span className="block font-medium">Ya lo tenía ahorrado de antes</span>
-        <span className="block text-muted-foreground">
-          Suma al objetivo, pero no se descuenta de lo que te queda este mes.
-        </span>
-      </span>
+      <span className="flex-1 font-medium">Ya lo tenía ahorrado de antes</span>
+      <Ayuda titulo="Ahorro previo">
+        <p>Suma al objetivo, pero no se descuenta de lo que te queda este mes.</p>
+      </Ayuda>
     </label>
   );
 }

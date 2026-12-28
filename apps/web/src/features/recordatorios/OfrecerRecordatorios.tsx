@@ -1,5 +1,6 @@
 import { BellRing, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { Ayuda } from '@/components/Ayuda';
 import { Button } from '@/components/ui/button';
 import { descartarOfrecimiento, ofrecimientoDescartado } from '@/lib/push';
 import { useRecordatoriosPush } from './useRecordatoriosPush';
@@ -17,12 +18,14 @@ export function OfrecerRecordatorios() {
     <section aria-label="Recordatorios" className="flex gap-3 rounded-xl border bg-card px-5 py-4">
       <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
       <div className="flex-1 space-y-3">
-        <div>
+        <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">¿Te avisamos?</h2>
-          <p className="text-sm text-muted-foreground">
-            Un recordatorio a la noche si no cargaste gastos, y a principio de mes para tus ingresos
-            y objetivos.
-          </p>
+          <Ayuda titulo="Recordatorios">
+            <p>
+              Un recordatorio a la noche si no cargaste gastos, y a principio de mes para tus
+              ingresos y objetivos.
+            </p>
+          </Ayuda>
         </div>
         <div className="flex gap-2">
           <Button size="sm" disabled={activando} onClick={() => void activar()}>

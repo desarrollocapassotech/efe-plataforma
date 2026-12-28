@@ -2,6 +2,7 @@ import type { Categoria, TipoMovimiento } from '@efe/shared/schemas';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Loader2, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { Aparecer, Cargando, ErrorCarga } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
@@ -109,8 +110,12 @@ export function CategoriasPage() {
         />
       ) : ordenando ? (
         <section aria-label="Ordenar categorías" className="space-y-2">
-          <p className="text-sm text-muted-foreground">
-            Subí las que más usás: aparecen primero al cargar un movimiento.
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+            Arriba, las que más usás
+            <Ayuda titulo="Ordenar categorías">
+              <p>Subí las que más usás: aparecen primero al cargar un movimiento.</p>
+            </Ayuda>
           </p>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">
             {ordenando.map((id, i) => {

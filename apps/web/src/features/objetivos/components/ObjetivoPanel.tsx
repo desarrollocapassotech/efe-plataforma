@@ -9,6 +9,7 @@ import { Archive, CheckCircle2, Lightbulb, Loader2, Trash2 } from 'lucide-react'
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { EmojiPicker } from '@/components/EmojiPicker';
 import { MoneyInput } from '@/components/MoneyInput';
 import { Button } from '@/components/ui/button';
@@ -266,21 +267,28 @@ function Formulario({
 
       {esEmergencia && (
         <div className="space-y-3 rounded-lg bg-muted px-4 py-3 text-sm">
-          <p className="flex gap-2">
-            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-            <span>
-              El fondo de emergencias es un ahorro reservado para imprevistos, como perder el
-              trabajo, una urgencia médica o una reparación inesperada, que te evita endeudarte
-              cuando surgen. Te recomiendo ahorrar entre{' '}
-              <strong>3 y 6 meses de tus gastos básicos</strong>, y hasta 12 si tus ingresos son
-              variables o inestables.
-            </span>
+          <p className="flex items-center gap-2 font-medium">
+            <Lightbulb className="h-4 w-4 shrink-0 text-gold" aria-hidden />
+            <span className="flex-1">Lo ideal: de 3 a 6 meses de gastos</span>
+            <Ayuda titulo="Fondo de emergencias">
+              <p>
+                Es un ahorro reservado para imprevistos, como perder el trabajo, una urgencia médica
+                o una reparación inesperada, que te evita endeudarte cuando surgen.
+              </p>
+              <p>
+                Lo recomendable es ahorrar entre 3 y 6 meses de tus gastos básicos, y hasta 12 si
+                tus ingresos son variables o inestables.
+              </p>
+              {promedio && (
+                <p>
+                  Tus egresos promedian {formatearMoneda(promedio, moneda, { decimales: 0 })} por
+                  mes.
+                </p>
+              )}
+            </Ayuda>
           </p>
           {promedio && (
             <>
-              <p className="text-muted-foreground">
-                Tus egresos promedian {formatearMoneda(promedio, moneda, { decimales: 0 })} por mes.
-              </p>
               <div className="flex flex-wrap gap-2">
                 {([3, 6] as const).map((n) => (
                   <button
@@ -301,16 +309,18 @@ function Formulario({
 
       {!objetivo && (
         <div className="space-y-2">
-          <Label htmlFor="objetivo-inicial">¿Ya tenés algo ahorrado? (opcional)</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="objetivo-inicial">¿Ya tenés algo ahorrado? (opcional)</Label>
+            <Ayuda titulo="Ahorro previo">
+              <p>Suma al objetivo, pero no se descuenta de lo que te queda este mes.</p>
+            </Ayuda>
+          </div>
           <MoneyInput
             id="objetivo-inicial"
             value={ahorroInicial}
             onChange={setAhorroInicial}
             moneda={moneda}
           />
-          <p className="text-xs text-muted-foreground">
-            Suma al objetivo, pero no se descuenta de lo que te queda este mes.
-          </p>
         </div>
       )}
 

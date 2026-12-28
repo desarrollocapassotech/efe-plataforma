@@ -157,10 +157,19 @@ export function InformesPage() {
   const informes = consulta.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <Pagina titulo="Informes" volverA="/mas">
-      <p className="text-sm text-muted-foreground">
-        Qué está pasando en la economía y los mercados, y cómo puede afectar tus decisiones.
-      </p>
+    <Pagina
+      titulo="Informes"
+      volverA="/mas"
+      ayuda={{
+        titulo: 'Informes de EFE',
+        texto: (
+          <p>
+            Qué está pasando en la economía y los mercados, y cómo puede afectar tus decisiones.
+            Filtrá por tema con los botones de arriba.
+          </p>
+        ),
+      }}
+    >
       {/* Sin informes todavía, no hay nada que filtrar: el filtro aparece cuando hay alguno. */}
       {(categoria !== null || informes.length > 0) && (
         <FiltroCategoria valor={categoria} onChange={setCategoria} />

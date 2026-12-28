@@ -1,6 +1,7 @@
 import { ETIQUETAS_CATEGORIA_INFORME } from '@efe/shared/schemas';
 import { FileQuestion, Lock } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { AvisoLegal } from '@/components/Ayuda';
 import { Aparecer, ErrorCarga, Esqueleto, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
@@ -61,10 +62,7 @@ export function InformePage() {
             <div className="flex items-start gap-3 rounded-xl border bg-gold/10 p-4">
               <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
               <div className="space-y-1">
-                <p className="font-medium">Este informe completo es para el plan Premium</p>
-                <p className="text-sm text-muted-foreground">
-                  Con tu plan podés leer el resumen de arriba.
-                </p>
+                <p className="font-medium">El informe completo es del plan Premium</p>
               </div>
             </div>
           ) : (
@@ -73,10 +71,7 @@ export function InformePage() {
             </article>
           )}
 
-          <p className="text-xs text-muted-foreground">
-            Es información general: no es una recomendación de inversión ni asesoramiento
-            personalizado.
-          </p>
+          <AvisoLegal />
         </Aparecer>
       )}
     </Pagina>

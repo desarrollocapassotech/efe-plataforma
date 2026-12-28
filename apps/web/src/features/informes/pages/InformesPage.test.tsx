@@ -112,7 +112,7 @@ describe('InformePage', () => {
     montar('/mas/informes/tasas');
 
     expect(await screen.findByText('Solo esto se ve')).toBeInTheDocument();
-    expect(screen.getByText('Este informe completo es para el plan Premium')).toBeInTheDocument();
+    expect(screen.getByText('El informe completo es del plan Premium')).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 

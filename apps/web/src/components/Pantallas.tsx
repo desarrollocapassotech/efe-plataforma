@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowLeft, type LucideIcon } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useState } from 'react';
+import { Ayuda } from './Ayuda';
 import { LogoEfe } from './LogoEfe';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -56,6 +57,8 @@ interface PaginaProps {
   accion?: ReactNode;
   /** Marca "EC EFE CAPITAL" a la derecha del título en el celular (solo Inicio). */
   marca?: boolean;
+  /** Explicación de la pantalla detrás de un "?" junto al título, en vez de texto fijo. */
+  ayuda?: { titulo: string; texto: ReactNode };
   children?: ReactNode;
 }
 
@@ -63,7 +66,7 @@ interface PaginaProps {
  * Encabezado + contenido de una página privada. En el celular el título queda fijo arriba
  * (con la flecha de volver y la acción a mano), como la barra de una app.
  */
-export function Pagina({ titulo, volverA, accion, marca, children }: PaginaProps) {
+export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: PaginaProps) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8">
       <div className="sticky top-0 z-20 -mx-4 bg-background px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] lg:static lg:mx-0 lg:p-0">
@@ -92,6 +95,11 @@ export function Pagina({ titulo, volverA, accion, marca, children }: PaginaProps
                 EFE Capital
               </span>
             </div>
+          )}
+          {ayuda && (
+            <Ayuda titulo={ayuda.titulo} tamano="grande" className={accion ? undefined : "-mr-2"}>
+              {ayuda.texto}
+            </Ayuda>
           )}
           {accion}
         </div>

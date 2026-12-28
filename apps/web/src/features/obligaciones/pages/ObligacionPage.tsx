@@ -8,7 +8,17 @@ import {
   ETIQUETAS_TIPO_TASA_ON,
   type ONDetalle,
 } from '@efe/shared/schemas';
-import { ChevronDown, FileQuestion } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Clock,
+  FileQuestion,
+  Hourglass,
+  PieChart,
+  Star,
+  Tag,
+  TriangleAlert,
+} from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
@@ -17,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api-error';
 import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
-import { AvisoNoRecomendacion, Consejo } from '../components/Avisos';
+import { AvisoNoRecomendacion, FilaAyuda } from '../components/Avisos';
 import { Calculadora } from '../components/Calculadora';
 import { ConAnalizador } from '../components/ConAnalizador';
 import { Semaforo } from '../components/Semaforo';
@@ -25,12 +35,13 @@ import { Termino } from '../components/Termino';
 import {
   aniosHasta,
   conSimbolo,
+  cuandoCorto,
   enAnios,
   mesesTexto,
   minimaTexto,
   numero,
   PLAZO_LARGO_ANIOS,
-  plazoTexto,
+  plazoCorto,
   porcentaje,
   TIR_ALTA_USD,
 } from '../formato';
@@ -91,6 +102,25 @@ function Desplegable({
   );
 }
 
+/** Un "Ver más" dentro de una tarjeta, para el texto largo que no hace falta leer siempre. */
+function Plegable({ texto, children }: { texto: string; children: ReactNode }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        aria-expanded={abierto}
+        className="flex min-h-10 items-center gap-1 text-sm font-medium text-primary"
+      >
+        {texto}
+        <ChevronDown className={cn('h-4 w-4 transition', abierto && 'rotate-180')} aria-hidden />
+      </button>
+      {abierto && <div className="pt-1">{children}</div>}
+    </div>
+  );
+}
+
 function Cronograma({ on, hoyAR }: { on: ONDetalle; hoyAR: string }) {
   const [verPagados, setVerPagados] = useState(false);
   const pagados = on.flujos.filter((f) => compararFechas(f.fecha, hoyAR) <= 0);
@@ -100,12 +130,12 @@ function Cronograma({ on, hoyAR }: { on: ONDetalle; hoyAR: string }) {
   const m = on.monedaEmision;
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4">
-      <div className="space-y-1">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">Cuándo paga</h2>
-        <p className="text-sm text-muted-foreground">
-          Lo que paga por cada 100 de valor nominal, entre <Termino id="cupon">intereses</Termino> y{' '}
-          <Termino id="amortizacion">devolución del capital</Termino>.
-        </p>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          cada 100 VN
+          <Termino id="cronograma" />
+        </span>
       </div>
       <ul className="divide-y rounded-lg border text-sm">
         {visibles.map((f) => {
@@ -122,13 +152,13 @@ function Cronograma({ on, hoyAR }: { on: ONDetalle; hoyAR: string }) {
               <div className="min-w-0">
                 <p className="font-medium">
                   {fechaCorta(f.fecha)}
-                  {pagado && <span className="ml-1 text-xs font-normal">(pagado)</span>}
+                  {pagado && <Check className="ml-1 inline h-3.5 w-3.5" aria-label="pagado" />}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  {capital
-                    ? `Interés ${numero(f.interes)} + capital ${numero(f.amortizacion)}`
-                    : 'Solo interés'}
-                </p>
+                {capital && (
+                  <p className="text-xs text-muted-foreground">
+                    Interés {numero(f.interes)} + capital {numero(f.amortizacion)}
+                  </p>
+                )}
               </div>
               <span className="shrink-0 font-semibold">{conSimbolo(totalFlujo(f), m)}</span>
             </li>
@@ -169,27 +199,41 @@ function Ficha({ on }: { on: ONDetalle }) {
       <section className="space-y-3 rounded-xl border bg-card p-4">
         <div className="space-y-0.5">
           <p className="text-lg font-semibold leading-snug">{emisor.nombre}</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             {[on.ticker, emisor.sector].filter(Boolean).join(' · ')}
+            {on.enMonitor && (
+              <span className="flex h-6 items-center gap-1 rounded-full bg-primary/10 px-2 text-xs font-medium text-primary">
+                <Star className="h-3 w-3 fill-primary" aria-hidden />
+                Monitor EFE
+              </span>
+            )}
           </p>
-          {on.enMonitor && <p className="text-xs font-medium text-primary">En el monitor de EFE</p>}
         </div>
         {analisis.tir !== null && precio ? (
-          <div className="space-y-1">
-            <p className="text-3xl font-semibold tabular-nums">{porcentaje(analisis.tir)}</p>
-            <p className="text-sm">
-              <Termino id="tir">por año {enMoneda}</Termino>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Es lo que rendiría si la comprás hoy a {conSimbolo(precio.precio, m)} (precio
-              actualizado {cuandoSePrecio(precio)}), la tenés hasta que vence el{' '}
-              {fechaCorta(on.fechaVencimiento)} y la empresa paga todo en fecha.
-            </p>
+          <div className="space-y-2">
+            <div>
+              <p className="text-4xl font-semibold tabular-nums">{porcentaje(analisis.tir)}</p>
+              <p className="text-sm">
+                <Termino id="tir">por año {enMoneda}</Termino>
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              <span className="flex h-7 items-center gap-1 rounded-full bg-muted px-2.5 tabular-nums">
+                <Tag className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                <span className="sr-only">Precio </span>
+                {conSimbolo(precio.precio, m)}
+              </span>
+              <span className="flex h-7 items-center gap-1 rounded-full bg-muted px-2.5 tabular-nums">
+                <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                <span className="sr-only">Precio actualizado </span>
+                {cuandoCorto(cuandoSePrecio(precio))}
+              </span>
+            </div>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Todavía no hay un precio cargado. Podés probar la calculadora de abajo con el precio que
-            veas en tu broker.
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Tag className="h-4 w-4" aria-hidden />
+            Sin precio todavía: probá la calculadora.
           </p>
         )}
       </section>
@@ -198,7 +242,7 @@ function Ficha({ on }: { on: ONDetalle }) {
         <Dato etiqueta="Vence">
           {fechaCorta(on.fechaVencimiento)}
           <span className="block text-xs font-normal text-muted-foreground">
-            {plazoTexto(hoyAR, on.fechaVencimiento)}
+            {plazoCorto(hoyAR, on.fechaVencimiento)}
           </span>
         </Dato>
         <Dato etiqueta="Próximo pago">
@@ -229,20 +273,24 @@ function Ficha({ on }: { on: ONDetalle }) {
           <h2 className="font-semibold">¿Qué tan sólida es la empresa?</h2>
           <Termino id="semaforo" />
         </div>
-        <Semaforo clasificacion={emisor.clasificacion} largo className="text-sm font-medium" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Semaforo clasificacion={emisor.clasificacion} largo className="text-sm font-medium" />
+          {on.calificacion && (
+            <span className="flex h-7 items-center gap-1 rounded-full bg-muted px-2.5 text-xs">
+              <Termino id="calificacion">{on.calificacion}</Termino>
+            </span>
+          )}
+        </div>
         {emisor.clasificacion && emisor.criterio && (
-          <p className="whitespace-pre-line text-sm text-muted-foreground">{emisor.criterio}</p>
-        )}
-        {on.calificacion && (
-          <p className="text-sm text-muted-foreground">
-            <Termino id="calificacion">Calificación</Termino>: {on.calificacion}
-            {on.calificadora ? ` (${on.calificadora})` : ''}
-          </p>
-        )}
-        {emisor.clasificadoEn && (
-          <p className="text-xs text-muted-foreground">
-            Análisis de EFE actualizado el {fechaCorta(emisor.clasificadoEn)}
-          </p>
+          <Plegable texto="Por qué">
+            <p className="whitespace-pre-line text-sm text-muted-foreground">{emisor.criterio}</p>
+            {(on.calificadora || emisor.clasificadoEn) && (
+              <p className="pt-2 text-xs text-muted-foreground">
+                {on.calificadora && `Calificación de ${on.calificadora}. `}
+                {emisor.clasificadoEn && `Análisis de EFE del ${fechaCorta(emisor.clasificadoEn)}.`}
+              </p>
+            )}
+          </Plegable>
         )}
       </section>
 
@@ -253,24 +301,24 @@ function Ficha({ on }: { on: ONDetalle }) {
         </section>
       )}
 
-      <Consejo>
+      <div className="space-y-2">
         {tirAlta && (
-          <p>
-            Esta ON rinde mucho para ser en dólares. Un rendimiento alto puede reflejar más riesgo
-            de que la empresa no pague, menos facilidad para venderla o un plazo largo.
-          </p>
+          <FilaAyuda
+            icono={TriangleAlert}
+            tono="alerta"
+            texto="Rinde mucho para ser en dólares"
+            id="tirAlta"
+          />
         )}
         {plazo >= PLAZO_LARGO_ANIOS && (
-          <p>
-            Vence en más de {PLAZO_LARGO_ANIOS} años. Si vas a necesitar la plata antes, tendrías
-            que venderla al precio que haya ese día, que puede ser más alto o más bajo.
-          </p>
+          <FilaAyuda
+            icono={Hourglass}
+            texto={`Vence en más de ${PLAZO_LARGO_ANIOS} años`}
+            id="plazoLargo"
+          />
         )}
-        <p>
-          Poner mucho de tu capital en una sola empresa aumenta el riesgo: si a esa empresa le va
-          mal, te afecta todo junto.
-        </p>
-      </Consejo>
+        <FilaAyuda icono={PieChart} texto="Mejor no poner todo en una empresa" id="diversificar" />
+      </div>
 
       <Calculadora on={on} />
       <Cronograma on={on} hoyAR={hoyAR} />

@@ -2,9 +2,10 @@ import { aString2Decimales, comparar, formatearMoneda, sumar } from '@efe/shared
 import { hoy, periodoDe } from '@efe/shared/fechas';
 import type { Aporte } from '@efe/shared/schemas';
 import { Flag, MapPin, PiggyBank, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Ayuda } from '@/components/Ayuda';
 import { CurrencyAmount } from '@/components/CurrencyAmount';
 import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { Pagina } from '@/components/Pantallas';
@@ -27,6 +28,26 @@ import {
   useBorrarAporte,
   useObjetivo,
 } from '../hooks';
+
+function Dato({
+  etiqueta,
+  valor,
+  detalle,
+}: {
+  etiqueta: ReactNode;
+  valor: string;
+  detalle?: string;
+}) {
+  return (
+    <div className="rounded-lg bg-muted/50 p-3">
+      <dt className="text-xs text-muted-foreground">{etiqueta}</dt>
+      <dd className="mt-0.5 font-display text-lg font-semibold tabular-nums leading-tight">
+        {valor}
+      </dd>
+      {detalle && <dd className="text-xs text-muted-foreground">{detalle}</dd>}
+    </div>
+  );
+}
 
 const fechaLarga = (f: string) =>
   `${diaYMes(Number(f.slice(8)), Number(f.slice(5, 7)))} de ${f.slice(0, 4)}`;
@@ -169,57 +190,63 @@ export function ObjetivoPage() {
             {o.avance.faltante !== null && comparar(o.avance.faltante, 0) === 0 ? (
               <p>¡Llegaste a la meta! 🎉</p>
             ) : (
-              <ul className="space-y-2 text-muted-foreground">
-                {sugerido && (
-                  <li>
-                    {aportadoEsteMes && comparar(aportadoEsteMes, 0) > 0 ? (
-                      <>
-                        Este mes aportaste{' '}
-                        <strong className="text-foreground">
-                          {formatearMoneda(aportadoEsteMes, o.moneda, { decimales: 0 })}
-                        </strong>{' '}
-                        de {formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}.
-                      </>
-                    ) : (
-                      <>
-                        Este mes te toca{' '}
-                        <strong className="text-foreground">
-                          {formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}
-                        </strong>{' '}
-                        ({textoPorcentaje(sugerido.porcentaje)} de tus ingresos).
-                      </>
-                    )}
-                  </li>
+              <>
+                <dl className="grid grid-cols-2 gap-2">
+                  {sugerido && (
+                    <Dato
+                      etiqueta="Este mes"
+                      valor={
+                        aportadoEsteMes && comparar(aportadoEsteMes, 0) > 0
+                          ? formatearMoneda(aportadoEsteMes, o.moneda, { decimales: 0 })
+                          : formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })
+                      }
+                      detalle={
+                        aportadoEsteMes && comparar(aportadoEsteMes, 0) > 0
+                          ? `de ${formatearMoneda(sugerido.monto, o.moneda, { decimales: 0 })}`
+                          : `te toca (${textoPorcentaje(sugerido.porcentaje)} de tus ingresos)`
+                      }
+                    />
+                  )}
+                  {o.avance.faltante !== null && (
+                    <Dato
+                      etiqueta="Te faltan"
+                      valor={formatearMoneda(o.avance.faltante, o.moneda, { decimales: 0 })}
+                    />
+                  )}
+                  {o.avance.aporteMensualSugerido && (
+                    <Dato
+                      etiqueta={
+                        <span className="flex items-center gap-1">
+                          Por mes para llegar
+                          {o.fechaObjetivo && (
+                            <Ayuda titulo="Aporte por mes">
+                              <p>
+                                Es lo que tendrías que aportar cada mes para llegar a la meta en la
+                                fecha que pusiste.
+                              </p>
+                              <p>
+                                Si es demasiado alto, podés cambiar la fecha del objetivo con el
+                                lápiz de arriba.
+                              </p>
+                            </Ayuda>
+                          )}
+                        </span>
+                      }
+                      valor={formatearMoneda(o.avance.aporteMensualSugerido, o.moneda, {
+                        decimales: 0,
+                      })}
+                      detalle={
+                        o.avance.mesesRestantes
+                          ? `durante ${o.avance.mesesRestantes} ${o.avance.mesesRestantes === 1 ? 'mes' : 'meses'}`
+                          : undefined
+                      }
+                    />
+                  )}
+                </dl>
+                {textoEstimacion(o) && (
+                  <p className="text-muted-foreground">{textoEstimacion(o)}</p>
                 )}
-                {o.avance.faltante !== null && (
-                  <li>
-                    Te faltan{' '}
-                    <strong className="text-foreground">
-                      {formatearMoneda(o.avance.faltante, o.moneda, { decimales: 0 })}
-                    </strong>
-                    .
-                  </li>
-                )}
-                {o.avance.aporteMensualSugerido && (
-                  <li>
-                    Para llegar a tiempo, aportá{' '}
-                    <strong className="text-foreground">
-                      {formatearMoneda(o.avance.aporteMensualSugerido, o.moneda, { decimales: 0 })}{' '}
-                      por mes
-                    </strong>
-                    {o.avance.mesesRestantes
-                      ? ` durante ${o.avance.mesesRestantes} ${o.avance.mesesRestantes === 1 ? 'mes' : 'meses'}`
-                      : ''}
-                    .
-                  </li>
-                )}
-                {o.avance.aporteMensualSugerido && o.fechaObjetivo && (
-                  <li className="text-xs">
-                    Si el aporte mensual es demasiado alto, podés cambiar la fecha del objetivo.
-                  </li>
-                )}
-                {textoEstimacion(o) && <li>{textoEstimacion(o)}</li>}
-              </ul>
+              </>
             )}
           </section>
 
@@ -242,13 +269,17 @@ export function ObjetivoPage() {
           )}
 
           <section className="space-y-2">
-            <h2 className="px-1 text-sm font-semibold text-muted-foreground">Aportes</h2>
-            {o.aportes.length > 0 && (
-              <p className="px-1 text-xs text-muted-foreground">
-                Si un aporte era plata que ya tenías de antes, tocalo para que no se descuente del
-                mes.
-              </p>
-            )}
+            <div className="flex items-center justify-between gap-2 px-1">
+              <h2 className="text-sm font-semibold text-muted-foreground">Aportes</h2>
+              {o.aportes.length > 0 && (
+                <Ayuda titulo="Ahorro previo">
+                  <p>
+                    Si un aporte era plata que ya tenías de antes, tocalo para marcarlo como ahorro
+                    previo: suma al objetivo, pero no se descuenta de lo que te queda en el mes.
+                  </p>
+                </Ayuda>
+              )}
+            </div>
             {o.aportes.length === 0 ? (
               <Vacio icono={PiggyBank} titulo="Todavía no aportaste" />
             ) : (

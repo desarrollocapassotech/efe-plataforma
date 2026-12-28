@@ -115,7 +115,7 @@ describe('analizador de ONs', () => {
     me.actual = conPlan([]);
     montar('/mas/ons');
     expect(
-      await screen.findByText('El analizador de obligaciones negociables es del plan Premium'),
+      await screen.findByText('Es del plan Premium'),
     ).toBeInTheDocument();
     expect(api).not.toHaveBeenCalled();
   });
@@ -137,7 +137,7 @@ describe('analizador de ONs', () => {
     );
     montar('/mas/ons');
     expect(
-      await screen.findByText(/Precios actualizados (hoy|ayer) a las \d\d:\d\d/),
+      await screen.findByText(/^(hoy|ayer) \d\d:\d\d$/),
     ).toBeInTheDocument();
     expect(api).toHaveBeenCalledWith('/ons/precios-actualizados');
   });
@@ -152,7 +152,7 @@ describe('analizador de ONs', () => {
       '/mas/ons/AAAAO',
     ]);
     expect(screen.getByText('11,40%')).toBeInTheDocument();
-    expect(screen.getByText('2 ONs, de mayor a menor rendimiento')).toBeInTheDocument();
+    expect(screen.getByText('2 ONs')).toBeInTheDocument();
 
     // El gráfico se abre aparte, en un panel (en la lista ocupaba media pantalla).
     await userEvent.click(screen.getByRole('button', { name: 'Ver en un gráfico' }));
@@ -195,7 +195,7 @@ describe('analizador de ONs', () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
     await screen.findAllByRole('link', { name: /O\b/ });
-    expect(screen.getAllByText('Paga en ene y jul')).toHaveLength(2);
+    expect(screen.getAllByText('ene y jul')).toHaveLength(2);
 
     const hrefs = () =>
       screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'));
@@ -223,7 +223,7 @@ describe('analizador de ONs', () => {
     await userEvent.click(opcion('Calificación', 'BB o menos'));
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
-    expect(screen.getByText('1 de 2 ONs, de mayor a menor rendimiento')).toBeInTheDocument();
+    expect(screen.getByText('1 de 2 ONs')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
@@ -281,17 +281,18 @@ describe('analizador de ONs', () => {
     });
     montar('/mas/ons/bbbbo');
 
-    expect(await screen.findByText('Deuda alta y caja corta.')).toBeInTheDocument();
+    expect(await screen.findByText('Rojo: riesgo crediticio elevado')).toBeInTheDocument();
     expect(api).toHaveBeenCalledWith('/ons/bbbbo');
-    expect(screen.getByText('Rojo: riesgo crediticio elevado')).toBeInTheDocument();
-    expect(screen.getByText(/rinde mucho para ser en dólares/)).toBeInTheDocument();
+    // El criterio de EFE queda plegado: se abre con "Por qué".
+    expect(screen.queryByText('Deuda alta y caja corta.')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Por qué' }));
+    expect(screen.getByText('Deuda alta y caja corta.')).toBeInTheDocument();
+    expect(screen.getByText(/Rinde mucho para ser en dólares/)).toBeInTheDocument();
     expect(screen.getByText(/Vence en más de 3 años/)).toBeInTheDocument();
     expect(screen.getByText('Dólar cable (CCL)')).toBeInTheDocument();
-    expect(screen.getByText('En el monitor de EFE')).toBeInTheDocument();
+    expect(screen.getByText('Monitor EFE')).toBeInTheDocument();
     expect(screen.getByText('11,40%')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Es lo que rendiría si la comprás hoy a US\$ 90,00/),
-    ).toBeInTheDocument();
+    expect(screen.getByText('US$ 90,00')).toBeInTheDocument();
 
     const calculadora = screen.getByRole('heading', { name: 'Calculá cuánto cobrarías' })
       .parentElement!.parentElement!;
@@ -302,12 +303,10 @@ describe('analizador de ONs', () => {
     expect(within(calculadora).getByText('US$ 1.800,00')).toBeInTheDocument();
     expect(within(calculadora).getByText('US$ 2.160,00')).toBeInTheDocument();
     expect(within(calculadora).getByText('+US$ 360,00')).toBeInTheDocument();
-    await userEvent.click(
-      within(calculadora).getByRole('button', { name: 'Qué supone este cálculo' }),
-    );
-    expect(
-      within(calculadora).getByText(/Mantenés la ON hasta el vencimiento/),
-    ).toBeInTheDocument();
+    // Lo que supone el cálculo se abre en un panel, a pedido.
+    await userEvent.click(within(calculadora).getByRole('button', { name: 'Qué supone' }));
+    expect(screen.getByText(/Mantenés la ON hasta el vencimiento/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
 
     // El pago ya hecho queda escondido hasta pedirlo.
     expect(screen.queryByText('15/07/2025')).not.toBeInTheDocument();
@@ -324,6 +323,6 @@ describe('analizador de ONs', () => {
   it('la comparación avisa si se mezclan monedas', async () => {
     api.mockResolvedValue([lista[0], { ...lista[1], ticker: 'CCCCP', monedaEmision: 'ARS' }]);
     montar('/mas/ons/comparar?t=AAAAO,CCCCP');
-    expect(await screen.findByText(/ONs en pesos y en dólares/)).toBeInTheDocument();
+    expect(await screen.findByText('Mezclás pesos y dólares')).toBeInTheDocument();
   });
 });

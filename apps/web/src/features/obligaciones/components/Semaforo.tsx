@@ -6,12 +6,30 @@ import { COLOR_SEMAFORO, NOMBRE_SEMAFORO } from '../formato';
 export function Semaforo({
   clasificacion,
   largo,
+  soloPunto,
   className,
 }: {
   clasificacion: ClasificacionEmisor | null;
   largo?: boolean;
+  /** Solo el punto de color (en las tarjetas del listado); el nombre queda para el lector. */
+  soloPunto?: boolean;
   className?: string;
 }) {
+  if (soloPunto) {
+    const nombre = clasificacion ? NOMBRE_SEMAFORO[clasificacion] : 'Sin clasificar';
+    return (
+      <span
+        className={cn(
+          'inline-block h-2.5 w-2.5 shrink-0 rounded-full',
+          clasificacion ? COLOR_SEMAFORO[clasificacion] : 'border border-muted-foreground',
+          className,
+        )}
+        role="img"
+        aria-label={`Semáforo: ${nombre}`}
+        title={`Semáforo: ${nombre}`}
+      />
+    );
+  }
   if (!clasificacion) {
     return (
       <span className={cn('inline-flex items-center gap-1.5 text-muted-foreground', className)}>

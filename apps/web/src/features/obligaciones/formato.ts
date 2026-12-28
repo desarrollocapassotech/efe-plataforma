@@ -58,6 +58,19 @@ export function plazoTexto(hoy: Fecha, vencimiento: Fecha): string {
   return `Vence en ${String(anios).replace('.', ',')} años`;
 }
 
+/** "9,5 años" / "8 meses" / "Vencida": el plazo sin el "Vence en" (para chips). */
+export function plazoCorto(hoy: Fecha, vencimiento: Fecha): string {
+  return plazoTexto(hoy, vencimiento).replace(/^Vence en /, '');
+}
+
+/** "hoy 10:55" / "ayer 10:55" / "21/12 10:55": cuándo, en lo mínimo para un chip. */
+export function cuandoCorto(descripcion: string): string {
+  return descripcion.replace(/^el /, '').replace(' a las ', ' ');
+}
+
+/** "21/12" de una fecha YYYY-MM-DD. */
+export const diaMes = (fecha: string) => `${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
+
 /** Cuántas ONs se pueden comparar a la vez. */
 export const MAX_COMPARAR = 3;
 /** TIR en dólares (%) a partir de la cual se muestra el consejo de "mucho rendimiento". */

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { fechaCorta, nombrePeriodo } from '@/lib/fechas-ui';
 import { AvisoNoRecomendacion } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
-import { Termino } from '../components/Termino';
+import { ayudaDe } from '../components/Termino';
 import { conSimbolo } from '../formato';
 import { useCalendarioONs } from '../hooks';
 
@@ -118,11 +118,7 @@ function Contenido() {
 // Calendario de cobros de las ONs (lo que Flor arma a mano en su Excel).
 export function CalendarioPage() {
   return (
-    <Pagina titulo="Calendario de cobros" volverA="/mas/ons">
-      <p className="text-sm text-muted-foreground">
-        Qué paga cada ON en los próximos 12 meses, cada 100 de valor nominal.{' '}
-        <Termino id="calendario">¿Cómo se lee?</Termino>
-      </p>
+    <Pagina titulo="Calendario de cobros" volverA="/mas/ons" ayuda={ayudaDe('calendario')}>
       <ConAnalizador>
         <Contenido />
       </ConAnalizador>

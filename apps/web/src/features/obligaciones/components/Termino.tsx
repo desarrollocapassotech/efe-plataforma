@@ -1,5 +1,6 @@
 import { CircleHelp } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { Parrafos } from '@/components/Ayuda';
 import { Panel } from '@/components/ui/panel';
 import { cn } from '@/lib/utils';
 import { TERMINOS, type TerminoId } from '../glosario';
@@ -42,4 +43,10 @@ export function Termino({
       </Panel>
     </>
   );
+}
+
+/** La ayuda de la página (el "?" del encabezado) armada con un término del glosario. */
+export function ayudaDe(id: TerminoId) {
+  const termino = TERMINOS[id];
+  return { titulo: termino.titulo, texto: <Parrafos textos={termino.texto} /> };
 }

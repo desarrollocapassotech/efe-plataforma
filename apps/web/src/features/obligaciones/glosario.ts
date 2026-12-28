@@ -115,8 +115,68 @@ export const TERMINOS = {
   calendario: {
     titulo: 'Calendario de cobros',
     texto: [
-      'Muestra, mes por mes, cuánto paga cada ON cada 100 de valor nominal, entre intereses y devolución de capital.',
+      'Muestra, mes por mes durante los próximos 12 meses, cuánto paga cada ON cada 100 de valor nominal, entre intereses y devolución de capital.',
       'Sirve para ver en qué meses llegan los pagos. Son los pagos del contrato: si la empresa no paga o vendés antes, no se cumplen.',
+    ],
+  },
+  listado: {
+    titulo: '¿Qué es una ON?',
+    texto: [
+      'Le prestás plata a una empresa y, a cambio, te paga intereses y te devuelve el capital en las fechas que fija el contrato. Se compran y venden en la bolsa.',
+      'El % de cada una es cuánto rendiría por año si la comprás hoy y la tenés hasta que vence. Más rendimiento suele traer más riesgo.',
+      'El punto de color es el semáforo de EFE sobre la empresa. Tocá una ON para ver su ficha, o "Comparar" para ponerla al lado de otras.',
+    ],
+  },
+  comparar: {
+    titulo: 'Cómo comparar',
+    texto: [
+      'Ves hasta tres ONs lado a lado, con los mismos datos en cada fila.',
+      'Si una rinde bastante más que otra con un plazo parecido, mirá el semáforo: la diferencia suele ser el riesgo de la empresa o qué tan fácil es venderla.',
+    ],
+  },
+  monedasDistintas: {
+    titulo: 'Monedas distintas',
+    texto: [
+      'Estás comparando ONs en pesos y en dólares: sus rendimientos no se pueden comparar directamente, porque cada uno está en su moneda.',
+    ],
+  },
+  calculadora: {
+    titulo: 'La calculadora',
+    texto: [
+      'Poné el precio que ves en tu broker y cuánto querés comprar (valor nominal). Te muestra cuánto pagás, qué cobrarías y cuánto rinde por año.',
+      'Si comprás hoy, la operación se liquida mañana: por eso la fecha arranca en mañana.',
+    ],
+  },
+  cambioDePrecio: {
+    titulo: '¿Y si cambia el precio?',
+    texto: [
+      'Si la mantenés hasta el vencimiento y la empresa paga, cobrás estos pagos aunque el precio suba o baje en el medio.',
+      'Si la vendés antes, lo que ganes o pierdas depende del precio al que la vendas. Y el precio al que comprás sí cambia tu rendimiento: más barato, más rendimiento.',
+    ],
+  },
+  cronograma: {
+    titulo: 'Cuándo paga',
+    texto: [
+      'Lo que paga la ON por cada 100 de valor nominal en cada fecha, entre intereses y devolución del capital.',
+      'Son los pagos del contrato: se cumplen si la empresa paga en fecha.',
+    ],
+  },
+  tirAlta: {
+    titulo: 'Rinde mucho para ser en dólares',
+    texto: [
+      'Un rendimiento alto puede reflejar más riesgo de que la empresa no pague, menos facilidad para venderla o un plazo largo.',
+    ],
+  },
+  plazoLargo: {
+    titulo: 'Plazo largo',
+    texto: [
+      'Si vas a necesitar la plata antes de que venza, tendrías que venderla al precio que haya ese día, que puede ser más alto o más bajo.',
+    ],
+  },
+  diversificar: {
+    titulo: 'Diversificar',
+    texto: [
+      'Poner mucho de tu capital en una sola empresa aumenta el riesgo: si a esa empresa le va mal, te afecta todo junto.',
     ],
   },
 } as const satisfies Record<string, { titulo: string; texto: readonly string[] }>;

@@ -2,6 +2,8 @@ import { compararFechas, hoy, type Fecha } from '@efe/shared/fechas';
 import { calcularInversion, fechaLiquidacion, formatearDecimal } from '@efe/shared/renta-fija';
 import type { ONDetalle } from '@efe/shared/schemas';
 import { useMemo, useState } from 'react';
+import { Calculator } from 'lucide-react';
+import { Ayuda } from '@/components/Ayuda';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { fechaCorta } from '@/lib/fechas-ui';
@@ -12,6 +14,37 @@ import { Termino } from './Termino';
 
 const VISIBLES = 6;
 const FECHA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Barra de cuánto de lo que cobrás es interés y cuánto devolución de capital. */
+function PartesCobro({
+  intereses,
+  capital,
+  moneda,
+}: {
+  intereses: string;
+  capital: string;
+  moneda: ONDetalle['monedaEmision'];
+}) {
+  const total = Number(intereses) + Number(capital);
+  const pct = total > 0 ? Math.round((Number(intereses) / total) * 100) : 0;
+  return (
+    <div className="space-y-1.5">
+      <div className="flex h-2.5 overflow-hidden rounded-full bg-primary/20" aria-hidden>
+        <div className="bg-primary" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="flex justify-between gap-3 text-xs tabular-nums">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+          <Termino id="cupon">Intereses</Termino> {conSimbolo(intereses, moneda)}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-primary/30" aria-hidden />
+          Capital {conSimbolo(capital, moneda)}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Calculadora de rendimiento (Etapa 3, módulo 2 B): con el precio, la fecha y el valor nominal,
@@ -26,7 +59,6 @@ export function Calculadora({ on }: { on: ONDetalle }) {
   // Una compra de hoy se liquida mañana: con esa fecha la TIR da igual que en la ficha.
   const [fecha, setFecha] = useState<string>(() => fechaLiquidacion(hoyAR));
   const [todos, setTodos] = useState(false);
-  const [verSupuestos, setVerSupuestos] = useState(false);
 
   const fechaOk =
     FECHA_VALIDA.test(fecha) &&
@@ -53,11 +85,12 @@ export function Calculadora({ on }: { on: ONDetalle }) {
 
   return (
     <section className="space-y-4 rounded-xl border bg-card p-4">
-      <div className="space-y-1">
-        <h2 className="font-semibold">Calculá cuánto cobrarías</h2>
-        <p className="text-sm text-muted-foreground">
-          Poné el precio que ves en tu broker y cuánto querés comprar.
-        </p>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <Calculator className="h-4 w-4 text-primary" aria-hidden />
+          Calculá cuánto cobrarías
+        </h2>
+        <Termino id="calculadora" />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -85,7 +118,10 @@ export function Calculadora({ on }: { on: ONDetalle }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="calc-fecha">Fecha de liquidación</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="calc-fecha">Fecha de liquidación</Label>
+            <Termino id="calculadora" />
+          </div>
           <Input
             id="calc-fecha"
             type="date"
@@ -93,7 +129,6 @@ export function Calculadora({ on }: { on: ONDetalle }) {
             min={on.fechaEmision ?? undefined}
             onChange={(e) => setFecha(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">Si comprás hoy, se liquida mañana.</p>
         </div>
       </div>
 
@@ -141,10 +176,11 @@ export function Calculadora({ on }: { on: ONDetalle }) {
               <dd className="font-semibold tabular-nums">{porcentaje(resultado.tir)}</dd>
             </div>
           </dl>
-          <p className="text-xs text-muted-foreground">
-            De lo que cobrás, {conSimbolo(resultado.totalIntereses, m)} son intereses y{' '}
-            {conSimbolo(resultado.totalAmortizacion, m)} es devolución de capital.
-          </p>
+          <PartesCobro
+            intereses={resultado.totalIntereses}
+            capital={resultado.totalAmortizacion}
+            moneda={m}
+          />
 
           <div className="space-y-2">
             <h3 className="text-sm font-medium">Lo que cobrarías</h3>
@@ -169,32 +205,18 @@ export function Calculadora({ on }: { on: ONDetalle }) {
         </>
       )}
 
-      <button
-        type="button"
-        onClick={() => setVerSupuestos((v) => !v)}
-        aria-expanded={verSupuestos}
-        className="min-h-10 text-sm font-medium text-primary"
-      >
-        {verSupuestos ? 'Ocultar qué supone este cálculo' : 'Qué supone este cálculo'}
-      </button>
-      {verSupuestos && (
-        <div className="space-y-3 rounded-lg bg-muted/50 p-3 text-sm">
-          <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+      <div className="flex flex-wrap gap-x-5">
+        <Ayuda titulo="Qué supone este cálculo" boton="Qué supone">
+          <ul className="list-disc space-y-1 pl-5">
             {supuestosDe(on).map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
-          <div className="space-y-1">
-            <p className="font-medium">¿Y si cambia el precio?</p>
-            <p className="text-muted-foreground">
-              Si la mantenés hasta el vencimiento y la empresa paga, cobrás estos pagos aunque el
-              precio suba o baje en el medio. Si la vendés antes, lo que ganes o pierdas depende del
-              precio al que la vendas. Y el precio al que comprás sí cambia tu rendimiento: más
-              barato, más rendimiento.
-            </p>
-          </div>
-        </div>
-      )}
+        </Ayuda>
+        <Termino id="cambioDePrecio" className="min-h-10 text-sm font-medium text-primary">
+          ¿Y si cambia el precio?
+        </Termino>
+      </div>
     </section>
   );
 }
