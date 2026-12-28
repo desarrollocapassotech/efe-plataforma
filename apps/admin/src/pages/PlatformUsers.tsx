@@ -40,6 +40,7 @@ import {
   BarraFiltros,
   FiltroOpciones,
   FiltroRango,
+  FiltroUnaOpcion,
   FiltroTexto,
   FiltrosFijos,
 } from '@/components/filtros/BarraFiltros';
@@ -47,13 +48,14 @@ import {
 const ALL = '__all__';
 type Filtros = {
   q: string;
-  plan: string;
-  rol: string;
+  /** Se pueden tildar varios planes y roles; vacío = todos. */
+  plan: string[];
+  rol: string[];
   actividad: string;
   desde: string;
   hasta: string;
 };
-const VACIOS: Filtros = { q: '', plan: ALL, rol: ALL, actividad: ALL, desde: '', hasta: '' };
+const VACIOS: Filtros = { q: '', plan: [], rol: [], actividad: ALL, desde: '', hasta: '' };
 
 const ACTIVIDAD = [
   { value: '7', label: 'Últimos 7 días' },
@@ -97,8 +99,8 @@ export const PlatformUsers = () => {
       apiEfe<PaginaAdmin<UsuarioAdmin>>(
         `/admin/usuarios${query({
           q: aplicados.q.trim(),
-          plan: aplicados.plan === ALL ? undefined : aplicados.plan,
-          rol: aplicados.rol === ALL ? undefined : aplicados.rol,
+          plan: aplicados.plan.length ? aplicados.plan.join(',') : undefined,
+          rol: aplicados.rol.length ? aplicados.rol.join(',') : undefined,
           activoDias: aplicados.actividad === ALL ? undefined : aplicados.actividad,
           desde: aplicados.desde,
           hasta: aplicados.hasta,
@@ -180,8 +182,7 @@ export const PlatformUsers = () => {
           />
           <FiltroOpciones
             etiqueta="Plan"
-            valor={borrador.plan}
-            porDefecto={ALL}
+            valores={borrador.plan}
             opciones={(Object.keys(NOMBRE_PLAN) as Plan[]).map((p) => ({
               valor: p,
               nombre: NOMBRE_PLAN[p],
@@ -190,15 +191,14 @@ export const PlatformUsers = () => {
           />
           <FiltroOpciones
             etiqueta="Rol"
-            valor={borrador.rol}
-            porDefecto={ALL}
+            valores={borrador.rol}
             opciones={[
               { valor: 'USUARIO', nombre: 'Usuario' },
               { valor: 'ADMIN', nombre: 'Admin' },
             ]}
             onCambiar={(rol) => setBorrador((p) => ({ ...p, rol }))}
           />
-          <FiltroOpciones
+          <FiltroUnaOpcion
             etiqueta="Activos"
             valor={borrador.actividad}
             porDefecto={ALL}

@@ -68,15 +68,15 @@ import {
 import { useAplicarSolo } from '@/hooks/useAplicarSolo';
 import {
   BarraFiltros,
+  entreElegidas,
   FiltroBoton,
   FiltroOpciones,
   FiltrosFijos,
 } from '@/components/filtros/BarraFiltros';
 
-const ALL = '__all__';
-
-type Filters = { clientId: string; estado: string; letra: string };
-const EMPTY_FILTERS: Filters = { clientId: '', estado: ALL, letra: ALL };
+/** En los filtros de opciones se pueden tildar varias; vacío = todos. */
+type Filters = { clientId: string; estado: string[]; letra: string[] };
+const EMPTY_FILTERS: Filters = { clientId: '', estado: [], letra: [] };
 
 type SortKey = 'fecha' | 'numero' | 'cliente' | 'total' | 'estado';
 type SortDirection = 'asc' | 'desc';
@@ -212,8 +212,8 @@ export const Invoices = () => {
       if (c.tipo.startsWith('NOTA_') && c.asociado && ids.has(c.asociado.id)) return false;
       if (appliedFilters.clientId && referencias.get(c.cliente.id) !== appliedFilters.clientId)
         return false;
-      if (appliedFilters.letra !== ALL && letraDe(c.tipo) !== appliedFilters.letra) return false;
-      if (appliedFilters.estado !== ALL && c.estado !== appliedFilters.estado) return false;
+      if (!entreElegidas(appliedFilters.letra, letraDe(c.tipo))) return false;
+      if (!entreElegidas(appliedFilters.estado, c.estado)) return false;
       return true;
     });
   }, [comprobantes, appliedFilters, referencias]);
@@ -248,15 +248,17 @@ export const Invoices = () => {
         return c ? `${c.firstName} ${c.lastName}` : 'Cliente eliminado';
       })(),
     },
-    appliedFilters.estado !== ALL && {
+    appliedFilters.estado.length > 0 && {
       key: 'estado' as const,
       label: 'Estado',
-      value: ESTADOS[appliedFilters.estado as EstadoComprobante].label,
+      value: appliedFilters.estado
+        .map((e) => ESTADOS[e as EstadoComprobante]?.label ?? e)
+        .join(', '),
     },
-    appliedFilters.letra !== ALL && {
+    appliedFilters.letra.length > 0 && {
       key: 'letra' as const,
       label: 'Tipo',
-      value: `Letra ${appliedFilters.letra}`,
+      value: appliedFilters.letra.map((l) => `Letra ${l}`).join(', '),
     },
   ].filter(Boolean) as { key: keyof Filters; label: string; value: string }[];
 
@@ -428,8 +430,7 @@ export const Invoices = () => {
               </FiltroBoton>
               <FiltroOpciones
                 etiqueta="Estado"
-                valor={draftFilters.estado}
-                porDefecto={ALL}
+                valores={draftFilters.estado}
                 opciones={(Object.keys(ESTADOS) as EstadoComprobante[]).map((e) => ({
                   valor: e,
                   nombre: ESTADOS[e].label,
@@ -438,8 +439,7 @@ export const Invoices = () => {
               />
               <FiltroOpciones
                 etiqueta="Tipo"
-                valor={draftFilters.letra}
-                porDefecto={ALL}
+                valores={draftFilters.letra}
                 opciones={['A', 'B', 'C'].map((l) => ({ valor: l, nombre: `Letra ${l}` }))}
                 onCambiar={(letra) => setDraftFilters((p) => ({ ...p, letra }))}
                 ancho="w-40"

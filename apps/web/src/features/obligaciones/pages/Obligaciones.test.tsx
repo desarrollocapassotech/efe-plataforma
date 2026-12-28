@@ -232,8 +232,16 @@ describe('analizador de ONs', () => {
 
     const hrefs = () =>
       screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'));
-    const opcion = (grupo: string, nombre: string) =>
-      within(screen.getByRole('radiogroup', { name: grupo })).getByRole('radio', { name: nombre });
+    // Los grupos de "Qué ONs ver" y "Ordenar por" son excluyentes; los demás dejan tildar varias.
+    const opcion = (grupo: string, nombre: string) => {
+      const caja =
+        screen.queryByRole('radiogroup', { name: grupo }) ??
+        screen.getByRole('group', { name: grupo });
+      return (
+        within(caja).queryByRole('radio', { name: nombre }) ??
+        within(caja).getByRole('checkbox', { name: nombre })
+      );
+    };
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(opcion('Qué ONs ver', 'Monitor EFE'));
@@ -257,6 +265,13 @@ describe('analizador de ONs', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
     expect(screen.getByText('1 de 2 ONs')).toBeInTheDocument();
+
+    // Dos calificaciones a la vez: se suman.
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
+    await userEvent.click(opcion('Calificación', 'AAA'));
+    expect(opcion('Calificación', 'BB o menos')).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver 2 ONs' }));
+    expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));

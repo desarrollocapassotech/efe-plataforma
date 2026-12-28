@@ -120,6 +120,17 @@ describe('Admin de la plataforma (e2e)', () => {
     expect(admins.items.map((u) => u.id)).toContain(admin.id);
     expect(admins.items.every((u) => u.rol === 'ADMIN')).toBe(true);
 
+    // Varios planes a la vez, separados por coma.
+    const varios = (
+      await get(admin, `/admin/usuarios?q=${prefijo}&plan=PREMIUM,FREE&limite=100`).expect(200)
+    ).body as PaginaRes<UsuarioRes>;
+    expect(varios.items.map((u) => u.id)).toContain(ana.id);
+    const ninguno = (
+      await get(admin, `/admin/usuarios?q=${prefijo}&plan=PREMIUM,ASESORAMIENTO`).expect(200)
+    ).body as PaginaRes<UsuarioRes>;
+    expect(ninguno.total).toBe(0);
+    await get(admin, '/admin/usuarios?plan=FREE,NADA').expect(400);
+
     const activos = (
       await get(admin, '/admin/usuarios?activoDias=1&q=e2e-admin&limite=100').expect(200)
     ).body as PaginaRes<UsuarioRes>;

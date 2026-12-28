@@ -11,6 +11,19 @@ const pagina = {
 };
 const direccion = z.enum(['asc', 'desc']);
 
+/** Una o varias opciones separadas por coma en la query ("FREE,PREMIUM"). */
+const variasEnQuery = <T extends z.ZodType>(opcion: T) =>
+  z.preprocess(
+    (v) =>
+      typeof v === 'string'
+        ? v
+            .split(',')
+            .map((x) => x.trim())
+            .filter(Boolean)
+        : v,
+    z.array(opcion).min(1),
+  );
+
 export function paginaAdminSchema<T extends z.ZodType>(item: T) {
   return z.object({
     items: z.array(item),
@@ -38,8 +51,10 @@ export const ListarUsuariosAdminQuerySchema = z
   .object({
     /** Búsqueda en email o nombre, sin distinguir mayúsculas. */
     q: z.string().trim().min(1).max(100).optional(),
-    plan: PlanSchema.optional(),
-    rol: RolSchema.optional(),
+    /** Uno o varios planes, separados por coma. */
+    plan: variasEnQuery(PlanSchema).optional(),
+    /** Uno o varios roles, separados por coma. */
+    rol: variasEnQuery(RolSchema).optional(),
     /** Con acceso en los últimos N días. */
     activoDias: z.coerce.number().int().min(1).max(365).optional(),
     desde: FechaSchema.optional(),

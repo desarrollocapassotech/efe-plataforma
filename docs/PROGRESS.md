@@ -843,3 +843,11 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - "Abrir Faktia" entra ya logueado: `POST /admin/faktia/acceso` (solo admin) pide a Faktia un token de un solo uso con `FAKTIA_API_KEY` (env de la API, permiso acceso:emitir) para el email del admin y destino /comprobantes. Sin clave abre Faktia sin sesión. Ojo: si el email no existe en la empresa de EFE en Faktia, Faktia lo crea sin contraseña.
 - ONs para revisar con ok por campo: columna `obligaciones_negociables.camposRevisar` (FRECUENCIA, AMORTIZACION, CRONOGRAMA, VENCIMIENTO; migración 20261228190000 que los deduce del motivo de revisión). En la edición, cada campo pendiente se marca en amarillo con su tilde "Ok"; con el último ok la ON deja de estar para revisar al guardar.
 - Tabla de ONs: emisora chica en gris al lado del ticker; Revisar y Monitor como íconos con tooltip.
+
+## Filtros de varias opciones, calificación y lámina mínima (28/12/2026, pedidos de Elías)
+
+- Admin: los filtros de opciones de todas las listas (ONs, Clientes, Facturas, Planes, Emisores, Informes, Usuarios) dejan tildar varias opciones. `FiltroOpciones` toma `valores: string[]` (vacío = sin filtro) y `entreElegidas` decide si una fila pasa. Quedan de una sola opción, con `FiltroUnaOpcion`: "Activos" de Usuarios (los rangos se incluyen entre sí) y el estado de Comentarios.
+- API: `GET /admin/usuarios` acepta varios planes y roles separados por coma (`plan=FREE,PREMIUM`).
+- Web (ONs): los grupos del panel de filtros dejan tildar varias, salvo "Qué ONs ver" y "Ordenar por". En la URL van separadas por coma.
+- ONs: filtros nuevos por calificación (grupos de `grupoCalificacion`) y por lámina mínima (`grupoLaminaMinima`: 1, más de 1 hasta 1.000, más de 1.000).
+- Encabezados fijos de tabla: Clientes, Facturas, Planes, Brokers y Usuarios ya no recortan en desktop. Paridad en dos sub-columnas (% y nivel).

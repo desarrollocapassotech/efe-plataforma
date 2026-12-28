@@ -46,8 +46,8 @@ export class AdminService {
             ],
           }
         : {}),
-      ...(q.plan ? { plan: q.plan } : {}),
-      ...(q.rol ? { rol: q.rol } : {}),
+      ...(q.plan ? { plan: { in: q.plan } } : {}),
+      ...(q.rol ? { rol: { in: q.rol } } : {}),
       ...(q.activoDias
         ? { ultimoAccesoEn: { gte: new Date(Date.now() - q.activoDias * DIA_MS) } }
         : {}),

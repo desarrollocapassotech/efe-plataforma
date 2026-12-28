@@ -114,6 +114,16 @@ function leer<T extends string>(valor: string | null, opciones: readonly T[]): T
   return valor && (opciones as readonly string[]).includes(valor) ? (valor as T) : 'TODAS';
 }
 
+/** Varias opciones separadas por coma en la URL ("AAA,AA"); vacío = sin filtro. */
+function leerVarias<T extends string>(valor: string | null, opciones: readonly T[]): T[] {
+  if (!valor) return [];
+  return valor.split(',').filter((v): v is T => (opciones as readonly string[]).includes(v));
+}
+
+/** Si pasa el filtro: sin nada elegido pasa todo. */
+const pasa = <T extends string>(elegidas: readonly T[], valor: T | null | undefined) =>
+  elegidas.length === 0 || (valor != null && elegidas.includes(valor));
+
 /** Para buscar sin importar mayúsculas ni tildes. */
 const normalizar = (t: string) =>
   t
@@ -125,6 +135,10 @@ const normalizar = (t: string) =>
 function opciones<T extends string>(valores: readonly T[], nombres: Record<T, string>) {
   return valores.map((v) => ({ valor: v, nombre: nombres[v] }));
 }
+
+/** Nombres de las opciones elegidas, para el chip: "AAA o AA". */
+const nombres = <T extends string>(valores: readonly T[], nombre: Record<T, string>) =>
+  valores.map((v) => nombre[v]).join(' o ');
 
 /** Color de la barrita de la izquierda: el semáforo de EFE sobre la empresa. */
 const BARRA_SEMAFORO = {
@@ -264,17 +278,14 @@ function Listado() {
   );
   const liquideces = NIVELES_LIQUIDEZ.filter((n) => ons.some((o) => liquidezDe(o) === n));
 
-  const moneda: FiltroMoneda = monedas.length > 1 ? leer(params.get('moneda'), monedas) : 'TODAS';
+  const moneda = monedas.length > 1 ? leerVarias(params.get('moneda'), monedas) : [];
   const vista: FiltroVista = hayMonitor ? leer(params.get('vista'), ['MONITOR'] as const) : 'TODAS';
-  const pago: FiltroPago = pagos.length > 1 ? leer(params.get('pago'), pagos) : 'TODAS';
-  const calificacion: FiltroCalificacion =
-    grupos.length > 1 ? leer(params.get('calificacion'), grupos) : 'TODAS';
-  const lamina: FiltroLamina = laminas.length > 1 ? leer(params.get('lamina'), laminas) : 'TODAS';
-  const ley: FiltroLey = leyes.length > 1 ? leer(params.get('ley'), leyes) : 'TODAS';
-  const paridad: FiltroParidad =
-    paridades.length > 1 ? leer(params.get('paridad'), paridades) : 'TODAS';
-  const liquidez: FiltroLiquidez =
-    liquideces.length > 1 ? leer(params.get('liquidez'), liquideces) : 'TODAS';
+  const pago = pagos.length > 1 ? leerVarias(params.get('pago'), pagos) : [];
+  const calificacion = grupos.length > 1 ? leerVarias(params.get('calificacion'), grupos) : [];
+  const lamina = laminas.length > 1 ? leerVarias(params.get('lamina'), laminas) : [];
+  const ley = leyes.length > 1 ? leerVarias(params.get('ley'), leyes) : [];
+  const paridad = paridades.length > 1 ? leerVarias(params.get('paridad'), paridades) : [];
+  const liquidez = liquideces.length > 1 ? leerVarias(params.get('liquidez'), liquideces) : [];
   const ordenLeido = params.get('orden') as Orden | null;
   const orden: Orden = ordenLeido && ordenLeido in NOMBRE_ORDEN ? ordenLeido : 'TIR';
   const busqueda = params.get('q') ?? '';
@@ -298,14 +309,14 @@ function Listado() {
         (texto === '' ||
           normalizar(o.ticker).includes(texto) ||
           normalizar(o.emisor.nombre).includes(texto)) &&
-        (moneda === 'TODAS' || o.monedaEmision === moneda) &&
+        pasa(moneda, o.monedaEmision) &&
         (vista === 'TODAS' || o.enMonitor) &&
-        (pago === 'TODAS' || o.monedaPago === pago) &&
-        (calificacion === 'TODAS' || grupoCalificacion(o.calificacion) === calificacion) &&
-        (ley === 'TODAS' || o.ley === ley) &&
-        (lamina === 'TODAS' || grupoLaminaMinima(o.laminaMinima) === lamina) &&
-        (paridad === 'TODAS' || nivelParidad(o.analisis.paridad) === paridad) &&
-        (liquidez === 'TODAS' || liquidezDe(o) === liquidez),
+        pasa(pago, o.monedaPago) &&
+        pasa(calificacion, grupoCalificacion(o.calificacion)) &&
+        pasa(ley, o.ley) &&
+        pasa(lamina, grupoLaminaMinima(o.laminaMinima)) &&
+        pasa(paridad, nivelParidad(o.analisis.paridad)) &&
+        pasa(liquidez, liquidezDe(o)),
     ),
     orden,
   );
@@ -313,32 +324,36 @@ function Listado() {
   // Filtros activos, para mostrarlos como chips que se sacan con un toque.
   const activos = [
     vista !== 'TODAS' && { clave: 'vista', texto: NOMBRE_VISTA[vista], porDefecto: 'TODAS' },
-    moneda !== 'TODAS' && { clave: 'moneda', texto: NOMBRE_MONEDA[moneda], porDefecto: 'TODAS' },
-    pago !== 'TODAS' && {
+    moneda.length > 0 && {
+      clave: 'moneda',
+      texto: nombres(moneda, NOMBRE_MONEDA),
+      porDefecto: '',
+    },
+    pago.length > 0 && {
       clave: 'pago',
-      texto: `Cobrás en ${NOMBRE_PAGO[pago].toLowerCase()}`,
-      porDefecto: 'TODAS',
+      texto: `Cobrás en ${nombres(pago, NOMBRE_PAGO).toLowerCase()}`,
+      porDefecto: '',
     },
-    calificacion !== 'TODAS' && {
+    calificacion.length > 0 && {
       clave: 'calificacion',
-      texto: `Calificación ${NOMBRE_CALIFICACION[calificacion]}`,
-      porDefecto: 'TODAS',
+      texto: `Calificación ${nombres(calificacion, NOMBRE_CALIFICACION)}`,
+      porDefecto: '',
     },
-    lamina !== 'TODAS' && {
+    lamina.length > 0 && {
       clave: 'lamina',
-      texto: `Lámina mínima ${NOMBRE_LAMINA[lamina].toLowerCase()}`,
-      porDefecto: 'TODAS',
+      texto: `Lámina mínima ${nombres(lamina, NOMBRE_LAMINA).toLowerCase()}`,
+      porDefecto: '',
     },
-    ley !== 'TODAS' && { clave: 'ley', texto: `Ley ${NOMBRE_LEY[ley]}`, porDefecto: 'TODAS' },
-    paridad !== 'TODAS' && {
+    ley.length > 0 && { clave: 'ley', texto: `Ley ${nombres(ley, NOMBRE_LEY)}`, porDefecto: '' },
+    paridad.length > 0 && {
       clave: 'paridad',
-      texto: NOMBRE_PARIDAD[paridad],
-      porDefecto: 'TODAS',
+      texto: nombres(paridad, NOMBRE_PARIDAD),
+      porDefecto: '',
     },
-    liquidez !== 'TODAS' && {
+    liquidez.length > 0 && {
       clave: 'liquidez',
-      texto: NOMBRE_LIQUIDEZ[liquidez],
-      porDefecto: 'TODAS',
+      texto: nombres(liquidez, NOMBRE_LIQUIDEZ),
+      porDefecto: '',
     },
     orden !== 'TIR' && { clave: 'orden', texto: NOMBRE_ORDEN[orden], porDefecto: 'TIR' },
   ].filter((a): a is { clave: string; texto: string; porDefecto: string } => Boolean(a));
@@ -362,7 +377,8 @@ function Listado() {
         etiqueta: 'Moneda',
         titulo: 'Moneda',
         opciones: opciones(['TODAS', ...monedas] as FiltroMoneda[], NOMBRE_MONEDA),
-        valor: moneda,
+        valor: 'TODAS',
+        valores: moneda,
         porDefecto: 'TODAS',
       },
       pagos.length > 1 && {
@@ -374,7 +390,8 @@ function Listado() {
           </>
         ),
         opciones: opciones(['TODAS', ...pagos] as FiltroPago[], NOMBRE_PAGO),
-        valor: pago,
+        valor: 'TODAS',
+        valores: pago,
         porDefecto: 'TODAS',
       },
       grupos.length > 1 && {
@@ -386,7 +403,8 @@ function Listado() {
           </>
         ),
         opciones: opciones(['TODAS', ...grupos] as FiltroCalificacion[], NOMBRE_CALIFICACION),
-        valor: calificacion,
+        valor: 'TODAS',
+        valores: calificacion,
         porDefecto: 'TODAS',
       },
       paridades.length > 1 && {
@@ -398,7 +416,8 @@ function Listado() {
           </>
         ),
         opciones: opciones(['TODAS', ...paridades] as FiltroParidad[], NOMBRE_PARIDAD),
-        valor: paridad,
+        valor: 'TODAS',
+        valores: paridad,
         porDefecto: 'TODAS',
       },
       liquideces.length > 1 && {
@@ -410,7 +429,8 @@ function Listado() {
           </>
         ),
         opciones: opciones(['TODAS', ...liquideces] as FiltroLiquidez[], NOMBRE_LIQUIDEZ),
-        valor: liquidez,
+        valor: 'TODAS',
+        valores: liquidez,
         porDefecto: 'TODAS',
       },
       laminas.length > 1 && {
@@ -422,7 +442,8 @@ function Listado() {
           </>
         ),
         opciones: opciones(['TODAS', ...laminas] as FiltroLamina[], NOMBRE_LAMINA),
-        valor: lamina,
+        valor: 'TODAS',
+        valores: lamina,
         porDefecto: 'TODAS',
       },
       leyes.length > 1 && {
@@ -434,7 +455,8 @@ function Listado() {
           </>
         ),
         opciones: opciones(['TODAS', ...leyes] as FiltroLey[], NOMBRE_LEY),
-        valor: ley,
+        valor: 'TODAS',
+        valores: ley,
         porDefecto: 'TODAS',
       },
       {
