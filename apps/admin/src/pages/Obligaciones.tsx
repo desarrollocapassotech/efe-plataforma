@@ -16,7 +16,7 @@ import type { ONAdmin } from '@efe/shared/schemas';
 import { compararFechas, hoy } from '@efe/shared/fechas';
 import { analizarON, fechaLiquidacion } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
-import { AYUDA_CAMPO, AYUDA_PANTALLA } from '@/lib/ayudas';
+import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { SortableHead, type SortDirection } from '@/components/SortableHead';
 import { ClasificacionMarca } from '@/components/obligaciones/ClasificacionMarca';
@@ -24,13 +24,12 @@ import { PegarPreciosDialog, PrecioONDialog } from '@/components/obligaciones/Pr
 import { PreciosAutomaticosCard } from '@/components/obligaciones/PreciosAutomaticosCard';
 import { LeyYPago, ParidadCelda, VolumenCelda } from '@/components/obligaciones/IndicadoresON';
 import {
-  Dato,
-  EstadoListado,
-  FiltrosAplicados,
-  Seccion,
-  fechaCorta,
-  type FiltroAplicado,
-} from '@/components/plataforma/comunes';
+  enRango,
+  FiltrosTablaONs,
+  SIN_FILTROS_ON,
+  type FiltrosON,
+} from '@/components/obligaciones/FiltrosTablaONs';
+import { Dato, EstadoListado, Seccion, fechaCorta } from '@/components/plataforma/comunes';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   AlertDialog,
@@ -45,15 +44,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Sheet,
   SheetBody,
@@ -82,22 +72,6 @@ import {
   onsApi,
   simboloMoneda,
 } from '@/lib/obligaciones';
-import { Ayuda } from '@/components/Ayuda';
-import { useAplicarSolo } from '@/hooks/useAplicarSolo';
-
-type Estado =
-  'todas' | 'publicadas' | 'borradores' | 'vencidas' | 'sinPrecio' | 'monitor' | 'revisar';
-const NOMBRE_ESTADO: Record<Estado, string> = {
-  todas: 'Todas',
-  publicadas: 'Publicadas',
-  borradores: 'Borradores',
-  vencidas: 'Vencidas',
-  sinPrecio: 'Sin precio de hoy',
-  monitor: 'En el monitor',
-  revisar: 'Para revisar',
-};
-type Filtros = { texto: string; estado: Estado };
-const SIN_FILTROS: Filtros = { texto: '', estado: 'todas' };
 
 type SortKey = 'ticker' | 'vencimiento' | 'tir' | 'paridad' | 'volumen';
 const collator = new Intl.Collator('es', { sensitivity: 'base' });
@@ -116,6 +90,28 @@ export const EstadoONBadge = ({ on }: { on: ONAdmin }) => (
     {on.publicada ? 'Publicada' : 'Borrador'}
   </Badge>
 );
+
+/**
+ * Estado de la ON como franja de color al costado de la fila, con su explicación al pasar el
+ * mouse o tocarla (pedido de Elías: que no ocupe una columna).
+ */
+const FranjaEstado = ({ on, fecha }: { on: ONAdmin; fecha: string }) => {
+  const [color, texto] = vencida(on, fecha)
+    ? ['bg-destructive', 'Vencida: ya no se ve en la web.']
+    : on.publicada
+      ? ['bg-success', 'Publicada: la ven los clientes Premium.']
+      : ['bg-muted-foreground/40', 'Borrador: todavía no se ve en la web.'];
+  return (
+    <span
+      role="img"
+      aria-label={texto}
+      data-tooltip={texto}
+      data-tooltip-toque=""
+      onClick={(e) => e.stopPropagation()}
+      className={`absolute inset-y-1 left-0 w-1.5 cursor-help rounded-r ${color}`}
+    />
+  );
+};
 
 /** Qué quiere decir cada marca, en palabras simples (se ve al pasar el mouse o tocarla). */
 export const AYUDA_MARCAS_ON = {
@@ -350,10 +346,8 @@ export const Obligaciones = () => {
   const ons = useQuery({ queryKey: CLAVE_ONS, queryFn: onsApi.listar });
   const fechaHoy = hoy();
 
-  const [borrador, setBorrador] = useState<Filtros>(SIN_FILTROS);
-  const [aplicado, setAplicado] = useState<Filtros>(SIN_FILTROS);
-  // Los filtros se aplican solos (sin botón Buscar).
-  useAplicarSolo(borrador, aplicado, setAplicado, ['texto']);
+  // Los filtros se aplican solos al elegirlos (sin botón Buscar).
+  const [filtros, setFiltros] = useState<FiltrosON>(SIN_FILTROS_ON);
   const [sortKey, setSortKey] = useState<SortKey>('tir');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const [viendo, setViendo] = useState<ONAdmin | null>(null);
@@ -380,13 +374,25 @@ export const Obligaciones = () => {
   const vigentes = useMemo(() => todas.filter((o) => !vencida(o, fechaHoy)), [todas, fechaHoy]);
   const lista = useMemo(() => {
     const f = sortDirection === 'asc' ? 1 : -1;
-    const texto = aplicado.texto.trim().toLowerCase();
+    const texto = filtros.ticker.trim().toLowerCase();
     return todas
       .filter(
         (o) => !texto || `${o.ticker} ${o.nombre} ${o.emisor.nombre}`.toLowerCase().includes(texto),
       )
+      .filter((o) => !filtros.emisor || o.emisor.nombre === filtros.emisor)
+      .filter((o) => !filtros.sector || o.emisor.sector === filtros.sector)
+      .filter((o) => !filtros.ley || o.ley === filtros.ley)
+      .filter((o) => enRango(Number(o.tasaAnual), filtros.interes))
       .filter((o) => {
-        switch (aplicado.estado) {
+        const an = analisisPorId.get(o.id);
+        return (
+          enRango(an?.tir ? Number(an.tir) : null, filtros.tir) &&
+          enRango(an?.paridad ? Number(an.paridad) : null, filtros.paridad)
+        );
+      })
+      .filter((o) => enRango(Number(o.fechaVencimiento.slice(0, 4)), filtros.vencimiento))
+      .filter((o) => {
+        switch (filtros.estado) {
           case 'publicadas':
             return o.publicada;
           case 'borradores':
@@ -431,23 +437,19 @@ export const Obligaciones = () => {
             : collator.compare(a.ticker, b.ticker);
         return porClave * f || collator.compare(a.ticker, b.ticker);
       });
-  }, [todas, aplicado, sortKey, sortDirection, fechaHoy, analisisPorId]);
+  }, [todas, filtros, sortKey, sortDirection, fechaHoy, analisisPorId]);
 
-  const filtros = [
-    aplicado.texto.trim() && { key: 'texto', label: 'Buscar', value: aplicado.texto.trim() },
-    aplicado.estado !== 'todas' && {
-      key: 'estado',
-      label: 'Estado',
-      value: NOMBRE_ESTADO[aplicado.estado],
-    },
-  ].filter(Boolean) as FiltroAplicado[];
-
-  const quitarFiltro = (key: string) => {
-    const limpiar = (f: Filtros): Filtros =>
-      key === 'texto' ? { ...f, texto: '' } : { ...f, estado: 'todas' };
-    setAplicado(limpiar);
-    setBorrador(limpiar);
-  };
+  const emisores = useMemo(
+    () => [...new Set(todas.map((o) => o.emisor.nombre))].sort(collator.compare),
+    [todas],
+  );
+  const sectores = useMemo(
+    () =>
+      [...new Set(todas.map((o) => o.emisor.sector).filter((x): x is string => Boolean(x)))].sort(
+        collator.compare,
+      ),
+    [todas],
+  );
 
   const accion = useMutation({
     mutationFn: async ({ tipo, on }: NonNullable<typeof confirmar>) => {
@@ -551,55 +553,11 @@ export const Obligaciones = () => {
           <PreciosAutomaticosCard />
           <Card>
             <CardContent className="pt-4 sm:pt-6">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setAplicado(borrador);
-                }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
-              >
-                <div className="space-y-1.5">
-                  <Label htmlFor="on-texto" className="eyebrow">
-                    Ticker, nombre o emisor
-                  </Label>
-                  <Input
-                    id="on-texto"
-                    value={borrador.texto}
-                    onChange={(e) => setBorrador((b) => ({ ...b, texto: e.target.value }))}
-                    placeholder="Ej.: YMCXO"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1">
-                    <Label htmlFor="on-estado" className="eyebrow">
-                      Estado
-                    </Label>
-                    <Ayuda etiqueta="Qué es cada estado">{AYUDA_CAMPO.onFiltroEstado}</Ayuda>
-                  </div>
-                  <Select
-                    value={borrador.estado}
-                    onValueChange={(v) => setBorrador((b) => ({ ...b, estado: v as Estado }))}
-                  >
-                    <SelectTrigger id="on-estado" className="text-sm">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(NOMBRE_ESTADO) as Estado[]).map((e) => (
-                        <SelectItem key={e} value={e}>
-                          {NOMBRE_ESTADO[e]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </form>
-              <FiltrosAplicados
+              <FiltrosTablaONs
                 filtros={filtros}
-                onQuitar={quitarFiltro}
-                onLimpiar={() => {
-                  setAplicado(SIN_FILTROS);
-                  setBorrador(SIN_FILTROS);
-                }}
+                onCambiar={setFiltros}
+                emisores={emisores}
+                sectores={sectores}
               />
             </CardContent>
           </Card>
@@ -645,8 +603,9 @@ export const Obligaciones = () => {
                               setViendo(o);
                             }
                           }}
-                          className="cursor-pointer transition hover:bg-accent/40"
+                          className="relative cursor-pointer overflow-hidden transition hover:bg-accent/40"
                         >
+                          <FranjaEstado on={o} fecha={fechaHoy} />
                           <CardContent className="space-y-3 pt-4">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 space-y-1">
@@ -674,10 +633,7 @@ export const Obligaciones = () => {
                               </span>
                               <VolumenCelda on={o} />
                             </div>
-                            <div className="flex items-center justify-between gap-2">
-                              <EstadoONBadge on={o} />
-                              {acciones(o)}
-                            </div>
+                            {acciones(o)}
                           </CardContent>
                         </Card>
                       );
@@ -687,6 +643,7 @@ export const Obligaciones = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
+                        <TableHead className="w-1.5 p-0" aria-label="Estado" />
                         <SortableHead
                           label="Ticker"
                           sortKey="ticker"
@@ -727,7 +684,6 @@ export const Obligaciones = () => {
                           onSort={handleSort}
                           className="text-right"
                         />
-                        <TableHead className="text-center">Estado</TableHead>
                         <TableHead className="text-center">Acciones</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -745,6 +701,9 @@ export const Obligaciones = () => {
                             }}
                             className="cursor-pointer"
                           >
+                            <TableCell className="relative w-1.5 p-0">
+                              <FranjaEstado on={o} fecha={fechaHoy} />
+                            </TableCell>
                             <TableCell>
                               <span className="font-medium">{o.ticker}</span>
                               <MarcasON on={o} />
@@ -770,9 +729,6 @@ export const Obligaciones = () => {
                             </TableCell>
                             <TableCell className="text-right">
                               <ParidadCelda paridad={an?.paridad ?? null} />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <EstadoONBadge on={o} />
                             </TableCell>
                             <TableCell>{acciones(o)}</TableCell>
                           </TableRow>
