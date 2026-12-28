@@ -22,6 +22,7 @@ import {
   fechaLiquidacion,
   nivelParidad,
   grupoCalificacion,
+  grupoLaminaMinima,
 } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
@@ -502,6 +503,7 @@ export const Obligaciones = () => {
       .filter(
         (o) => !filtros.calificacion || grupoCalificacion(o.calificacion) === filtros.calificacion,
       )
+      .filter((o) => !filtros.lamina || grupoLaminaMinima(o.laminaMinima) === filtros.lamina)
       .filter((o) => enRango(Number(o.tasaAnual), filtros.interes))
       .filter((o) => {
         const an = analisisPorId.get(o.id);

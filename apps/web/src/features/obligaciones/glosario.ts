@@ -113,6 +113,12 @@ export const TERMINOS = {
       'Para cobrar en tu cuenta local, un pago en cable se puede pasar a MEP, y esa operación tiene un costo. Conviene mirar en qué dólar paga antes de comprar.',
     ],
   },
+  laminaMinima: {
+    titulo: 'Lámina mínima',
+    texto: [
+      'Es la menor cantidad de valor nominal que se puede comprar de una ON. Con lámina 1 podés empezar con muy poco; con lámina 1.000 necesitás comprar al menos 1.000 nominales.',
+    ],
+  },
   minimaInversion: {
     titulo: 'Mínima inversión',
     texto: [

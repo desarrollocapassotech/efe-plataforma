@@ -4,7 +4,11 @@ import {
   ETIQUETAS_NIVEL_LIQUIDEZ,
   ETIQUETAS_NIVEL_PARIDAD,
   GRUPOS_CALIFICACION,
+  GRUPOS_LAMINA_MINIMA,
+  ETIQUETAS_GRUPO_LAMINA_MINIMA,
+  type GrupoLaminaMinima,
   grupoCalificacion,
+  grupoLaminaMinima,
   NIVELES_LIQUIDEZ,
   NIVELES_PARIDAD,
   nivelLiquidez,
@@ -56,6 +60,7 @@ type FiltroVista = 'TODAS' | 'MONITOR';
 type FiltroPago = 'TODAS' | MonedaPagoON;
 type FiltroCalificacion = 'TODAS' | GrupoCalificacion;
 type FiltroLey = 'TODAS' | LeyON;
+type FiltroLamina = 'TODAS' | GrupoLaminaMinima;
 type FiltroParidad = 'TODAS' | NivelParidad;
 type FiltroLiquidez = 'TODAS' | NivelLiquidez;
 type Orden = OrdenONs;
@@ -69,6 +74,10 @@ const NOMBRE_PAGO: Record<FiltroPago, string> = {
 const NOMBRE_CALIFICACION: Record<FiltroCalificacion, string> = {
   TODAS: 'Cualquiera',
   ...ETIQUETAS_GRUPO_CALIFICACION,
+};
+const NOMBRE_LAMINA: Record<FiltroLamina, string> = {
+  TODAS: 'Cualquiera',
+  ...ETIQUETAS_GRUPO_LAMINA_MINIMA,
 };
 const NOMBRE_MONEDA: Record<FiltroMoneda, string> = {
   TODAS: 'Todas',
@@ -246,6 +255,9 @@ function Listado() {
   const grupos = GRUPOS_CALIFICACION.filter((g) =>
     ons.some((o) => grupoCalificacion(o.calificacion) === g),
   );
+  const laminas = GRUPOS_LAMINA_MINIMA.filter((g) =>
+    ons.some((o) => grupoLaminaMinima(o.laminaMinima) === g),
+  );
   const leyes = LEYES_ON.filter((l) => ons.some((o) => o.ley === l));
   const paridades = NIVELES_PARIDAD.filter((n) =>
     ons.some((o) => nivelParidad(o.analisis.paridad) === n),
@@ -257,6 +269,7 @@ function Listado() {
   const pago: FiltroPago = pagos.length > 1 ? leer(params.get('pago'), pagos) : 'TODAS';
   const calificacion: FiltroCalificacion =
     grupos.length > 1 ? leer(params.get('calificacion'), grupos) : 'TODAS';
+  const lamina: FiltroLamina = laminas.length > 1 ? leer(params.get('lamina'), laminas) : 'TODAS';
   const ley: FiltroLey = leyes.length > 1 ? leer(params.get('ley'), leyes) : 'TODAS';
   const paridad: FiltroParidad =
     paridades.length > 1 ? leer(params.get('paridad'), paridades) : 'TODAS';
@@ -290,6 +303,7 @@ function Listado() {
         (pago === 'TODAS' || o.monedaPago === pago) &&
         (calificacion === 'TODAS' || grupoCalificacion(o.calificacion) === calificacion) &&
         (ley === 'TODAS' || o.ley === ley) &&
+        (lamina === 'TODAS' || grupoLaminaMinima(o.laminaMinima) === lamina) &&
         (paridad === 'TODAS' || nivelParidad(o.analisis.paridad) === paridad) &&
         (liquidez === 'TODAS' || liquidezDe(o) === liquidez),
     ),
@@ -308,6 +322,11 @@ function Listado() {
     calificacion !== 'TODAS' && {
       clave: 'calificacion',
       texto: `Calificación ${NOMBRE_CALIFICACION[calificacion]}`,
+      porDefecto: 'TODAS',
+    },
+    lamina !== 'TODAS' && {
+      clave: 'lamina',
+      texto: `Lámina mínima ${NOMBRE_LAMINA[lamina].toLowerCase()}`,
       porDefecto: 'TODAS',
     },
     ley !== 'TODAS' && { clave: 'ley', texto: `Ley ${NOMBRE_LEY[ley]}`, porDefecto: 'TODAS' },
@@ -392,6 +411,18 @@ function Listado() {
         ),
         opciones: opciones(['TODAS', ...liquideces] as FiltroLiquidez[], NOMBRE_LIQUIDEZ),
         valor: liquidez,
+        porDefecto: 'TODAS',
+      },
+      laminas.length > 1 && {
+        clave: 'lamina',
+        etiqueta: 'Lámina mínima',
+        titulo: (
+          <>
+            Lámina mínima <Termino id="laminaMinima" />
+          </>
+        ),
+        opciones: opciones(['TODAS', ...laminas] as FiltroLamina[], NOMBRE_LAMINA),
+        valor: lamina,
         porDefecto: 'TODAS',
       },
       leyes.length > 1 && {

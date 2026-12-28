@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calendarioCobros,
   grupoCalificacion,
+  grupoLaminaMinima,
   mesesDePago,
   minimaInversion,
   pagosProximos,
@@ -19,6 +20,25 @@ describe('minimaInversion', () => {
     expect(minimaInversion(null, '100')).toBeNull();
     expect(minimaInversion('1000', null)).toBeNull();
     expect(minimaInversion('0', '100')).toBeNull();
+  });
+});
+
+describe('grupoLaminaMinima', () => {
+  it.each([
+    ['1.00', 'UNA'],
+    ['1', 'UNA'],
+    ['50.00', 'HASTA_MIL'],
+    ['1000.00', 'HASTA_MIL'],
+    ['1100.00', 'MAS_DE_MIL'],
+    ['10000', 'MAS_DE_MIL'],
+  ] as const)('%s va a %s', (lamina, grupo) => {
+    expect(grupoLaminaMinima(lamina)).toBe(grupo);
+  });
+
+  it('sin dato o inválida da null', () => {
+    expect(grupoLaminaMinima(null)).toBeNull();
+    expect(grupoLaminaMinima('0')).toBeNull();
+    expect(grupoLaminaMinima('abc')).toBeNull();
   });
 });
 

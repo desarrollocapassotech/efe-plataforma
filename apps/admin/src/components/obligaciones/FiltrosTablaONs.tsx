@@ -2,8 +2,11 @@ import { useMemo } from 'react';
 import type { LeyON } from '@efe/shared/schemas';
 import {
   ETIQUETAS_GRUPO_CALIFICACION,
+  ETIQUETAS_GRUPO_LAMINA_MINIMA,
   GRUPOS_CALIFICACION,
+  GRUPOS_LAMINA_MINIMA,
   type GrupoCalificacion,
+  type GrupoLaminaMinima,
 } from '@efe/shared/renta-fija';
 import {
   BarraFiltros,
@@ -31,6 +34,8 @@ export interface FiltrosON {
   ley: LeyON | null;
   /** Grupo de calificación: AAA, AA, A, BBB, BB o menos, corto plazo. */
   calificacion: GrupoCalificacion | null;
+  /** Lámina mínima: 1, más de 1 hasta 1.000, o más de 1.000. */
+  lamina: GrupoLaminaMinima | null;
   interes: Rango;
   tir: Rango;
   paridad: Rango;
@@ -45,6 +50,7 @@ export const SIN_FILTROS_ON: FiltrosON = {
   sector: null,
   ley: null,
   calificacion: null,
+  lamina: null,
   interes: SIN_RANGO,
   tir: SIN_RANGO,
   paridad: SIN_RANGO,
@@ -148,6 +154,17 @@ export function FiltrosTablaONs({
         }))}
         onCambiar={(v) => poner('calificacion', (v || null) as GrupoCalificacion | null)}
         ancho="w-48"
+      />
+      <FiltroOpciones
+        etiqueta="Lámina mínima"
+        valor={filtros.lamina ?? ''}
+        porDefecto=""
+        opciones={GRUPOS_LAMINA_MINIMA.map((g) => ({
+          valor: g,
+          nombre: ETIQUETAS_GRUPO_LAMINA_MINIMA[g],
+        }))}
+        onCambiar={(v) => poner('lamina', (v || null) as GrupoLaminaMinima | null)}
+        ancho="w-56"
       />
       <FiltroRango
         etiqueta="Interés"
