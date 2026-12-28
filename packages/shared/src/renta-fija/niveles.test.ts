@@ -21,9 +21,9 @@ describe('nivelLiquidez', () => {
   it('clasifica el volumen en dólares con los cortes', () => {
     expect(nivelLiquidez('0', 'USD')).toBe('BAJA');
     expect(nivelLiquidez('249999.99', 'USD')).toBe('BAJA');
-    expect(nivelLiquidez('250000', 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.media, 'USD')).toBe('MEDIA');
     expect(nivelLiquidez('639430.50', 'USD')).toBe('MEDIA');
-    expect(nivelLiquidez('1000000', 'USD')).toBe('MEDIA');
+    expect(nivelLiquidez(CORTES_LIQUIDEZ_USD.alta, 'USD')).toBe('MEDIA');
     expect(nivelLiquidez('1000000.01', 'USD')).toBe('ALTA');
   });
 
