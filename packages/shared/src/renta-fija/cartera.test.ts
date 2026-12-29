@@ -25,20 +25,19 @@ describe('minimaInversion', () => {
 
 describe('grupoLaminaMinima', () => {
   it.each([
-    ['1.00', 'UNA'],
-    ['1', 'UNA'],
-    ['50.00', 'HASTA_MIL'],
-    ['1000.00', 'HASTA_MIL'],
-    ['1100.00', 'MAS_DE_MIL'],
-    ['10000', 'MAS_DE_MIL'],
+    ['1.00', '1'],
+    ['1', '1'],
+    ['100.00', '100'],
+    ['1000.00', '1000'],
+    ['10000', '10000'],
   ] as const)('%s va a %s', (lamina, grupo) => {
     expect(grupoLaminaMinima(lamina)).toBe(grupo);
   });
 
-  it('sin dato o inválida da null', () => {
-    expect(grupoLaminaMinima(null)).toBeNull();
-    expect(grupoLaminaMinima('0')).toBeNull();
-    expect(grupoLaminaMinima('abc')).toBeNull();
+  it('otras láminas, sin dato o inválidas dan null', () => {
+    for (const l of ['50.00', '1100.00', '1200', '2000', '0', 'abc', null]) {
+      expect(grupoLaminaMinima(l)).toBeNull();
+    }
   });
 });
 
@@ -56,7 +55,7 @@ describe('grupoCalificacion', () => {
     ['BBB (arg)', 'BBB'],
     ['BB-(arg)', 'BB_O_MENOS'],
     ['CCC(arg)', 'BB_O_MENOS'],
-    ['A1+(arg)', 'CORTO_PLAZO'],
+    ['A1+(arg)', null],
   ] as const)('%s → %s', (calificacion, grupo) => {
     expect(grupoCalificacion(calificacion)).toBe(grupo);
   });

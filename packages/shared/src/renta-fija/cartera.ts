@@ -26,7 +26,8 @@ export function minimaInversion(laminaMinima: string | null, precio: string | nu
   return l.times(p).dividedBy(100).toFixed(2);
 }
 
-export const GRUPOS_CALIFICACION = ['AAA', 'AA', 'A', 'BBB', 'BB_O_MENOS', 'CORTO_PLAZO'] as const;
+/** Grupos del filtro por calificación. Sin corto plazo: Elías pidió sacarlo (29/12/2026). */
+export const GRUPOS_CALIFICACION = ['AAA', 'AA', 'A', 'BBB', 'BB_O_MENOS'] as const;
 export type GrupoCalificacion = (typeof GRUPOS_CALIFICACION)[number];
 
 export const ETIQUETAS_GRUPO_CALIFICACION: Readonly<Record<GrupoCalificacion, string>> =
@@ -36,18 +37,17 @@ export const ETIQUETAS_GRUPO_CALIFICACION: Readonly<Record<GrupoCalificacion, st
     A: 'A',
     BBB: 'BBB',
     BB_O_MENOS: 'BB o menos',
-    CORTO_PLAZO: 'Corto plazo',
   });
 
 /**
  * Agrupa la calificación de una agencia por su escalón, sin los + y −: "AA-(arg)", "AA.ar*" y
- * "AA+ (arg)" van a AA. Las de corto plazo ("A1+(arg)") van aparte. null si no hay o no se
- * reconoce.
+ * "AA+ (arg)" van a AA. Las de corto plazo ("A1+(arg)") no entran en ningún grupo, así que no
+ * aparecen al filtrar por calificación. null si no hay o no se reconoce.
  */
 export function grupoCalificacion(calificacion: string | null): GrupoCalificacion | null {
   if (!calificacion) return null;
   const limpia = calificacion.trim().toUpperCase();
-  if (/^A-?[1-3]\+?/.test(limpia)) return 'CORTO_PLAZO';
+  if (/^A-?[1-3]\+?/.test(limpia)) return null;
   const m = /^(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)(?![A-Z])/.exec(limpia);
   if (!m) return null;
   const escalon = m[1]!;
@@ -55,19 +55,16 @@ export function grupoCalificacion(calificacion: string | null): GrupoCalificacio
   return 'BB_O_MENOS';
 }
 
-export const GRUPOS_LAMINA_MINIMA = ['UNA', 'HASTA_MIL', 'MAS_DE_MIL'] as const;
+/** Láminas mínimas del filtro (pedido de Elías, 29/12/2026): 1, 100, 1.000 y 10.000. */
+export const GRUPOS_LAMINA_MINIMA = ['1', '100', '1000', '10000'] as const;
 export type GrupoLaminaMinima = (typeof GRUPOS_LAMINA_MINIMA)[number];
 
 export const ETIQUETAS_GRUPO_LAMINA_MINIMA: Readonly<Record<GrupoLaminaMinima, string>> =
-  Object.freeze({
-    UNA: '1',
-    HASTA_MIL: 'Más de 1 hasta 1.000',
-    MAS_DE_MIL: 'Más de 1.000',
-  });
+  Object.freeze({ '1': '1', '100': '100', '1000': '1.000', '10000': '10.000' });
 
 /**
- * Agrupa la lámina mínima (valor nominal mínimo para comprar): 1, más de 1 hasta 1.000, o más de
- * 1.000. null si no hay dato o no es un número positivo.
+ * Cuál de las láminas del filtro es la de la ON, si es exactamente una de ellas. Otras láminas
+ * (ej. 50 o 1.100) dan null y no aparecen al filtrar por lámina.
  */
 export function grupoLaminaMinima(laminaMinima: string | null): GrupoLaminaMinima | null {
   if (!laminaMinima) return null;
@@ -77,9 +74,8 @@ export function grupoLaminaMinima(laminaMinima: string | null): GrupoLaminaMinim
   } catch {
     return null;
   }
-  if (!l.isFinite() || l.lte(0)) return null;
-  if (l.lte(1)) return 'UNA';
-  return l.lte(1000) ? 'HASTA_MIL' : 'MAS_DE_MIL';
+  if (!l.isFinite()) return null;
+  return GRUPOS_LAMINA_MINIMA.find((g) => l.equals(g)) ?? null;
 }
 
 /** Mes de una fecha como "2027-01". */

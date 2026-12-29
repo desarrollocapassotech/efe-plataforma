@@ -851,3 +851,4 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - Web (ONs): los grupos del panel de filtros dejan tildar varias, salvo "Qué ONs ver" y "Ordenar por". En la URL van separadas por coma.
 - ONs: filtros nuevos por calificación (grupos de `grupoCalificacion`) y por lámina mínima (`grupoLaminaMinima`: 1, más de 1 hasta 1.000, más de 1.000).
 - Encabezados fijos de tabla: Clientes, Facturas, Planes, Brokers y Usuarios ya no recortan en desktop. Paridad en dos sub-columnas (% y nivel).
+- 29/12 (Elías): filtros de ONs sin "Otra" en legislación ni "Corto plazo" en calificación; lámina mínima con los valores exactos 1, 100, 1.000 y 10.000. Las ONs con otra lámina (50, 1.100, 1.200, 2.000) o calificación de corto plazo no aparecen al filtrar por esos campos.
