@@ -4,6 +4,7 @@ import { PantallaCarga, PantallaError } from '@/components/Pantallas';
 import { Button } from '@/components/ui/button';
 import { MOSTRAR_INVERSIONES } from '@/lib/secciones';
 import { RequiereSesion, SoloPublico } from './guards';
+import { ErrorDeRuta } from './ErrorDeRuta';
 import { AppLayout } from './layout/AppLayout';
 import { Raiz } from './Raiz';
 
@@ -109,6 +110,8 @@ export const router = createBrowserRouter([
     Component: Raiz,
     // Mientras se resuelve el módulo de la primera pantalla.
     HydrateFallback: PantallaCarga,
+    // Cualquier error de una pantalla (incluido un archivo de una versión anterior).
+    errorElement: <ErrorDeRuta />,
     children: [
       {
         element: <SoloPublico />,

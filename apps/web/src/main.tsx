@@ -5,6 +5,7 @@ import { Providers } from './app/Providers';
 import { precargarPantallas, router } from './app/router';
 import './index.css';
 import { env } from './lib/env';
+import { recargarAnteVersionVieja } from './lib/recarga';
 import { ES_QA } from './lib/secciones';
 import { iniciarSonidos } from './lib/sonidos';
 
@@ -12,6 +13,9 @@ import { iniciarSonidos } from './lib/sonidos';
 if (env.VITE_SENTRY_DSN) {
   void import('./lib/sentry').then((m) => m.iniciarSentry(env.VITE_SENTRY_DSN, 'efe-web'));
 }
+
+// Tras publicar una versión nueva, una pestaña vieja recarga sola en vez de mostrar un error.
+recargarAnteVersionVieja();
 
 iniciarSonidos();
 
