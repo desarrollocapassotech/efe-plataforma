@@ -68,6 +68,9 @@ export const NOMBRE_ESTADO_ON: Record<EstadoFiltroON, string> = {
   revisar: 'Para revisar',
 };
 
+/** Solo hay ONs con ley argentina o de Nueva York (Elías, 29/12/2026). */
+const LEYES_FILTRO: LeyON[] = ['ARGENTINA', 'NUEVA_YORK'];
+
 const NOMBRE_LEY: Record<LeyON, string> = {
   ARGENTINA: 'Argentina',
   NUEVA_YORK: 'Nueva York',
@@ -134,7 +137,7 @@ export function FiltrosTablaONs({
       <FiltroOpciones
         etiqueta="Legislación"
         valores={filtros.ley}
-        opciones={(Object.keys(NOMBRE_LEY) as LeyON[]).map((l) => ({
+        opciones={LEYES_FILTRO.map((l) => ({
           valor: l,
           nombre: NOMBRE_LEY[l],
         }))}

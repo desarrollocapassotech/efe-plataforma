@@ -272,7 +272,8 @@ function Listado() {
   const laminas = GRUPOS_LAMINA_MINIMA.filter((g) =>
     ons.some((o) => grupoLaminaMinima(o.laminaMinima) === g),
   );
-  const leyes = LEYES_ON.filter((l) => ons.some((o) => o.ley === l));
+  // Solo ley argentina o de Nueva York (Elías, 29/12/2026).
+  const leyes = LEYES_ON.filter((l) => l !== 'OTRA' && ons.some((o) => o.ley === l));
   const paridades = NIVELES_PARIDAD.filter((n) =>
     ons.some((o) => nivelParidad(o.analisis.paridad) === n),
   );
