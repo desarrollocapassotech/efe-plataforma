@@ -5,9 +5,16 @@ import { ApiError } from './api-error';
  * de Firebase vienen en inglés y técnicos ("Registration failed - push service error"):
  * acá se traducen a qué hacer. Los de la API ya vienen en castellano.
  */
+export interface DispositivoPush {
+  esBrave?: boolean;
+  esAndroid?: boolean;
+  /** Xiaomi, Redmi o POCO (MIUI frena los servicios de Google en segundo plano). */
+  esXiaomi?: boolean;
+}
+
 export function mensajeErrorPush(
   error: unknown,
-  { esBrave = false, userAgent = '' }: { esBrave?: boolean; userAgent?: string } = {},
+  { esBrave = false, esAndroid = false, esXiaomi = false }: DispositivoPush = {},
 ): string {
   if (error instanceof ApiError) return error.message;
   const nombre = error instanceof Error ? error.name : '';
@@ -24,9 +31,13 @@ export function mensajeErrorPush(
     nombre === 'AbortError' ||
     /push service|registration failed|subscrib|token-subscribe-failed|push.*fail/i.test(texto)
   ) {
-    // Xiaomi (MIUI) suele frenar los servicios de Google en segundo plano.
-    if (/xiaomi|redmi|poco|\bmi \d/i.test(userAgent)) {
-      return 'El celular no dejó conectar las notificaciones. En Ajustes → Apps, dale a Chrome y a Servicios de Google Play "Inicio automático" y batería "Sin restricciones", y volvé a intentar.';
+    // En Android, Chrome se suscribe a través de Servicios de Google Play: si el celular los
+    // frena (batería, datos en segundo plano, desactualizados), falla siempre igual.
+    if (esXiaomi) {
+      return 'El celular no deja conectar las notificaciones. En Ajustes → Apps, a Chrome y a Servicios de Google Play: Inicio automático activado y Ahorro de batería "Sin restricciones". Después reiniciá el celular y volvé a intentar.';
+    }
+    if (esAndroid) {
+      return 'El celular no deja conectar las notificaciones. Actualizá Chrome y Servicios de Google Play, sacales las restricciones de batería y de datos en segundo plano, y volvé a intentar.';
     }
     return 'El navegador no pudo conectarse al servicio de notificaciones. Probá de nuevo en un rato.';
   }

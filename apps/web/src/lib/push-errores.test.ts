@@ -23,12 +23,12 @@ describe('mensajeErrorPush', () => {
     ).toMatch(/Brave/);
   });
   it('en Xiaomi dice qué permisos dar', () => {
-    const ua = 'Mozilla/5.0 (Linux; Android 11; Redmi Note 8 Pro) Chrome/131.0 Mobile';
-    expect(
-      mensajeErrorPush(domError('AbortError', 'Registration failed - push service error'), {
-        userAgent: ua,
-      }),
-    ).toMatch(/Servicios de Google Play/);
+    const e = domError('AbortError', 'Registration failed - push service error');
+    expect(mensajeErrorPush(e, { esAndroid: true, esXiaomi: true })).toMatch(/Inicio automático/);
+  });
+  it('en otro Android apunta a Servicios de Google Play', () => {
+    const e = domError('AbortError', 'Registration failed - push service error');
+    expect(mensajeErrorPush(e, { esAndroid: true })).toMatch(/Servicios de Google Play/);
   });
   it('los de la API y el de instalación se muestran tal cual', () => {
     expect(mensajeErrorPush(new ApiError(400, 'X', 'Token inválido'))).toBe('Token inválido');

@@ -1,6 +1,6 @@
 import { api } from './api';
 import { guardarPreferencia, leerPreferencia } from './preferencias';
-import { mensajeErrorPush } from './push-errores';
+import { type DispositivoPush, mensajeErrorPush } from './push-errores';
 import { calcularEstadoPush, type EntornoPush, type EstadoPush } from './push-estado';
 
 /**
@@ -87,6 +87,32 @@ async function registrar(): Promise<void> {
   window.dispatchEvent(new Event(EVENTO_PUSH));
 }
 
+const ES_XIAOMI = /xiaomi|redmi|poco|\bmi \d/i;
+
+/**
+ * Para el mensaje de error. Chrome en Android ya no pone el modelo en el userAgent (dice "K"):
+ * se pide a userAgentData, donde está.
+ */
+async function datosDelDispositivo(): Promise<DispositivoPush> {
+  const ua = navigator.userAgent;
+  let modelo = '';
+  try {
+    const datos = (
+      navigator as Navigator & {
+        userAgentData?: { getHighEntropyValues(h: string[]): Promise<{ model?: string }> };
+      }
+    ).userAgentData;
+    modelo = (await datos?.getHighEntropyValues(['model']))?.model ?? '';
+  } catch {
+    // Sin el dato, va el mensaje general de Android.
+  }
+  return {
+    esBrave: 'brave' in navigator,
+    esAndroid: /android/i.test(ua),
+    esXiaomi: ES_XIAOMI.test(ua) || ES_XIAOMI.test(modelo),
+  };
+}
+
 /**
  * Pide el permiso (si hace falta) y registra este dispositivo. Devuelve el estado final.
  * Si el registro falla, lanza un error con un texto para el usuario y el estado queda en
@@ -100,8 +126,7 @@ export async function activarPush(): Promise<EstadoPush> {
     await registrar();
   } catch (error) {
     console.error('Push: no se pudo activar', error);
-    const datos = { esBrave: 'brave' in navigator, userAgent: navigator.userAgent };
-    throw new Error(mensajeErrorPush(error, datos), { cause: error });
+    throw new Error(mensajeErrorPush(error, await datosDelDispositivo()), { cause: error });
   }
   return estadoPush();
 }
