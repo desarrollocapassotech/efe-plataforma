@@ -7,6 +7,7 @@ const base: EntornoPush = {
   esIos: false,
   instalada: false,
   permiso: 'default',
+  registrado: false,
 };
 
 describe('calcularEstadoPush', () => {
@@ -15,8 +16,11 @@ describe('calcularEstadoPush', () => {
   });
   it('según el permiso del navegador', () => {
     expect(calcularEstadoPush(base)).toBe('pendiente');
-    expect(calcularEstadoPush({ ...base, permiso: 'granted' })).toBe('activo');
+    expect(calcularEstadoPush({ ...base, permiso: 'granted', registrado: true })).toBe('activo');
     expect(calcularEstadoPush({ ...base, permiso: 'denied' })).toBe('bloqueado');
+  });
+  it('con permiso pero sin registro (falló al activar) se puede volver a intentar', () => {
+    expect(calcularEstadoPush({ ...base, permiso: 'granted' })).toBe('pendiente');
   });
   it('navegador sin push', () => {
     expect(calcularEstadoPush({ ...base, soportaPush: false, permiso: null })).toBe(
