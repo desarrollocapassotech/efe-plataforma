@@ -1,30 +1,15 @@
 import {
   describirCuando,
   ETIQUETAS_GRUPO_CALIFICACION,
-  ETIQUETAS_NIVEL_LIQUIDEZ,
-  ETIQUETAS_NIVEL_PARIDAD,
   GRUPOS_CALIFICACION,
   GRUPOS_LAMINA_MINIMA,
   ETIQUETAS_GRUPO_LAMINA_MINIMA,
   type GrupoLaminaMinima,
   grupoCalificacion,
   grupoLaminaMinima,
-  NIVELES_LIQUIDEZ,
-  NIVELES_PARIDAD,
-  nivelLiquidez,
-  nivelParidad,
   type GrupoCalificacion,
-  type NivelLiquidez,
-  type NivelParidad,
 } from '@efe/shared/renta-fija';
-import {
-  LEYES_ON,
-  type LeyON,
-  MONEDAS_PAGO_ON,
-  type MonedaEmisionON,
-  type MonedaPagoON,
-  type ONResumida,
-} from '@efe/shared/schemas';
+import { LEYES_ON, type LeyON, type ONResumida } from '@efe/shared/schemas';
 import {
   CalendarDays,
   ChartScatter,
@@ -39,7 +24,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Aparecer, Cargando, ErrorCarga, Vacio } from '@/components/Estados';
 import { BarraFija, Pagina } from '@/components/Pantallas';
@@ -49,28 +34,21 @@ import { fechaCorta } from '@/lib/fechas-ui';
 import { cn } from '@/lib/utils';
 import { AvisoNoRecomendacion } from '../components/Avisos';
 import { ConAnalizador } from '../components/ConAnalizador';
-import { FiltrosONs, type GrupoFiltro } from '../components/FiltrosONs';
-import { LeyYPago, LiquidezEtiquetas, montoEn, ParidadEtiqueta } from '../components/IndicadoresON';
+import { FiltrosONs, type GrupoFiltro, type GrupoRango } from '../components/FiltrosONs';
+import { LeyYPago, LiquidezEtiquetas, ParidadEtiqueta } from '../components/IndicadoresON';
+import { TablaONs } from '../components/TablaONs';
+import { useEsCompu } from '@/lib/useEsCompu';
 import { ayudaDe, Termino } from '../components/Termino';
 import { cuandoCorto, MAX_COMPARAR, ordenarONs, type OrdenONs, porcentaje } from '../formato';
 import { useONs, usePreciosActualizados } from '../hooks';
 
-type FiltroMoneda = 'TODAS' | MonedaEmisionON;
 type FiltroVista = 'TODAS' | 'MONITOR';
-type FiltroPago = 'TODAS' | MonedaPagoON;
 type FiltroCalificacion = 'TODAS' | GrupoCalificacion;
 type FiltroLey = 'TODAS' | LeyON;
 type FiltroLamina = 'TODAS' | GrupoLaminaMinima;
-type FiltroParidad = 'TODAS' | NivelParidad;
-type FiltroLiquidez = 'TODAS' | NivelLiquidez;
 type Orden = OrdenONs;
 
 const NOMBRE_VISTA: Record<FiltroVista, string> = { TODAS: 'Todas', MONITOR: 'Monitor EFE' };
-const NOMBRE_PAGO: Record<FiltroPago, string> = {
-  TODAS: 'Cualquiera',
-  MEP: 'Dólar MEP',
-  CCL: 'Dólar cable',
-};
 const NOMBRE_CALIFICACION: Record<FiltroCalificacion, string> = {
   TODAS: 'Cualquiera',
   ...ETIQUETAS_GRUPO_CALIFICACION,
@@ -78,12 +56,6 @@ const NOMBRE_CALIFICACION: Record<FiltroCalificacion, string> = {
 const NOMBRE_LAMINA: Record<FiltroLamina, string> = {
   TODAS: 'Cualquiera',
   ...ETIQUETAS_GRUPO_LAMINA_MINIMA,
-};
-const NOMBRE_MONEDA: Record<FiltroMoneda, string> = {
-  TODAS: 'Todas',
-  USD: 'Dólares',
-  DOLAR_LINKED: 'Dólar linked',
-  ARS: 'Pesos',
 };
 const NOMBRE_ORDEN: Record<Orden, string> = {
   TIR: 'Mayor TIR',
@@ -98,16 +70,6 @@ const NOMBRE_LEY: Record<FiltroLey, string> = {
   NUEVA_YORK: 'Nueva York',
   OTRA: 'Otra',
 };
-const NOMBRE_PARIDAD: Record<FiltroParidad, string> = {
-  TODAS: 'Cualquiera',
-  ...ETIQUETAS_NIVEL_PARIDAD,
-};
-const NOMBRE_LIQUIDEZ: Record<FiltroLiquidez, string> = {
-  TODAS: 'Cualquiera',
-  ...ETIQUETAS_NIVEL_LIQUIDEZ,
-};
-/** Nivel de liquidez en dólares de una ON, con el volumen de su último precio. */
-const liquidezDe = (o: ONResumida) => nivelLiquidez(montoEn(o.precio, 'USD'), 'USD');
 
 /** Lee un filtro de la URL; si no es una de las opciones disponibles, vuelve a "TODAS". */
 function leer<T extends string>(valor: string | null, opciones: readonly T[]): T | 'TODAS' {
@@ -123,6 +85,40 @@ function leerVarias<T extends string>(valor: string | null, opciones: readonly T
 /** Si pasa el filtro: sin nada elegido pasa todo. */
 const pasa = <T extends string>(elegidas: readonly T[], valor: T | null | undefined) =>
   elegidas.length === 0 || (valor != null && elegidas.includes(valor));
+
+type RangoFiltro = { desde: string; hasta: string };
+
+/** Rango en la URL como "desde~hasta" (ej. "8~12", "~99,99"). */
+function leerRango(valor: string | null): RangoFiltro {
+  const [desde = '', hasta = ''] = (valor ?? '').split('~');
+  return { desde, hasta };
+}
+
+/** "8,5" o "8.5" → 8.5; vacío o inválido → null. Solo para filtrar, no es un monto. */
+const numeroDe = (t: string): number | null => {
+  const limpio = t.trim().replace(',', '.');
+  if (limpio === '') return null;
+  const n = Number(limpio);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Si el valor entra en el rango; sin valor no entra si el rango está puesto. */
+function enRango(valor: number | null, r: RangoFiltro): boolean {
+  const desde = numeroDe(r.desde);
+  const hasta = numeroDe(r.hasta);
+  if (desde === null && hasta === null) return true;
+  if (valor === null || !Number.isFinite(valor)) return false;
+  return (desde === null || valor >= desde) && (hasta === null || valor <= hasta);
+}
+
+function textoRango(r: RangoFiltro, sufijo = ''): string | null {
+  const d = r.desde.trim();
+  const h = r.hasta.trim();
+  if (d && h) return `${d} a ${h}${sufijo}`;
+  if (d) return `desde ${d}${sufijo}`;
+  if (h) return `hasta ${h}${sufijo}`;
+  return null;
+}
 
 /** Para buscar sin importar mayúsculas ni tildes. */
 const normalizar = (t: string) =>
@@ -255,38 +251,41 @@ function Listado() {
   const [params, setParams] = useSearchParams();
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [verFiltros, setVerFiltros] = useState(false);
+  const esCompu = useEsCompu();
 
   const ons = useMemo(() => consulta.data ?? [], [consulta.data]);
-  const monedas = useMemo(
+  const hayMonitor = ons.some((o) => o.enMonitor);
+  // Mismos filtros que el admin (pedido de Elías, 30/12/2026), con las opciones que hay cargadas.
+  const emisoras = useMemo(
+    () => [...new Set(ons.map((o) => o.emisor.nombre))].sort((a, b) => a.localeCompare(b, 'es')),
+    [ons],
+  );
+  const sectores = useMemo(
     () =>
-      (['USD', 'DOLAR_LINKED', 'ARS'] as const).filter((m) =>
-        ons.some((o) => o.monedaEmision === m),
+      [...new Set(ons.map((o) => o.emisor.sector).filter((x): x is string => !!x))].sort((a, b) =>
+        a.localeCompare(b, 'es'),
       ),
     [ons],
   );
-  const hayMonitor = ons.some((o) => o.enMonitor);
-  const pagos = MONEDAS_PAGO_ON.filter((m) => ons.some((o) => o.monedaPago === m));
+  // Solo ley argentina o de Nueva York (Elías, 29/12/2026).
+  const leyes = LEYES_ON.filter((l) => l !== 'OTRA' && ons.some((o) => o.ley === l));
   const grupos = GRUPOS_CALIFICACION.filter((g) =>
     ons.some((o) => grupoCalificacion(o.calificacion) === g),
   );
   const laminas = GRUPOS_LAMINA_MINIMA.filter((g) =>
     ons.some((o) => grupoLaminaMinima(o.laminaMinima) === g),
   );
-  // Solo ley argentina o de Nueva York (Elías, 29/12/2026).
-  const leyes = LEYES_ON.filter((l) => l !== 'OTRA' && ons.some((o) => o.ley === l));
-  const paridades = NIVELES_PARIDAD.filter((n) =>
-    ons.some((o) => nivelParidad(o.analisis.paridad) === n),
-  );
-  const liquideces = NIVELES_LIQUIDEZ.filter((n) => ons.some((o) => liquidezDe(o) === n));
 
-  const moneda = monedas.length > 1 ? leerVarias(params.get('moneda'), monedas) : [];
   const vista: FiltroVista = hayMonitor ? leer(params.get('vista'), ['MONITOR'] as const) : 'TODAS';
-  const pago = pagos.length > 1 ? leerVarias(params.get('pago'), pagos) : [];
-  const calificacion = grupos.length > 1 ? leerVarias(params.get('calificacion'), grupos) : [];
-  const lamina = laminas.length > 1 ? leerVarias(params.get('lamina'), laminas) : [];
-  const ley = leyes.length > 1 ? leerVarias(params.get('ley'), leyes) : [];
-  const paridad = paridades.length > 1 ? leerVarias(params.get('paridad'), paridades) : [];
-  const liquidez = liquideces.length > 1 ? leerVarias(params.get('liquidez'), liquideces) : [];
+  const emisor = leerVarias(params.get('emisor'), emisoras);
+  const sector = leerVarias(params.get('sector'), sectores);
+  const ley = leerVarias(params.get('ley'), leyes);
+  const calificacion = leerVarias(params.get('calificacion'), grupos);
+  const lamina = leerVarias(params.get('lamina'), laminas);
+  const interes = leerRango(params.get('interes'));
+  const tir = leerRango(params.get('tir'));
+  const paridad = leerRango(params.get('paridad'));
+  const vencimiento = leerRango(params.get('vencimiento'));
   const ordenLeido = params.get('orden') as Orden | null;
   const orden: Orden = ordenLeido && ordenLeido in NOMBRE_ORDEN ? ordenLeido : 'TIR';
   const busqueda = params.get('q') ?? '';
@@ -304,60 +303,61 @@ function Listado() {
   };
 
   const texto = normalizar(busqueda);
+  const numeroONulo = (v: string | null) => (v === null ? null : Number(v));
   const visibles = ordenarONs(
     ons.filter(
       (o) =>
         (texto === '' ||
           normalizar(o.ticker).includes(texto) ||
           normalizar(o.emisor.nombre).includes(texto)) &&
-        pasa(moneda, o.monedaEmision) &&
         (vista === 'TODAS' || o.enMonitor) &&
-        pasa(pago, o.monedaPago) &&
-        pasa(calificacion, grupoCalificacion(o.calificacion)) &&
+        pasa(emisor, o.emisor.nombre) &&
+        pasa(sector, o.emisor.sector) &&
         pasa(ley, o.ley) &&
+        pasa(calificacion, grupoCalificacion(o.calificacion)) &&
         pasa(lamina, grupoLaminaMinima(o.laminaMinima)) &&
-        pasa(paridad, nivelParidad(o.analisis.paridad)) &&
-        pasa(liquidez, liquidezDe(o)),
+        enRango(Number(o.tasaAnual), interes) &&
+        enRango(numeroONulo(o.analisis.tir), tir) &&
+        enRango(numeroONulo(o.analisis.paridad), paridad) &&
+        enRango(Number(o.fechaVencimiento.slice(0, 4)), vencimiento),
     ),
     orden,
   );
 
   // Filtros activos, para mostrarlos como chips que se sacan con un toque.
+  const chipRango = (clave: string, nombre: string, r: RangoFiltro, sufijo = '') => {
+    const t = textoRango(r, sufijo);
+    return t !== null && { clave, texto: `${nombre} ${t}`, porDefecto: '' };
+  };
+  const chipVarias = (clave: string, nombre: string, valores: readonly string[], texto: string) =>
+    valores.length > 0 && { clave, texto: nombre ? `${nombre} ${texto}` : texto, porDefecto: '' };
   const activos = [
     vista !== 'TODAS' && { clave: 'vista', texto: NOMBRE_VISTA[vista], porDefecto: 'TODAS' },
-    moneda.length > 0 && {
-      clave: 'moneda',
-      texto: nombres(moneda, NOMBRE_MONEDA),
-      porDefecto: '',
-    },
-    pago.length > 0 && {
-      clave: 'pago',
-      texto: `Cobrás en ${nombres(pago, NOMBRE_PAGO).toLowerCase()}`,
-      porDefecto: '',
-    },
-    calificacion.length > 0 && {
-      clave: 'calificacion',
-      texto: `Calificación ${nombres(calificacion, NOMBRE_CALIFICACION)}`,
-      porDefecto: '',
-    },
-    lamina.length > 0 && {
-      clave: 'lamina',
-      texto: `Lámina mínima ${nombres(lamina, NOMBRE_LAMINA).toLowerCase()}`,
-      porDefecto: '',
-    },
-    ley.length > 0 && { clave: 'ley', texto: `Ley ${nombres(ley, NOMBRE_LEY)}`, porDefecto: '' },
-    paridad.length > 0 && {
-      clave: 'paridad',
-      texto: nombres(paridad, NOMBRE_PARIDAD),
-      porDefecto: '',
-    },
-    liquidez.length > 0 && {
-      clave: 'liquidez',
-      texto: nombres(liquidez, NOMBRE_LIQUIDEZ),
-      porDefecto: '',
-    },
+    chipVarias('emisor', '', emisor, emisor.join(' o ')),
+    chipVarias('sector', '', sector, sector.join(' o ')),
+    chipVarias('ley', 'Ley', ley, nombres(ley, NOMBRE_LEY)),
+    chipVarias(
+      'calificacion',
+      'Calificación',
+      calificacion,
+      nombres(calificacion, NOMBRE_CALIFICACION),
+    ),
+    chipVarias('lamina', 'Lámina mínima', lamina, nombres(lamina, NOMBRE_LAMINA)),
+    chipRango('interes', 'Interés', interes, '%'),
+    chipRango('tir', 'TIR', tir, '%'),
+    chipRango('paridad', 'Paridad', paridad, '%'),
+    chipRango('vencimiento', 'Vence', vencimiento),
     orden !== 'TIR' && { clave: 'orden', texto: NOMBRE_ORDEN[orden], porDefecto: 'TIR' },
   ].filter((a): a is { clave: string; texto: string; porDefecto: string } => Boolean(a));
+
+  const rango = (
+    clave: string,
+    etiqueta: string,
+    titulo: ReactNode,
+    r: RangoFiltro,
+    unidad: string,
+    atajos?: GrupoRango['atajos'],
+  ): GrupoRango => ({ tipo: 'rango', clave, etiqueta, titulo, unidad, atajos, ...r });
 
   const gruposFiltro = (
     [
@@ -373,26 +373,42 @@ function Listado() {
         valor: vista,
         porDefecto: 'TODAS',
       },
-      monedas.length > 1 && {
-        clave: 'moneda',
-        etiqueta: 'Moneda',
-        titulo: 'Moneda',
-        opciones: opciones(['TODAS', ...monedas] as FiltroMoneda[], NOMBRE_MONEDA),
+      emisoras.length > 1 && {
+        clave: 'emisor',
+        etiqueta: 'Emisora',
+        titulo: 'Emisora',
+        opciones: [
+          { valor: 'TODAS', nombre: 'Todas' },
+          ...emisoras.map((e) => ({ valor: e, nombre: e })),
+        ],
         valor: 'TODAS',
-        valores: moneda,
+        valores: emisor,
+        porDefecto: 'TODAS',
+        buscar: emisoras.length > 8,
+      },
+      sectores.length > 1 && {
+        clave: 'sector',
+        etiqueta: 'Sector',
+        titulo: 'Sector',
+        opciones: [
+          { valor: 'TODAS', nombre: 'Todos' },
+          ...sectores.map((x) => ({ valor: x, nombre: x })),
+        ],
+        valor: 'TODAS',
+        valores: sector,
         porDefecto: 'TODAS',
       },
-      pagos.length > 1 && {
-        clave: 'pago',
-        etiqueta: 'En qué dólar cobrás',
+      leyes.length > 1 && {
+        clave: 'ley',
+        etiqueta: 'Legislación',
         titulo: (
           <>
-            En qué dólar cobrás <Termino id="monedaPago" />
+            Legislación <Termino id="ley" />
           </>
         ),
-        opciones: opciones(['TODAS', ...pagos] as FiltroPago[], NOMBRE_PAGO),
+        opciones: opciones(['TODAS', ...leyes] as FiltroLey[], NOMBRE_LEY),
         valor: 'TODAS',
-        valores: pago,
+        valores: ley,
         porDefecto: 'TODAS',
       },
       grupos.length > 1 && {
@@ -408,32 +424,6 @@ function Listado() {
         valores: calificacion,
         porDefecto: 'TODAS',
       },
-      paridades.length > 1 && {
-        clave: 'paridad',
-        etiqueta: 'Paridad',
-        titulo: (
-          <>
-            Paridad <Termino id="paridad" />
-          </>
-        ),
-        opciones: opciones(['TODAS', ...paridades] as FiltroParidad[], NOMBRE_PARIDAD),
-        valor: 'TODAS',
-        valores: paridad,
-        porDefecto: 'TODAS',
-      },
-      liquideces.length > 1 && {
-        clave: 'liquidez',
-        etiqueta: 'Liquidez en dólares',
-        titulo: (
-          <>
-            Liquidez <Termino id="volumen" />
-          </>
-        ),
-        opciones: opciones(['TODAS', ...liquideces] as FiltroLiquidez[], NOMBRE_LIQUIDEZ),
-        valor: 'TODAS',
-        valores: liquidez,
-        porDefecto: 'TODAS',
-      },
       laminas.length > 1 && {
         clave: 'lamina',
         etiqueta: 'Lámina mínima',
@@ -447,19 +437,31 @@ function Listado() {
         valores: lamina,
         porDefecto: 'TODAS',
       },
-      leyes.length > 1 && {
-        clave: 'ley',
-        etiqueta: 'Ley',
-        titulo: (
-          <>
-            Ley <Termino id="ley" />
-          </>
-        ),
-        opciones: opciones(['TODAS', ...leyes] as FiltroLey[], NOMBRE_LEY),
-        valor: 'TODAS',
-        valores: ley,
-        porDefecto: 'TODAS',
-      },
+      rango('interes', 'Interés', 'Interés', interes, '% anual'),
+      rango(
+        'tir',
+        'TIR',
+        <>
+          TIR <Termino id="tir" />
+        </>,
+        tir,
+        '%',
+      ),
+      rango(
+        'paridad',
+        'Paridad',
+        <>
+          Paridad <Termino id="paridad" />
+        </>,
+        paridad,
+        '%',
+        [
+          { nombre: 'Baja', desde: '', hasta: '99,99' },
+          { nombre: 'A la par', desde: '100', hasta: '103' },
+          { nombre: 'Alta', desde: '103,01', hasta: '' },
+        ],
+      ),
+      rango('vencimiento', 'Vencimiento', 'Vencimiento', vencimiento, 'año'),
       {
         clave: 'orden',
         etiqueta: 'Ordenar por',
@@ -595,15 +597,24 @@ function Listado() {
               </span>
             )}
           </div>
-          {visibles.map((o) => (
-            <TarjetaON
-              key={o.ticker}
-              on={o}
-              elegida={elegidas.includes(o.ticker)}
+          {esCompu ? (
+            <TablaONs
+              ons={visibles}
+              elegidas={elegidas}
               puedeElegir={elegidas.length < MAX_COMPARAR}
-              onAlternar={() => alternar(o.ticker)}
+              onAlternar={alternar}
             />
-          ))}
+          ) : (
+            visibles.map((o) => (
+              <TarjetaON
+                key={o.ticker}
+                on={o}
+                elegida={elegidas.includes(o.ticker)}
+                puedeElegir={elegidas.length < MAX_COMPARAR}
+                onAlternar={() => alternar(o.ticker)}
+              />
+            ))
+          )}
         </div>
       )}
 
@@ -640,7 +651,12 @@ function Listado() {
 // Analizador de obligaciones negociables (Etapa 3, módulo 2). Plan Premium.
 export function ObligacionesPage() {
   return (
-    <Pagina titulo="Obligaciones negociables" volverA="/mas" ayuda={ayudaDe('listado')}>
+    <Pagina
+      titulo="Obligaciones negociables"
+      volverA="/mas"
+      ayuda={ayudaDe('listado')}
+      ancho="amplio"
+    >
       <ConAnalizador>
         <Listado />
       </ConAnalizador>

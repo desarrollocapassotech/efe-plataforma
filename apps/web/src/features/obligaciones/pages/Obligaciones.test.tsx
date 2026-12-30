@@ -202,6 +202,29 @@ describe('analizador de ONs', () => {
     expect(screen.queryByRole('button', { name: /BBBBO/ })).not.toBeInTheDocument();
   });
 
+  it('en la compu muestra una tabla con una fila por ON y deja elegir para comparar', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia;
+    try {
+      api.mockResolvedValue(lista);
+      montar('/mas/ons');
+      const tabla = await screen.findByRole('table', { name: 'Listado de ONs' });
+      const filas = within(tabla).getAllByRole('row');
+      expect(filas).toHaveLength(3); // encabezado + 2 ONs
+      expect(within(tabla).getByRole('columnheader', { name: /Liquidez/ })).toBeInTheDocument();
+      expect(within(filas[1]!).getByRole('link', { name: 'BBBBO' })).toBeInTheDocument();
+      await userEvent.click(within(tabla).getByRole('button', { name: 'Comparar BBBBO' }));
+      await userEvent.click(within(tabla).getByRole('button', { name: 'Comparar AAAAO' }));
+      expect(screen.getByRole('button', { name: /Comparar 2/ })).toBeEnabled();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('busca por empresa sin importar tildes ni mayúsculas', async () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
@@ -215,7 +238,7 @@ describe('analizador de ONs', () => {
     expect(screen.getByText('No encontramos ONs con esa búsqueda')).toBeInTheDocument();
   });
 
-  it('filtra por monitor, dólar de cobro y calificación desde el panel, al instante', async () => {
+  it('filtra por monitor, emisora, calificación y vencimiento desde el panel, al instante', async () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
     await screen.findAllByRole('link', { name: /O\b/ });
@@ -254,13 +277,14 @@ describe('analizador de ONs', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro Monitor EFE' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
 
+    // Los mismos filtros que el admin: emisora, legislación, calificación, rangos...
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
-    await userEvent.click(opcion('En qué dólar cobrás', 'Dólar MEP'));
+    await userEvent.click(opcion('Emisora', 'Petrolera Uno'));
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/AAAAO']);
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
-    await userEvent.click(opcion('En qué dólar cobrás', 'Cualquiera'));
+    await userEvent.click(opcion('Emisora', 'Todas'));
     await userEvent.click(opcion('Calificación', 'BB o menos'));
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
@@ -273,11 +297,14 @@ describe('analizador de ONs', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver 2 ONs' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
 
+    // Rango de vencimiento por año.
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
-    await userEvent.click(opcion('Liquidez en dólares', 'Liquidez baja'));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Vencimiento desde' }), '2030');
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
-    expect(hrefs()).toEqual(['/mas/ons/AAAAO']);
+    expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro Vence desde 2030' }));
+    expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
 
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Limpiar' }));

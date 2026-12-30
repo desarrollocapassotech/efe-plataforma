@@ -387,7 +387,7 @@ export type ONAdmin = z.infer<typeof ONAdminSchema>;
 
 /** GET /ons: publicadas, para el listado, la comparación y la curva. */
 export const ONResumidaSchema = ONBaseSchema.extend({
-  emisor: EmisorSchema.pick({ nombre: true, clasificacion: true }),
+  emisor: EmisorSchema.pick({ nombre: true, clasificacion: true, sector: true }),
   analisis: AnalisisONSchema,
   /** Meses (1 a 12) en los que paga en los próximos 12 meses. */
   mesesPago: z.array(z.number().int().min(1).max(12)),

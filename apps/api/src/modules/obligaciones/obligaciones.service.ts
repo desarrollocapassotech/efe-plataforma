@@ -381,7 +381,11 @@ export class ObligacionesService {
     });
     return filas.map((o) => ({
       ...base(o),
-      emisor: { nombre: o.emisor.nombre, clasificacion: o.emisor.clasificacion },
+      emisor: {
+        nombre: o.emisor.nombre,
+        clasificacion: o.emisor.clasificacion,
+        sector: o.emisor.sector,
+      },
       analisis: analisisDe(o, fechaLiquidacion(fecha)),
       mesesPago: mesesDePago(o.flujos.map(aFlujo), fecha),
     }));
