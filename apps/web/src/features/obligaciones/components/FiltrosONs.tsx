@@ -5,6 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { cn } from '@/lib/utils';
 
+/** Cuántas opciones se ven en un grupo con buscador cuando no se escribió nada. */
+const PRIMERAS_SIN_BUSCAR = 4;
+
 export interface Opcion<T extends string> {
   valor: T;
   nombre: string;
@@ -64,9 +67,15 @@ function Opciones({ grupo, onCambiar }: { grupo: GrupoOpciones; onCambiar: (v: s
     onCambiar(nuevas.length ? nuevas.join(',') : grupo.porDefecto);
   };
   const buscado = texto.trim().toLowerCase();
+  // Con buscador y sin nada escrito, solo las primeras 4 (Elías, 30/12/2026), además de "Todas"
+  // y de las ya elegidas.
   const visibles = buscado
     ? grupo.opciones.filter((o) => marcada(o.valor) || o.nombre.toLowerCase().includes(buscado))
-    : grupo.opciones;
+    : grupo.buscar
+      ? grupo.opciones.filter(
+          (o, i) => o.valor === grupo.porDefecto || i <= PRIMERAS_SIN_BUSCAR || marcada(o.valor),
+        )
+      : grupo.opciones;
   return (
     <div className="space-y-2">
       {grupo.buscar && (
@@ -186,6 +195,7 @@ export function FiltrosONs({
 }) {
   return (
     <Panel
+      ancho="amplio"
       abierto={abierto}
       onAbiertoChange={(a) => !a && onCerrar()}
       titulo="Filtrar y ordenar"

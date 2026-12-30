@@ -238,7 +238,7 @@ describe('analizador de ONs', () => {
     expect(screen.getByText('No encontramos ONs con esa búsqueda')).toBeInTheDocument();
   });
 
-  it('filtra por monitor, emisora, calificación y vencimiento desde el panel, al instante', async () => {
+  it('filtra por emisora, calificación y vencimiento desde el panel, al instante', async () => {
     api.mockResolvedValue(lista);
     montar('/mas/ons');
     await screen.findAllByRole('link', { name: /O\b/ });
@@ -255,7 +255,7 @@ describe('analizador de ONs', () => {
 
     const hrefs = () =>
       screen.getAllByRole('link', { name: /O\b/ }).map((e) => e.getAttribute('href'));
-    // Los grupos de "Qué ONs ver" y "Ordenar por" son excluyentes; los demás dejan tildar varias.
+    // "Ordenar por" es excluyente; los demás grupos dejan tildar varias.
     const opcion = (grupo: string, nombre: string) => {
       const caja =
         screen.queryByRole('radiogroup', { name: grupo }) ??
@@ -266,15 +266,17 @@ describe('analizador de ONs', () => {
       );
     };
 
+    // Sin "Qué ONs ver" (Elías, 30/12/2026).
     await userEvent.click(screen.getByRole('button', { name: /Filtrar/ }));
-    await userEvent.click(opcion('Qué ONs ver', 'Monitor EFE'));
-    // El botón del pie ya cuenta lo que queda: el filtro se aplicó sin apretar nada más.
+    expect(screen.queryByRole('radiogroup', { name: 'Qué ONs ver' })).not.toBeInTheDocument();
+    // El botón del pie ya cuenta lo que queda: el filtro se aplica sin apretar nada más.
+    await userEvent.click(opcion('Emisora', 'Telco Dos'));
     await userEvent.click(screen.getByRole('button', { name: 'Ver 1 ON' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO']);
     expect(screen.getByText(/No es una recomendación de inversión/)).toBeInTheDocument();
 
     // Cada filtro activo queda como chip y se saca con un toque.
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro Monitor EFE' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtro Telco Dos' }));
     expect(hrefs()).toEqual(['/mas/ons/BBBBO', '/mas/ons/AAAAO']);
 
     // Los mismos filtros que el admin: emisora, legislación, calificación, rangos...

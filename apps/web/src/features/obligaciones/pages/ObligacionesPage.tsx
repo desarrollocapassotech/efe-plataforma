@@ -42,13 +42,11 @@ import { ayudaDe, Termino } from '../components/Termino';
 import { cuandoCorto, MAX_COMPARAR, ordenarONs, type OrdenONs, porcentaje } from '../formato';
 import { useONs, usePreciosActualizados } from '../hooks';
 
-type FiltroVista = 'TODAS' | 'MONITOR';
 type FiltroCalificacion = 'TODAS' | GrupoCalificacion;
 type FiltroLey = 'TODAS' | LeyON;
 type FiltroLamina = 'TODAS' | GrupoLaminaMinima;
 type Orden = OrdenONs;
 
-const NOMBRE_VISTA: Record<FiltroVista, string> = { TODAS: 'Todas', MONITOR: 'Monitor EFE' };
 const NOMBRE_CALIFICACION: Record<FiltroCalificacion, string> = {
   TODAS: 'Cualquiera',
   ...ETIQUETAS_GRUPO_CALIFICACION,
@@ -70,11 +68,6 @@ const NOMBRE_LEY: Record<FiltroLey, string> = {
   NUEVA_YORK: 'Nueva York',
   OTRA: 'Otra',
 };
-
-/** Lee un filtro de la URL; si no es una de las opciones disponibles, vuelve a "TODAS". */
-function leer<T extends string>(valor: string | null, opciones: readonly T[]): T | 'TODAS' {
-  return valor && (opciones as readonly string[]).includes(valor) ? (valor as T) : 'TODAS';
-}
 
 /** Varias opciones separadas por coma en la URL ("AAA,AA"); vacío = sin filtro. */
 function leerVarias<T extends string>(valor: string | null, opciones: readonly T[]): T[] {
@@ -254,7 +247,6 @@ function Listado() {
   const esCompu = useEsCompu();
 
   const ons = useMemo(() => consulta.data ?? [], [consulta.data]);
-  const hayMonitor = ons.some((o) => o.enMonitor);
   // Mismos filtros que el admin (pedido de Elías, 30/12/2026), con las opciones que hay cargadas.
   const emisoras = useMemo(
     () => [...new Set(ons.map((o) => o.emisor.nombre))].sort((a, b) => a.localeCompare(b, 'es')),
@@ -276,7 +268,6 @@ function Listado() {
     ons.some((o) => grupoLaminaMinima(o.laminaMinima) === g),
   );
 
-  const vista: FiltroVista = hayMonitor ? leer(params.get('vista'), ['MONITOR'] as const) : 'TODAS';
   const emisor = leerVarias(params.get('emisor'), emisoras);
   const sector = leerVarias(params.get('sector'), sectores);
   const ley = leerVarias(params.get('ley'), leyes);
@@ -310,7 +301,6 @@ function Listado() {
         (texto === '' ||
           normalizar(o.ticker).includes(texto) ||
           normalizar(o.emisor.nombre).includes(texto)) &&
-        (vista === 'TODAS' || o.enMonitor) &&
         pasa(emisor, o.emisor.nombre) &&
         pasa(sector, o.emisor.sector) &&
         pasa(ley, o.ley) &&
@@ -332,7 +322,6 @@ function Listado() {
   const chipVarias = (clave: string, nombre: string, valores: readonly string[], texto: string) =>
     valores.length > 0 && { clave, texto: nombre ? `${nombre} ${texto}` : texto, porDefecto: '' };
   const activos = [
-    vista !== 'TODAS' && { clave: 'vista', texto: NOMBRE_VISTA[vista], porDefecto: 'TODAS' },
     chipVarias('emisor', '', emisor, emisor.join(' o ')),
     chipVarias('sector', '', sector, sector.join(' o ')),
     chipVarias('ley', 'Ley', ley, nombres(ley, NOMBRE_LEY)),
@@ -361,18 +350,6 @@ function Listado() {
 
   const gruposFiltro = (
     [
-      hayMonitor && {
-        clave: 'vista',
-        etiqueta: 'Qué ONs ver',
-        titulo: (
-          <>
-            Qué ONs ver <Termino id="monitor" />
-          </>
-        ),
-        opciones: opciones(['TODAS', 'MONITOR'] as FiltroVista[], NOMBRE_VISTA),
-        valor: vista,
-        porDefecto: 'TODAS',
-      },
       emisoras.length > 1 && {
         clave: 'emisor',
         etiqueta: 'Emisora',
