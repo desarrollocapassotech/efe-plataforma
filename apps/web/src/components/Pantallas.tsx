@@ -60,6 +60,8 @@ interface PaginaProps {
   marca?: boolean;
   /** Explicación de la pantalla detrás de un "?" junto al título, en vez de texto fijo. */
   ayuda?: { titulo: string; texto: ReactNode };
+  /** "amplio" deja la página más ancha en la compu, para una tabla (ej. el listado de ONs). */
+  ancho?: 'normal' | 'amplio';
   children?: ReactNode;
 }
 
@@ -67,7 +69,15 @@ interface PaginaProps {
  * Encabezado + contenido de una página privada. En el celular el título queda fijo arriba
  * (con la flecha de volver y la acción a mano), como la barra de una app.
  */
-export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: PaginaProps) {
+export function Pagina({
+  titulo,
+  volverA,
+  accion,
+  marca,
+  ayuda,
+  ancho = 'normal',
+  children,
+}: PaginaProps) {
   const raiz = useRef<HTMLDivElement>(null);
   const encabezado = useRef<HTMLDivElement>(null);
   // Alto del título fijo (solo en el celular), para que una BarraFija quede justo debajo.
@@ -91,7 +101,10 @@ export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: Pagi
   return (
     <div
       ref={raiz}
-      className="mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8"
+      className={cn(
+        'mx-auto w-full max-w-3xl space-y-5 px-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8',
+        ancho === 'amplio' && 'lg:max-w-6xl',
+      )}
     >
       <div
         ref={encabezado}
@@ -141,8 +154,21 @@ export function Pagina({ titulo, volverA, accion, marca, ayuda, children }: Pagi
  * pantalla en el celular y arriba de todo en la compu. Va dentro de una Pagina.
  */
 export function BarraFija({ children, className }: { children: ReactNode; className?: string }) {
+  const barra = useRef<HTMLDivElement>(null);
+  // Su alto, para que un encabezado de tabla fijo quede justo debajo (--alto-barra en el padre).
+  useEffect(() => {
+    const b = barra.current;
+    const padre = b?.parentElement;
+    if (!b || !padre || typeof ResizeObserver === 'undefined') return;
+    const medir = () => padre.style.setProperty('--alto-barra', `${b.offsetHeight}px`);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(b);
+    return () => obs.disconnect();
+  }, []);
   return (
     <div
+      ref={barra}
       className={cn(
         'sticky z-10 -mx-4 space-y-2 bg-background/95 px-4 py-2 backdrop-blur lg:-mx-8 lg:px-8',
         className,

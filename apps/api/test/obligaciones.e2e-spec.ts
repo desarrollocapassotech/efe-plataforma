@@ -215,7 +215,11 @@ describe('Obligaciones negociables (e2e)', () => {
       await request(t.server).get('/api/v1/ons').set('Authorization', premium.auth).expect(200)
     ).body as ONRes[];
     const mia = lista.find((o) => o.ticker === `${marca}O`);
-    expect(mia?.emisor).toEqual({ nombre: `${marca} SA`, clasificacion: 'VERDE' });
+    expect(mia?.emisor).toEqual({
+      nombre: `${marca} SA`,
+      clasificacion: 'VERDE',
+      sector: 'Energía',
+    });
     expect(mia?.precio?.precio).toBe('98.50');
     expect(Number(mia?.analisis.tir)).toBeGreaterThan(8);
     expect(mia?.analisis.vencida).toBe(false);

@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Panel } from '@/components/ui/panel';
 import { cn } from '@/lib/utils';
 
@@ -8,15 +10,33 @@ export interface Opcion<T extends string> {
   nombre: string;
 }
 
-export interface GrupoFiltro {
-  /** Clave del filtro en la URL (ej. "pago"). */
+interface GrupoBase {
+  /** Clave del filtro en la URL (ej. "ley"). */
   clave: string;
   titulo: ReactNode;
   /** Nombre accesible del grupo (sin la ayuda). */
   etiqueta: string;
+}
+
+/** Desde / hasta, como los filtros de rango del admin. En la URL va "desde~hasta". */
+export interface GrupoRango extends GrupoBase {
+  tipo: 'rango';
+  desde: string;
+  hasta: string;
+  /** Unidad que se muestra en los campos (ej. "%", "año"). */
+  unidad: string;
+  atajos?: { nombre: string; desde: string; hasta: string }[];
+}
+
+export type GrupoFiltro = GrupoOpciones | GrupoRango;
+
+export interface GrupoOpciones extends GrupoBase {
+  tipo?: 'opciones';
   opciones: Opcion<string>[];
   valor: string;
   porDefecto: string;
+  /** Con muchas opciones (ej. emisoras), un buscador arriba. */
+  buscar?: boolean;
   /**
    * Si está, el grupo deja tildar varias opciones (pedido de Elías, 28/12/2026): son las elegidas,
    * y la opción `porDefecto` ("Todas") las saca.
@@ -28,7 +48,8 @@ export interface GrupoFiltro {
  * Opciones como botones grandes que bajan de línea (nada de scroll de costado). Con `valores` se
  * pueden tildar varias; si no, son excluyentes.
  */
-function Opciones({ grupo, onCambiar }: { grupo: GrupoFiltro; onCambiar: (v: string) => void }) {
+function Opciones({ grupo, onCambiar }: { grupo: GrupoOpciones; onCambiar: (v: string) => void }) {
+  const [texto, setTexto] = useState('');
   const varias = grupo.valores;
   const marcada = (v: string) =>
     varias
@@ -42,29 +63,104 @@ function Opciones({ grupo, onCambiar }: { grupo: GrupoFiltro; onCambiar: (v: str
     const nuevas = varias.includes(v) ? varias.filter((x) => x !== v) : [...varias, v];
     onCambiar(nuevas.length ? nuevas.join(',') : grupo.porDefecto);
   };
+  const buscado = texto.trim().toLowerCase();
+  const visibles = buscado
+    ? grupo.opciones.filter((o) => marcada(o.valor) || o.nombre.toLowerCase().includes(buscado))
+    : grupo.opciones;
   return (
-    <div
-      role={varias ? 'group' : 'radiogroup'}
-      aria-label={grupo.etiqueta}
-      className="flex flex-wrap gap-2"
-    >
-      {grupo.opciones.map((o) => (
-        <button
-          key={o.valor}
-          type="button"
-          role={varias ? 'checkbox' : 'radio'}
-          aria-checked={marcada(o.valor)}
-          onClick={() => tocar(o.valor)}
-          className={cn(
-            'min-h-10 rounded-full border px-4 text-sm transition',
-            marcada(o.valor)
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'bg-card hover:bg-accent',
-          )}
-        >
-          {o.nombre}
-        </button>
-      ))}
+    <div className="space-y-2">
+      {grupo.buscar && (
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            placeholder="Buscar"
+            aria-label={`Buscar ${grupo.etiqueta.toLowerCase()}`}
+            className="h-10 pl-9"
+          />
+        </div>
+      )}
+      <div
+        role={varias ? 'group' : 'radiogroup'}
+        aria-label={grupo.etiqueta}
+        className="flex flex-wrap gap-2"
+      >
+        {visibles.map((o) => (
+          <button
+            key={o.valor}
+            type="button"
+            role={varias ? 'checkbox' : 'radio'}
+            aria-checked={marcada(o.valor)}
+            onClick={() => tocar(o.valor)}
+            className={cn(
+              'min-h-10 rounded-full border px-4 text-sm transition',
+              marcada(o.valor)
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'bg-card hover:bg-accent',
+            )}
+          >
+            {o.nombre}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Dos campos, desde y hasta, y atajos opcionales (ej. "Baja" para paridad). */
+function Rango({ grupo, onCambiar }: { grupo: GrupoRango; onCambiar: (v: string) => void }) {
+  const poner = (desde: string, hasta: string) =>
+    onCambiar(desde.trim() || hasta.trim() ? `${desde}~${hasta}` : '');
+  const campo = (lado: 'desde' | 'hasta') => (
+    <label className="min-w-0 flex-1 space-y-1">
+      <span className="text-xs text-muted-foreground">
+        {lado === 'desde' ? 'Desde' : 'Hasta'} ({grupo.unidad})
+      </span>
+      <Input
+        inputMode="decimal"
+        value={grupo[lado]}
+        onChange={(e) =>
+          lado === 'desde' ? poner(e.target.value, grupo.hasta) : poner(grupo.desde, e.target.value)
+        }
+        aria-label={`${grupo.etiqueta} ${lado}`}
+        className="h-11"
+      />
+    </label>
+  );
+  return (
+    <div className="space-y-2" role="group" aria-label={grupo.etiqueta}>
+      {grupo.atajos && (
+        <div className="flex flex-wrap gap-2">
+          {grupo.atajos.map((a) => {
+            const activo = grupo.desde === a.desde && grupo.hasta === a.hasta;
+            return (
+              <button
+                key={a.nombre}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => (activo ? poner('', '') : poner(a.desde, a.hasta))}
+                className={cn(
+                  'min-h-10 rounded-full border px-4 text-sm transition',
+                  activo
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'bg-card hover:bg-accent',
+                )}
+              >
+                {a.nombre}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="flex gap-2">
+        {campo('desde')}
+        {campo('hasta')}
+      </div>
     </div>
   );
 }
@@ -108,7 +204,11 @@ export function FiltrosONs({
         {grupos.map((g) => (
           <section key={g.clave} className="space-y-2">
             <h3 className="text-sm font-medium">{g.titulo}</h3>
-            <Opciones grupo={g} onCambiar={(v) => onCambiar(g.clave, v, g.porDefecto)} />
+            {g.tipo === 'rango' ? (
+              <Rango grupo={g} onCambiar={(v) => onCambiar(g.clave, v, '')} />
+            ) : (
+              <Opciones grupo={g} onCambiar={(v) => onCambiar(g.clave, v, g.porDefecto)} />
+            )}
           </section>
         ))}
       </div>
