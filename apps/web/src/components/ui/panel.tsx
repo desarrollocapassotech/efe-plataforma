@@ -11,6 +11,8 @@ interface PanelProps {
   children: ReactNode;
   /** Acciones fijas al pie (ej. Guardar). */
   pie?: ReactNode;
+  /** "amplio" lo hace más ancho en la compu (ej. el panel de filtros de ONs). */
+  ancho?: 'normal' | 'amplio';
 }
 
 /**
@@ -28,6 +30,7 @@ export function Panel({
   descripcion,
   children,
   pie,
+  ancho = 'normal',
 }: PanelProps) {
   return (
     <DialogPrimitive.Root open={abierto} onOpenChange={onAbiertoChange}>
@@ -42,6 +45,7 @@ export function Panel({
             // Desktop: diálogo centrado
             'md:inset-auto md:left-1/2 md:top-1/2 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:pb-0',
             'md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=closed]:fade-out-0 md:data-[state=open]:fade-in-0',
+            ancho === 'amplio' && 'md:max-w-2xl lg:max-w-3xl',
           )}
         >
           <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-muted md:hidden" aria-hidden />
