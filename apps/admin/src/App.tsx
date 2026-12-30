@@ -15,6 +15,7 @@ import ClientChat from './pages/ClientChat';
 import { Informes } from './pages/Informes';
 import { InformeEditor } from './pages/InformeEditor';
 import { Obligaciones } from './pages/Obligaciones';
+import { CurvaONs } from './pages/CurvaONs';
 import { ObligacionEditor } from './pages/ObligacionEditor';
 import { Emisores } from './pages/Emisores';
 import { EmisorEditor } from './pages/EmisorEditor';
@@ -125,6 +126,7 @@ const App = () => {
               {/* Renta fija: analizador de obligaciones negociables (Etapa 3). */}
               <Route path="bonds" element={<Obligaciones />} />
               <Route path="bonds/new" element={<ObligacionEditor />} />
+              <Route path="bonds/curve" element={<CurvaONs />} />
               <Route path="bonds/:id/edit" element={<ObligacionEditor />} />
               <Route path="issuers" element={<Emisores />} />
               <Route path="issuers/new" element={<EmisorEditor />} />

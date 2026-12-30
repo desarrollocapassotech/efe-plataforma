@@ -852,3 +852,9 @@ Pedido de Elías: la app tardaba en abrir (aun con Render pago) y el loader ten�
 - ONs: filtros nuevos por calificación (grupos de `grupoCalificacion`) y por lámina mínima (`grupoLaminaMinima`: 1, más de 1 hasta 1.000, más de 1.000).
 - Encabezados fijos de tabla: Clientes, Facturas, Planes, Brokers y Usuarios ya no recortan en desktop. Paridad en dos sub-columnas (% y nivel).
 - 29/12 (Elías): filtros de ONs sin "Otra" en legislación ni "Corto plazo" en calificación; lámina mínima con los valores exactos 1, 100, 1.000 y 10.000. Las ONs con otra lámina (50, 1.100, 1.200, 2.000) o calificación de corto plazo no aparecen al filtrar por esos campos.
+
+## ONs en la compu, filtros iguales y curva en el admin (30/12/2026, pedidos de Elías)
+
+- Web: en la compu (≥1024 px) el listado de ONs es una tabla (`TablaONs`): encabezado fijo bajo la barra de búsqueda, una línea por fila, Liquidez ARS|USD y Paridad %|nivel en sub-columnas, Comparar en cada fila. En el celular siguen las tarjetas (`useEsCompu`). `Pagina` acepta `ancho="amplio"`.
+- Web: el panel de filtros de ONs tiene los mismos filtros que el admin: emisora (con buscador), sector, legislación, calificación, lámina mínima y rangos de interés, TIR, paridad (con atajos) y vencimiento, más "Qué ONs ver" y "Ordenar por". Se sacaron moneda, dólar de cobro y liquidez. `GET /ons` suma `emisor.sector`.
+- Admin: "Curva de rendimientos" en /bonds/curve (botón Curva en ONs), la misma de la web: principales, sumar u ocultar, tendencia logarítmica. `analisisDe` y `vencida` pasaron a components/obligaciones/analisis.ts.

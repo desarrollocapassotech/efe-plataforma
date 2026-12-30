@@ -37,6 +37,8 @@ export const AYUDA_PANTALLA = {
     'El resumen es lo que se ve en el listado y lo único que leen los usuarios Free en los informes Premium. Los cambios de un informe publicado se ven en la app al guardar.',
   obligaciones:
     'Las obligaciones negociables (ONs) del analizador de la app, para usuarios Premium. Las publicadas se ven en la app. Los precios se actualizan con Pegar precios (Traer de IOL o la tabla pegada de IOL o PPI), o solos si está prendida la actualización automática.',
+  curvaONs:
+    'La misma curva que ven los usuarios en la app: TIR contra duration modificada de las ONs en dólares publicadas, con la línea de tendencia. Arranca con las marcadas "En la curva principal"; se pueden sumar u ocultar otras sin cambiar nada para los usuarios.',
   editorObligacion:
     'La ficha y el cronograma de pagos de la ON. Con eso y el último precio, la app calcula la TIR, la paridad y el calendario de cobros.',
   emisores:

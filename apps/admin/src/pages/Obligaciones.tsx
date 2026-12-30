@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  ChartScatter,
   ClipboardPaste,
   DollarSign,
   Edit,
@@ -15,16 +16,15 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ONAdmin } from '@efe/shared/schemas';
-import { compararFechas, hoy } from '@efe/shared/fechas';
+import { hoy } from '@efe/shared/fechas';
 import {
-  analizarON,
   ETIQUETAS_NIVEL_PARIDAD,
-  fechaLiquidacion,
   nivelParidad,
   grupoCalificacion,
   grupoLaminaMinima,
 } from '@efe/shared/renta-fija';
 import { PageHeader } from '@/components/PageHeader';
+import { analisisDe, type AnalisisFila, vencida } from '@/components/obligaciones/analisis';
 import { AYUDA_PANTALLA } from '@/lib/ayudas';
 import { PantallaVacia } from '@/components/PantallaVacia';
 import { useOrdenTabla } from '@/hooks/useOrdenTabla';
@@ -96,8 +96,6 @@ import {
 
 type SortKey = 'ticker' | 'vencimiento' | 'tir' | 'paridad' | 'volumen';
 const collator = new Intl.Collator('es', { sensitivity: 'base' });
-
-const vencida = (on: ONAdmin, fecha: string) => compararFechas(on.fechaVencimiento, fecha) <= 0;
 
 export const EstadoONBadge = ({ on }: { on: ONAdmin }) => (
   <Badge
@@ -196,24 +194,6 @@ const SIN_DATOS_LEY = {
   frecuencia: 'SEMESTRAL',
   laminaMinima: null,
 } as const;
-
-type AnalisisFila = ReturnType<typeof analizarON> | null;
-
-/** Lo que ve la web con el último precio (null si no hay precio o ya venció). */
-const analisisDe = (on: ONAdmin, fecha: string): AnalisisFila => {
-  if (!on.precio || vencida(on, fecha)) return null;
-  try {
-    return analizarON({
-      flujos: on.flujos,
-      fechaEmision: on.fechaEmision,
-      frecuencia: on.frecuencia,
-      fecha: fechaLiquidacion(fecha),
-      precio: on.precio.precio,
-    });
-  } catch {
-    return null;
-  }
-};
 
 /** TIR para la celda: el número que más importa, a la vista. */
 const TirCelda = ({ analisis }: { analisis: AnalisisFila }) =>
@@ -693,6 +673,10 @@ export const Obligaciones = () => {
                 >
                   <ClipboardPaste className="h-4 w-4" />
                   Pegar precios
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => navigate('/bonds/curve')}>
+                  <ChartScatter className="h-4 w-4" />
+                  Curva
                 </Button>
                 <Button size="sm" onClick={() => navigate('/bonds/new')}>
                   <Plus className="h-4 w-4" />
