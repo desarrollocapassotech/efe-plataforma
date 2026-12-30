@@ -1,5 +1,6 @@
 import { api } from './api';
 import { guardarPreferencia, leerPreferencia } from './preferencias';
+import { mensajeErrorPush } from './push-errores';
 import { calcularEstadoPush, type EntornoPush, type EstadoPush } from './push-estado';
 
 /**
@@ -9,6 +10,10 @@ import { calcularEstadoPush, type EntornoPush, type EstadoPush } from './push-es
  */
 
 export type { EstadoPush } from './push-estado';
+
+const CLAVE_TOKEN = 'pushToken';
+/** Avisa a las pantallas abiertas que cambió el registro de este dispositivo. */
+export const EVENTO_PUSH = 'efe:push';
 
 // Opcionales (validadas en env.ts); se leen directo para no cargar la validación completa acá.
 const SENDER_ID = import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined;
@@ -35,6 +40,7 @@ function entornoActual(): EntornoPush {
     esIos,
     instalada: !!instalada,
     permiso: soportaPush ? Notification.permission : null,
+    registrado: !!leerPreferencia(CLAVE_TOKEN),
   };
 }
 
@@ -55,26 +61,49 @@ async function obtenerToken(): Promise<string> {
     import('firebase/messaging'),
     import('./firebase'),
   ]);
-  return getToken(getMessaging(app), {
-    vapidKey: VAPID_KEY,
-    serviceWorkerRegistration: registro,
-  });
+  const pedir = () =>
+    getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: registro });
+  try {
+    return await pedir();
+  } catch (error) {
+    // Chrome y otros fallan a veces la primera suscripción recién dado el permiso
+    // ("Registration failed - push service error"). Se descarta la suscripción a medias y
+    // se reintenta una vez.
+    console.warn('Push: falló el primer intento de obtener el token', error);
+    try {
+      await (await registro.pushManager.getSubscription())?.unsubscribe();
+    } catch {
+      // Si no se puede, el reintento igual puede andar.
+    }
+    await new Promise((resolver) => setTimeout(resolver, 1_500));
+    return pedir();
+  }
 }
-
-const CLAVE_TOKEN = 'pushToken';
 
 async function registrar(): Promise<void> {
   const token = await obtenerToken();
   await api<void>('/me/dispositivos', { method: 'POST', body: { token } });
   guardarPreferencia(CLAVE_TOKEN, token);
+  window.dispatchEvent(new Event(EVENTO_PUSH));
 }
 
-/** Pide el permiso (si hace falta) y registra este dispositivo. Devuelve el estado final. */
+/**
+ * Pide el permiso (si hace falta) y registra este dispositivo. Devuelve el estado final.
+ * Si el registro falla, lanza un error con un texto para el usuario y el estado queda en
+ * pendiente (con el permiso ya dado), así se puede volver a tocar Activar.
+ */
 export async function activarPush(): Promise<EstadoPush> {
-  if (estadoPush() === 'pendiente') await Notification.requestPermission();
-  const estado = estadoPush();
-  if (estado === 'activo') await registrar();
-  return estado;
+  if (estadoPush() !== 'pendiente') return estadoPush();
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  if (Notification.permission !== 'granted') return estadoPush();
+  try {
+    await registrar();
+  } catch (error) {
+    console.error('Push: no se pudo activar', error);
+    const datos = { esBrave: 'brave' in navigator, userAgent: navigator.userAgent };
+    throw new Error(mensajeErrorPush(error, datos), { cause: error });
+  }
+  return estadoPush();
 }
 
 /**
@@ -82,7 +111,8 @@ export async function activarPush(): Promise<EstadoPush> {
  * tanto, y si en el dispositivo entró otro usuario la API lo reasigna). Nunca pide permiso.
  */
 export async function sincronizarPush(): Promise<void> {
-  if (estadoPush() !== 'activo') return;
+  const e = entornoActual();
+  if (!e.configurado || !e.soportaPush || e.permiso !== 'granted') return;
   try {
     await registrar();
   } catch {
@@ -107,6 +137,7 @@ export async function olvidarDispositivo(): Promise<void> {
   } catch {
     // Sin storage no hay nada guardado.
   }
+  window.dispatchEvent(new Event(EVENTO_PUSH));
 }
 
 const CLAVE_DESCARTADO = 'recordatoriosDescartado';
