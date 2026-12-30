@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import { MarcaQa } from '@/components/MarcaQa';
 
 /**
  * Al entrar a una página nueva (link, botón o navigate) la pantalla arranca arriba de todo.
@@ -26,6 +27,7 @@ export function Raiz() {
   return (
     <>
       <ArribaAlCambiarDePagina />
+      <MarcaQa />
       <Outlet />
     </>
   );
